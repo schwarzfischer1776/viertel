@@ -10,12 +10,13 @@ export const MOMENT = {
   /** Where the sun stands: compass direction and degrees above the horizon. */ bearing: 122,
   elevation: 37.3,
   /** Sunlight against what the sky picture holds. Its many bright clouds leave too little between sun and shade for a clear morning. */
-  sun: [1.38, 1.36, 1.3],
+  sun: [1.46, 1.34, 1.24],
   /** The same for the light from the sky, */ sky: 0.96,
   /** its white balance: cameras balance for daylight, without this everything in the shade turns blue. A little blue has to stay. */
   white: [1.1, 1.01, 0.88],
   /** and how bright the sky itself is shown and mirrored. */ show: 1.15,
-  /** How fast the air swallows what is far away, per metre. */ haze: 0.0006,
+  /** How fast the air swallows what is far away, per metre, */ haze: 0.0006,
+  /** and what colour it takes on, against the light of the sky. */ mist: [0.28, 0.33, 0.33],
 }
 
 export type SkyUniforms = {
@@ -53,7 +54,7 @@ const SOFT = /* glsl */ `
 #ifdef LEAVES // many layers over each other, and nobody sees the edge of a shadow in there
 const int FIND = 2, EDGE = 3;
 #else
-const int FIND = 8, EDGE = 14;
+const int FIND = 12, EDGE = 16;
 #endif
 vec2 spiral( int i, float n, float turn ) { float a = float( i ) * 2.39996323 + turn; return vec2( cos( a ), sin( a ) ) * sqrt( ( float( i ) + .5 ) / n ); }
 float softShadow( sampler2D map, vec3 p, float bias, float wide, float least ) { // wide: metres across the map, least: smallest blur in metres
@@ -63,7 +64,8 @@ float softShadow( sampler2D map, vec3 p, float bias, float wide, float least ) {
   if ( n < .5 ) return 1.; if ( n > float( FIND ) - .5 ) return 0.;
   float r = clamp( ( p.z - z / n ) * DEEP * .0018, least, most ), slope = r * .9 / DEEP; // less soft than under the real sun: with so few and big leaves nothing would be left of their pattern
   for ( int i = 0; i < EDGE; i ++ ) s += step( p.z - slope, textureLod( map, p.xy + spiral( i, float( EDGE ), turn + 1.7 ) * r / wide, 0. ).r );
-  return s / float( EDGE );
+  float open = 1. - n / float( FIND ); // a gap so small that only one or two looks find it would turn into bright dots: fade it, and small shadows in the sun as well
+  return mix( s / float( EDGE ), 1., smoothstep( .65, 1., open ) ) * smoothstep( 0., .35, open );
 }`
 chunk.shadowmap_pars_fragment = chunk.shadowmap_pars_fragment.replace(
   /#endif\s*$/,
@@ -161,7 +163,7 @@ export class Sky {
         vertexShader:
           'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4( mat3( viewMatrix ) ) * vec4( position * 1000., 1. ); gl_Position = p.xyww; }',
         fragmentShader: `varying vec3 vD; ${SKY_LOOK}
-void main() { vec3 d = normalize( vD ); vec2 uv = skyUv( d ); vec3 v = skyShown( textureGrad( skyMap, uv, vec2( dFdx( d.x ), 0. ) * .16, vec2( 0., dFdy( uv.y ) ) ).rgb ); v = mix( v, skyAmbient * vec3( .30, .33, .36 ), smoothstep( .02, -.06, d.y ) ); gl_FragColor = vec4( min( v, vec3( 40. ) ), 1. ); }`,
+void main() { vec3 d = normalize( vD ); vec2 uv = skyUv( d ); vec3 v = skyShown( textureGrad( skyMap, uv, vec2( dFdx( d.x ), 0. ) * .16, vec2( 0., dFdy( uv.y ) ) ).rgb ); v = mix( v, skyAmbient * vec3( ${MOMENT.mist.join(', ')} ), smoothstep( .02, -.06, d.y ) ); gl_FragColor = vec4( min( v, vec3( 40. ) ), 1. ); }`,
       }),
     )
     this.dome.frustumCulled = false

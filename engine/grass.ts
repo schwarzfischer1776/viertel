@@ -7,7 +7,7 @@ import type { World } from './world.ts'
 
 const CHUNK = 6,
   BLADES = 9
-type Chunk = { data: Float32Array; n: number }
+type Chunk = { spot: Float32Array; look: Float32Array }
 const dice = (a: number, b: number) => {
   let s = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0
   return () => {
@@ -30,6 +30,7 @@ export class Grass {
   private far: number
   private cap: number
   private dirty = true
+  /** Squares just out of sight, still to be grown. */ private ahead: [number, number][] = []
   /** `amount`: 1 is a dense lawn. `far`: metres, thinning out from half way. */
   constructor(world: World, amount: number, far: number, time: { value: number }, sun: THREE.Vector3) {
     this.world = world
@@ -122,7 +123,8 @@ export class Grass {
   private grow(cx: number, cy: number): Chunk | null {
     const w = this.world,
       o = w.origin,
-      data = new Float32Array(this.per * 6),
+      spot = new Float32Array(this.per * 4),
+      look = new Float32Array(this.per * 2),
       r = dice(cx, cy)
     let n = 0
     if (w.heightAt((cx + 0.5) * CHUNK, (cy + 0.5) * CHUNK) === null) return null
@@ -139,9 +141,15 @@ export class Grass {
       if (h === null) continue
       const patch = noiseAt(e * 0.16, m * 0.16),
         tall = wild ? 0.12 + 0.2 * k : 0.055 + 0.045 * k + 0.03 * Math.max(0, patch - 0.45)
-      data.set([e - o[0], h - 0.012, o[1] - m, turn, tall, k], n++ * 6)
+      spot[n * 4] = e - o[0]
+      spot[n * 4 + 1] = h - 0.012
+      spot[n * 4 + 2] = o[1] - m
+      spot[n * 4 + 3] = turn
+      look[n * 2] = tall
+      look[n * 2 + 1] = k
+      n++
     }
-    return { data, n }
+    return { spot: spot.slice(0, n * 4), look: look.slice(0, n * 2) }
   }
   update(eye: THREE.Vector3) {
     if (!this.per) return
@@ -149,31 +157,41 @@ export class Grass {
       cx = Math.floor(e / CHUNK),
       cy = Math.floor(m / CHUNK),
       key = `${cx} ${cy}`
-    if (key === this.key && !this.dirty) return
+    if (key === this.key && !this.dirty) {
+      // a whole row of squares at once would cost a frame at every sixth metre: grow the next row two by two while the last one is being crossed
+      for (const [x, y] of this.ahead.splice(0, 2)) {
+        const c = this.grow(x, y)
+        if (c) this.chunks.set(`${x} ${y}`, c)
+      }
+      return
+    }
     this.key = key
     this.dirty = false
-    const R = Math.ceil(this.far / CHUNK),
+    this.ahead = []
+    const R = Math.ceil(this.far / CHUNK) + 1,
       keep = new Set<string>()
     let n = 0
     for (let y = -R; y <= R; y++)
       for (let x = -R; x <= R; x++) {
-        if (Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK > this.far) continue
+        const d = Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK
+        if (d > this.far + CHUNK) continue
         const k = `${cx + x} ${cy + y}`
         let c = this.chunks.get(k) ?? null
+        if (d > this.far) {
+          if (c) keep.add(k)
+          else this.ahead.push([cx + x, cy + y])
+          continue
+        }
         if (!c) {
           c = this.grow(cx + x, cy + y)
-          if (!c) {
-            this.dirty = false
-            continue
-          }
+          if (!c) continue
           this.chunks.set(k, c)
         }
         keep.add(k)
-        for (let i = 0; i < c.n && n < this.cap; i++, n++) {
-          const q = i * 6
-          this.spot.array.set(c.data.subarray(q, q + 4), n * 4)
-          this.look.array.set(c.data.subarray(q + 4, q + 6), n * 2)
-        }
+        const m = Math.min(c.look.length / 2, this.cap - n)
+        this.spot.array.set(c.spot.subarray(0, m * 4), n * 4)
+        this.look.array.set(c.look.subarray(0, m * 2), n * 2)
+        n += m
       }
     for (const k of this.chunks.keys()) if (!keep.has(k)) this.chunks.delete(k)
     this.spot.clearUpdateRanges()

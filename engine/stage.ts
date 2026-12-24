@@ -35,7 +35,7 @@ export async function openStage(canvas: HTMLCanvasElement, base: string, city: s
     loadLayers(renderer, base, q.full),
     sky.load(renderer, base),
   ])
-  ;(scene.fog as THREE.FogExp2).color.copy(sky.uniforms.skyAmbient.value).multiply(new THREE.Color(0.3, 0.33, 0.36))
+  ;(scene.fog as THREE.FogExp2).color.copy(sky.uniforms.skyAmbient.value).multiply(new THREE.Color().fromArray(MOMENT.mist))
   const layers: Layers = tex.layers,
     mats: Materials = {
       solid: surfaceMaterial(layers),
@@ -53,14 +53,14 @@ export async function openStage(canvas: HTMLCanvasElement, base: string, city: s
   let composer = makeComposer(renderer, scene, camera, quality)
   composer.setSize(innerWidth, innerHeight, false)
   const resize = () => {
-    renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), sharpness(q)))
+    renderer.setPixelRatio(sharpness(q) * stage.share)
     renderer.setSize(innerWidth, innerHeight, false)
     composer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
   }
   addEventListener('resize', resize)
-  return {
+  const stage = {
     renderer,
     scene,
     camera,
@@ -74,9 +74,12 @@ export async function openStage(canvas: HTMLCanvasElement, base: string, city: s
     quality,
     q,
     texturesFull: tex.full,
+    /** How much of the sharpness of this picture level is left, 1 for all of it: the game gives some up when the frames take too long. */
+    share: 1,
     get composer() {
       return composer
     },
     resize,
   }
+  return stage
 }
