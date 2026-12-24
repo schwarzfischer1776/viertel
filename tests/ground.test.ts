@@ -70,6 +70,12 @@ test('where a lane bends the rows turn with it and the stones keep their size', 
   along(rowsAt(s, 70.2, 100.3), 0, 'before the bend')
   along(rowsAt(s, 155.3, 137.1), 135, 'after the bend', 8)
 })
+test('a strip laid across a street goes with it, whether the street runs straight or bends', () => {
+  const over: [number, number][] = [[99, 97], [100.5, 97], [100.5, 104], [99, 104]], // prettier-ignore
+    bend: [number, number][] = [[40, 97], [120, 97], [180, 157], [175, 162], [117, 104], [40, 104]] // prettier-ignore
+  along(rowsAt(block(strip([40, 100.5], [200, 100.5], 7), over), 99.7, 100.3), 0, 'in a straight street')
+  along(rowsAt(block(bend, over), 99.7, 100.3), 0, 'in one that bends')
+})
 test('a gutter lies lengthwise, and a recipe has the last word', () => {
   along(rowsAt(block(strip([40, 100], [200, 100], 0.34)), 120.2, 100.02), 90, 'a gutter', 2)
   const p = [[40, 97], [200, 97], [200, 103], [40, 103]] as [number, number][] // prettier-ignore
