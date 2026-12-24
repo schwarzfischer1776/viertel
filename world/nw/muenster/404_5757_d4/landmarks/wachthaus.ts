@@ -16,18 +16,24 @@ export type House = {
   /** Depth of the wing along the outer wall, and of the wing along the promenade. */ W1: number
   W2: number
   /** Height of both ridges. */ ridge: number
+  /** Height of the lawn round the house. Both houses are measured from their plinths, and the northern one shows more of its own. */ ground: number
   /** Middle, width along a and b, top. */ chimneys: readonly (readonly [a: number, b: number, w: number, d: number, top: number])[]
+  /** Waste containers at the wall to the forecourt: place along it, large or small, colour of the lid. */ bins: readonly (readonly [
+    b: number,
+    large: boolean,
+    lid: string,
+  ])[]
 }
 
-const BRICK: Paint = { mat: 'brick-fine', tint: '#93482d' },
-  STONE: Paint = { mat: 'stone', tint: '#c4ab7c' },
+const BRICK: Paint = { mat: 'brick', tint: '#ad6044' },
+  STONE: Paint = { mat: 'stone', tint: '#c9b99a' },
   CORNICE: Paint = { mat: 'stone', tint: '#b09a72' },
-  PLINTH: Paint = { mat: 'dressed', tint: '#a8926a' },
+  PLINTH: Paint = { mat: 'dressed', tint: '#8c7655' },
   STEP: Paint = { mat: 'stone', tint: '#a39c8f' },
   SOFFIT: Paint = { mat: 'plaster', tint: '#cbc4b4' },
   CREAM: Paint = { mat: 'plain', tint: '#ded8c4' },
   WHITE: Paint = { mat: 'plain', tint: '#e6e5e0' },
-  SLATE: Paint = { mat: 'roof-slate', tint: '#3b3e45' },
+  SLATE: Paint = { mat: 'roof-slate', tint: '#373a43', uv: 1.35 },
   ZINC: Paint = { mat: 'metal', tint: '#7d858b' },
   GUTTER: Paint = { mat: 'metal', tint: '#3f4448' },
   IRON: Paint = { mat: 'metal', tint: '#25282a' },
@@ -57,7 +63,7 @@ const inset = (z: number) => {
 }
 /** Clear opening of all windows, the stone round it, and where the opening starts. */
 const WIN = { w: 1.16, h: 2.05, z: 1.3, jamb: 0.23, head: 0.2, foot: 0.23 }
-const DORMER = { half: 0.68, w: 1.0, h: 1.08, sill: 5.54, front: 0.42 }
+const DORMER = { half: 0.68, w: 1.0, h: 1.08, sill: 5.54, front: 0.3 }
 const LOOK: WindowLook = {
   w: WIN.w,
   h: WIN.h,
@@ -73,12 +79,7 @@ const LOOK: WindowLook = {
 }
 const rect =
   (u0: number, v0: number, u1: number, v1: number) =>
-  (f: Face, u: number, v: number): V3[] => [
-    f.at(u + u0, v + v0),
-    f.at(u + u1, v + v0),
-    f.at(u + u1, v + v1),
-    f.at(u + u0, v + v1),
-  ]
+  (f: Face, u: number, v: number): V3[] => [f.at(u + u0, v + v0), f.at(u + u1, v + v0), f.at(u + u1, v + v1), f.at(u + u0, v + v1)]
 /** The four sides of an opening, from depth d1 in front to depth d0 behind. */
 function reveal(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: number, d1: number, d0: number, p: Paint) {
   m.paint(p)
@@ -96,6 +97,48 @@ function reveal(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: number
 /** The same paint, a little lighter or darker: blocks from one quarry are never quite the same. */
 const lit = (p: Paint, k: number): Paint => (typeof p === 'string' ? { mat: p, k } : { ...p, k: (p.k ?? 1) * k })
 
+/** Where the bricks lie in the picture of the material 'brick', in 1/1024 of its 1.17 m: 14 courses, every second one shifted. */
+const JOINTS = [
+    [92, 306, 516, 701, 907, 1116],
+    [190, 398, 588, 796, 1007, 1214],
+  ],
+  COURSE = 1024 / 14,
+  TILE = 1.17
+/** Bricks that came out of the kiln darker or paler than the rest: the same bricks of the wall once more, each with a tint of its own.
+ *  `free` says whether a brick may be changed (0 no, 1 yes, 2 washed pale by the water from a window sill). */
+function kiln(
+  m: Mesh,
+  f: Face,
+  L: number,
+  z0: number,
+  z1: number,
+  free: (u0: number, v0: number, u1: number, v1: number) => number,
+  seed: string,
+) {
+  const r = random(seed),
+    from = f.o[0] * f.t[0] + f.o[1] * f.t[1], // the picture is laid from the origin of the house, not from the corner of the wall
+    px = TILE / 1024
+  for (let c = Math.ceil(z0 / (COURSE * px)); (c + 1) * COURSE * px < z1; c++) {
+    const row = (((13 - c) % 14) + 14) % 14,
+      cuts = JOINTS[row % 2],
+      v0 = (c * COURSE + 7) * px,
+      v1 = v0 + 60 * px
+    for (let n = Math.floor(from / TILE) - 1; n * TILE < from + L; n++)
+      for (let i = 0; i < 5; i++) {
+        const dice = r(),
+          u0 = n * TILE + (cuts[i] + 7) * px - from,
+          u1 = n * TILE + (cuts[i + 1] - 7) * px - from
+        if (u0 < 0.02 || u1 > L - 0.02) continue
+        const how = free(u0, v0, u1, v1),
+          k = r()
+        if (!how) continue
+        if (how === 2 && dice > 0.55) f.panel(m, u0, v0, u1, v1, 0.004, { mat: 'brick', tint: k < 0.5 ? '#b87359' : '#c08d76' })
+        else if (dice < 0.075) f.panel(m, u0, v0, u1, v1, 0.004, { mat: 'brick', tint: k < 0.6 ? '#633f39' : '#4e3637' })
+        else if (dice < 0.16) f.panel(m, u0, v0, u1, v1, 0.004, { mat: 'brick', tint: k < 0.5 ? '#be6a41' : '#934830' })
+      }
+  }
+}
+
 /** Frame of plain stone blocks round an opening w × h. `foot` is the height of the sill stone, 0 for a door. A dark line shows each joint. */
 function frame(m: Mesh, f: Face, w: number, h: number, jamb: number, head: number, foot: number, back: number, seed: string) {
   const r = random(seed),
@@ -103,7 +146,8 @@ function frame(m: Mesh, f: Face, w: number, h: number, jamb: number, head: numbe
     W = w / 2 + jamb,
     cuts = [0, h * r.range(0.4, 0.52), h],
     stone = () => lit(STONE, r.range(0.93, 1.05)),
-    line = (u0: number, v0: number, u1: number, v1: number) => f.panel(m, u0, v0, u1, v1, D + 0.002, { ...(STONE as object), k: 0.62 } as Paint)
+    line = (u0: number, v0: number, u1: number, v1: number) =>
+      f.panel(m, u0, v0, u1, v1, D + 0.002, { ...(STONE as object), k: 0.62 } as Paint)
   for (const s of [-1, 1])
     for (let i = 0; i + 1 < cuts.length; i++) {
       const p = stone()
@@ -169,7 +213,8 @@ function blindDoor(h: number, fine: boolean, seed: string): Part {
   }
   frame(m, f, w, h, jamb, 0.23, 0, D, seed)
   f.panel(m, -w / 2, 0, w / 2, h, D, lit(BRICK, 0.94))
-  for (const s of [-1, 1]) f.block(m, s < 0 ? -w / 2 - jamb - 0.02 : w / 2 - 0.01, 0, s < 0 ? -w / 2 + 0.01 : w / 2 + jamb + 0.02, 0.17, 0, 0.045, STONE)
+  for (const s of [-1, 1])
+    f.block(m, s < 0 ? -w / 2 - jamb - 0.02 : w / 2 - 0.01, 0, s < 0 ? -w / 2 + 0.01 : w / 2 + jamb + 0.02, 0.17, 0, 0.045, STONE)
   return out
 }
 /** The narrow upright groove beside every corner. */
@@ -216,7 +261,12 @@ function dormer(fine: boolean, seed: string): Part {
   f.block(m, -W - 0.02, z0, W + 0.02, z0 + 0.07, 0, 0.05, CREAM)
   for (const s of [-1, 1]) f.block(m, s < 0 ? -W : W - 0.05, z0, s < 0 ? -W + 0.05 : W, top - 0.12, 0, 0.018, CREAM)
   // zinc below the window, dressed down on to the slates
-  const lap = [f.at(-W - 0.12, z0 - 0.16, 0.13), f.at(W + 0.12, z0 - 0.16, 0.13), f.at(W + 0.05, z0 + 0.005, 0.045), f.at(-W - 0.05, z0 + 0.005, 0.045)]
+  const lap = [
+    f.at(-W - 0.12, z0 - 0.16, 0.13),
+    f.at(W + 0.12, z0 - 0.16, 0.13),
+    f.at(W + 0.05, z0 + 0.005, 0.045),
+    f.at(-W - 0.05, z0 + 0.005, 0.045),
+  ]
   m.face(lap, ZINC)
   const n = 5,
     rows = 8
@@ -245,8 +295,62 @@ function dormer(fine: boolean, seed: string): Part {
   return out
 }
 
+/** A waste container without any marks: 1,100 litres on four castors, or the small one with two wheels. Its back stands at y = 0. */
+function container(large: boolean, lid: string): Part {
+  const out = new Part(),
+    m = out.m,
+    body: Paint = { mat: 'plain', tint: '#24282b' },
+    top: Paint = { mat: 'plain', tint: lid },
+    [w, d, z0, z1] = large ? [1.26, 1.0, 0.24, 1.16] : [0.57, 0.68, 0.06, 0.98],
+    /** Corners of a level cut: `k` is the share of the full width. */
+    cut = (k: number, z: number, more = 0): V3[] => {
+      const x = (w * k) / 2 + more,
+        y = (d * k) / 2 + more
+      return [
+        [-x, -d / 2 - y, z],
+        [x, -d / 2 - y, z],
+        [x, -d / 2 + y, z],
+        [-x, -d / 2 + y, z],
+      ]
+    },
+    skin = (a: V3[], b: V3[], p: Paint) => {
+      for (let i = 0; i < 4; i++) m.face([a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]], p)
+    }
+  m.wear = 0.7
+  skin(cut(0.84, z0), cut(0.97, z1), body)
+  m.face([...cut(0.84, z0)].reverse(), body)
+  // the rim, then the lid, which falls towards the front
+  skin(cut(0.97, z1 - 0.05, 0.04), cut(0.97, z1, 0.045), body)
+  m.face([...cut(0.97, z1 - 0.05, 0.04)].reverse(), body)
+  const rim = cut(0.97, z1, 0.05),
+    dome = cut(0.86, z1 + 0.1).map(([x, y, z], i): V3 => [x, y, i < 2 ? z - 0.03 : z])
+  skin(rim, dome, top)
+  m.face(dome, top)
+  const wheel = (x: number, y: number, r: number) =>
+    tube(
+      m,
+      [
+        [x - 0.025, y, r],
+        [x + 0.025, y, r],
+      ],
+      r,
+      9,
+      { mat: 'plain', tint: '#17181a' },
+      true,
+    )
+  if (large) {
+    for (const x of [-0.42, 0.42])
+      for (const y of [-0.2, -0.82]) {
+        wheel(x, y, 0.09)
+        box(m, [x, y, 0.14], 0.08, 0.06, 0.12, 0, IRON)
+      }
+    for (const x of [-0.66, 0.66]) box(m, [x, -0.5, z1 - 0.2], 0.07, 0.09, 0.09, 0, body, true)
+  } else for (const x of [-0.24, 0.24]) wheel(x, -0.1, 0.1)
+  return out
+}
+
 /** The way in, in the round corner of the court: white panelled leaves, three round steps, two rails, a lantern. Origin: ground, middle of the frame's front. */
-function entrance(fine: boolean): Part {
+function entrance(fine: boolean, ground: number): Part {
   const out = new Part(),
     m = out.m,
     f = front(),
@@ -287,7 +391,9 @@ function entrance(fine: boolean): Part {
     ]) {
       const [a, b] = span(0.1, 0.5)
       bar(a, v0, b, v1, 0.018)
-      f.panel(m, a + 0.05, v0 + 0.05, b - 0.05, v1 - 0.05, D + 0.0185, lit(WHITE, 0.9))
+      // the field lies inside a narrow groove, which is all shadow
+      f.panel(m, a + 0.035, v0 + 0.035, b - 0.035, v1 - 0.035, D + 0.0185, lit(WHITE, 0.6))
+      f.panel(m, a + 0.047, v0 + 0.047, b - 0.047, v1 - 0.047, D + 0.021, lit(WHITE, 0.97))
     }
     bar(...(([a, b]) => [a, sill, b, 0.64] as const)(span(0.03, 0.56)), 0.03)
     const [a, b] = span(0.05, 0.075)
@@ -295,11 +401,7 @@ function entrance(fine: boolean): Part {
   }
   bar(-0.03, sill, 0.03, 2.68, 0.035)
   // steps
-  for (const [r, z] of [
-    [1.22, 0.18],
-    [1.0, 0.36],
-    [0.8, 0.54],
-  ] as const) {
+  for (let z = sill, r = 0.8; z > ground + 0.03; z -= 0.18, r += 0.21) {
     lathe(
       m,
       [0, 0.1, z - 0.18],
@@ -325,7 +427,7 @@ function entrance(fine: boolean): Part {
         [s * 0.98, -0.3, 1.46],
         [s * 0.96, -0.95, 1.06],
         [s * 0.96, -1.06, 0.98],
-        [s * 0.96, -1.08, 0],
+        [s * 0.96, -1.08, ground],
       ],
       0.018,
       6,
@@ -365,7 +467,8 @@ function entrance(fine: boolean): Part {
       [0.115, 0.3],
     ],
     6,
-    { mat: 'glow', tint: '#c9c8bf' },
+    // by day the glass is dull and only mirrors a little sky
+    { mat: 'lacquer', tint: '#59605f' },
   )
   for (let i = 0; i < 6; i++) {
     const t = (i / 6) * Math.PI * 2,
@@ -401,7 +504,7 @@ function entrance(fine: boolean): Part {
 export function wachthaus(o: House, { fine }: Context): Part {
   const out = new Part(),
     m = out.m,
-    { side: s, A, B, W1, W2 } = o,
+    { side: s, A, B, W1, W2, ground } = o,
     /** Court walls stand back behind the eaves; the piers at their ends do not. */ BACK = 0.8,
     PIER = 0.69,
     /** Radius of the round corner in the court, and half the width of the door frame that cuts it off. */ R = 1.66,
@@ -413,7 +516,28 @@ export function wachthaus(o: House, { fine }: Context): Part {
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]),
       [a, b] = s > 0 ? [xy(p), xy(q)] : [xy(q), xy(p)],
       list = at.map(({ t, ...e }) => ({ ...e, u: s > 0 ? t : L - t }))
-    return { f: wall(out, a, b, z0, z1, BRICK, list, fine), L, u: (t: number) => (s > 0 ? t : L - t) }
+    const f = wall(out, a, b, z0, z1, BRICK, list, fine)
+    if (fine && L > 1) {
+      const holes = list.map(e => {
+        const q = e.ring(f, e.u, e.v).map(p => f.uv(p))
+        return [Math.min(...q.map(p => p[0])), Math.min(...q.map(p => p[1])), Math.max(...q.map(p => p[0])), Math.max(...q.map(p => p[1]))]
+      })
+      kiln(
+        m,
+        f,
+        L,
+        Z.plinth,
+        Z.brick,
+        (u0, v0, u1, v1) =>
+          holes.some(h => u1 > h[0] - 0.01 && u0 < h[2] + 0.01 && v1 > h[1] - 0.01 && v0 < h[3] + 0.01)
+            ? 0
+            : holes.some(h => h[1] > 1 && v1 < h[1] && u1 > h[0] && u0 < h[2])
+              ? 2
+              : 1,
+        'bricks' + s + p + q,
+      )
+    }
+    return { f, L, u: (t: number) => (s > 0 ? t : L - t) }
   }
 
   // ---- what hangs in the walls
@@ -421,14 +545,15 @@ export function wachthaus(o: House, { fine }: Context): Part {
     r = random('wachthaus' + s),
     { w, h, z, jamb, head, foot } = WIN,
     win = (t: number) => ({ t, v: z, part: r.pick(wins), ring: rect(-w / 2 - jamb, -foot, w / 2 + jamb, h + head) }),
-    low = blindDoor(3.24, fine, 'low'),
+    foot0 = ground + 0.08,
+    low = blindDoor(3.32 - foot0, fine, 'low'),
     high = blindDoor(2.93, fine, 'high'),
     /** Reaches the ground at the ends of the wings, stands on the plinth in the court. */
     blind = (t: number, court: boolean) => ({
       t,
-      v: court ? Z.plinth + 0.01 : 0.08,
+      v: court ? Z.plinth + 0.01 : foot0,
       part: court ? high : low,
-      ring: rect(-0.91, 0, 0.91, court ? 3.16 : 3.47),
+      ring: rect(-0.91, 0, 0.91, court ? 3.16 : 3.55 - foot0),
     }),
     groove = slotPart(Z.slot - Z.plinth),
     slot = (t: number) => ({ t, v: Z.plinth, part: groove, ring: rect(-0.115, 0, 0.115, Z.slot - Z.plinth) }),
@@ -492,21 +617,24 @@ export function wachthaus(o: House, { fine }: Context): Part {
   const k = R * Math.cos(half),
     door = xy([mid[0] - k * Math.SQRT1_2, mid[1] - k * Math.SQRT1_2])
   // the door looks away from both wings: south-west at the north house, north-west at the south house
-  out.put(entrance(fine), [door[0], door[1], 0], Math.atan2(s, -1))
+  out.put(entrance(fine, ground), [door[0], door[1], 0], Math.atan2(s, -1))
   // flat ceiling below the eaves of the court
   m.face(
-    ring([[A - PIER, W1], [A - PIER, c[1]], [mid[0], c[1]], ...(fine ? [0.25, 0.5, 0.75].map(t => arc((t * Math.PI) / 2)) : [arc(Math.PI / 4)]), [c[0], mid[1]], [c[0], B - PIER], [W2, B - PIER], [W2, W1]])
-      .map(q => [q[0], q[1], Z.brick + 0.04] as V3)
-      .reverse(),
+    ring([
+      [A - PIER, W1],
+      [A - PIER, c[1]],
+      [mid[0], c[1]],
+      ...(fine ? [0.25, 0.5, 0.75].map(t => arc((t * Math.PI) / 2)) : [arc(Math.PI / 4)]),
+      [c[0], mid[1]],
+      [c[0], B - PIER],
+      [W2, B - PIER],
+      [W2, W1],
+    ]).map(q => [q[0], q[1], Z.brick + 0.04] as V3),
     SOFFIT,
   )
 
   // ---- plinth, open where a door goes down to the ground
-  const foot3: V2[] = [
-      [0, 0.0],
-      [0, 0],
-    ],
-    base: V2[] = fine
+  const base: V2[] = fine
       ? [
           [0.06, -0.5],
           [0.06, Z.plinth - 0.05],
@@ -519,7 +647,6 @@ export function wachthaus(o: House, { fine }: Context): Part {
           [0, Z.plinth],
         ],
     run = (list: readonly V2[]) => sweep(m, ring(list), base, 0, PLINTH, false, false)
-  void foot3
   run([
     [W2 / 2 - 0.91, B],
     [0, B],
@@ -658,8 +785,8 @@ export function wachthaus(o: House, { fine }: Context): Part {
 
   // ---- dormers, and the white cornice that lies on them and runs on where the roof breaks
   const looks = ['a', 'b'].map(k => dormer(fine, 'dormer ' + k)),
-    IN = 0.8, // the cornice stands this far inside the wall line, 0.36 over a dormer
-    FORE = 0.36,
+    IN = 0.8, // the cornice stands this far inside the wall line, 0.24 over a dormer
+    FORE = 0.24,
     H = DORMER.half + 0.05,
     rows4: { p: V2; q: V2; at: number[] }[] = [
       { p: [0, 0], q: [A, 0], at: [-4.6, -1.53, 1.53, 4.6].map(d => A / 2 + d) },
@@ -682,12 +809,15 @@ export function wachthaus(o: House, { fine }: Context): Part {
     for (const d of at) {
       path.push(on(d - H - 0.13, IN), on(d - H, FORE), on(d + H, FORE), on(d + H + 0.13, IN))
       const u = xy(on(d, DORMER.front)),
-        face = xy([u[0] - n[0], u[1] - n[1]])
-      void face
-      const look: V2 = [-n[0] * s, -n[1]]
+        look: V2 = [-n[0] * s, -n[1]]
       out.put(r.pick(looks), [u[0], u[1], 0], Math.atan2(look[1], look[0]) + Math.PI / 2)
       // slates over the dormer, almost flat
-      const lid = ring([on(d - H - 0.33, IN + 0.02), on(d - H - 0.15, FORE - 0.17), on(d + H + 0.15, FORE - 0.17), on(d + H + 0.33, IN + 0.02)])
+      const lid = ring([
+        on(d - H - 0.33, IN + 0.02),
+        on(d - H - 0.15, FORE - 0.17),
+        on(d + H + 0.15, FORE - 0.17),
+        on(d + H + 0.33, IN + 0.02),
+      ])
       const zz = (q: V2) => {
         const e = (q[0] * s - p[0]) * n[0] + (q[1] - p[1]) * n[1]
         return Z.top + 0.015 + (e > 0.5 ? 0.12 : 0)
@@ -705,15 +835,15 @@ export function wachthaus(o: House, { fine }: Context): Part {
       ? [
           [-0.12, 6.9],
           [0.02, 6.91],
-          [0.02, 6.98],
-          [0.05, 6.99],
+          [0.02, 6.99],
+          [0.05, 7.0],
           [0.05, 7.02],
-          [0.09, 7.04],
-          [0.13, 7.08],
-          [0.15, 7.11],
-          [0.18, 7.12],
-          [0.18, 7.2],
-          [0.05, 7.22],
+          [0.08, 7.04],
+          [0.12, 7.07],
+          [0.13, 7.1],
+          [0.16, 7.11],
+          [0.16, 7.17],
+          [0.05, 7.175],
         ]
       : [
           [0, 6.9],
@@ -725,6 +855,20 @@ export function wachthaus(o: House, { fine }: Context): Part {
     CREAM,
     true,
   )
+  if (fine)
+    sweep(
+      m,
+      ring(path),
+      [
+        [0.05, 7.172],
+        [0.195, 7.172],
+        [0.195, 7.198],
+        [0.1, 7.225],
+      ],
+      0,
+      SLATE,
+      true,
+    )
 
   // ---- upper roof: two ridges of the same height that meet above the corner
   const E = 0.6, // its edge lies this far inside the wall line
@@ -738,18 +882,68 @@ export function wachthaus(o: House, { fine }: Context): Part {
       const q = list.map(([p, z]) => [...xy(p), z] as V3)
       m.face(s > 0 ? q : q.reverse(), SLATE)
     }
-  roof([[edge[0], zE], [edge[1], zE], [end1, ridge], [top, ridge]])
-  roof([[edge[1], zE], [edge[2], zE], [end1, ridge]])
-  roof([[edge[2], zE], [edge[3], zE], [top, ridge], [end1, ridge]])
-  roof([[edge[3], zE], [edge[4], zE], [top, ridge]])
-  roof([[edge[4], zE], [edge[5], zE], [end2, ridge], [top, ridge]])
-  roof([[edge[5], zE], [edge[6], zE], [end2, ridge]])
-  roof([[edge[6], zE], [edge[0], zE], [top, ridge], [end2, ridge]])
+  roof([
+    [edge[0], zE],
+    [edge[1], zE],
+    [end1, ridge],
+    [top, ridge],
+  ])
+  roof([
+    [edge[1], zE],
+    [edge[2], zE],
+    [end1, ridge],
+  ])
+  roof([
+    [edge[2], zE],
+    [edge[3], zE],
+    [top, ridge],
+    [end1, ridge],
+  ])
+  roof([
+    [edge[3], zE],
+    [edge[4], zE],
+    [top, ridge],
+  ])
+  roof([
+    [edge[4], zE],
+    [edge[5], zE],
+    [end2, ridge],
+    [top, ridge],
+  ])
+  roof([
+    [edge[5], zE],
+    [edge[6], zE],
+    [end2, ridge],
+  ])
+  roof([
+    [edge[6], zE],
+    [edge[0], zE],
+    [top, ridge],
+    [end2, ridge],
+  ])
   for (const [a, b, w, d, t] of o.chimneys) {
     const [x, y] = xy([a, b])
     box(m, [x, y, 7.6], w, d, t - 7.6, 0, lit(BRICK, 0.85))
     if (!fine) continue
-    box(m, [x, y, 8.2], w + 0.06, d + 0.06, ridge - 8.2 + 0.08, 0, ZINC)
+    // the sheet metal at its foot follows the slope of the roof
+    const across = b < W1, // the ridge runs along a, the roof falls along b
+      fall = (ridge - zE) / ((across ? W1 : W2) / 2 - E),
+      k = across ? 1 : 0,
+      [hw, hd] = [w / 2 + 0.02, d / 2 + 0.02],
+      crest = across ? W1 / 2 : (s * W2) / 2,
+      lie = (q: V2) => ridge - Math.abs(q[k] - crest) * fall,
+      corner: V2[] = [
+        [x - hw, y - hd],
+        [x + hw, y - hd],
+        [x + hw, y + hd],
+        [x - hw, y + hd],
+      ]
+    corner.forEach((q, i) => {
+      const e = corner[(i + 1) % 4],
+        t = (crest - q[k]) / (e[k] - q[k]),
+        line: V2[] = t > 0 && t < 1 ? [q, [q[0] + (e[0] - q[0]) * t, q[1] + (e[1] - q[1]) * t], e] : [q, e]
+      m.face([...line.map(p => [p[0], p[1], lie(p) - 0.1] as V3), ...line.map(p => [p[0], p[1], lie(p) + 0.13] as V3).reverse()], ZINC)
+    })
     box(m, [x, y, t - 0.16], w + 0.06, d + 0.06, 0.08, 0, lit(BRICK, 0.8), true)
     box(m, [x, y, t], w + 0.14, d + 0.14, 0.07, 0, { mat: 'concrete', tint: '#6f7468' }, true)
   }
@@ -768,16 +962,50 @@ export function wachthaus(o: House, { fine }: Context): Part {
           [X, Y, 4.42],
           [X, Y, 4.05],
           [x, y, 3.72],
-          [x, y, 0.62],
-          [x, y, 0.05],
+          [x, y, ground + 0.62],
+          [x, y, ground + 0.02],
         ],
         0.05,
         8,
         ZINC,
       )
-      for (const zz of [3.5, 1.9, 0.6]) lathe(m, [x, y, zz], [[0.062, 0], [0.062, 0.05]], 8, ZINC)
+      for (const zz of [3.5, 1.9, 0.6])
+        lathe(
+          m,
+          [x, y, zz],
+          [
+            [0.062, 0],
+            [0.062, 0.05],
+          ],
+          8,
+          ZINC,
+        )
     }
   }
+
+  for (const [b, large, lid] of o.bins) {
+    const at: V3 = [s * (A + 0.12), b, ground]
+    if (fine) out.put(container(large, lid), at, (s * Math.PI) / 2)
+    box(out.hit, [at[0] + s * 0.5, b, ground], 1, large ? 1.3 : 0.6, 1.2)
+  }
+
+  // Between two faces a hair of daylight can shine through the empty house. A dark box behind the walls stops it.
+  if (fine)
+    prism(
+      m,
+      ring([
+        [0.35, 0.35],
+        [A - 0.35, 0.35],
+        [A - 0.35, c[1] - 0.35],
+        [c[0] + 0.2, c[1] - 0.35],
+        [c[0] - 0.35, c[1] + 0.2],
+        [c[0] - 0.35, B - 0.35],
+        [0.35, B - 0.35],
+      ]),
+      -0.5,
+      4.5,
+      DARK,
+    )
 
   // ---- what you bump into
   prism(

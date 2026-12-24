@@ -11,7 +11,7 @@ export default landmark({
   ],
   at: [162.84, 192.85],
   bearing: 3.4,
-  z: 59.42,
+  z: 59.25,
   build: c =>
     wachthaus(
       {
@@ -21,10 +21,15 @@ export default landmark({
         W1: 9.71,
         W2: 9.96,
         ridge: 9.75,
+        ground: -0.13,
         chimneys: [
           [11.6, 4.86, 2.4, 0.9, 10.7],
           [6.5, 4.86, 0.9, 0.7, 10.6],
           [4.98, 12.4, 0.8, 1.1, 10.6],
+        ],
+        bins: [
+          [8.5, true, '#2c3033'],
+          [7.05, true, '#26418f'],
         ],
       },
       c,
