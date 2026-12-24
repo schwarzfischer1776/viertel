@@ -160,9 +160,12 @@ reflectedLight.indirectDiffuse *= surfN.a; reflectedLight.indirectSpecular *= su
 if ( inf.w > .5 ) { // leaves and grass scatter light, they do not shine
   reflectedLight.directSpecular *= .05; reflectedLight.indirectSpecular *= .3;
   if ( vLayer == ${LAYER.foliage} && vTint.g > max( vTint.r, vTint.b ) ) { reflectedLight.directDiffuse *= .5; reflectedLight.indirectDiffuse *= .65; } // half of a hedge is the dark between its leaves
-} else if ( vLayer == ${LAYER['roof-slate']} ) { reflectedLight.directSpecular *= .35; reflectedLight.indirectSpecular *= .35; } // split stone, not a polished plate
+} else if ( vLayer == ${LAYER['roof-slate']} ) { // split stone: nearly black in itself, but with a dull shine that takes on the grey of the sky, also where no sun gets to
+  vec3 up = normalize( ( vec4( normal, 0. ) * viewMatrix ).xyz ), eye = normalize( ( vec4( geometryViewDir, 0. ) * viewMatrix ).xyz );
+  reflectedLight.directDiffuse *= .55; reflectedLight.directSpecular *= .35; reflectedLight.indirectSpecular = airOn( air, reflect( - eye, up ) ) * ( .1 + .5 * pow( 1. - clamp( dot( eye, up ), 0., 1. ), 5. ) ) * surfN.a;
+}
 #ifndef PAINTABLE
-else if ( lies && wr.w > 0. ) { reflectedLight.directSpecular *= .5; reflectedLight.indirectSpecular *= .45; } // the grain of a street shades its own shine
+else if ( lies && wr.w > 0. ) { reflectedLight.directSpecular *= .22; reflectedLight.indirectSpecular *= .45; } // the grain of a street shades its own shine
 #endif
 #ifdef PAINTABLE
 if ( vLayer == ${LAYER.lacquer} ) { // clear coat: sky and skyline mirrored in the paint

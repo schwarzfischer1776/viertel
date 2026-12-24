@@ -11,15 +11,15 @@ const CHUNK = 6,
   /** So many of them bend; the others are short and straight and cost one triangle each. */ BENT = 4,
   /** From here on it is a meadow or the floor of a wood, and nobody mows it. */ WILD = 0.1
 /** The colour of a lawn for which no recipe wants another, as one number. */
-const LAWN = rgb(MATERIALS.grass.tint).reduce((a, v) => a * 256 + v, 0),
-  /** Numbers per clump: where it stands, how it is turned, how high, how light, how green. */ W = 7
+const LAWN = rgb(MATERIALS.grass.tint).reduce((a, v) => a * 256 + v, 0)
 const EDGES = [
   [0.25, 0],
   [-0.25, 0],
   [0, 0.25],
   [0, -0.25],
 ]
-type Chunk = { data: Float32Array; n: number }
+/** Per clump: where it stands and how it is turned; how high, how light, how green. */
+type Chunk = { spot: Float32Array; look: Float32Array }
 const dice = (a: number, b: number) => {
   let s = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0
   return () => {
@@ -42,6 +42,7 @@ export class Grass {
   private far: number
   private cap: number
   private dirty = true
+  /** Squares just out of sight, still to be grown. */ private ahead: [number, number][] = []
   /** `amount`: 1 is a dense lawn. `far`: metres, thinning out from half way. */
   constructor(world: World, layers: Layers, amount: number, far: number, time: { value: number }) {
     this.world = world
@@ -142,7 +143,8 @@ export class Grass {
   private grow(cx: number, cy: number): Chunk | null {
     const w = this.world,
       o = w.origin,
-      data = new Float32Array(this.per * W),
+      spot = new Float32Array(this.per * 4),
+      look = new Float32Array(this.per * 3),
       r = dice(cx, cy)
     let n = 0
     if (w.heightAt((cx + 0.5) * CHUNK, (cy + 0.5) * CHUNK) === null) return null
@@ -159,12 +161,16 @@ export class Grass {
       if (!wild && EDGES.some(([x, y]) => w.surfaceAt(e + x, m + y) !== s)) continue
       const h = w.heightAt(e, m)
       if (h === null) continue
-      data.set(
-        [e - o[0], h - 0.008, o[1] - m, turn, wild ? 0.12 + 0.2 * k : 0.028 + 0.024 * k, k, wild ? 0 : w.lawnAt(e, m) || LAWN],
-        n++ * W,
-      )
+      spot[n * 4] = e - o[0]
+      spot[n * 4 + 1] = h - 0.008
+      spot[n * 4 + 2] = o[1] - m
+      spot[n * 4 + 3] = turn
+      look[n * 3] = wild ? 0.12 + 0.2 * k : 0.028 + 0.024 * k
+      look[n * 3 + 1] = k
+      look[n * 3 + 2] = wild ? 0 : w.lawnAt(e, m) || LAWN
+      n++
     }
-    return { data, n }
+    return { spot: spot.slice(0, n * 4), look: look.slice(0, n * 3) }
   }
   update(eye: THREE.Vector3) {
     if (!this.per) return
@@ -172,31 +178,41 @@ export class Grass {
       cx = Math.floor(e / CHUNK),
       cy = Math.floor(m / CHUNK),
       key = `${cx} ${cy}`
-    if (key === this.key && !this.dirty) return
+    if (key === this.key && !this.dirty) {
+      // a whole row of squares at once would cost a frame at every sixth metre: grow the next row two by two while the last one is being crossed
+      for (const [x, y] of this.ahead.splice(0, 2)) {
+        const c = this.grow(x, y)
+        if (c) this.chunks.set(`${x} ${y}`, c)
+      }
+      return
+    }
     this.key = key
     this.dirty = false
-    const R = Math.ceil(this.far / CHUNK),
+    this.ahead = []
+    const R = Math.ceil(this.far / CHUNK) + 1,
       keep = new Set<string>()
     let n = 0
     for (let y = -R; y <= R; y++)
       for (let x = -R; x <= R; x++) {
-        if (Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK > this.far) continue
+        const d = Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK
+        if (d > this.far + CHUNK) continue
         const k = `${cx + x} ${cy + y}`
         let c = this.chunks.get(k) ?? null
+        if (d > this.far) {
+          if (c) keep.add(k)
+          else this.ahead.push([cx + x, cy + y])
+          continue
+        }
         if (!c) {
           c = this.grow(cx + x, cy + y)
-          if (!c) {
-            this.dirty = false
-            continue
-          }
+          if (!c) continue
           this.chunks.set(k, c)
         }
         keep.add(k)
-        for (let i = 0; i < c.n && n < this.cap; i++, n++) {
-          const q = i * W
-          this.spot.array.set(c.data.subarray(q, q + 4), n * 4)
-          this.look.array.set(c.data.subarray(q + 4, q + W), n * 3)
-        }
+        const m = Math.min(c.look.length / 3, this.cap - n)
+        this.spot.array.set(c.spot.subarray(0, m * 4), n * 4)
+        this.look.array.set(c.look.subarray(0, m * 3), n * 3)
+        n += m
       }
     for (const k of this.chunks.keys()) if (!keep.has(k)) this.chunks.delete(k)
     this.spot.clearUpdateRanges()

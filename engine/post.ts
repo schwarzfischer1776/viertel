@@ -8,10 +8,11 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra'
 type Level = {
   /** What the menu says about it. */
   says: string
-  /** Pixels per point of the screen: at least, so that ordinary screens get a finer picture too, and at most. */
-  sharp: [least: number, most: number]
+  /** Pixels against those the screen has per point, and how many per point at most. More than the screen can show makes edges and leaves calmer. */
+  sharp: [times: number, most: number]
   /** Never more pixels than this altogether: a huge screen strains the graphics card long before anybody sees the gain. */
   pixels: number
+  /** Looks per pixel along the edges of things. Without any, thin shadow gaps and railings break up into black dashes. */
   msaa: number
   /** Shade where things meet: samples per pixel, 0 for none. */
   ao: number
@@ -38,8 +39,8 @@ type Level = {
 export const QUALITY: Record<Quality, Level> = {
   low: {
     says: 'For phones and older computers.',
-    sharp: [0, 1],
-    pixels: Infinity,
+    sharp: [1, 1],
+    pixels: 2560 * 1440,
     msaa: 0,
     ao: 0,
     bloom: false,
@@ -55,9 +56,9 @@ export const QUALITY: Record<Quality, Level> = {
   },
   medium: {
     says: 'For most laptops.',
-    sharp: [0, 1.25],
-    pixels: Infinity,
-    msaa: 0,
+    sharp: [1, 1.25],
+    pixels: 2880 * 1620,
+    msaa: 2,
     ao: 12,
     bloom: true,
     shadows: [2048, 1536, 1024],
@@ -72,8 +73,8 @@ export const QUALITY: Record<Quality, Level> = {
   },
   high: {
     says: 'For a good graphics card. Sharper, with more grass.',
-    sharp: [0, 1.6],
-    pixels: Infinity,
+    sharp: [1, 1.6],
+    pixels: 3200 * 1800,
     msaa: 4,
     ao: 12,
     bloom: true,
@@ -90,8 +91,8 @@ export const QUALITY: Record<Quality, Level> = {
   ultra: {
     says: 'Only for strong graphics cards. Everything finer and denser.',
     sharp: [1.34, 2],
-    pixels: 4096 * 2304,
-    msaa: 2,
+    pixels: 3840 * 2160,
+    msaa: 2, // half of HD, but its pixels are smaller, which makes up for most of it; four would cost 3 ms more
     ao: 12,
     bloom: true,
     shadows: [4096, 4096, 2048],
@@ -106,8 +107,8 @@ export const QUALITY: Record<Quality, Level> = {
   },
 }
 /** Pixels per point for this window. */
-export const sharpness = ({ sharp: [least, most], pixels }: Level) =>
-  Math.min(Math.max(devicePixelRatio, least), most, Math.sqrt(pixels / (innerWidth * innerHeight)))
+export const sharpness = ({ sharp: [times, most], pixels }: Pick<Level, 'sharp' | 'pixels'>) =>
+  Math.min(devicePixelRatio * times, most, Math.sqrt(pixels / (innerWidth * innerHeight)))
 /** How the picture answers to light, in place of a camera's film: a short toe keeps the dark deep, a straight middle gives walls and trees their
  *  form, and a long shoulder bends bright stone towards white without ever burning it out. The curve is Hajime Uchimura's. Bent for every
  *  colour alone it would turn pale stone yellow and grass poisonous, bent for the brightness alone everything looks painted: so half of each. */

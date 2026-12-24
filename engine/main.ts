@@ -15,8 +15,7 @@ const q = new URLSearchParams(location.search),
 const nums = (k: string) => q.get(k)?.split(',').map(Number),
   shot = nums('shot'),
   phone = matchMedia('(pointer: coarse)').matches
-const wish = q.get('q') ?? saved('quality', ''),
-  quality = (Object.hasOwn(QUALITY, wish) ? wish : phone ? 'low' : 'high') as Quality, // an old or mistyped name must not stop the game
+const quality = [q.get('q'), saved('quality', ''), phone ? 'low' : 'high'].find(n => n && Object.hasOwn(QUALITY, n)) as Quality, // the first name that exists: an old or mistyped one must not stop the game
   who = saved('who', 'man') as Who,
   say = (t: string) => {
     $('#loading').textContent = t
@@ -146,6 +145,8 @@ try {
     vol.value = saved('volume', '.7')
     pick.onchange = () => {
       store('quality', pick.value)
+      q.delete('q') // the address would win over the menu
+      history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash)
       location.reload()
     }
     whoEl.onchange = () => {
