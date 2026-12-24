@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { lightOf } from '../engine/sky.ts'
+import { lightOf, MOMENT } from '../engine/sky.ts'
 import { COLS, columnsOf, STEP } from '../kit/columns.ts'
 import { Panes } from '../kit/glass.ts'
 import { airOf, BRIGHT, FAR, NEAR, onSurface, openAir, skyOf, type Around, type Sun } from '../kit/light.ts'
@@ -134,8 +134,8 @@ test('every point next to open air has light', () => {
 })
 test('the sky file of the game gives the light it promises', () => {
   const info = JSON.parse(fs.readFileSync('public/sky/day.json', 'utf8')),
-    l = lightOf(info, 128),
-    white = [1.2, 1.02, 0.76]
+    l = lightOf(info),
+    white = MOMENT.white.map(w => w * MOMENT.sky)
   assert.equal(info.dome.length, 24 * 8 * 3)
   l.sky.up.forEach((v, c) => assert.ok(Math.abs(v / (info.sky[c] * white[c]) - 1) < 0.12, `colour ${c}: ${v.toFixed(2)} instead of ${(info.sky[c] * white[c]).toFixed(2)}`)) // prettier-ignore
   // the brightest part of the sky is around the sun, in the south-east
