@@ -193,8 +193,8 @@ function pieces({ half }: Net, list: number[]): number[][] {
   return out
 }
 /** What a piece of paving is, read from its outline: which way it runs and how its rows lie if they do not bend. `inner`: ground beyond its rim
- *  that is laid together with it, or a line drawn across a square. Such an edge says nothing about how the square lies. */
-function shapeOf({ px, py, tri, half }: Net, list: number[], inner: (t: number) => boolean) {
+ *  that is laid together with it, or a line drawn across a square. Such an edge says nothing about how the square lies. `street`: ground of a lane. */
+function shapeOf({ px, py, tri, half }: Net, list: number[], inner: (t: number) => boolean, street: (t: number) => boolean) {
   const mine = new Set(list),
     points = new Set<number>(),
     way = [0, 0],
@@ -202,6 +202,7 @@ function shapeOf({ px, py, tri, half }: Net, list: number[], inner: (t: number) 
   let area = 0,
     around = 0,
     known = 0,
+    onward = 0,
     rim = 0,
     cut = false
   for (const t of list) {
@@ -224,6 +225,7 @@ function shapeOf({ px, py, tri, half }: Net, list: number[], inner: (t: number) 
       around += l
       way[0] += l * Math.cos(2 * w)
       way[1] += l * Math.sin(2 * w)
+      if (street(Math.floor(half[e] / 3))) onward += l
       if (inner(Math.floor(half[e] / 3))) continue
       walls.push([w, l])
       known += l
@@ -245,6 +247,8 @@ function shapeOf({ px, py, tri, half }: Net, list: number[], inner: (t: number) 
     /** It goes on in the next block. */ cut,
     /** Nothing at its rim tells how it lies: it goes with the ground beside it. */ open:
       known < 0.3 * around || (!cut && ratio < 3 && area < PATCH),
+    /** A strip laid across a street that goes on at both of its long sides, such as the end of a bridge. */ across:
+      strip && area < PATCH && onward > around / 2,
     /** A path that bends, with nothing in its middle. */ bends: strip && wide < 7 && !holes && straight > 0.7 && straight <= 0.9,
     /** One length of street. */ runs: strip && straight > 0.9,
     rows: strip && straight > 0.9 ? fold(along + Math.PI / 2) : northward(gridOf(walls)),
@@ -284,10 +288,12 @@ export function layRows(net: Net, all: Paved[], built: number[][][], at: [number
     out = { id: new Int32Array(tri.length).fill(-1), u: [] as number[], v: [] as number[] },
     fields: { list: number[]; rows: number; area: number; told: boolean; open?: boolean; cut?: boolean }[] = [],
     lanes: number[] = [],
+    across: typeof fields = [],
     thin = [...lines, ...all.filter(p => p.gutter).map(p => p.list)].flatMap(l => pieces(net, l)),
     line = new Map<number, number>(thin.flatMap((l, i) => l.map(t => [t, i] as [number, number]))),
     wide = new Set(all.flatMap(p => (p.lane || p.gutter ? [] : p.list))),
-    inner = (t: number) => wide.has(t) || line.has(t)
+    inner = (t: number) => wide.has(t) || line.has(t),
+    street = new Set(all.flatMap(p => (p.lane && !p.gutter ? p.list : [])))
   let roofs: Uint8Array | undefined
   const houses = () => {
     if (!roofs) {
@@ -298,13 +304,19 @@ export function layRows(net: Net, all: Paved[], built: number[][][], at: [number
   }
   for (const p of all)
     for (const list of pieces(net, p.list)) {
-      const s = shapeOf(net, list, inner),
+      const s = shapeOf(net, list, inner, t => street.has(t)),
         told = p.rows !== undefined
       if (p.gutter && (!told || apart(p.rows!, s.along) < 0.35)) bend(net, list, true, houses, at, out)
       else if (told) fields.push({ list, rows: fold(p.rows!), area: Infinity, told })
+      else if (p.lane && s.runs && s.across) across.push({ list, rows: s.rows, area: s.area, told, open: true })
       else if (s.bends || (p.lane && !s.broad && (s.cut || !s.runs))) for (const t of list) lanes.push(t)
       else fields.push({ list, rows: s.rows, area: s.area, told, open: s.open, cut: s.cut && !s.runs })
     }
+  // a strip across a street is no street of its own that runs from kerb to kerb: it goes with the one it lies in
+  const turning = new Set(lanes)
+  for (const f of across)
+    if (f.list.some(t => [0, 1, 2].some(k => turning.has(Math.floor(half[t * 3 + k] / 3))))) for (const t of f.list) lanes.push(t)
+    else fields.push(f)
   if (lanes.length) bend(net, lanes, false, houses, at, out)
 
   // fields side by side that lie nearly alike are laid in one go; what a recipe says comes first, then the largest leads

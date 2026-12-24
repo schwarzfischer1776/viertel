@@ -702,16 +702,29 @@ export function buildGround(s: Survey, r: Recipe | undefined, t: Terrain, m: Mes
       )
       for (let i = Math.round(rnd.range(3, 16)); i + 1 < path.length; i += Math.round(rnd.range(16, 27)))
         drain(path[i], path[i + 1], z[i][0])
-      // two rows of setts laid lengthwise carry the rain to it
-      let far = 0
+      // two rows of setts laid lengthwise carry the rain to it. They pass by a jog in the kerb that is shorter than a stone, or those beside it
+      // would be pulled to splinters
+      let last = 0,
+        far = 0
       const row = Math.abs(Math.round(path[0][0] * 7 + path[0][1] * 13)) * 0.17,
-        gutter = path.map(([x, y], i) => {
-          if (i) far += Math.hypot(x - path[i - 1][0], y - path[i - 1][1])
+        apart = (i: number, k: number) => Math.hypot(path[i][0] - path[k][0], path[i][1] - path[k][1]),
+        bed = path.flatMap((_, i) => (i && i < path.length - 1 && apart(i, last) < 0.2 ? [] : [(last = i)])),
+        side = mitres(
+          bed.map(i => path[i]),
+          closed,
+        ),
+        gutter = bed.map((i, k) => {
+          if (k) far += apart(i, bed[k - 1])
           over.paint({ mat: 'cobbles', tint: '#746e66' })
           return [-0.34, -0.01].map(d =>
-            over.vert(x + off[i][0] * d, y + off[i][1] * d, z[i][0] + 0.006, 0, 0, 1, far + row, row + 0.35 + d),
+            over.vert(path[i][0] + side[k][0] * d, path[i][1] + side[k][1] * d, z[i][0] + 0.006, 0, 0, 1, far + row, row + 0.35 + d),
           )
         })
+      for (let k = 0; k + 1 < gutter.length; k++) {
+        const [[p, q], [o, n]] = [gutter[k], gutter[k + 1]]
+        over.tri(p, q, n)
+        over.tri(p, n, o)
+      }
       for (let i = 0; i + 1 < path.length; i++) {
         const [a, b] = [path[i], path[i + 1]],
           [oa, ob] = [off[i], off[i + 1]],
@@ -733,9 +746,6 @@ export function buildGround(s: Survey, r: Recipe | undefined, t: Terrain, m: Mes
         ])
         m.face([at(a, oa, 0.005, z[i][1]), at(a, oa, 0.15, z[i][1]), at(b, ob, 0.15, z[i + 1][1]), at(b, ob, 0.005, z[i + 1][1])])
         m.solid = true
-        const [[p, q], [o, n]] = [gutter[i], gutter[i + 1]]
-        over.tri(p, q, n)
-        over.tri(p, n, o)
       }
     }
   }

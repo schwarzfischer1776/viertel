@@ -123,14 +123,17 @@ ${
     : ''
 }
   float row = floor( p.y ), shift = settShift( row ), s = p.x + shift, k = floor( s + .5 ), edge = k + cuts[ int( settRow( row ) ) * ${stones} + int( mod( k, ${f(stones)} ) ) ];
+  vec2 wide = vec2( length( vec2( px.x, py.x ) ), length( vec2( px.y, py.y ) ) ); float thin = smoothstep( .6, 1.3, wide.y ); // stones and rows in one pixel, and 1 where a row is thinner than that
   // from a few metres on a little softer than the screen could show it, or joints and grain sparkle while you walk
-  float soft = 1. + .5 * smoothstep( 4., 9., gap ); vec2 at = vec2( ( p.x + shift ) / many.x, ( settRow( row ) + p.y - row ) / many.y ); surfA = textureGrad( texA, vec3( at, float( vLayer ) ), dU * soft, dV * soft ); surfN = textureGrad( texN, vec3( at, float( vLayer ) ), dU * soft, dV * soft );
-  // the dot of this stone, with an edge one pixel wide to its neighbours
-  float line = floor( p.y + .5 ); vec2 dot1 = vec2( k - floor( shift ) + clamp( ( s - edge ) / max( length( vec2( px.x, py.x ) ), .01 ), - .5, .5 ), line + clamp( ( p.y - line ) / max( length( vec2( px.y, py.y ) ), .01 ), - .5, .5 ) );
-  vec2 sx = px / ${f(N)}, sy = py / ${f(N)}; vec4 stone = textureGrad( stoneMap, dot1 / ${f(N)}, sx * .8, sy * .8 );
+  float soft = 1. + .5 * smoothstep( 4., 9., gap ) + .5 * thin; vec2 at = vec2( ( p.x + shift ) / many.x, ( settRow( row ) + p.y - row ) / many.y ); surfA = textureGrad( texA, vec3( at, float( vLayer ) ), dU * soft, dV * soft ); surfN = textureGrad( texN, vec3( at, float( vLayer ) ), dU * soft, dV * soft );
+  // the dot of this stone, with an edge one pixel wide to its neighbours. Which of the thin rows a pixel hits is another one after every step, and
+  // each is shifted by its own amount: far stones would jump to and fro. So there the rows lie less far apart from each other
+  float line = floor( p.y + .5 ); vec2 rim = clamp( wide, .01, 1. ), dot1 = vec2( mix( k - floor( shift ) + clamp( ( s - edge ) / rim.x, - .5, .5 ), p.x + .5, .7 * thin ), line + clamp( ( p.y - line ) / rim.y, - .5, .5 ) );
+  // this too softer than the screen could show it: what follows makes far stones stand out, and with them everything finer than a pixel, which flickers
+  vec2 sx = px / ${f(N)}, sy = py / ${f(N)}; vec4 stone = textureGrad( stoneMap, dot1 / ${f(N)}, sx * 1.6, sy * 1.6 );
   // many stones in one pixel would become an even grey, but the eye goes on telling light ones from dark ones. So what sets a stone apart from
   // those around it counts for more far away. What a whole patch has in common does not, or the lane would turn to camouflage
-  float crowd = smoothstep( .35, 2.2, ${f(dense)} * max( length( vec2( px.y, py.y ) ), .5 * length( vec2( px.x, py.x ) ) ) );
+  float crowd = smoothstep( .35, 2.2, ${f(dense)} * max( wide.y, .5 * wide.x ) );
   if ( crowd > 0. ) surfA.rgb = max( vec3( .02 ), .4 + ( surfA.rgb - .4 ) * ( 1. + 1.5 * crowd ) ), stone.rgb = max( vec3( .03 ), stone.rgb + ( stone.rgb - textureGrad( stoneMap, dot1 / ${f(N)}, sx * 5., sy * 5. ).rgb ) * 3.4 * crowd );
   float tall = surfN.a, top = smoothstep( .22, .42, tall ); surfA.rgb *= mix( vec3( 1. ), stone.rgb * 2.5, top ); surfN.a = mix( .5, 1., smoothstep( .1, .6, tall ) ); surfN.xy += ( stone.a - .5 ) * vec2( .05, .09 ) * top;
 }`
