@@ -11,6 +11,7 @@ import { View, type Target } from './view.ts'
 import { PACE, Walker } from './walker.ts'
 import { SURFACE_CODE } from '../kit/ground.ts'
 import type { Stage } from './stage.ts'
+import { sharpness } from './post.ts'
 import type { Trees } from './trees.ts'
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -456,7 +457,7 @@ export class Game {
   /** Gives up pixels before it gives up frames. */
   private adapt(dt: number) {
     const r = this.s.renderer,
-      max = Math.min(devicePixelRatio, this.s.q.dpr)
+      max = sharpness(this.s.q)
     this.ft += (dt * 1000 - this.ft) * 0.04
     if ((this.dprT += dt) < 1.6) return
     this.dprT = 0

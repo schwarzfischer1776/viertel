@@ -2,8 +2,8 @@
 import * as THREE from 'three'
 import { clearGlass, windowMaterial } from './glass.ts'
 import { Light } from './light.ts'
-import { makeComposer, QUALITY, type Quality } from './post.ts'
-import { Sky } from './sky.ts'
+import { makeComposer, QUALITY, sharpness, type Quality } from './post.ts'
+import { MOMENT, Sky } from './sky.ts'
 import { surfaceMaterial } from './surface.ts'
 import { stainMaterial } from './wear.ts'
 import { loadLayers, type Layers } from './textures.ts'
@@ -14,17 +14,16 @@ export type Stage = Awaited<ReturnType<typeof openStage>>
 export async function openStage(canvas: HTMLCanvasElement, base: string, city: string, quality: Quality, note: (s: string) => void) {
   const q = QUALITY[quality],
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, q.dpr))
+  renderer.setPixelRatio(sharpness(q))
   renderer.setSize(innerWidth, innerHeight, false)
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.type = q.soft ? THREE.BasicShadowMap : THREE.PCFShadowMap // plain depths for the soft ones, see sky.ts
   renderer.toneMapping = THREE.NoToneMapping
-  renderer.toneMappingExposure = 1.28
   renderer.info.autoReset = false
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.18, 3200)
   camera.position.set(0, 60, 0)
-  scene.fog = new THREE.FogExp2(0xffffff, 0.00042)
+  scene.fog = new THREE.FogExp2(0xffffff, MOMENT.haze)
   const sky = new Sky(scene, q.shadows),
     time = { value: 0 }
   note('Loading map and materials')
@@ -34,7 +33,7 @@ export async function openStage(canvas: HTMLCanvasElement, base: string, city: s
       return r.json() as Promise<CityIndex>
     }),
     loadLayers(renderer, base, q.full),
-    sky.load(renderer, base, 128),
+    sky.load(renderer, base),
   ])
   ;(scene.fog as THREE.FogExp2).color.copy(sky.uniforms.skyAmbient.value).multiply(new THREE.Color(0.3, 0.33, 0.36))
   const layers: Layers = tex.layers,
@@ -54,6 +53,7 @@ export async function openStage(canvas: HTMLCanvasElement, base: string, city: s
   let composer = makeComposer(renderer, scene, camera, quality)
   composer.setSize(innerWidth, innerHeight, false)
   const resize = () => {
+    renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), sharpness(q)))
     renderer.setSize(innerWidth, innerHeight, false)
     composer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
