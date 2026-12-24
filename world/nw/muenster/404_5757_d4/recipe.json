@@ -5,12 +5,11 @@
   "about": "The palace forecourt with its cobbled axis, clipped hedges and lawns, the stables and the two cavalier houses.",
   "view": [59, 211, 15, 13, 64],
   "landmarks": [
-    { "src": "marstall", "replaces": ["DENW49AL00009Mze"] }
+    { "src": "marstall", "replaces": ["DENW49AL00009Mze"] },
+    { "src": "wachthaus-nord", "replaces": ["DENW49AL00009Mzo"] },
+    { "src": "wachthaus-sued", "replaces": ["UUID_f3894522-2699-47e8-9f4a-0b7d3b21bf85", "UUID_2442947b-3871-4d39-95ed-e4d1e3aa039e"] }
   ],
   "buildings": {
-    "DENW49AL00009Mzo": { "style": "baroque", "roof": { "mat": "roof-slate", "tint": "#3f4248" }, "ground": 3.4, "storey": 3.1 },
-    "UUID_f3894522-2699-47e8-9f4a-0b7d3b21bf85": { "style": "baroque", "roof": { "mat": "roof-slate", "tint": "#3f4248" }, "ground": 3.3, "storey": 2.9 },
-    "UUID_2442947b-3871-4d39-95ed-e4d1e3aa039e": { "style": "baroque", "roof": { "mat": "roof-slate", "tint": "#3f4248" }, "ground": 3.4, "storey": 3 },
     "DENW49AL0000Q8Jc": { "style": "baroque", "wall": { "mat": "brick", "tint": "#8f5340" }, "roof": { "mat": "roof-slate", "tint": "#3f4248" }, "floors": 1, "ground": 3.2, "quoins": false, "surround": "lintel", "win": { "w": 0.95, "h": 1.45, "sashes": 2, "bars": [1, 3], "frame": "#eeece4" }, "bay": 3.4, "dormers": "shed", "chimneys": 1, "skylights": 0 }
   },
   "paint": [
