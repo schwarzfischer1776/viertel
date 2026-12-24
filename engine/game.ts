@@ -456,12 +456,11 @@ export class Game {
   }
   /** Gives up pixels before it gives up frames. */
   private adapt(dt: number) {
-    const r = this.s.renderer,
-      max = sharpness(this.s.q)
+    const max = sharpness(this.s.q)
     this.ft += (dt * 1000 - this.ft) * 0.04
     if ((this.dprT += dt) < 1.6) return
     this.dprT = 0
-    const now = r.getPixelRatio()
+    const now = max * this.s.share
     let to = now
     if (this.ft > 23 && now > 0.7) to = Math.max(0.7, now * 0.86)
     else if (this.ft < 17.2 && now < max && this.t > 12 && this.calm++ > 6) {
@@ -470,7 +469,7 @@ export class Game {
     }
     if (to !== now) {
       if (to < now) this.calm = -12
-      r.setPixelRatio(to)
+      this.s.share = to / max
       this.s.resize()
     }
   }

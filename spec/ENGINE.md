@@ -20,13 +20,13 @@ The kit works in metres with x east, y north, z up. `Mesh.pack()` turns that int
 
 The sun and its shadows are drawn anew in every frame. All other light, from the sky and thrown back by walls, ground and leaves, is worked out once per block while you play, in a worker beside the game. Nothing has to be downloaded or prepared for it: a new block, a changed recipe or another city gets it by itself.
 
-- **`kit/columns.ts`** boils a finished block down to columns of one metre: height of the ground, solid from and to, colours.
+- **`kit/columns.ts`** boils a finished block down to columns of one metre: height of the ground, solid from and to, colours. Halls that are empty inside and closed all around count as solid, otherwise they would darken the walls from within.
 - **`kit/light.ts`** spreads points over the block, a fine grid (2.5 m apart) and a coarse one (10 m apart), and looks from each point in 64 directions at the block and its eight neighbours. What it sees is sky, sunlit or shaded wall, roof, ground or leaves. Two rounds, so light arrives after two bounces. Per point and colour it keeps the brightness and the direction most light comes from.
 - **`engine/light.ts`** hands out the work, nearest blocks first, steps back while blocks are being built, and gives every `MeshStandardMaterial` the result. The fine grid reaches 150 m from the player, the coarse one everywhere; the level "Fast" has only the coarse one. A shader of your own finds the light in `air` after `lights_fragment_maps`; `airOn(air, normal)` is what arrives on a surface. It also sets the exposure, because eyes get used to the shade: slowly, and never more than a dark lane needs.
 
 What it cannot do: things smaller than about two metres throw no light and no soft shadow (corners are left to the effect in `post.ts`), and neither do cars and people. The sun stands still, at 10:33 on a 23rd of April. If it moves, or the sky changes, the blocks have to be worked out again.
 
-**One place for the moment.** `MOMENT` in `engine/sky.ts` says where the sun stands, how strong sun and sky are and how hazy the air is. Shadows, baked light, sky, reflections and weathering all read it. Never write an angle of the sun anywhere else.
+**One place for the moment.** `MOMENT` in `engine/sky.ts` says where the sun stands, how strong sun and sky are, how hazy the air is and what colour the haze has. Shadows, baked light, sky, reflections and weathering all read it. Never write an angle of the sun anywhere else.
 
 **One place for the film.** `Film` in `engine/post.ts` turns light into the picture, like the film in a camera: contrast in the middle, bright stone that keeps its joints, shade you can still see into. A surface that looks wrong in it needs a better colour of its own, not another curve.
 
@@ -48,6 +48,8 @@ The menu offers four picture levels. In code, saved settings and tools they keep
 | High | `medium` | most laptops | under 10 ms at 1600 × 900 |
 | HD | `high` | a good graphics card; what computers start with | under 12 ms at 2560 × 1440 |
 | Ultra HD | `ultra` | a strong graphics card | under 16 ms at 2560 × 1440 |
+
+The sizes are windows on a screen with one pixel per point. On finer screens a level draws more, up to its own limit of pixels (`pixels` in the table), and a higher level is never less sharp than the one below. If frames still take too long, the game gives up sharpness by itself, step by step, and takes it back when there is room (`adapt` in `engine/game.ts`). At 2560 × 1440 HD needs up to 1.5 GB of graphics memory and Ultra HD up to 2 GB.
 
 Ultra HD may be expensive, but not for nothing: whatever it adds has to be visible in a picture beside HD. The other three must not pay for it.
 

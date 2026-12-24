@@ -22,24 +22,24 @@ const LEAVES = /* glsl */ `
 #include <lights_pars_begin>
 uniform vec3 sunDir; ${TWIG}
 // leaf: the side of the spray we look at. crown: the way the whole crown faces there. one: 1 where single sprays can be told apart, 0 where only
-// the average over leaves of all directions is left. open: 0 deep inside the crown, 1 at its edge. own: 1 if the crown is flat and cannot throw a
-// shadow on itself, so that it has to be reckoned in here.
-vec3 sunOnLeaves( vec3 colour, vec3 leaf, vec3 crown, float one, float open, float own ) {
+// the average over leaves of all directions is left. open: 0 deep inside the crown, 1 at its edge.
+vec3 sunOnLeaves( vec3 colour, vec3 leaf, vec3 crown, float one, float open ) {
   float f = dot( leaf, sunDir ), c = dot( crown, sunDir );
   float lit = mix( clamp( .3 + .45 * c, 0., 1. ), max( f, 0. ), one ), through = mix( clamp( .3 - .25 * c, 0., 1. ), max( - f, 0. ), one );
-  return colour * ( lit * mix( .5, 1.1, smoothstep( -.5, .5, c ) ) + vec3( 1.3, 1.45, .5 ) * through * .7 ) * mix( .3, 1.15, open ) * mix( 1., mix( .15, .75, smoothstep( -.6, .8, c ) ) * mix( .5, 1., open ), own );
+  return colour * ( lit * mix( .5, 1.1, smoothstep( -.5, .5, c ) ) + vec3( 1.3, 1.45, .5 ) * through * .7 ) * mix( .3, 1.15, open );
 }
 // Light from all sides, also through the leaf from behind. Inside a crown less of it arrives, but never nothing.
 vec3 skyOnLeaves( vec3 colour, Air air, vec3 crown, float open ) { return colour * ( airOn( air, crown ) + airOn( air, - crown ) * vec3( .5, .55, .22 ) ) * mix( .5, 1.1, open ); }`
-/** Puts it in place of the light of the standard material. The shadow is read here once; the meshes say that they receive none, or it would be read twice. */
-const onLeaves = (leaf: string, crown: string, one: string, open: string, own: string) => /* glsl */ `
+/** Puts it in place of the light of the standard material. The shadow is read here once; the meshes say that they receive none, or it would be read twice.
+ *  `self`: how much sun the crown lets through to this spot, if the shadow maps cannot know. */
+const onLeaves = (leaf: string, crown: string, one: string, open: string, self: string) => /* glsl */ `
   vec3 onLeaf = skyOnLeaves( diffuseColor.rgb, air, ${crown}, ${open} );
   #if NUM_DIR_LIGHTS > 0
-  float sun = 1.;
+  float sun = ${self};
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 2
-  sun = sunShadow();
+  sun *= sunShadow();
   #endif
-  onLeaf += sunOnLeaves( diffuseColor.rgb, ${leaf}, ${crown}, ${one}, ${open}, ${own} ) * directionalLights[ 0 ].color * RECIPROCAL_PI * sun;
+  onLeaf += sunOnLeaves( diffuseColor.rgb, ${leaf}, ${crown}, ${one}, ${open} ) * directionalLights[ 0 ].color * RECIPROCAL_PI * sun;
   #endif
   reflectedLight.indirectDiffuse = onLeaf; reflectedLight.directDiffuse = vec3( 0. ); reflectedLight.directSpecular = vec3( 0. ); reflectedLight.indirectSpecular *= .1 * ${open};`
 
@@ -84,7 +84,7 @@ vLuv = luv; vTone = tone; vLeaf = leafTint.rgb / ${TINT}.; vWn2 = normalize( mat
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
         .replace(
           '#include <aomap_fragment>',
-          onLeaves('normalize( card + crown * .6 )', 'crown', '1. - smoothstep( 14., 45., gap )', 'vTone.x', '0.'),
+          onLeaves('normalize( card + crown * .6 )', 'crown', '1. - smoothstep( 14., 45., gap )', 'vTone.x', '1.'),
         )
   }
   m.customProgramCacheKey = () => 'leaf' + depth
@@ -103,20 +103,21 @@ function cardMaterial(albedo: THREE.Texture, normals: THREE.Texture, sun: THREE.
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute vec4 spot; attribute vec4 dims; attribute vec4 leafTint; varying vec2 vLuv; varying vec3 vLeaf, vX, vZ; uniform vec3 sunDir;',
+        '#include <common>\nattribute vec4 spot; attribute vec4 dims; attribute vec4 leafTint; varying vec2 vLuv; varying vec3 vLeaf, vX, vZ; flat varying vec3 vSun; uniform vec3 sunDir;',
       )
       .replace(
         '#include <begin_vertex>',
         `
   vec3 eye = ${depth ? 'spot.xyz + sunDir * 100.' : 'cameraPosition'}; vec2 to = normalize( eye.xz - spot.xz + 1e-4 ); vX = vec3( to.y, 0., - to.x ); vZ = vec3( to.x, 0., to.y );
-  vec3 transformed = spot.xyz + vX * position.x * dims.x + vec3( 0., 1., 0. ) * ( position.y * dims.y - .02 * dims.y ); float c = mod( dims.z, 8. ), r = floor( dims.z / 8. ); vLuv = ( vec2( c, r ) + vec2( position.x * .5 + .5, position.y ) ) / 8.; vLeaf = leafTint.rgb / ${TINT}.;`,
+  vec3 transformed = spot.xyz + vX * position.x * dims.x + vec3( 0., 1., 0. ) * ( position.y * dims.y - .02 * dims.y ); float c = mod( dims.z, 8. ), r = floor( dims.z / 8. ); vLuv = ( vec2( c, r ) + vec2( position.x * .5 + .5, position.y ) ) / 8.; vLeaf = leafTint.rgb / ${TINT}.;
+  vSun = vec3( dot( sunDir, vX ) / 16., sunDir.y * dims.x / dims.y / 8., dot( sunDir, vZ ) * .5 ); // one crown radius towards the sun, across the picture and in its depth`,
       )
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0., 1., 0. );')
       // a flat tree would stand half in its own shadow, cut along a straight line: ask one crown closer to the sun
       .replace('#include <shadowmap_vertex>', 'worldPosition.xyz += sunDir * dims.x;\n#include <shadowmap_vertex>')
     s.fragmentShader = s.fragmentShader.replace(
       '#include <common>',
-      '#include <common>\nvarying vec2 vLuv; varying vec3 vLeaf, vX, vZ; uniform sampler2D pic, picN;',
+      '#include <common>\nvarying vec2 vLuv; varying vec3 vLeaf, vX, vZ; flat varying vec3 vSun; uniform sampler2D pic, picN;',
     )
     if (depth) s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'if ( texture2D( pic, vLuv ).a < .4 ) discard;')
     else
@@ -124,13 +125,18 @@ function cardMaterial(albedo: THREE.Texture, normals: THREE.Texture, sun: THREE.
         .replace('#include <lights_pars_begin>', LEAVES)
         .replace(
           '#include <map_fragment>',
-          'vec4 tx = texture2D( pic, vLuv ), tn = texture2D( picN, vLuv ) / tx.a; if ( tx.a < .4 ) discard; diffuseColor = vec4( tx.rgb / tx.a * mix( vec3( 1. ), vLeaf, clamp( tn.a, 0., 1. ) ), 1. );',
+          'vec4 tx = texture2D( pic, vLuv ), tn = texture2D( picN, vLuv ) / tx.a; if ( tx.a < .4 ) discard; diffuseColor = vec4( tx.rgb / tx.a * vLeaf, 1. );',
         )
         .replace(
           '#include <normal_fragment_begin>',
           'vec2 lean = tn.xy * 2. - 1.; vec3 crown = normalize( vX * lean.x + vec3( 0., lean.y, 0. ) + vZ * sqrt( max( .05, 1. - dot( lean, lean ) ) ) ), normal = normalize( mat3( viewMatrix ) * crown ), nonPerturbedNormal = normal;',
         )
-        .replace('#include <aomap_fragment>', onLeaves('crown', 'crown', '0.', 'tn.z', '1.'))
+        .replace(
+          '#include <aomap_fragment>',
+          // a flat tree cannot throw a shadow on itself, so follow the way to the sun through its picture: what stands higher there is in the way
+          `float self = .9, lod = log2( max( 1., 2048. * max( fwidth( vLuv.x ), fwidth( vLuv.y ) ) ) ); for ( int i = 0; i < 4; i ++ ) { vec3 q = vec3( vLuv, tn.a ) + vSun * .08 * exp2( float( i ) ); self *= 1. - .68 * smoothstep( 0., .05, textureLod( picN, q.xy, lod ).a - q.z ); }` +
+            onLeaves('crown', 'crown', '0.', 'tn.z', 'self'),
+        )
   }
   m.customProgramCacheKey = () => 'treecard' + depth
   return m
@@ -237,11 +243,11 @@ export class Trees {
       new THREE.ShaderMaterial({
         glslVersion: THREE.GLSL3,
         side: THREE.DoubleSide,
-        uniforms: { atlas: { value: atlas }, texA: layers.a as any },
+        uniforms: { atlas: { value: atlas }, texA: layers.a as any, wide: { value: 1 }, leafOf: { value: new THREE.Color() } },
         vertexShader: leaf
-          ? 'in vec2 luv; in vec4 tone; out vec2 u; out vec4 t; out vec3 n; void main() { u = luv; t = tone; n = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }'
-          : 'in vec2 auv; in vec4 tint; out vec2 u; out vec4 t; out vec3 n; void main() { u = auv; t = tint; n = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }',
-        fragmentShader: `precision highp float; precision highp sampler2DArray; in vec2 u; in vec4 t; in vec3 n; out vec4 o; uniform sampler2D atlas; uniform sampler2DArray texA; ${TWIG} void main() { ${leaf ? 'vec4 x = texture( atlas, u ); if ( x.a < .42 ) discard; vec3 c = twig( x.rgb );' : 'vec3 c = texture( texA, vec3( u, floor( t.a * 255. + .5 ) ) ).rgb * 2.5 * pow( t.rgb, vec3( 2.2 ) );'} o = ${normal ? `vec4( normalize( n ).xy * .5 + .5, ${leaf ? 't.x, 1.' : '.6, .001'} )` : 'vec4( c, 1. )'}; }`,
+          ? 'in vec2 luv; in vec4 tone; out vec2 u; out vec4 t; out vec3 n; out float z; uniform float wide; void main() { u = luv; t = tone; n = normal; z = position.z / wide; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }'
+          : 'in vec2 auv; in vec4 tint; out vec2 u; out vec4 t; out vec3 n; out float z; uniform float wide; void main() { u = auv; t = tint; n = normal; z = position.z / wide; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }',
+        fragmentShader: `precision highp float; precision highp sampler2DArray; in vec2 u; in vec4 t; in vec3 n; in float z; out vec4 o; uniform vec3 leafOf; uniform sampler2D atlas; uniform sampler2DArray texA; ${TWIG} void main() { ${leaf ? 'vec4 x = texture( atlas, u ); if ( x.a < .42 ) discard; vec3 c = twig( x.rgb );' : 'vec3 c = texture( texA, vec3( u, floor( t.a * 255. + .5 ) ) ).rgb * 2.5 * pow( t.rgb, vec3( 2.2 ) ) / leafOf;'} o = ${normal ? `vec4( normalize( n ).xy * .5 + .5, ${leaf ? 't.x' : '.6'}, z * .5 + .5 )` : 'vec4( c, 1. )'}; }`,
       })
     const mats = [mat(true, false), mat(false, false), mat(true, true), mat(false, true)]
     renderer.autoClear = false
@@ -252,6 +258,11 @@ export class Trees {
       this.kinds.forEach((k, i) => {
         const h = k.h * 1.04,
           r = k.r * 1.28
+        for (const m of mats) {
+          m.uniforms.wide.value = r
+          // the pictures are multiplied by the colour of the leaves later, so the bark is stored without it: where both share a pixel each keeps its own
+          m.uniforms.leafOf.value.set(HABITS[k.species].tint).multiplyScalar(LEAF)
+        }
         scene.clear()
         scene.add(new THREE.Mesh(k.near[0].geometry, mats[pass * 2]), new THREE.Mesh(k.near[1].geometry, mats[pass * 2 + 1]))
         scene.children.forEach(c => {

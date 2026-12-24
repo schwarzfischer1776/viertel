@@ -47,7 +47,7 @@ npm ci --ignore-scripts --prefix ../viertel-before
 node tools/compare.ts ../viertel-before
 ```
 
-Open `.shots/comparison/index.html` after success. Both checkouts run their own game servers. The local default is Best at 1280 × 720. Add `--software` for the CI setting of Balanced at 960 × 540 with SwiftShader. Commit or stage new files so the camera selection sees them.
+Open `.shots/comparison/index.html` after success. Both checkouts run their own game servers. The local default is HD at 1280 × 720. Add `--software` for the CI setting of High at 960 × 540 with SwiftShader. Commit or stage new files so the camera selection sees them.
 
 ## Four repeatable views
 

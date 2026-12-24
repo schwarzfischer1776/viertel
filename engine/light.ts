@@ -125,10 +125,10 @@ type State = {
   /** Average brightness at head height, every ten metres. */ eye?: Float32Array
 }
 /** Exposure of the picture on open land, how far it goes along with the light where the camera is, and how much brighter it gets at the very most:
- *  a street or an arcade opens the eye a little, only deep under trees it opens wide. */
+ *  a street or an arcade opens the eye a little, a dark passage or a wood as far as it goes. Any wider, and the sunny street outside burns out. */
 const EXPOSURE = 1.23,
   ADAPT = 0.56,
-  MOST = 5
+  MOST = 2.6
 export class Light {
   /** No fading, for pictures. */ instant = false
   /** Nothing left to work out for what is loaded. */ settled = false
