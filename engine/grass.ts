@@ -1,12 +1,24 @@
 // Blades of grass around the camera. The lawn texture carries the distance; these carry the first metres.
 import * as THREE from 'three'
 import { SURFACE_CODE } from '../kit/ground.ts'
-import { noiseAt } from './surface.ts'
-import { wearMap } from './wear.ts'
+import { LAYER, MATERIALS, rgb } from '../kit/materials.ts'
+import type { Layers } from './textures.ts'
+import { LAWN_PATCH, wearMap } from './wear.ts'
 import type { World } from './world.ts'
 
 const CHUNK = 6,
-  BLADES = 9
+  BLADES = 11,
+  /** So many of them bend; the others are short and straight and cost one triangle each. */ BENT = 4,
+  /** From here on it is a meadow or the floor of a wood, and nobody mows it. */ WILD = 0.1
+/** The colour of a lawn for which no recipe wants another, as one number. */
+const LAWN = rgb(MATERIALS.grass.tint).reduce((a, v) => a * 256 + v, 0),
+  /** Numbers per clump: where it stands, how it is turned, how high, how light, how green. */ W = 7
+const EDGES = [
+  [0.25, 0],
+  [-0.25, 0],
+  [0, 0.25],
+  [0, -0.25],
+]
 type Chunk = { data: Float32Array; n: number }
 const dice = (a: number, b: number) => {
   let s = (Math.imul(a, 374761393) + Math.imul(b, 668265263)) | 0
@@ -31,12 +43,12 @@ export class Grass {
   private cap: number
   private dirty = true
   /** `amount`: 1 is a dense lawn. `far`: metres, thinning out from half way. */
-  constructor(world: World, amount: number, far: number, time: { value: number }, sun: THREE.Vector3) {
+  constructor(world: World, layers: Layers, amount: number, far: number, time: { value: number }) {
     this.world = world
     this.far = far
-    this.per = Math.round(9.5 * amount * CHUNK * CHUNK)
+    this.per = Math.round(11.5 * amount * CHUNK * CHUNK)
     this.cap = Math.round((((far + CHUNK) * 2) / CHUNK) ** 2 * this.per * 0.82)
-    // one clump: a handful of bent blades, each two quads and a tip
+    // one clump: a handful of blades
     const pos: number[] = [],
       side: number[] = [],
       idx: number[] = [],
@@ -48,20 +60,26 @@ export class Grass {
         z = Math.sin(a) * r,
         t = q() * 6.283,
         lean = 0.3 + 1.1 * q(),
-        h = 0.55 + 0.6 * q(),
+        bent = b < BENT,
+        h = bent ? 0.7 + 0.45 * q() : 0.5 + 0.35 * q(),
         hue = q(),
         o = pos.length / 3
-      for (const [v, w] of [
-        [0, 1],
-        [0.5, 0.78],
-        [1, 0],
-      ])
+      for (const [v, w] of bent
+        ? [
+            [0, 1],
+            [0.5, 0.78],
+            [1, 0],
+          ]
+        : [
+            [0, 1.1],
+            [1, 0],
+          ])
         for (const s of w ? [-1, 1] : [0]) {
           const bend = lean * v * v * 0.55
           pos.push(x + Math.cos(t) * bend * h * 0.1, v * h, z + Math.sin(t) * bend * h * 0.1)
           side.push(-Math.sin(t) * s * w, Math.cos(t) * s * w, v, hue)
         }
-      idx.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4)
+      idx.push(...(bent ? [o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4] : [o, o + 1, o + 2]))
     }
     this.geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
     this.geo.setAttribute(
@@ -74,7 +92,7 @@ export class Grass {
     this.geo.setAttribute('blade', new THREE.Float32BufferAttribute(side, 4))
     this.geo.setIndex(idx)
     this.spot = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4)
-    this.look = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 2), 2)
+    this.look = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 3), 3)
     this.spot.setUsage(THREE.DynamicDrawUsage)
     this.look.setUsage(THREE.DynamicDrawUsage)
     this.geo.setAttribute('spot', this.spot)
@@ -84,27 +102,29 @@ export class Grass {
     m.onBeforeCompile = (s: any) => {
       s.uniforms.time = time
       s.uniforms.wearMap = { value: wearMap() }
-      s.uniforms.sunDir = { value: sun }
+      s.uniforms.texA = layers.a
+      s.uniforms.lawnAt = { value: new THREE.Vector2(...world.origin.map(o => o % MATERIALS.grass.size)) } // the picture on the ground hangs on the survey grid
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
-          '#include <common>\nattribute vec4 blade, spot; attribute vec2 look; uniform float time; uniform sampler2D wearMap; uniform vec4 airAt; varying vec3 vB, vP; varying vec2 vDry;',
+          '#include <common>\nattribute vec4 blade, spot; attribute vec3 look; uniform float time; uniform sampler2D wearMap; uniform vec4 airAt; uniform vec2 lawnAt; uniform highp sampler2DArray texA; varying vec3 vB, vLow, vTop;\n' +
+            LAWN_PATCH,
         )
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize( vec3( blade.x * .5, 1.4, blade.y * .5 ) );')
         .replace(
           '#include <begin_vertex>',
           `
-  vec2 lawn = vec2( spot.x + airAt.x, spot.z - airAt.y ); vec4 big = textureLod( wearMap, lawn * .032, 1. ); float vast = textureLod( wearMap, lawn * .008, 0. ).r; // the same dry patches as on the ground, see wear.ts
-  vDry = vec2( smoothstep( .45, .95, big.r * .45 + vast * .35 + big.a * .2 ) * .7, 1. + .24 * ( big.r - .5 ) + .2 * ( vast - .5 ) );
+  vec2 lawn = vec2( spot.x + airAt.x, spot.z - airAt.y ); vec4 big = textureLod( wearMap, lawn * .032, 1. ); float vast = textureLod( wearMap, lawn * .008, 0. ).r;
+  if ( look.x < ${WILD} ) { // a mown blade has the colour of the lawn it stands on: the same picture, the same dry patches, see wear.ts
+    vec3 green = pow( floor( mod( look.z / vec3( 65536., 256., 1. ), 256. ) ) / 255., vec3( 2.2 ) ), below = textureLod( texA, vec3( vec2( spot.x + lawnAt.x, lawnAt.y - spot.z ) / ${MATERIALS.grass.size.toFixed(2)}, ${LAYER.grass}. ), 4. ).rgb * 2.5 * green * lawnPatch( big.r, vast, big.a ) * ( 1. + .24 * ( big.r - .5 ) + .2 * ( vast - .5 ) );
+    vLow = below * .55; vTop = below * ( 1.2 + .5 * look.y ) * mix( vec3( 1. ), vec3( 1.5, 1.2, 1.1 ), step( .93, blade.w ) );
+  } else { vLow = vec3( .070, .086, .021 ); vTop = mix( vec3( .176, .220, .050 ), vec3( .27, .25, .10 ), step( .84, blade.w ) * .8 ) * ( .82 + .36 * look.y ); }
   float d = distance( spot.xyz, cameraPosition ), keep = 1. - smoothstep( ${(far * 0.45).toFixed(1)}, ${far.toFixed(1)}, d + look.y * ${(far * 0.3).toFixed(1)} ), c = cos( spot.w ), sn = sin( spot.w ), wide = .0036 + .00042 * d; vec3 p = position; p.xz += blade.xy * wide; p.xz = mat2( c, sn, - sn, c ) * p.xz; p.y *= look.x * keep;
-  float g = sin( time * 1.6 + spot.x * .35 + spot.z * .27 ) + .5 * sin( time * 3.7 + spot.x * 1.9 ); p.xz += vec2( .5, .32 ) * g * look.x * .16 * blade.z * blade.z; vec3 transformed = spot.xyz + p; if ( keep < .02 ) transformed = vec3( 0., - 1e4, 0. ); vB = vec3( blade.z, blade.w, look.y ); vP = transformed;`,
+  float g = sin( time * 1.6 + spot.x * .35 + spot.z * .27 ) + .5 * sin( time * 3.7 + spot.x * 1.9 ); p.xz += vec2( .5, .32 ) * g * look.x * .16 * blade.z * blade.z; vec3 transformed = spot.xyz + p; if ( keep < .02 ) transformed = vec3( 0., - 1e4, 0. ); vB = vec3( blade.z, blade.w, look.y );`,
         )
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vB, vP; varying vec2 vDry; uniform vec3 sunDir;')
-        .replace(
-          '#include <map_fragment>',
-          'vec3 lo = vec3( .070, .086, .021 ), hi = mix( vec3( .176, .220, .050 ), vec3( .27, .25, .10 ), step( .84, vB.y ) * .8 ); diffuseColor = vec4( mix( lo, hi, pow( vB.x, .8 ) ) * ( .82 + .36 * vB.z ), 1. ); diffuseColor.rgb *= vDry.y * mix( vec3( 1. ), vec3( 1.3, 1.08, .6 ), vDry.x );',
-        )
+        .replace('#include <common>', '#include <common>\nvarying vec3 vB, vLow, vTop;')
+        .replace('#include <map_fragment>', 'diffuseColor = vec4( mix( vLow, vTop, pow( vB.x, .8 ) ), 1. );')
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
         .replace(
           '#include <aomap_fragment>',
@@ -122,7 +142,7 @@ export class Grass {
   private grow(cx: number, cy: number): Chunk | null {
     const w = this.world,
       o = w.origin,
-      data = new Float32Array(this.per * 6),
+      data = new Float32Array(this.per * W),
       r = dice(cx, cy)
     let n = 0
     if (w.heightAt((cx + 0.5) * CHUNK, (cy + 0.5) * CHUNK) === null) return null
@@ -135,11 +155,14 @@ export class Grass {
       if (s !== SURFACE_CODE.grass && s !== SURFACE_CODE.forest && s !== SURFACE_CODE.scrub) continue
       const wild = s !== SURFACE_CODE.grass
       if (s === SURFACE_CODE.forest && k > 0.35) continue
+      // the map of surfaces is drawn in half metres: at its edge a blade might stand on the paving
+      if (!wild && EDGES.some(([x, y]) => w.surfaceAt(e + x, m + y) !== s)) continue
       const h = w.heightAt(e, m)
       if (h === null) continue
-      const patch = noiseAt(e * 0.16, m * 0.16),
-        tall = wild ? 0.12 + 0.2 * k : 0.055 + 0.045 * k + 0.03 * Math.max(0, patch - 0.45)
-      data.set([e - o[0], h - 0.012, o[1] - m, turn, tall, k], n++ * 6)
+      data.set(
+        [e - o[0], h - 0.008, o[1] - m, turn, wild ? 0.12 + 0.2 * k : 0.028 + 0.024 * k, k, wild ? 0 : w.lawnAt(e, m) || LAWN],
+        n++ * W,
+      )
     }
     return { data, n }
   }
@@ -170,16 +193,16 @@ export class Grass {
         }
         keep.add(k)
         for (let i = 0; i < c.n && n < this.cap; i++, n++) {
-          const q = i * 6
+          const q = i * W
           this.spot.array.set(c.data.subarray(q, q + 4), n * 4)
-          this.look.array.set(c.data.subarray(q + 4, q + 6), n * 2)
+          this.look.array.set(c.data.subarray(q + 4, q + W), n * 3)
         }
       }
     for (const k of this.chunks.keys()) if (!keep.has(k)) this.chunks.delete(k)
     this.spot.clearUpdateRanges()
     this.look.clearUpdateRanges()
     this.spot.addUpdateRange(0, n * 4)
-    this.look.addUpdateRange(0, n * 2)
+    this.look.addUpdateRange(0, n * 3)
     this.spot.needsUpdate = this.look.needsUpdate = true
     this.geo.instanceCount = n
   }

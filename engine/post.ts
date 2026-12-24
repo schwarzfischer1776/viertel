@@ -31,6 +31,8 @@ type Level = {
   trees: number
   /** Materials in full size. */
   full: boolean
+  /** Cobbles stand out of the ground near the player: steps with which each pixel feels out the relief, 0 for a flat picture. */
+  relief: number
 }
 /** The picture levels. In the menu they are called Fast, High, HD and Ultra HD. A new effect gets a line here, and a budget in spec/ENGINE.md. */
 export const QUALITY: Record<Quality, Level> = {
@@ -49,6 +51,7 @@ export const QUALITY: Record<Quality, Level> = {
     light: false,
     trees: 0.5,
     full: false,
+    relief: 0,
   },
   medium: {
     says: 'For most laptops.',
@@ -65,6 +68,7 @@ export const QUALITY: Record<Quality, Level> = {
     light: true,
     trees: 0.8,
     full: true,
+    relief: 0,
   },
   high: {
     says: 'For a good graphics card. Sharper, with more grass.',
@@ -81,6 +85,7 @@ export const QUALITY: Record<Quality, Level> = {
     light: true,
     trees: 1,
     full: true,
+    relief: 14,
   },
   ultra: {
     says: 'Only for strong graphics cards. Everything finer and denser.',
@@ -97,6 +102,7 @@ export const QUALITY: Record<Quality, Level> = {
     light: true,
     trees: 1.8,
     full: true,
+    relief: 22,
   },
 }
 /** Pixels per point for this window. */
