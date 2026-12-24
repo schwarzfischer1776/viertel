@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8c1699ca8294a5107ec668187f2dde502b3ce4c4",
+    "date": "2026-12-24T16:02:23.000Z",
+    "title": "Refresh Schloss previews and homepage comparisons from Ultra HD gameplay",
+    "dirty": false
+  },
+  {
     "sha": "728ce326856ffdec8e7717584fd7294eee3d0c62",
     "date": "2026-12-24T14:53:20.000Z",
     "title": "Picture levels side by side in the menu (#47)",
