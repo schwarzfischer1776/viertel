@@ -5,9 +5,9 @@
   "about": "The palace forecourt with its cobbled axis, clipped hedges and lawns, the stables, the two brick gate houses and the old stone posts across the avenue.",
   "view": [59, 211, 15, 13, 64],
   "compared": [
-    { "view": [82, 139.8, 273.3, 1.9, 42.9, 1.75], "photo": "https://commons.wikimedia.org/wiki/File:Schloss_M%C3%BCnster1.jpg", "by": "Jorge Franganillo, CC BY 4.0", "differs": "The photo has a banner over the door and more bicycles at the wings. Its cobbles are a little flatter and greyer, its lawn is patchier, and the trees behind the palace are only just in leaf." },
+    { "view": [81.66, 139.52, 274.11, 2.07, 43.67, 1.72], "photo": "https://commons.wikimedia.org/wiki/File:Schloss_M%C3%BCnster1.jpg", "by": "Jorge Franganillo, CC BY 4.0", "differs": "The photo has a banner over the door and more bicycles at the wings. Its cobbles are a little flatter and greyer, its lawn is patchier, and the trees behind the palace are only just in leaf." },
     { "view": [127.87, 97.16, 126.08, 6.7, 35.9, 1.6], "photo": "https://commons.wikimedia.org/wiki/File:Schlossplatz_01_S%C3%BCdliches_Wachthaus_B_IMG_3068.jpg", "by": "RoxFuchs, CC BY-SA 4.0", "differs": "Our court lies in deeper shade against the sun. The snow guards on the roof, the pallet, the letter boxes and the stickers are missing, the slates are laid in straight courses instead of the old German pattern, and the trees are in full leaf." },
-    { "view": [128.24, 63, 36.06, 6.8, 30.55, 1.6], "photo": "https://commons.wikimedia.org/wiki/File:Schlossplatz_01_S%C3%BCdliches_Wachthaus_A_IMG_3070.jpg", "by": "RoxFuchs, CC BY-SA 4.0", "differs": "The lime stands in front of the roof with all its leaves, in the photo it is almost bare. The nearest metres of the wall stand higher in our picture, because the photo is shifted or cropped and ours is not. The coping of the wall is cleaner. The slim stone stele and the yellow bicycle in the background are left out." },
+    { "view": [128.24, 63, 36.06, 6.8, 30.55, 1.6], "photo": "https://commons.wikimedia.org/wiki/File:Schlossplatz_01_S%C3%BCdliches_Wachthaus_A_IMG_3070.jpg", "by": "RoxFuchs, CC BY-SA 4.0", "differs": "The front and the paving lie in the shade of the limes and are far darker than in the photo. The lime stands in front of the roof with all its leaves, in the photo it is almost bare. The nearest metres of the wall stand higher, because the photo is shifted or cropped. The coping of the wall is cleaner. The slim stone stele and the yellow bicycle in the background are left out." },
     { "view": [169.4, 156.7, 324.5, 10.3, 36.8, 1.25], "photo": "https://commons.wikimedia.org/wiki/File:Schlossplatz_06_N%C3%B6rdliches_Wachthaus_A_IMG_3061.jpg", "by": "RoxFuchs, CC BY-SA 4.0", "differs": "The lilac is not in bloom and its leaves are coarser. The young lime in front of the house is in full leaf and hides half the roof with the dormers of the long side, in the photo it is bare. The plinth is smoother. The brick is a little redder in the sun." }
   ],
   "landmarks": [
@@ -40,10 +40,10 @@
     { "s": "sett", "r": "yard", "p": [[142.3, 175.2], [153, 175.2], [153, 185.4], [143.4, 185.4]] },
     { "s": "sett", "r": "yard", "p": [[136.6, 84.9], [147.6, 84.9], [147.6, 95], [137.6, 95]] },
     { "s": "asphalt", "r": "lane", "p": [[113.1, 60.5], [116.7, 58.5], [116.1, 51.2], [117.3, 50.6], [117.3, 44], [113.1, 44]] },
-    { "s": "asphalt", "r": "walk", "p": [[170.3, 209], [173, 209], [171.4, 185], [169.9, 160], [168.8, 141], [166.1, 141.2], [167.1, 160], [168.6, 185]] },
-    { "s": "asphalt", "r": "walk", "p": [[164.9, 127], [167.7, 126.9], [167.1, 115], [166.3, 100], [164.6, 65], [161.6, 65], [163.3, 100], [164, 115]] },
-    { "s": "asphalt", "r": "lane", "p": [[176, 209], [181.7, 209], [179.9, 185], [178.1, 160], [177.4, 140.4], [172.1, 140.7], [173.1, 160], [174.6, 185]] },
-    { "s": "asphalt", "r": "lane", "p": [[170.6, 126.7], [176, 126.3], [174.9, 115], [173.4, 90], [171.8, 65], [166.9, 65], [168.4, 90], [169.8, 115]] },
+    { "s": "asphalt", "r": "walk", "p": [[170.3, 209], [171.02, 215], [173.23, 215], [173, 209], [171.4, 185], [169.9, 160], [168.8, 141], [166.1, 141.2], [167.1, 160], [168.6, 185]] },
+    { "s": "asphalt", "r": "walk", "p": [[164.9, 127], [167.7, 126.9], [167.1, 115], [166.3, 100], [164.6, 65], [163.05, 59], [160.85, 59], [161.6, 65], [163.3, 100], [164, 115]] },
+    { "s": "asphalt", "r": "lane", "p": [[176, 209], [177.18, 215], [181.39, 215], [181.7, 209], [179.9, 185], [178.1, 160], [177.4, 140.4], [172.1, 140.7], [173.1, 160], [174.6, 185]] },
+    { "s": "asphalt", "r": "lane", "p": [[170.6, 126.7], [176, 126.3], [174.9, 115], [173.4, 90], [171.8, 65], [171.22, 59], [167.01, 59], [166.9, 65], [168.4, 90], [169.8, 115]] },
     { "s": "sett", "r": "walk", "p": [[70.3, 153.4], [79.8, 152.8], [79.9, 154.7], [82.7, 154.5], [82.5, 151.6], [70.2, 152.4]] },
     { "s": "sett", "r": "walk", "p": [[85.6, 154.4], [88.7, 154.2], [88.6, 152.2], [97.5, 151.6], [97.4, 150.6], [85.4, 151.4]] },
     { "s": "sett", "r": "walk", "p": [[69.1, 128.3], [80.7, 127.5], [80.6, 124.7], [77.8, 124.9], [77.9, 126.7], [69, 127.2]] },
@@ -54,6 +54,7 @@
     { "s": "sett", "r": "walk", "p": [[160.45, 126.78], [160.22, 123.61], [157.65, 121.05], [156.5, 94], [156, 94], [157.15, 121.15], [159.78, 123.89], [159.95, 126.82]], "tint": "#645d51", "rows": 4 },
     { "s": "sett", "r": "yard", "p": [[40.1, 234.2], [42.4, 234.2], [42.4, 249.8], [41, 249.8]] },
     { "s": "sett", "r": "yard", "p": [[39.7, 234.4], [39.7, 221.3], [42.5, 221.4], [42.5, 212.9], [47, 212.9], [60, 213.4], [66, 213.6], [66, 226], [59, 226], [58.8, 250], [51, 250], [51, 234.4]], "rows": 4 },
+    { "s": "sett", "r": "walk", "p": [[1.8, 198.45], [2.5, 198.4], [2.75, 201.85], [2.05, 201.9]], "rows": 4 },
     { "s": "sett", "r": "yard", "p": [[104, 212.2], [115, 211.6], [115, 207.3], [126, 206.4], [126.9, 214.6], [127.5, 224.6], [127.5, 228], [104, 228]], "rows": 4 },
     { "s": "grass", "r": "green", "p": [[42.8, 245.1], [49.2, 245.6], [49.6, 242], [46.2, 236.7], [42.6, 236.7]] }
   ],
@@ -89,6 +90,7 @@
     ["bikes", 146.6, 176, 94, 8],
     ["bin", 143.1, 86.1, 5],
     ["bench", 141.65, 86.17, 5],
+    ["bench", 146.6, 89.67, 275],
     ["lamp-park", 183.9, 125.2, 0],
     ["lamp-park", 241.2, 122.3, 0]
   ],
@@ -113,7 +115,8 @@
     [183.62, 128.75, 1],
     [241.14, 122.69, 1],
     [163.83, 134.68, 0.5],
-    [143.11, 86.06, 0.4]
+    [143.11, 86.06, 0.4],
+    [146.82, 89.65, 0.4]
   ],
   "trees": {
     "set": { "15096,6761": "Tilia", "15548,6779": "Tilia", "13850,6850": "Tilia", "14637,20342": "Tilia", "15535,20325": "Quercus", "14400,22887": "Tilia", "15127,22846": "Tilia", "17715,11410": "Tilia", "18366,12029": "Tilia", "18010,15114": "Tilia", "18450,11750": "Tilia", "19218,11745": "Tilia", "19031,14123": "Tilia", "18722,14726": "Tilia", "19697,14082": "Tilia", "19398,14664": "Tilia", "20367,14088": "Tilia", "20089,14678": "Tilia", "23552,14472": "Tilia", "21467,14561": "Tilia", "21077,14005": "Tilia", "21796,13967": "Tilia", "22157,14528": "Tilia", "22491,13923": "Tilia", "22896,14475": "Tilia", "23161,13921": "Tilia", "23885,13857": "Tilia", "24271,14403": "Tilia", "24590,13789": "Tilia", "24970,14360": "Tilia", "24782,11410": "Tilia", "24446,12057": "Tilia", "23775,12093": "Tilia", "24069,11458": "Tilia", "23391,11454": "Tilia", "23085,12119": "Tilia", "22395,12132": "Tilia", "22690,11543": "Tilia", "21665,12228": "Tilia", "21972,11598": "Tilia", "21269,11588": "Tilia", "21004,12240": "Tilia", "20197,11673": "Tilia", "20274,12296": "Tilia", "19543,12339": "Tilia", "18895,12352": "Tilia", "18550,12250": "Tilia", "18950,11850": "Tilia", "21950,12250": "Tilia", "22350,14350": "Tilia", "22850,14750": "Tilia", "23650,11350": "Tilia", "24050,11950": "Tilia", "24350,13550": "Tilia", "24650,14150": "Tilia" },

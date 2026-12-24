@@ -10,7 +10,7 @@ import { box, Face, lathe, mitres, prism, random, sweep, tube } from '../../../.
 import type { WindowLook } from '../../../../../kit/types.ts'
 
 export type House = {
-  /** 1: north house, 2 m off its mirror image nowhere. -1: south house. */ side: 1 | -1
+  /** 1: north house. -1: south house, its mirror image. */ side: 1 | -1
   /** Lengths of the two outer walls. */ A: number
   B: number
   /** Depth of the wing along the outer wall, and of the wing along the promenade. */ W1: number
@@ -213,6 +213,8 @@ function blindDoor(h: number, fine: boolean, seed: string): Part {
   }
   frame(m, f, w, h, jamb, 0.23, 0, D, seed)
   f.panel(m, -w / 2, 0, w / 2, h, D, lit(BRICK, 0.94))
+  // the floor of the niche: without it one looks past the plinth through the wall
+  m.face([f.at(-w / 2, 0.002, 0.03), f.at(w / 2, 0.002, 0.03), f.at(w / 2, 0.002, D), f.at(-w / 2, 0.002, D)], STONE)
   for (const s of [-1, 1])
     f.block(m, s < 0 ? -w / 2 - jamb - 0.02 : w / 2 - 0.01, 0, s < 0 ? -w / 2 + 0.01 : w / 2 + jamb + 0.02, 0.17, 0, 0.045, STONE)
   return out
@@ -419,6 +421,22 @@ function entrance(fine: boolean, ground: number): Part {
       Math.PI * 2,
     )
   }
+  // What one walks on is a slope, as at the Schloss, and a little flatter than the steps: on one as steep as they are (41 degrees) a walker
+  // got stuck at a stroll. It goes on below the paving, or its foot would be a kerb.
+  const low = ground - 0.2
+  lathe(
+    out.hit,
+    [0, 0.1, 0],
+    [
+      [0.6 + (sill - low) * 1.5, low],
+      [0.6, sill],
+      [0, sill],
+    ],
+    9,
+    undefined,
+    Math.PI,
+    Math.PI * 2,
+  )
   for (const s of [-1, 1])
     tube(
       m,
@@ -433,7 +451,7 @@ function entrance(fine: boolean, ground: number): Part {
       6,
       IRON,
     )
-  // lantern on an arm, to the left of the door
+  // lantern on an arm, to the right of the door
   const x = 1.12,
     y = -0.24,
     z = 2.55

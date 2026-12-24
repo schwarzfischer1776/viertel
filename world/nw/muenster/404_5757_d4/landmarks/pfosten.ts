@@ -78,7 +78,8 @@ const RAILS: { h: number; p: V3[] }[] = [
     ],
   },
   {
-    h: 0.45,
+    // the one along the promenade is lower: eight posts of the photo end 0.25 to 0.37 m above the ground
+    h: 0.33,
     p: [
       [170.05, 217.3, 59.22],
       [170, 216.4, 59.21],
@@ -104,8 +105,9 @@ const GRATES: V3[] = [
   [163.7, 137.6, 58.76],
   [162.8, 129.3, 58.763],
 ]
+/** The cover on the axis is as red-brown as the grates, the others are grey. */
+const RED_COVER: V3 = [59.9, 139.7, 59.745]
 const COVERS: V3[] = [
-  [59.9, 139.7, 59.745],
   [165.3, 132, 58.763],
   // two in front of the south house, on the photo of its wall
   [133.93, 75.15, 59.15],
@@ -291,7 +293,7 @@ function grate(): Part {
   return out
 }
 /** A round cover: a ring with teeth, and inside it a lid with rows of small studs. Feet and tyres keep what stands up bright. */
-function cover(): Part {
+function cover(iron: Paint): Part {
   const out = new Part(),
     m = out.m,
     ring = (r1: number, r0: number) =>
@@ -305,7 +307,7 @@ function cover(): Part {
           [r0 - 0.002, 0.008],
         ],
         28,
-        IRON,
+        iron,
       )
   lathe(
     m,
@@ -321,13 +323,13 @@ function cover(): Part {
   ring(0.312, 0.292)
   for (let i = 0; i < 40; i++) {
     const a = (i / 40) * Math.PI * 2
-    box(m, [Math.cos(a) * 0.341, Math.sin(a) * 0.341, 0.008], 0.05, 0.028, 0.008, a, IRON)
+    box(m, [Math.cos(a) * 0.341, Math.sin(a) * 0.341, 0.008], 0.05, 0.028, 0.008, a, iron)
   }
   for (let i = -5; i <= 5; i++)
     for (let j = -6; j <= 6; j++) {
       const x = i * 0.052,
         y = (j + (i % 2 ? 0.5 : 0)) * 0.046
-      if (Math.hypot(x, y) < 0.265) box(m, [x, y, 0.008], 0.036, 0.026, 0.007, 0, IRON)
+      if (Math.hypot(x, y) < 0.265) box(m, [x, y, 0.008], 0.036, 0.026, 0.007, 0, iron)
     }
   return out
 }
@@ -373,10 +375,11 @@ function build({ fine }: Context): Part {
   for (const l of RAILS) rail(out, l.h, l.p, fine)
   if (fine) {
     const slots = grate(),
-      lid = cover(),
+      lid = cover(IRON),
       along = (-4 * Math.PI) / 180
     for (const [x, y, z] of GRATES) out.put(slots, [x - AT[0], y - AT[1], z - ZERO], along)
     for (const [x, y, z] of COVERS) out.put(lid, [x - AT[0], y - AT[1], z - ZERO], along)
+    out.put(cover(RUST), [RED_COVER[0] - AT[0], RED_COVER[1] - AT[1], RED_COVER[2] - ZERO], along)
   }
   if (fine) for (const b of BIKES) out.put(bike(b), [b.at[0] - AT[0], b.at[1] - AT[1], b.at[2] - ZERO])
   return out
