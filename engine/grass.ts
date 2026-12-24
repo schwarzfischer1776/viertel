@@ -1,4 +1,4 @@
-// Blades of grass around the camera. The lawn texture carries the distance; these carry the first thirty metres.
+// Blades of grass around the camera. The lawn texture carries the distance; these carry the first metres.
 import * as THREE from 'three'
 import { SURFACE_CODE } from '../kit/ground.ts'
 import { noiseAt } from './surface.ts'
@@ -6,7 +6,6 @@ import { wearMap } from './wear.ts'
 import type { World } from './world.ts'
 
 const CHUNK = 6,
-  FAR = 30,
   BLADES = 9
 type Chunk = { data: Float32Array; n: number }
 const dice = (a: number, b: number) => {
@@ -28,12 +27,15 @@ export class Grass {
   private chunks = new Map<string, Chunk>()
   private key = ''
   private per: number
+  private far: number
   private cap: number
   private dirty = true
-  constructor(world: World, amount: number, time: { value: number }, sun: THREE.Vector3) {
+  /** `amount`: 1 is a dense lawn. `far`: metres, thinning out from half way. */
+  constructor(world: World, amount: number, far: number, time: { value: number }, sun: THREE.Vector3) {
     this.world = world
+    this.far = far
     this.per = Math.round(9.5 * amount * CHUNK * CHUNK)
-    this.cap = Math.round((((FAR + CHUNK) * 2) / CHUNK) ** 2 * this.per * 0.82)
+    this.cap = Math.round((((far + CHUNK) * 2) / CHUNK) ** 2 * this.per * 0.82)
     // one clump: a handful of bent blades, each two quads and a tip
     const pos: number[] = [],
       side: number[] = [],
@@ -94,19 +96,19 @@ export class Grass {
           `
   vec2 lawn = vec2( spot.x + airAt.x, spot.z - airAt.y ); vec4 big = textureLod( wearMap, lawn * .032, 1. ); float vast = textureLod( wearMap, lawn * .008, 0. ).r; // the same dry patches as on the ground, see wear.ts
   vDry = vec2( smoothstep( .45, .95, big.r * .45 + vast * .35 + big.a * .2 ) * .7, 1. + .24 * ( big.r - .5 ) + .2 * ( vast - .5 ) );
-  float d = distance( spot.xyz, cameraPosition ), keep = 1. - smoothstep( ${(FAR * 0.45).toFixed(1)}, ${FAR.toFixed(1)}, d + look.y * 9. ), c = cos( spot.w ), sn = sin( spot.w ), wide = .0036 + .00042 * d; vec3 p = position; p.xz += blade.xy * wide; p.xz = mat2( c, sn, - sn, c ) * p.xz; p.y *= look.x * keep;
+  float d = distance( spot.xyz, cameraPosition ), keep = 1. - smoothstep( ${(far * 0.45).toFixed(1)}, ${far.toFixed(1)}, d + look.y * ${(far * 0.3).toFixed(1)} ), c = cos( spot.w ), sn = sin( spot.w ), wide = .0036 + .00042 * d; vec3 p = position; p.xz += blade.xy * wide; p.xz = mat2( c, sn, - sn, c ) * p.xz; p.y *= look.x * keep;
   float g = sin( time * 1.6 + spot.x * .35 + spot.z * .27 ) + .5 * sin( time * 3.7 + spot.x * 1.9 ); p.xz += vec2( .5, .32 ) * g * look.x * .16 * blade.z * blade.z; vec3 transformed = spot.xyz + p; if ( keep < .02 ) transformed = vec3( 0., - 1e4, 0. ); vB = vec3( blade.z, blade.w, look.y ); vP = transformed;`,
         )
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vB, vP; varying vec2 vDry; uniform vec3 sunDir;')
         .replace(
           '#include <map_fragment>',
-          'vec3 lo = vec3( .062, .088, .022 ), hi = mix( vec3( .168, .222, .050 ), vec3( .27, .25, .10 ), step( .84, vB.y ) * .8 ); diffuseColor = vec4( mix( lo, hi, pow( vB.x, .8 ) ) * ( .82 + .36 * vB.z ), 1. ); diffuseColor.rgb *= vDry.y * mix( vec3( 1. ), vec3( 1.3, 1.08, .6 ), vDry.x );',
+          'vec3 lo = vec3( .070, .086, .021 ), hi = mix( vec3( .176, .220, .050 ), vec3( .27, .25, .10 ), step( .84, vB.y ) * .8 ); diffuseColor = vec4( mix( lo, hi, pow( vB.x, .8 ) ) * ( .82 + .36 * vB.z ), 1. ); diffuseColor.rgb *= vDry.y * mix( vec3( 1. ), vec3( 1.3, 1.08, .6 ), vDry.x );',
         )
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
         .replace(
           '#include <aomap_fragment>',
-          'reflectedLight.indirectDiffuse *= mix( .62, 1.05, vB.x ); reflectedLight.indirectSpecular *= .12; reflectedLight.directSpecular *= .16;',
+          'reflectedLight.indirectDiffuse *= mix( .62, 1.05, vB.x ); reflectedLight.indirectSpecular *= .12; reflectedLight.directSpecular *= .05;',
         )
     }
     m.customProgramCacheKey = () => 'grass'
@@ -150,12 +152,12 @@ export class Grass {
     if (key === this.key && !this.dirty) return
     this.key = key
     this.dirty = false
-    const R = Math.ceil(FAR / CHUNK),
+    const R = Math.ceil(this.far / CHUNK),
       keep = new Set<string>()
     let n = 0
     for (let y = -R; y <= R; y++)
       for (let x = -R; x <= R; x++) {
-        if (Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK > FAR) continue
+        if (Math.hypot(Math.max(0, Math.abs(x) - 0.5), Math.max(0, Math.abs(y) - 0.5)) * CHUNK > this.far) continue
         const k = `${cx + x} ${cy + y}`
         let c = this.chunks.get(k) ?? null
         if (!c) {
