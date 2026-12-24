@@ -1,5 +1,11 @@
 [
   {
+    "sha": "11c091ecfc7e9147f8e919642cdeac7c9dd5c88c",
+    "date": "2026-12-24T16:16:39.000Z",
+    "title": "Ease the play menu camera to a stop over the forecourt, keeping the Schloss in view",
+    "dirty": false
+  },
+  {
     "sha": "5f78832dfef2912f7476ec176d0ff30cbe1ac0d4",
     "date": "2026-12-24T16:04:01.000Z",
     "title": "Link the play menu to the project overview with one contribution link",
