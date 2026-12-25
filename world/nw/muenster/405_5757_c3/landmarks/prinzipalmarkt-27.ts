@@ -7,7 +7,7 @@
 import { arc } from '../../../../../kit/arcade.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, Face, lathe, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe, random, tube } from '../../../../../kit/shapes.ts'
 import { back, F, lampOf, PIPE, site } from './markt-parts.ts'
 import { archLine, BAND, beside, type Bow, cartoucheOf, clockShop, column, DEEP, flat, FOOT, glaze, HEAD, jamb, level, panels, patches, PLAIN, PROUD, rect, ring, type Row, shade, shieldsOf, SHEET, slab, spot, squareOf, type Stone, strip, t, THIN, vitrine, W, WALL, windowOf, wordOf } from './prinzipalmarkt-27-teile.ts'
 
@@ -52,11 +52,14 @@ const L = 6.79,
   // ---- colours
   /** The sides of the steps are stained by soot and rain, with single paler stones between. */ WET: Stone = { ...WALL, tint: '#7f6a55' },
   DRY: readonly string[] = ['#a08a6c', '#9a7f64', '#8f7a62'],
-  PASSAGE: Stone = { mat: 'plaster', tint: '#c9c1af' },
-  TILE: Stone = { mat: 'roof-tile', tint: '#7d4533' },
-  GUTTER: Stone = { mat: 'paint', tint: '#34463c' },
+  /** Whitewash that has gone grey; the light in here is yellow from the walls outside. */ PASSAGE: Stone = { mat: 'plaster', tint: '#c9bdb1' },
+  /** Darker and browner than the roofs around. */ TILE: Stone = { mat: 'roof-tile', tint: '#58332a' },
+  /** On the side to the square the strings hold the soot, most of all the one under the eaves. */ DULL: Stone = { ...BAND, tint: '#81765f' },
+  SOOT: Stone = { ...BAND, tint: '#5f574a' },
+  GUTTER: Stone = { mat: 'paint', tint: '#2f3b3c' },
   LEAD: Stone = { mat: 'paint', tint: '#454b52' },
   PATINA: Stone = { mat: 'copper', tint: '#6f9d8c' },
+  /** Verdigris on the gutter. */ GREEN: readonly string[] = ['#4d7566', '#3d5c53', '#5c8571'],
   BRASS: Stone = { mat: 'metal', tint: '#a39474' },
   ALU: Stone = { mat: 'paint', tint: '#9f9b91' },
   COPPER: Stone = { mat: 'paint', tint: '#9a6a3f' },
@@ -92,7 +95,7 @@ function passage(out: Part, bows: V2[][], side: V2[], fine: boolean) {
   box(m, [k / 2, (b + D) / 2, -DEEP], k, D - b, v + DEEP, 0, PASSAGE)
   box(out.hit, [k / 2, (b + D) / 2, -DEEP], k, D - b, v + DEEP, 0, 'plain')
 
-  clockShop(out, { at: D, from: 0.36, to: 5.66, wide: 6.51, top: TOP, wall: PASSAGE, metal: { mat: 'paint', tint: '#35332f' }, band: ALU, door: [3.5, 5] }, fine)
+  clockShop(out, { at: D, from: 0.36, to: 6.33, wide: 6.51, top: TOP, wall: { ...PASSAGE, tint: '#ab9d83' }, metal: { mat: 'paint', tint: '#35332f' }, band: ALU, door: [3.5, 5] }, fine)
   m.wear = 1
   if (fine) out.signs.push({ text: 'UHRWERK', at: [4.25, D - 0.1, 2.71], bearing: 180, w: 0.95, h: 0.12, kind: 'letters', fg: '#3a3733' })
 }
@@ -139,7 +142,7 @@ function walls(out: Part, bows: V2[][], side: V2[], fine: boolean) {
   out.hit.face(flat(long, N))
   // windows
   FLOORS.forEach(([v, h, rows], i) => {
-    const win = windowOf(h, rows, fine, true),
+    const win = windowOf(h, rows, fine, true, true),
       plain = windowOf(h, rows, fine)
     for (const u of AX) {
       out.on(F, win, u, v)
@@ -151,7 +154,7 @@ function walls(out: Part, bows: V2[][], side: V2[], fine: boolean) {
         if (fine) glaze(out, N, u, v, rows, `n${i}${u}`)
       }
   })
-  out.on(F, windowOf(ATTIC[1], ATTIC[2], fine), AX[1] + 0.01, ATTIC[0])
+  out.on(F, windowOf(ATTIC[1], ATTIC[2], fine, true), AX[1] + 0.01, ATTIC[0])
   if (fine) glaze(out, F, AX[1] + 0.01, ATTIC[0], ATTIC[2], 'giebel')
   for (const [i, [a, b, v]] of SHOWS.entries())
     if (fine) out.on(N, vitrine(b - a, v, HIGH, BRASS, i + 1), a, 0)
@@ -159,9 +162,17 @@ function walls(out: Part, bows: V2[][], side: V2[], fine: boolean) {
   // from afar the arches only need their undersides
   if (!fine) {
     m.paint(PLAIN)
-    for (const [f, l] of [[F, bows[0]], [F, bows[1]], [N, side]] as const) l.slice(1).forEach((q, i) => m.face([f.at(...l[i], 0), f.at(...l[i], -t), f.at(...q, -t), f.at(...q, 0)]))
+    for (const [f, l, z] of [[F, bows[0], HEAD], [F, bows[1], HEAD], [N, side, -DEEP]] as const) {
+      const line: V2[] = [[l[0][0], HEAD], ...l.slice(1, -1), [last(l)[0], z]]
+      line.slice(1).forEach((q, i) => m.face([f.at(...line[i], 0), f.at(...line[i], -t), f.at(...q, -t), f.at(...q, 0)]))
+    }
     return
   }
+  // The house is hollow, and only what looks away from the sun throws a shadow in the game, from 0.2 m on. So the sun would shine through the front
+  // on every edge of the side wall, which never sees it. These hidden sheets lie inside both walls and stop it.
+  N.panel(m, 0.05, 3.95, 3.2, 12.1, -0.45, WET)
+  N.panel(m, 3.2, 3.5, NL - 0.05, 12.1, -0.45, WET)
+  new Face([L, 0.012, 0], [0, 1, 0]).panel(m, 0, 3.95, 1, 14.9, 0, WET)
   bows.forEach((l, i) => ring(m, F, l, 0.215, `f${i}`))
   ring(m, N, side, 0.215, 'n')
   // the square stones they stand on, and the pier at the end of the passage
@@ -179,7 +190,7 @@ function walls(out: Part, bows: V2[][], side: V2[], fine: boolean) {
 function relief(out: Part, fine: boolean) {
   const m = out.m,
     bar = (f: Face, [u0, u1]: Pair, v0: number, v1: number) => (fine ? strip(m, f, u0, u1, v0, v1) : f.panel(m, u0, v0, u1, v1, PROUD, BAND)),
-    band = (f: Face, u0: number, u1: number, [v0, v1]: Pair, ends: readonly [boolean, boolean] = [false, false]) => (fine ? level(m, f, u0, u1, v0, v1, PROUD, ends) : f.panel(m, u0, v0, u1, v1, PROUD, BAND)),
+    band = (f: Face, u0: number, u1: number, [v0, v1]: Pair, ends: readonly [boolean, boolean] = [false, false], p = BAND) => (fine ? level(m, f, u0, u1, v0, v1, PROUD, ends, p) : f.panel(m, u0, v0, u1, v1, PROUD, p)),
     [a, b] = STRIPS,
     R = L + MEET
   for (const q of STRIPS) bar(F, q, S[0][1], S[5][0])
@@ -196,22 +207,27 @@ function relief(out: Part, fine: boolean) {
   for (const [u0, u1] of [[-PROUD, a[0]], [a[1], b[0]], [b[1], R]]) band(F, u0, u1, S[3])
   for (const [u0, u1] of [[STEPS[0][0] - PROUD, a[0]], [a[1], b[0]], [b[1], STEPS[0][1] + PROUD]]) band(F, u0, u1, S[4])
   band(F, STEPS[1][0] - PROUD, STEPS[1][1] + PROUD, S[5])
-  for (const s of S.slice(0, 3)) band(N, -MEET, NL, s, [false, true])
+  for (const [i, s] of S.slice(0, 3).entries()) band(N, -MEET, NL, s, [false, true], i < 2 ? DULL : SOOT)
   if (!fine) return
   // Shade: the sun stands to the left of the front, 37° high. The side to the square never sees it and only has dark corners.
-  const [down, over, side] = [0.031, 0.021, 0.015]
+  const [down, over, side] = [0.052, 0.038, 0.017]
   for (const [i, s] of S.entries()) {
     const step = i < 4 ? null : STEPS[i - 4]
-    shade(m, F, step ? step[0] : 0, s[0] - down, step ? step[1] : L, s[0])
-    if (i < 3) shade(m, N, 0, s[0] - 0.02, NL, s[0], 0.7)
+    shade(m, F, step ? step[0] : 0, s[0] - down, step ? step[1] : L, s[0], 0.52)
+    if (i < 3) shade(m, N, 0, s[0] - 0.024, NL, s[0], 0.66)
   }
-  for (const q of STRIPS) shade(m, F, q[1], S[0][1], q[1] + over, S[5][0] - down)
-  for (const l of RIBS) for (const q of l) shade(m, F, q[1], S[0][1], q[1] + over, S[3][0] - down)
+  for (const q of STRIPS) shade(m, F, q[1], S[0][1], q[1] + over, S[5][0] - down, 0.52)
+  for (const l of RIBS)
+    l.forEach((q, i) => {
+      if (l[i + 1]) shade(m, F, q[1] + over, S[0][1], l[i + 1][0], S[3][0] - down, 0.74)
+      shade(m, F, q[1], S[0][1], q[1] + over, S[3][0] - down, 0.48)
+    })
   for (const l of NRIBS)
-    for (const q of l) {
-      shade(m, N, q[0] - side, S[0][1], q[0], S[2][0] - 0.02, 0.7)
-      shade(m, N, q[1], S[0][1], q[1] + side, S[2][0] - 0.02, 0.7)
-    }
+    l.forEach((q, i) => {
+      if (l[i + 1]) shade(m, N, q[1] + side, S[0][1], l[i + 1][0] - side, S[2][0] - 0.024, 0.88)
+      shade(m, N, q[0] - side, S[0][1], q[0], S[2][0] - 0.024, 0.6)
+      shade(m, N, q[1], S[0][1], q[1] + side, S[2][0] - 0.024, 0.6)
+    })
   // the flat stones between the ribs, each with a sunk square
   for (const l of RIBS)
     for (const [v0, v1] of TABLETS) {
@@ -280,6 +296,8 @@ function gable(out: Part, fine: boolean) {
   cover(m, plan(low[0] - e, mid[0]), low[3])
   cover(m, plan(mid[1], low[1] + e), low[3])
   cover(m, plan(mid[0] - e, mid[1] + e), mid[3])
+  // hidden tops of the wall: the game looks for them to know that something hangs over the passage (kit/columns.ts)
+  for (const [u0, u1, v] of [[0, low[0], low[2]], [low[0], mid[0], low[3]], [mid[0], mid[1], mid[3]], [mid[1], low[1], low[3]], [low[1], L, low[2]]]) m.face([[u0, 0.01, v - 0.01], [u1, 0.01, v - 0.01], [u1, T - 0.01, v - 0.01], [u0, T - 0.01, v - 0.01]], WET)
   if (!fine) return
   // the strings run round the edges
   level(m, south(0), 0, T + PROUD, ...S[3])
@@ -323,21 +341,26 @@ function roof(out: Part, fine: boolean) {
   slope(m, [N.at(REAR, e, 0.1), N.at(NL, e, 0.1)], [r0, r1], fine)
   slope(m, [[0.16, 11.7, 12.3], [0, T, 12.3]], [r1, r0], fine)
   // the party wall to No 26 and the wall at the back
-  m.face([[0.01, 3.37, 5], [0, T, 5], [0, T, 12.3], [0.01, 3.37, 12.3]], WET)
-  m.face([[0.16, 11.7, 5], [0.01, 3.37, 5], [0.01, 3.37, 12.3], [0.16, 11.7, 12.3]], WET)
+  m.face([[0.16, 11.7, 5], [0, T, 5], [0, T, 12.3], [0.16, 11.7, 12.3]], WET)
   m.face([N.at(NL, -DEEP), [0.16, 11.7, -DEEP], [0.16, 11.7, 12.3], r1, N.at(NL, e, 0.1), N.at(NL, 12.16)], { mat: 'plaster', tint: '#9c9080' })
-  N.block(m, REAR, S[2][1], NL, 12.13, 0, fine ? 0.045 : 0.07, { ...BAND, tint: '#a59a82' })
+  N.block(m, REAR, S[2][1], NL, 12.13, 0, fine ? 0.045 : 0.07, { ...BAND, tint: fine ? '#6b5d49' : '#94876e' })
   N.block(m, REAR, 12.13, NL, 12.3, 0, 0.18, GUTTER)
-  if (!fine) return
-  // small light blocks in the shade below the uppermost stone
-  N.block(m, REAR, 12.0, NL, 12.13, 0, 0.09, { ...BAND, tint: '#b0a58d' })
-  m.paint({ ...PLAIN, tint: '#b9ab88' })
-  for (let s = REAR + 0.1; s < NL - 0.1; s += 0.21) N.block(m, s, S[2][1], s + 0.1, 12.0, 0.045, 0.078)
-  // gutter: a bright rim, joints every two metres, green where water stands
-  N.block(m, REAR, 12.285, NL, 12.308, 0.165, 0.19, { ...PATINA, tint: '#93987c' })
-  for (let s = REAR + 1.1; s < NL; s += 1.95) N.block(m, s, 12.13, s + 0.05, 12.285, 0.17, 0.186, { ...PATINA, k: 0.75 })
   // the end of the roof over the gutter
   m.face([N.at(REAR, e, 0), N.at(REAR, e, 0.1), N.at(REAR, e + 0.21, 0)], LEAD)
+  if (!fine) return
+  // small light blocks in the shade below the uppermost stone
+  const r = random('traufe')
+  N.block(m, REAR, 12.0, NL, 12.13, 0, 0.09, { ...BAND, tint: '#b3a896' })
+  for (let s = REAR + 0.1; s < NL - 0.1; s += 0.21) N.block(m, s, S[2][1], s + 0.13, 12.0, 0.045, 0.078, { ...PLAIN, tint: r.pick(['#b9ab88', '#b8a37a', '#bbb196', '#b3966a']) })
+  // gutter: a bright rim, joints every two metres, green where water stands
+  N.block(m, REAR, 12.285, NL, 12.308, 0.165, 0.19, { ...PATINA, tint: '#93987c' })
+  for (let s = REAR + 1.1; s < NL; s += 1.95) {
+    N.block(m, s, 12.13, s + 0.05, 12.285, 0.17, 0.186, { ...PATINA, k: 0.75 })
+    for (const e of [r.range(-0.95, -0.5), r.range(0.1, 0.5)]) {
+      const [v0, v1, w] = [r.range(12.14, 12.2), r.range(12.24, 12.28), r.range(0.25, 0.6)]
+      m.face([N.at(s + e, v0, 0.182), N.at(s + e + w * 0.8, v0 + 0.01, 0.182), N.at(s + e + w, v1, 0.182), N.at(s + e + w * 0.15, v1 - 0.01, 0.182)], { ...PATINA, tint: r.pick(GREEN) })
+    }
+  }
   // snow guard of bare copper before the lowest tiles: two rails, rungs, a stay every metre
   const d = 0.135
   for (const v of [12.35, 12.57]) N.block(m, 0.75, v, NL - 0.05, v + 0.014, d - 0.014, d, COPPER)

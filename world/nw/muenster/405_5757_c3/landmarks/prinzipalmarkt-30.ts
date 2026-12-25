@@ -19,8 +19,9 @@ const L = 8.72,
   PEAK: V2 = [4.39, 18.9],
   /** Thickness of the gable, and of the wall over the arches. */ T = 0.34,
   UNDER = 0.46,
-  /** From the front to the shops. */ D = 3.1,
-  TOP = 3.6,
+  /** From the front to the wall of the shops (photo DSC4119). */ D = 3.19,
+  /** Ceiling of the passage, and the level line where the stone of its piers ends and plaster begins (photo DSC4119). */ TOP = 3.87,
+  LINE = 2.47,
   // colours: linear means of patches in photo 6882 (warm light) and 6859 (light of an overcast sky), each scaled so that the wall between
   // the windows comes out at its own #b4a58f. Where the two photos disagree, the mean of both
   UV = 1.36,
@@ -38,7 +39,7 @@ const L = 8.72,
   FILLET: Tint = { mat: 'plaster', tint: '#b8b1a0' },
   FRIEZE: Tint = { mat: 'dressed', tint: '#b4aa99', uv: UV },
   TILE: Paint = { mat: 'roof-tile', tint: '#77594c' }, // old brown tiles; between the photo, #79645d, and what the kit lays on the body behind
-  ZINC = { mat: 'paint', tint: '#8f9396' } as const, // weathered sheet zinc is dull: as `metal` it would flash in the sun
+  ZINC = { mat: 'paint', tint: '#8a9399' } as const, // weathered sheet zinc is dull: as `metal` it would flash in the sun
   LEAD: Paint = { mat: 'metal', tint: '#5f6265' },
   BROWN: Paint = { mat: 'metal', tint: '#43372f' },
   IRON: Paint = { mat: 'stone', tint: '#26282a' },
@@ -253,11 +254,11 @@ const MIXED: Shades = [
     [0.05, '#978876'],
   ],
   PALER: Shades = [
-    [0.18, '#bbb3a4'],
-    [0.15, '#b7aa91'],
-    [0.13, '#a99f8c'],
-    [0.08, '#ac9b7e'],
-    [0.05, '#a0958a'],
+    [0.15, '#b9b1a2'],
+    [0.15, '#b3a68d'],
+    [0.14, '#a39881'],
+    [0.1, '#a69475'],
+    [0.07, '#988d7f'],
   ]
 type Box = readonly [u0: number, v0: number, u1: number, v1: number]
 const minus = (a: Box, h: Box): Box[] =>
@@ -433,15 +434,30 @@ function voussoirs(m: Mesh) {
     F.panel(m, a ? outer(a, top, OUTER - 0.03)[0] : 0, k - 0.006, b ? outer(b, -top, OUTER - 0.03)[0] : L, k + 0.006, 0.005, MORTAR)
   }
 }
-/** The same blocks seen from the passage, where the wall above them is plastered. */
-function springersInside(m: Mesh) {
-  const r = random('inside30')
+/** The front seen from the passage: plastered down to a level line, but the piers below it and a narrow band round each arch are bare
+ *  stone. All of it is one sheet: pieces that share their edges leave no slit for the light. */
+function innerSide(m: Mesh, plaster: Mesh) {
+  const r = random('inside30'),
+    band = (a: Arch) => (a.u1 - a.u0) / 2 + 0.085,
+    /** Angle where the outer edge of the band meets the level line. */ up = (a: Arch) => (Math.acos((LINE - SPRING) / band(a)) * 180) / Math.PI,
+    face = (ring: readonly V2[], p: Paint, to = m) => to.face(ring.map(q => F.at(q[0], q[1], -UNDER)).reverse(), p),
+    rim = ARCHES.map(a => angles(-up(a), up(a)))
+  face([[0, LINE], ...ARCHES.flatMap((a, i) => rim[i].map(w => outer(a, w, band(a)))), [L, LINE], [L, TOP], [0, TOP]], WHITE, plaster)
   for (let i = 0; i <= ARCHES.length; i++) {
     const [a, b] = [ARCHES[i - 1], ARCHES[i]],
-      foot = angles(-90, -JOINTS[1]),
-      ring: V2[] = [...(b ? foot.map(w => inner(b, w)) : ([[L, SPRING], [L, 2.47]] as V2[])), ...(a ? foot.map(w => inner(a, -w)).reverse() : ([[0, 2.47], [0, SPRING]] as V2[]))]
-    m.face(ring.map((q): V3 => [q[0], UNDER + 0.002, q[1] > SPRING + 0.001 ? q[1] : SPRING - 0.002]).reverse(), { ...PIER, k: r.range(0.94, 1.02) })
+      foot = (q: Arch) => angles(-90, -up(q)),
+      right: V2[] = b ? [...foot(b).map(w => inner(b, w)), outer(b, -up(b), band(b))] : [[L, SPRING], [L, LINE]],
+      left: V2[] = a ? [outer(a, up(a), band(a)), ...foot(a).map(w => inner(a, -w)).reverse()] : [[0, LINE], [0, SPRING]]
+    face([...right, ...left], { ...PIER, k: r.range(0.94, 1.02) })
   }
+  ARCHES.forEach((a, i) => {
+    const tone = [r.range(0.9, 1), r.range(0.95, 1.05), r.range(0.9, 1)]
+    for (let j = 0; j + 1 < rim[i].length; j++) {
+      const [w, x] = [rim[i][j], rim[i][j + 1]],
+        at = (w + x) / 2
+      face([inner(a, w), inner(a, x), outer(a, x, band(a)), outer(a, w, band(a))], { ...RING, k: tone[at < -JOINTS[0] ? 0 : at < JOINTS[0] ? 1 : 2] })
+    }
+  })
 }
 
 // ---- the pediment -----------------------------------------------------------------------------------------
@@ -471,6 +487,8 @@ function pediment(out: Part, fine: boolean) {
     ]
   rim(m, [turn(u0, -1, -b - 0.075), turn(u0, -1), turn(u1, 1), turn(u1, 1, -b - 0.075)], fine)
   if (fine) {
+    // the wall below is thicker than this block, and a strip of metal covers its top
+    m.face([F.at(u0 - 0.04, v0 + 0.012, -T - 0.006), F.at(u0 - 0.04, v0 + 0.012, -b), F.at(u1 + 0.04, v0 + 0.012, -b), F.at(u1 + 0.04, v0 + 0.012, -T - 0.006)], LEAD)
     m.face([F.at(tip0[0], v1, d + 0.135), F.at(tip1[0], v1, d + 0.135), F.at(tip1[0], v1 + 0.01, d), F.at(tip0[0], v1 + 0.01, d)], FILLET)
     m.face([F.at(u0 - o, v1 - 0.056, -b - 0.075), F.at(u1 + o, v1 - 0.056, -b - 0.075), F.at(u1 + o, v1, -b - 0.075), F.at(u0 - o, v1, -b - 0.075)].reverse(), FILLET)
   }
@@ -504,15 +522,15 @@ function kneeler(m: Mesh, s: -1 | 1, fine: boolean) {
 // ---- the passage and the shop -------------------------------------------------------------------------------
 /** Shop front as it was in 2014, read in the night photo at its depth. The right end is hidden in every photo. */
 const PANES: V2[] = [
-    [1.6, 3.7],
-    [5.92, 7.9],
+    [1.52, 3.63],
+    [5.87, 7.86],
   ],
-  DOOR: V2 = [3.82, 5.7],
+  DOOR: V2 = [3.755, 5.65],
   POSTS: V2[] = [
-    [1.49, 1.6],
-    [3.7, 3.82],
-    [5.7, 5.92],
-    [7.9, 8.1],
+    [1.41, 1.52],
+    [3.63, 3.755],
+    [5.65, 5.87],
+    [7.86, 8.06],
   ],
   SILL = 0.3,
   PANE = 2.43,
@@ -530,39 +548,48 @@ const PANES: V2[] = [
       [a, b] = [PAVED[i - 1], PAVED[i]]
     return a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0])
   }
-/** Ceiling and inner wall of the passage. The shared part does the same, but with arches of sixteen pieces. */
+/** Ceiling of the passage. */
 function hallOf(out: Part) {
   const sky = (z: number, y0 = 0, y1 = D): V3[] => [[0, y0, z], [0, y1, z], [L, y1, z], [L, y0, z]]
   out.m.face(sky(TOP), WHITE)
   out.hit.face(sky(TOP))
   // two hidden skins above it keep the sun from shining through the edge between ceiling and shops
   for (const e of [0.12, 0.32]) out.m.face(sky(TOP + e, 0.05, D + 0.4), WHITE)
-  out.m.face(openings([[L, TOP], [0, TOP]]).map(q => F.at(q[0], q[1], -UNDER)).reverse(), WHITE)
 }
 /** Half of the arch across the passage at a party wall, the neighbour builds the other one. It springs from the wall of the
- *  shops, without a pier before it, and is a half circle that nearly touches the ceiling (photo DSC4119). */
-function crossArch(m: Mesh, s: 0 | 1, y0: number, spring: number) {
+ *  shops, nearly without a pier before it, and is a half circle (photo DSC4119). At its other end a block of stone, up to `foot`, may carry it. */
+function crossArch(m: Mesh, s: 0 | 1, y0: number, y1: number, spring: number, foot = spring) {
   const k = 0.17,
-    y1 = D - 0.02,
     f = s ? new Face([L - k, D, 0], [-1, 0, 0]) : new Face([k, 0, 0], [1, 0, 0]),
+    // the wall over it ends at the inner side of the front: further out it would show in the last arch, whose pier is narrow
+    [w0, w1] = s ? [0, D - UNDER] : [UNDER, D],
     [a, b] = s ? [D - y1, D - y0] : [y0, y1],
-    l = lineOf({ u0: a, u1: b, spring }, 16),
-    [x0, x1] = s ? [L - k, L] : [0, k]
-  m.face([f.at(0, spring), ...l.map(q => f.at(q[0], q[1])), f.at(D, spring), f.at(D, TOP), f.at(0, TOP)], WHITE)
-  for (let i = 0; i + 1 < l.length; i++) m.face([f.at(...l[i], 0), f.at(...l[i], -k), f.at(...l[i + 1], -k), f.at(...l[i + 1], 0)])
-  m.face([F.at(x0, spring, -y0), F.at(x1, spring, -y0), F.at(x1, spring, -UNDER), F.at(x0, spring, -UNDER)])
-  F.block(m, x0, -0.25, x1, spring, -D, -y1)
+    l = lineOf({ u0: a, u1: b, spring }, 14), // as many pieces as the neighbours' halves have
+    [x0, x1] = s ? [L - k, L] : [0, k],
+    on = (q: V2) => f.at(q[0], q[1])
+  let n = l.length // so many corners belong to the plaster
+  if (foot > spring) {
+    const i = l.findLastIndex(q => q[1] > foot),
+      [p, q] = [l[i], l[i + 1]]
+    l.splice(i + 1, 0, [p[0] + ((q[0] - p[0]) * (p[1] - foot)) / (p[1] - q[1]), foot])
+    n = i + 2
+    m.face([...l.slice(n - 1), [w1, spring] as V2, [w1, foot] as V2].map(on), { ...PIER, k: 0.82 })
+  }
+  m.face([[w0, spring] as V2, ...l.slice(0, n), [w1, foot] as V2, [w1, TOP] as V2, [w0, TOP] as V2].map(on), WHITE)
+  for (let i = 0; i + 1 < l.length; i++) m.face([on(l[i]), f.at(...l[i], -k), f.at(...l[i + 1], -k), on(l[i + 1])], i < n - 1 ? WHITE : { ...PIER, k: 0.86 })
+  m.face([F.at(x0, spring, -y0), F.at(x1, spring, -y0), F.at(x1, spring, -UNDER), F.at(x0, spring, -UNDER)], foot > spring ? { ...PIER, k: 0.7 } : WHITE)
+  F.block(m, x0, -0.25, x1, spring, -D, -y1, WHITE)
 }
 function shopFront(out: Part) {
   const m = out.m,
     front = -D,
-    wood = front - 0.04, // it stands back a little in the opening of the wall
+    wood = front - 0.08, // it stands back a little in the opening of the wall
     red = (k = 1, turn = false): Paint => ({ mat: 'paint', tint: RED, k, turn }),
     ends: V2 = [0.17, POSTS[3][1]],
     pane = (ring: V2[], d: number) => out.clear.face(ring.map(q => F.at(q[0], q[1], d)), 'plain')
   sheet(m, [[0, -0.25], [ends[0], -0.25], [ends[0], LINTEL], [ends[1], LINTEL], [ends[1], -0.25], [L, -0.25], [L, TOP], [0, TOP]], front, WHITE)
   out.hit.face([F.at(0, -0.25, front), F.at(L, -0.25, front), F.at(L, TOP, front), F.at(0, TOP, front)])
-  reveal(m, square(ends[0], -0.25, ends[1], LINTEL), 0.06 - front, WHITE, front)
+  reveal(m, square(ends[0], -0.25, ends[1], LINTEL), 0.1 - front, WHITE, front)
   // posts and rails
   const r = random('front30')
   for (const [a, b] of POSTS) F.panel(m, a, 0.1, b, PANE, wood, red(r.range(0.94, 1.05)))
@@ -592,14 +619,14 @@ function shopFront(out: Part) {
   F.panel(m, mid - 0.01, 0.1, mid + 0.01, PANE, leaf - 0.004, red(0.4))
   for (const u of [mid - 0.063, mid + 0.075]) tube(m, [F.at(u, 1.05, leaf), F.at(u, 1.065, leaf + 0.055), F.at(u, 1.405, leaf + 0.055), F.at(u, 1.42, leaf)], 0.011, 6, STEEL)
   // the door to the upper floors: a smooth sheet of grey metal with a plate of bells and a lock, and a light strip beside it
-  F.panel(m, ends[0], -0.1, 1.41, PANE, wood, GREY)
-  F.panel(m, 0.494, 0.05, 1.408, 2.41, wood + 0.002, { ...GREY, k: 0.35 })
-  F.panel(m, 0.5, 0.056, 1.402, 2.404, wood + 0.004, { ...GREY, k: 1.03 })
-  F.block(m, 0.88, 1.28, 1, 1.58, wood, wood + 0.014, STEEL)
-  for (const v of [1.33, 1.43, 1.53]) F.panel(m, 0.931, v - 0.009, 0.949, v + 0.009, wood + 0.016, { ...GREY, k: 0.3 })
-  F.panel(m, 0.88, 0.69, 1, 0.8, wood + 0.006, { ...GREY, k: 0.9 })
-  F.panel(m, 0.934, 0.736, 0.946, 0.748, wood + 0.008, { ...GREY, k: 0.3 })
-  F.block(m, 1.41, -0.1, 1.49, LINTEL, wood, front + 0.01, { mat: 'paint', tint: '#d5d2c9' })
+  F.panel(m, ends[0], -0.1, 1.33, PANE, wood, GREY)
+  F.panel(m, 0.414, 0.05, 1.328, 2.41, wood + 0.002, { ...GREY, k: 0.35 })
+  F.panel(m, 0.42, 0.056, 1.322, 2.404, wood + 0.004, { ...GREY, k: 1.03 })
+  F.block(m, 0.8, 1.28, 0.92, 1.58, wood, wood + 0.014, STEEL)
+  for (const v of [1.33, 1.43, 1.53]) F.panel(m, 0.851, v - 0.009, 0.869, v + 0.009, wood + 0.016, { ...GREY, k: 0.3 })
+  F.panel(m, 0.8, 0.69, 0.92, 0.8, wood + 0.006, { ...GREY, k: 0.9 })
+  F.panel(m, 0.854, 0.736, 0.866, 0.748, wood + 0.008, { ...GREY, k: 0.3 })
+  F.block(m, 1.33, -0.1, 1.41, LINTEL, wood, front + 0.01, { mat: 'paint', tint: '#d5d2c9' })
   // who works on the upper floors: a flat box with small print on the wall under the cross arch
   const box0 = 0.02 - D
   F.block(m, -0.14, 1.07, 0.14, 1.83, box0, box0 + 0.024, { mat: 'paint', tint: '#8d8d88' })
@@ -705,9 +732,10 @@ export function build(fine: boolean): Part {
   if (!fine) passage(hall, { L, arches: ARCHES, t: UNDER, D, top: TOP, inner: WHITE }, false)
   else {
     hallOf(hall)
-    // these arches meet those of the neighbours, which spring from different heights
-    crossArch(hall.m, 0, 0.48, 2.26)
-    crossArch(hall.m, 1, 0.5, 2.08)
+    innerSide(m, hall.m)
+    // both have exactly the shape of the neighbours' halves, up to 10 cm off the photo: a step between the halves would show the sky
+    crossArch(hall.m, 0, 0.62, 3.18, 2.286)
+    crossArch(hall.m, 1, 0.62, 3.1, 2.13, 2.53)
   }
   out.put(hall, [0, 0, 0])
   const laden = new Part()
@@ -726,7 +754,6 @@ export function build(fine: boolean): Part {
   if (fine) {
     ARCHES.forEach((a, i) => archOf(m, a, `arch30${i}`))
     voussoirs(m)
-    springersInside(m)
   }
 
   // ---- the wall. The gable begins on the joint above the second row of windows
@@ -796,7 +823,12 @@ export function build(fine: boolean): Part {
   kneeler(m, -1, fine)
   kneeler(m, 1, fine)
   pediment(out, fine)
-  if (fine) out.stain('ledge', F, 2.62, 16.75, 6.1, HEAD.v0, 0.3)
+  if (fine) {
+    // rain has left its marks under the pediment and under both kneelers
+    out.stain('ledge', F, 2.62, 16.6, 6.1, HEAD.v0, 0.5)
+    out.stain('ledge', F, 7.95, 10.2, L, KNEELER - 0.11, 0.45)
+    out.stain('ledge', F, 0, 10.5, 0.62, KNEELER - 0.11, 0.35)
+  }
 
   roofs(out, fine)
 
@@ -849,21 +881,30 @@ export function build(fine: boolean): Part {
     lathe(m, F.at(u, 0, d), [[0.058, -0.2], [0.058, 4.12], [0.07, 4.125], [0.07, 4.22], [0.05, 4.225]], 8, BROWN)
     for (const v of [5.9, 7.7, 9.5]) lathe(m, F.at(u, v, d), [[0.05, 0], [0.062, 0.005], [0.062, 0.035], [0.05, 0.04]], 8, BROWN)
     hopper(m, u, 10.6, BROWN)
-    // the board across the passage: black with cut corners, the name in gold
-    const [x, y, w, h, z] = [4.6, 1.95, 1.4, 0.28, 2.62],
-      c = 0.035,
-      ring: V2[] = [[-w / 2 + c, 0], [w / 2 - c, 0], [w / 2, c], [w / 2, h - c], [w / 2 - c, h], [-w / 2 + c, h], [-w / 2, h - c], [-w / 2, c]],
-      black: Paint = { mat: 'lacquer', tint: '#23251f' }
-    for (const s of [-1, 1]) {
-      const l = ring.map((q): V3 => [x + s * 0.028, y + q[0], z + q[1]])
-      m.face(s > 0 ? l : l.reverse(), black)
-      tube(m, [[x, y + s * 0.5, z + h], [x, y + s * 0.5, TOP]], 0.014, 5, MATT)
-      out.signs.push({ text: 'UHLENKOTT', at: [x + s * 0.03, y, z + h / 2], bearing: s > 0 ? 90 : 270, w: 1.12, h: 0.17, kind: 'letters', fg: '#d9b64c' })
+    // boards across the passage: the shop's, black with cut corners and the name in gold, and one at the door to the upper floors.
+    // Where the photos from the passage (DSC4119) and from the street (6882) see the same edge, there they hang
+    const board = (x: number, y: number, w: number, h: number, z: number, c: number, rods: [number, number], text: { text: string; w: number; h: number; fg: string }) => {
+      const cut = (e: number): V2[] => (c ? [[-w / 2 + c, e], [w / 2 - c, e], [w / 2 - e, c], [w / 2 - e, h - c], [w / 2 - c, h - e], [-w / 2 + c, h - e], [-w / 2 + e, h - c], [-w / 2 + e, c]] : [[-w / 2 + e, e], [w / 2 - e, e], [w / 2 - e, h - e], [-w / 2 + e, h - e]]),
+        ring = cut(0),
+        black: Paint = { mat: 'lacquer', tint: '#23251f' }
+      for (const s of [-1, 1]) {
+        const on = (l: V2[], d: number) => {
+          const p = l.map((q): V3 => [x + s * d, y + q[0], z + q[1]])
+          return s > 0 ? p : p.reverse()
+        }
+        m.face(on(ring, 0.026), black)
+        // a fine raised line follows the edge
+        if (c) m.face(on(cut(0.014), 0.029), { mat: 'lacquer', tint: '#4b4f43' }, [on(cut(0.02), 0.029)])
+        tube(m, [[x, y + s * rods[0], z + h], [x, y + s * rods[0], TOP]], rods[1], c ? 5 : 4, MATT)
+        out.signs.push({ ...text, at: [x + s * 0.03, y, z + h / 2], bearing: s > 0 ? 90 : 270, kind: 'letters' })
+      }
+      ring.forEach((q, i) => {
+        const e = ring[(i + 1) % ring.length]
+        m.face([[x + 0.026, y + q[0], z + q[1]], [x - 0.026, y + q[0], z + q[1]], [x - 0.026, y + e[0], z + e[1]], [x + 0.026, y + e[0], z + e[1]]], black)
+      })
     }
-    ring.forEach((q, i) => {
-      const e = ring[(i + 1) % ring.length]
-      m.face([[x + 0.028, y + q[0], z + q[1]], [x - 0.028, y + q[0], z + q[1]], [x - 0.028, y + e[0], z + e[1]], [x + 0.028, y + e[0], z + e[1]]], black)
-    })
+    board(4.57, 1.88, 1.2, 0.32, 2.52, 0.04, [0.477, 0.0145], { text: 'UHLENKOTT', w: 1.04, h: 0.21, fg: '#e2c455' })
+    board(0.63, 1.82, 0.9, 0.396, 2.59, 0, [0.257, 0.026], { text: 'SCHNEIDEREI\nIM 1. STOCK', w: 0.72, h: 0.17, fg: '#c9cac6' })
   }
   return out
 }

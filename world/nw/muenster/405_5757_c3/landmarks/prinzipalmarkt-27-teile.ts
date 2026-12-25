@@ -20,10 +20,10 @@ export const FLUSH = 0.008,
   FOOT = 2.38,
   WALL: Stone = { mat: 'dressed', tint: '#ab9771', uv: 1.35 },
   /** Single stones. The picture of the material 'stone' has an upright joint every 0.6 m, which they do not have. */ PLAIN: Stone = { mat: 'plaster', tint: '#ab9771' },
-  /** Strings, strips and ribs are cut from a darker, browner stone. */ BAND: Stone = { mat: 'plaster', tint: '#8a775d' },
+  /** Strings, strips and ribs are cut from a greyer stone, hardly darker than the wall. What draws the net is the shade beside them. */ BAND: Stone = { mat: 'plaster', tint: '#968a73' },
   SHAFT: Stone = { mat: 'plaster', tint: '#a09071' },
   WHITE: Stone = { mat: 'paint', tint: '#d3d1ca' },
-  SHEET: Stone = { mat: 'paint', tint: '#3b3d42' }
+  /** Old sheet metal: dull, or its edges would flash in the sun. */ SHEET: Stone = { mat: 'plaster', tint: '#3c3e43' }
 const TINTS: readonly string[] = ['#b89864', '#b39a70', '#b8ae95', '#b5a684', '#a3957a']
 
 /** Points of a plane as corners in space. */
@@ -61,7 +61,8 @@ export function patches(m: Mesh, f: Face, areas: readonly Area[], seed: string, 
         }
     }
 }
-const tinted = (r: ReturnType<typeof random>): Stone => ({ ...PLAIN, tint: r() < 0.5 ? PLAIN.tint : TINTS[Math.floor(r() * TINTS.length)], k: r.range(0.92, 1.05) })
+/** Stones of the arches: they differ much less than those of the wall. */
+const tinted = (r: ReturnType<typeof random>): Stone => ({ ...PLAIN, tint: r() < 0.5 ? PLAIN.tint : r.pick(['#b39a74', '#aea07f', '#a59372']), k: r.range(0.95, 1.04) })
 /** Flush stones side by side, every one in a shade of its own. */
 export function panels(m: Mesh, f: Face, list: readonly Area[], seed: string, d = FLUSH) {
   const r = random(`stein${seed}`)
@@ -172,14 +173,14 @@ export function slab(m: Mesh, q: readonly V2[], low: readonly V2[] = inset(q, 0.
 
 // ---- windows ---------------------------------------------------------------------------------------------
 export const W = 1.29
-/** How deep the white frame and the glass lie. In truth it is 0.11 and 0.17, but the game shows no shade in so flat a hole. */
-const SET = 0.15,
-  GLASS = 0.19
+/** How deep the white frame and the glass lie. The game throws no shadow into so flat a hole, so the shade on the frame is painted. */
+const SET = 0.12,
+  GLASS = 0.17
 /** Pane with lead bars, across and down. The window shader draws every bar 2.6 cm wide; told that the pane is `k` times as large as it is, it draws them as thin as lead. */
-function leaded(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, bars: readonly [number, number], seed: number, k = 2.8) {
+function leaded(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, bars: readonly [number, number], seed: number, k = 4) {
   const { uv, dim } = out.panes,
     [a, b] = [uv.length, dim.length]
-  out.panes.add(f, u0, v0, u1, v1, -GLASS, { w: u1 - u0, h: v1 - v0, sill: 0, sashes: 1, transom: 0, bars: [bars[0], bars[1]], frame: '#26272b', fw: 0.012, deep: 0.2, arch: 0, room: 'office' }, seed)
+  out.panes.add(f, u0, v0, u1, v1, -GLASS, { w: u1 - u0, h: v1 - v0, sill: 0, sashes: 1, transom: 0, bars: [bars[0], bars[1]], frame: '#141518', fw: 0.012, deep: 0.2, arch: 0, room: 'home' }, seed)
   for (let i = a; i < uv.length; i++) uv[i] *= k
   for (let i = b; i < dim.length; i += 4) {
     dim[i] *= k
@@ -194,11 +195,11 @@ export function glaze(out: Part, f: Face, u: number, v: number, rows: readonly R
   const s = random(`glas${seed}`)()
   for (const [u0, v0, u1, v1, n] of lights(rows)) leaded(out, f, u + u0, v + v0, u + u1, v + v1, [3, n], s)
 }
-/** White frame of two sashes, with or without a transom, in its reveal over a dark sill; `glaze` puts the glass in. Origin: middle of the opening's lower edge. */
-export function windowOf(h: number, rows: readonly Row[], fine: boolean, knobs = false): Part {
+/** White frame of two sashes, with or without a transom, in its reveal over a dark sill; `glaze` puts the glass in. On the `sunny` side the reveal shades the frame. Origin: middle of the opening's lower edge. */
+export function windowOf(h: number, rows: readonly Row[], fine: boolean, sunny = false, knobs = false): Part {
   const part = new Part(),
     m = part.m,
-    look: WindowLook = { w: W, h, sill: 0, sashes: 2, transom: rows.length > 1 ? 0.45 : 0, bars: [1, 1], frame: '#dbdad4', fw: 0.09, deep: 0.17, arch: 0, room: 'office' }
+    look: WindowLook = { w: W, h, sill: 0, sashes: 2, transom: rows.length > 1 ? 0.45 : 0, bars: [1, 1], frame: '#d3d1ca', fw: 0.09, deep: 0.17, arch: 0, room: 'home' }
   if (!fine) {
     part.panes.add(F, -W / 2, 0, W / 2, h, 0.02, look, 0.5)
     F.panel(m, -W / 2 - 0.04, -0.1, W / 2 + 0.04, 0, 0.09, SHEET)
@@ -217,18 +218,27 @@ export function windowOf(h: number, rows: readonly Row[], fine: boolean, knobs =
       const b = l[(i + 1) % 4]
       m.face([F.at(...a, -SET), F.at(...b, -SET), F.at(...b, -GLASS - 0.01), F.at(...a, -GLASS - 0.01)])
     })
-  if (rows.length > 1) F.block(m, -W / 2, rows[0][1] + 0.03, W / 2, rows[0][1] + 0.12, -SET, -SET + 0.04, WHITE)
+  const dim = (u0: number, v0: number, u1: number, v1: number, k: number) => F.panel(m, u0, v0, u1, v1, -SET + 0.005, { ...WHITE, k })
+  dim(-W / 2, h - (sunny ? 0.1 : 0.055), W / 2, h, sunny ? 0.45 : 0.62)
+  if (sunny) dim(-W / 2, 0.05, -W / 2 + 0.065, h - 0.1, 0.45)
+  if (rows.length > 1) {
+    // a rail stands out between the sashes; above it lies a dark groove, below it its shade
+    const v = rows[0][1]
+    F.block(m, -W / 2, v + 0.05, W / 2, v + 0.115, -SET, -SET + 0.04, WHITE)
+    dim(-W / 2, v + 0.115, W / 2, v + 0.14, 0.2)
+    dim(-W / 2, v + 0.012, W / 2, v + 0.05, sunny ? 0.5 : 0.7)
+  }
   // the cover of the sill, the moulding that slopes back below it, and their shade on the wall
-  const [a, b, c, e] = [W / 2 + 0.045, W / 2 + 0.03, -0.034, -0.1]
+  const [a, b, c, e] = [W / 2 + 0.045, W / 2 + 0.03, -0.034, -0.078]
   F.block(m, -a, c, a, 0, -SET, 0.1, SHEET)
-  m.face([F.at(-b, e, 0), F.at(b, e, 0), F.at(b, c, 0.085), F.at(-b, c, 0.085)], { ...BAND, tint: '#7d5f49' })
+  m.face([F.at(-b, e, 0), F.at(b, e, 0), F.at(b, c, 0.085), F.at(-b, c, 0.085)], { ...BAND, tint: '#9a8468' })
   m.face([F.at(-b, e, 0), F.at(-b, c, 0.085), F.at(-b, c, 0)])
   m.face([F.at(b, e, 0), F.at(b, c, 0), F.at(b, c, 0.085)])
-  F.panel(m, -b + 0.02, e - 0.075, b + 0.03, e, 0.006, { ...PLAIN, k: 0.62 })
+  F.panel(m, -b + 0.02, e - 0.085, b + 0.03, e, 0.006, { ...PLAIN, k: 0.62 })
   F.panel(m, -W / 2, 0, W / 2, 0.05, -SET + 0.03, WHITE)
   m.face([F.at(-W / 2, 0.05, -SET + 0.03), F.at(W / 2, 0.05, -SET + 0.03), F.at(W / 2, 0.05, -SET), F.at(-W / 2, 0.05, -SET)])
   // white bulbs along the sill
-  if (knobs) for (let i = 0; i < 5; i++) lathe(m, F.at(-0.5 + i * 0.25, 0, 0.05), [[0.03, 0], [0.001, 0.06]], 4, WHITE)
+  if (knobs) for (let i = 0; i < 5; i++) lathe(m, F.at(-0.5 + i * 0.25, 0, 0.05), [[0.032, 0], [0.001, 0.06]], 3, WHITE)
   part.stain('sill', F, -W / 2 - 0.08, -0.62, W / 2 + 0.08, -0.1, 0.5)
   return part
 }
@@ -263,17 +273,17 @@ export function squareOf(w: number, h: number, s: -1 | 1): Part {
     const b = q[(i + 1) % 4]
     m.face([F.at(...a, PROUD), F.at(...b, PROUD), F.at(...b, lay), F.at(...a, lay)])
   })
-  m.paint({ ...PLAIN, k: 1.06 })
+  m.paint({ ...PLAIN, tint: '#a99c81' })
   const top = PROUD - 0.004
-  scroll(m, F, [s * 0.06, -0.055], 0.13, 0.03, s > 0 ? 2.6 : 0.54, s * 1.3, 0.044, lay, top, 11)
-  scroll(m, F, [s * -0.145, 0.095], 0.085, 0.02, s > 0 ? 5.4 : 4.02, s * -1.05, 0.034, lay, top - 0.004, 8)
-  scroll(m, F, [s * -0.165, -0.115], 0.062, 0.015, s > 0 ? 1.2 : 1.94, s * 0.9, 0.028, lay, top - 0.006, 6)
+  scroll(m, F, [s * 0.065, -0.045], 0.142, 0.03, s > 0 ? 2.6 : 0.54, s * 1.3, 0.052, lay, top, 11)
+  scroll(m, F, [s * -0.15, 0.095], 0.088, 0.02, s > 0 ? 5.4 : 4.02, s * -1.05, 0.04, lay, top - 0.004, 8)
+  scroll(m, F, [s * -0.17, -0.12], 0.066, 0.015, s > 0 ? 1.2 : 1.94, s * 0.9, 0.034, lay, top - 0.006, 6)
   // leaves in the free corner
   for (let i = 0; i < 3; i++) {
-    const a = s > 0 ? 0.05 + i * 0.5 : Math.PI - 0.05 - i * 0.5,
+    const a = s > 0 ? i * 0.52 : Math.PI - i * 0.52,
       [c, e] = [Math.cos(a), Math.sin(a)],
-      p = (k: number, b: number): V2 => [s * 0.05 + c * k - e * b, 0.07 + e * k + c * b]
-    plate(m, F, [p(0.02, 0), p(0.08, -0.028), p(0.15, 0), p(0.08, 0.028)], lay, top - 0.004)
+      p = (k: number, b: number): V2 => [s * 0.05 + c * k - e * b, 0.075 + e * k + c * b]
+    plate(m, F, [p(0.02, 0), p(0.08, -0.034), p(0.165, 0), p(0.08, 0.034)], lay, top - 0.004)
   }
   return out
 }
@@ -339,8 +349,8 @@ export function wordOf(text: string, h: number, w: number, shadow: V2): Part {
     const at = (q: readonly V2[], du = 0, dv = 0) => q.map((p): V2 => [u + p[0] * h + du, p[1] * h + dv]),
       ring = at(c.ring),
       hole = c.hole && at(c.hole)
-    m.face(flat(at(c.ring, ...shadow), F, 0.0095), { ...PLAIN, k: 0.58 }, c.hole ? [flat(at(c.hole, ...shadow), F, 0.0095)] : [])
-    m.face(flat(ring, F, 0.11), { mat: 'paint', tint: '#5a4132' }, hole ? [flat(hole, F, 0.11)] : [])
+    m.face(flat(at(c.ring, ...shadow), F, 0.0095), { ...PLAIN, k: 0.74 }, c.hole ? [flat(at(c.hole, ...shadow), F, 0.0095)] : [])
+    m.face(flat(ring, F, 0.11), { mat: 'paint', tint: '#4a352a' }, hole ? [flat(hole, F, 0.11)] : [])
     throat(m, F, [...ring].reverse(), 0.11, 0.05, side)
     if (hole) throat(m, F, hole, 0.11, 0.05, side)
     u += c.w * h + gap
@@ -365,24 +375,25 @@ function clockOf(r: number, case_: string, dial: string, time: number, n = 12): 
     m = out.m,
     large = r > 0.3,
     d = r * 0.16,
+    /** The dial of a large clock lies deep in its rim, small ones are flat. */ e = large ? d * 0.55 : d,
     dark: Paint = { mat: 'paint', tint: dial === DUSK ? '#d9d3c2' : '#22242a' },
     [a, b] = [circle(r * 0.86, n), circle(r, n)],
     /** Stroke from radius r0 to r1 in the direction `h` hours. */
-    ray = (h: number, r0: number, r1: number, w: number, e: number) => {
+    ray = (h: number, r0: number, r1: number, w: number, over: number) => {
       const [c, s] = [Math.sin((h / 6) * Math.PI), Math.cos((h / 6) * Math.PI)]
-      m.face([F.at(c * r0 - s * w, s * r0 + c * w, e), F.at(c * r0 + s * w, s * r0 - c * w, e), F.at(c * r1 + s * w, s * r1 - c * w, e), F.at(c * r1 - s * w, s * r1 + c * w, e)], dark)
+      m.face([F.at(c * r0 - s * w, s * r0 + c * w, e + over), F.at(c * r0 + s * w, s * r0 - c * w, e + over), F.at(c * r1 + s * w, s * r1 - c * w, e + over), F.at(c * r1 - s * w, s * r1 + c * w, e + over)], dark)
     }
-  m.face(flat(a, F, d * 0.55), { mat: 'paint', tint: dial })
+  m.face(flat(a, F, e), { mat: 'paint', tint: dial })
   m.paint({ mat: 'paint', tint: case_ })
   a.forEach((q, i) => {
     const j = (i + 1) % n
     m.face([F.at(...q, d), F.at(...b[i], d * 0.6), F.at(...b[j], d * 0.6), F.at(...a[j], d)])
     m.face([F.at(...b[i], d * 0.6), F.at(...b[i], 0), F.at(...b[j], 0), F.at(...b[j], d * 0.6)])
-    if (large) m.face([F.at(...q, d), F.at(...a[j], d), F.at(...a[j], d * 0.5), F.at(...q, d * 0.5)])
+    if (large) m.face([F.at(...q, d), F.at(...a[j], d), F.at(...a[j], e), F.at(...q, e)])
   })
-  for (let i = 0; i < 12; i += large ? 1 : 3) ray(i, r * 0.68, r * 0.8, r * (i % 3 ? 0.012 : 0.026), d * 0.6)
-  ray(time, -r * 0.1, r * 0.46, r * 0.035, d * 0.7)
-  ray((time % 1) * 12, -r * 0.12, r * 0.68, r * 0.024, d * 0.8)
+  for (let i = 0; i < 12; i += large ? 1 : 3) ray(i, r * 0.68, r * 0.8, r * (i % 3 ? 0.012 : 0.026), 0.002)
+  ray(time, -r * 0.1, r * 0.46, r * 0.035, 0.004)
+  ray((time % 1) * 12, -r * 0.12, r * 0.68, r * 0.024, 0.006)
   return shine(out)
 }
 const DUSK = '#2f343d'
@@ -439,7 +450,7 @@ export function vitrine(w: number, v0: number, v1: number, frame: Paint, seed: n
     pane = rect(e, v0 + e, w - e, v1 - e),
     [s0, s1] = [-0.055, -0.115], // face of the frame, and the glass behind it
     room = new Part(),
-    [X, Y, Z]: V2[] = [[-0.1, w + 0.1], [0.13, 1.1], [v0 + 0.02, v1 + 0.12]],
+    [X, Y, Z]: V2[] = [[-0.1, w + 0.1], [0.13, 0.9], [v0 + 0.02, v1 + 0.12]],
     wall = new Face([0, Y[1], 0], [0, -1, 0]),
     left = seed % 2 === 1
   throat(m, F, hole, 0, s0 - 0.01, { ...PLAIN, k: 0.95 })
@@ -447,7 +458,7 @@ export function vitrine(w: number, v0: number, v1: number, frame: Paint, seed: n
   throat(m, F, pane, s0, s1 - 0.02, frame)
   out.clear.face(flat(pane, F, s1), 'plain')
   chamber(room.m, X, Y, Z, '#39424d', '#6f685b')
-  blocks(room, 0.05, w - 0.05, 0.56, Z[0], 5, random(`auslage${seed}`), CLOCKS.table())
+  blocks(room, 0.05, w - 0.05, 0.5, Z[0], 5, random(`auslage${seed}`), CLOCKS.table())
   for (let i = 0; i < 3; i++) lampAt(room.m, ((i + 0.5) * w) / 3, 0.42, Z[1])
   shine(room)
   room.put(CLOCKS.large(), wall.at(w * (left ? 0.3 : 0.7), 2.05, 0.01))
@@ -477,6 +488,8 @@ export function clockShop(out: Part, o: { at: number; from: number; to: number; 
   const [s0, s1] = [0.03, -0.05]
   m.face(flat(rect(from, -DEEP, to, end), g, s0), metal, [...glass, ...lightsAbove].map(q => flat(q, g, s0)))
   throat(m, g, rect(from, -DEEP, to, end).reverse(), s0, 0, metal)
+  // the foot of the glass is a dark stone
+  for (const [a, b] of [bays[0], bays[2]]) g.panel(m, a - 0.06, -DEEP, b + 0.05, 0.12, s0 + 0.006, { mat: 'plaster', tint: '#34312e' })
   for (const q of [...glass, ...lightsAbove]) throat(m, g, q, s0, s1 - 0.02, metal)
   for (const q of glass) out.clear.face(flat(q, g, s1), 'plain')
   for (const [i, q] of lightsAbove.entries()) out.panes.add(g, ...q[0], ...q[2], s1, look(q[1][0] - q[0][0]), 0.25 + i * 0.2)
@@ -491,7 +504,7 @@ export function clockShop(out: Part, o: { at: number; from: number; to: number; 
   const room = new Part(),
     q = room.m,
     r = random('uhren'),
-    [X, Y, Z]: V2[] = [[from - 0.06, to + 0.06], [at + 0.08, at + 3], [0.1, 3.1]],
+    [X, Y, Z]: V2[] = [[from - 0.06, to + 0.02], [at + 0.08, at + 3], [0.1, 3.1]],
     wall = new Face([0, Y[1], 0], [0, -1, 0]),
     w = CLOCKS.wall(),
     walnut: Paint = { mat: 'paint', tint: '#5b3b2a' },

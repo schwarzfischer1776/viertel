@@ -17,6 +17,12 @@ const TWO: Spot[] = [
     [150.79, 213.41, 1.274], [132.04, 199.81, 1.173], [157.14, 193.53, 1.031], [168.06, 198.74, 1.118], [167.64, 226.45, 1.109], [139.59, 233.28, 1.401], [130.38, 213.53, 1.28], [109.89, 205.22, 1.006], [103.47, 223.69, 1.39],
     [116.47, 242.5, 1.064], [81.56, 210.44, 0.933], [64.16, 230.16, 1.218], [75.68, 243.07, 0.963], [52.4, 214.16, 0.849], [39.84, 228.75, 0.908], [30.68, 231.58, 0.768], [21.82, 216.88, 0.441], [14.13, 232.23, 0.373],
   ], // prettier-ignore
+  // Rothenburg and Königsstraße have the same lamps (photo of 2017), the crossbar along the kerb; second number: the direction of the bar
+  STREET: [Spot, number][] = [
+    [[26.43, 49.5, -1.374], 88], [[44.05, 50.2, -1.244], 88], [[72.66, 57.3, -1.087], 88], [[98.2, 40.7, -0.844], 345], [[100.7, 12.6, -0.748], 1], [[107.5, 32.6, -0.849], 0], [[126.52, 57.5, -0.808], 64], [[150.41, 79.94, -0.691], 52], [[179.59, 94.63, -0.547], 45],
+  ], // prettier-ignore
+  // bus stops: the survey knows where, no photo shows a shelter at any of them
+  STOPS: [Spot, number][] = [[[106.89, 213.92, 1.272], 100], [[100.4, 25.57, -0.805], 176], [[133.77, 60.4, -0.79], 248], [[5.2, 226.65, 0.131], 92]],
   THREE: Spot[] = [[212.6, 57.2, -0.244], [210.9, 34.6, -0.211], [212.9, 86.4, -0.359]],
   RINGS: Spot[] = [
     [139, 207.3, 1.179], [140.4, 206.9, 1.166], [141.8, 206.5, 1.177], [143.2, 206.2, 1.171], [144.7, 205.8, 1.151], [146.1, 205.5, 1.14], [147.5, 205.1, 1.136], [149.1, 204.8, 1.142], [150.4, 205.6, 1.164], [151.5, 206.5, 1.156], [152.8, 207.2, 1.15],
@@ -50,6 +56,7 @@ export default landmark({
     'https://commons.wikimedia.org/wiki/File:20230520_xl_1910_Bezirksregierung,_Bibliothek_2.jpg',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Stadthausturm_--_2014_--_0269.jpg',
     'https://commons.wikimedia.org/wiki/File:Muenster_LudgeristrMCD_7196.jpg',
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Rothenburg_--_2017_--_6860.jpg',
     'Geobasis NRW: aerial picture 2024 and terrain (dl-de/zero-2-0)',
   ],
   at: [X, Y],
@@ -61,6 +68,8 @@ export default landmark({
       many = (p: Part, l: Spot[], bearing = 180) => l.forEach(s => put(p, s, bearing)),
       at = ([x, y, z]: Spot, up = 0): V3 => [x - X, y - Y, z + up]
     many(lampTwo(fine), TWO, 219)
+    for (const [s, b] of STREET) put(lampTwo(fine), s, b + 90)
+    for (const [s, b] of STOPS) put(signPost([{ s: 'stop', z: 2.42 }], 2.66, fine), s, b)
     THREE.forEach((s, i) => put(lampThree(fine), s, 95 + i * 40))
     many(ringPost(fine), RINGS)
     many(slimPost(fine), SLIM)

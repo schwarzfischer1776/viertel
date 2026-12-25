@@ -1,7 +1,7 @@
 // Raised letters for the name over the arches of Prinzipalmarkt 38: very bold, with slab serifs, a finger's breadth before the wall.
 // Only the letters of that name are here. A letter is made of outlines (counter-clockwise) and of strokes with a changing width,
 // all for capitals one unit high.
-import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { mitres } from '../../../../../kit/shapes.ts'
 import { F } from './markt-parts.ts'
 
@@ -48,14 +48,17 @@ const oval = (cx: number, cy: number, rx: number, ry: number, from: number, to: 
 
 export const widthOf = (text: string, h: number) => [...text].reduce((s, c) => s + (c === ' ' ? SPACE : GLYPHS[c].w + GAP), -GAP) * h
 /** Writes a name on the front: `u` is its middle, `v` the foot of the letters, `h` the height of its capitals; they reach from d0 to d1 before the wall. */
-export function letters(m: Mesh, text: string, o: { u: number; v: number; h: number; d0: number; d1: number; face: Paint; edge: Paint }) {
-  const { v, h, d0, d1, face, edge } = o
+export function letters(m: Mesh, text: string, o: { u: number; v: number; h: number; d0: number; d1: number; face: Paint; /** Narrow sides that look to the left or up, and those that look down or to the right, away from the morning sun. */ lit: Paint; dim: Paint; /** The shadow on the wall, painted, because the game cannot draw one as fine as this. */ cast: Paint }) {
+  const { v, h, d0, d1, face, lit, dim, cast } = o
   let x = o.u - widthOf(text, h) / 2
   const at = (q: V2, d: number) => F.at(x + q[0] * h, v + q[1] * h, d),
+    // the sun stands 9° to the left and 37° high: the shadow of what is d before the wall falls 0.16 d to the right and 0.77 d down
+    fall = (q: V2): V3 => F.at(x + q[0] * h + d1 * 0.09, v + q[1] * h - d1 * 0.55, 0.004),
     /** The narrow side over a → b. What looks up is never seen from the street and left out. */
     side = (a: V2, b: V2, d: number) => {
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1])
-      if (l > 1e-4 && (a[0] - b[0]) / l < 0.45) m.face([at(a, d), at(a, d0), at(b, d0), at(b, d)])
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        [right, up] = [(b[1] - a[1]) / l, (a[0] - b[0]) / l]
+      if (l > 1e-4 && up < 0.45) m.face([at(a, d), at(a, d0), at(b, d0), at(b, d)], right * 0.6 - up * 0.8 > 0.15 ? dim : lit)
     }
   for (const c of text) {
     if (c === ' ') {
@@ -69,7 +72,7 @@ export function letters(m: Mesh, text: string, o: { u: number; v: number; h: num
       const d = d1 - k++ * 0.0015,
         hole = k === 1 ? g.hole : undefined
       m.face(p.map(q => at(q, d)), face, hole ? [hole.map(q => at(q, d))] : [])
-      m.paint(edge)
+      m.face(p.map(fall), cast, hole ? [hole.map(fall)] : [])
       p.forEach((q, i) => side(q, p[(i + 1) % p.length], d))
       hole?.forEach((q, i) => side(hole[(i + 1) % hole.length], q, d))
     }
@@ -77,9 +80,11 @@ export function letters(m: Mesh, text: string, o: { u: number; v: number; h: num
       const d = d1 - k++ * 0.0015,
         off = mitres(s.map((q): V2 => [q[0], q[1]]), false),
         edges = [1, -1].map(e => s.map((q, i): V2 => [q[0] + (off[i][0] * e * q[2]) / 2, q[1] + (off[i][1] * e * q[2]) / 2]))
-      m.paint(face)
-      for (let i = 0; i + 1 < s.length; i++) m.face([at(edges[0][i], d), at(edges[0][i + 1], d), at(edges[1][i + 1], d), at(edges[1][i], d)])
-      m.paint(edge)
+      for (let i = 0; i + 1 < s.length; i++) {
+        const l = [edges[0][i], edges[0][i + 1], edges[1][i + 1], edges[1][i]]
+        m.face(l.map(q => at(q, d)), face)
+        m.face(l.map(fall), cast)
+      }
       for (let i = 0; i + 1 < s.length; i++) {
         side(edges[0][i], edges[0][i + 1], d)
         side(edges[1][i + 1], edges[1][i], d)

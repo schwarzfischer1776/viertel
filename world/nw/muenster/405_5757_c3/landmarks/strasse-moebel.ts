@@ -142,7 +142,7 @@ export function graniteBin(fine: boolean): Part {
 }
 
 /** Signs on a galvanised post. `s`: what it shows, `z`: its middle, all facing −y. */
-export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk'; z: number }
+export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop'; z: number }
 export function signPost(list: Sign[], h: number, fine: boolean): Part {
   const out = new Part(),
     m = out.m
@@ -162,6 +162,19 @@ export function signPost(list: Sign[], h: number, fine: boolean): Part {
       back(p, z)
       bar(0.24, 0.02, z + 0.03, '#2b2b2b')
       bar(0.16, 0.02, z - 0.03, '#2b2b2b')
+    } else if (s === 'stop') {
+      // bus stop: the round sign with an H, seen from both sides along the street, a board with the times below it
+      const both = (ring: [number, number][], tint: string, lift: number) => {
+        m.face(ring.map(([x, v]): V3 => [x, -0.038 - lift, z + v]), { mat: 'paint', tint })
+        m.face([...ring].reverse().map(([x, v]): V3 => [x, 0.038 + lift, z + v]), { mat: 'paint', tint })
+      }
+      both(disc(0.225), '#2c7048', 0)
+      both(disc(0.182), '#cfa92e', 0.003)
+      for (const x of [-0.066, 0.066]) both([[x - 0.02, -0.105], [x + 0.02, -0.105], [x + 0.02, 0.105], [x - 0.02, 0.105]], '#2c7048', 0.006)
+      both([[-0.047, -0.018], [0.047, -0.018], [0.047, 0.018], [-0.047, 0.018]], '#2c7048', 0.006)
+      box(m, [0, -0.06, 1.12], 0.34, 0.05, 0.62, 0, GREY)
+      flat([[-0.145, -0.28], [0.145, -0.28], [0.145, 0.28], [-0.145, 0.28]], 1.43, '#d5d5cf', -0.087)
+      for (let i = 0; i < 6; i++) flat([[-0.12, -0.008], [0.12 - (i % 3) * 0.04, -0.008], [0.12 - (i % 3) * 0.04, 0.008], [-0.12, 0.008]], 1.62 - i * 0.075, '#55595b', -0.09)
     } else if (s === 'walk') {
       const p: [number, number][] = [[-0.3, -0.3], [0.3, -0.3], [0.3, 0.3], [-0.3, 0.3]]
       flat(p, z, '#d5d5cf')
