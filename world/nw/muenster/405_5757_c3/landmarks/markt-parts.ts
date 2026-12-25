@@ -9,7 +9,8 @@ import { band, mould } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
-import type { WindowLook } from '../../../../../kit/types.ts'
+import type { BuildingEdit, WindowLook } from '../../../../../kit/types.ts'
+import { type Neighbour, raise } from './rothenburg-plan.ts'
 
 /** The front as a sheet of paper: u to the right, v up, d out towards the street (behind the front d is negative). */
 export const F = new Face([0, 0, 0], [0, -1, 0])
@@ -20,6 +21,12 @@ export const PALE: Paint = { mat: 'plaster', tint: '#dbd8cf' },
   PIPE: Paint = { mat: 'metal', tint: '#413b38' },
   BLACK: Paint = { mat: 'paint', tint: '#26282a' }
 const DEEP = 0.25 // how far piers reach below the pavement, which slopes a little
+/** Where a house stands: the left and the right end of its front as one sees them from the street, in block metres, and the pavement in its middle. */
+export const site = (a: V2, b: V2, z: number) => ({
+  at: [a[0], a[1]] as [number, number],
+  bearing: ((Math.atan2(b[1] - a[1], a[0] - b[0]) * 180) / Math.PI + 360) % 360,
+  z,
+})
 
 // ---- arches and piers --------------------------------------------------------------------------------
 /** An opening of the arcade. Without `rise` it is a half circle. */
@@ -38,6 +45,11 @@ export function frontRing(L: number, arches: Arch[], top: readonly V2[], fine = 
   })
   l.push([L, arches[arches.length - 1].spring], ...top)
   return l
+}
+/** Top of a stepped gable, to be handed to frontRing: from the right eave over the gable to the left one. Every step has half its width and the height it reaches, the lowest first. */
+export const stairs = (mid: number, steps: readonly (readonly [half: number, v: number])[]): V2[] => {
+  const r = steps.flatMap(([h, v], i): V2[] => (i ? [[h, steps[i - 1][1]], [h, v]] : [[h, v]]))
+  return [...r.map((q): V2 => [mid + q[0], q[1]]), ...r.reverse().map((q): V2 => [mid - q[0], q[1]])]
 }
 /** The stones of an arch: its face standing `lip` before the wall, and its underside through the wall of thickness `t`. Every stone gets a shade of its own. */
 export function archStones(m: Mesh, a: Arch, o: { w: number; t: number; p: Paint; lip?: number; n?: number; seed?: number }) {
@@ -131,6 +143,15 @@ export type Passage = {
   /** What closes the passage at the left and the right party wall: a round arch to walk through, nothing, or a wall. */ ends?: [End, End]
 }
 export type End = 'arch' | 'open' | 'shut'
+/** Lantern under the ceiling of a passage, like the ones of the other houses in the street. Origin at the ceiling. */
+function lanternOf(): Part {
+  const out = new Part(),
+    m = out.m
+  lathe(m, [0, 0, -1.1], [[0.001, 0], [0.085, 0.01], [0.13, 0.32]], 10, { mat: 'glow', tint: '#f4e3bd', k: 0.9 })
+  lathe(m, [0, 0, -1.1], [[0.13, 0.31], [0.2, 0.31], [0.2, 0.34], [0.12, 0.4], [0.03, 0.44]], 10, { mat: 'metal', tint: '#a08048' })
+  box(m, [0, 0, -0.68], 0.022, 0.022, 0.68, 0, { mat: 'metal', tint: '#3a3835' })
+  return out
+}
 /** Ceiling, inner side of the front wall and the arches across the passage at the party walls. Neighbours each build half of a cross arch. */
 export function passage(out: Part, o: Passage, fine: boolean) {
   const { L, arches, t, D, top } = o,
@@ -153,6 +174,14 @@ export function passage(out: Part, o: Passage, fine: boolean) {
     [L, D, top],
     [L, 0, top],
   ])
+  if (fine) {
+    // two hidden skins above it, facing down as only such faces throw a shadow: the sun would shine through the edge between ceiling and shops
+    for (const e of [0.12, 0.32]) m.face([[0, 0.05, top + e], [0, D + 0.4, top + e], [L, D + 0.4, top + e], [L, 0.05, top + e]], p)
+    const lamp = lanternOf()
+    arches.forEach((a, i) => {
+      if (arches.length < 3 ? i === 0 : i % 2 === 0) out.put(lamp, [(a.u0 + a.u1) / 2, (t + D) / 2, top])
+    })
+  }
   const inside = frontRing(L, arches, [
     [L, top],
     [0, top],
@@ -180,71 +209,6 @@ export function passage(out: Part, o: Passage, fine: boolean) {
     box(out.hit, [s ? L - k / 2 : k / 2, D - 0.16, -DEEP], k, 0.32, spring + DEEP, 0, 'plain')
   }
 }
-/** One field of a shop front, from u0 to u1. */
-export type Bay = { u0: number; u1: number; kind: 'glass' | 'door' | 'wall'; /** Lower and upper edge of the glass. */ v0?: number; v1?: number }
-export type Shop = {
-  L: number
-  D: number
-  top: number
-  bays: Bay[]
-  frame?: string
-  /** Wall round the glass and, where it differs, the strip below it. */ wall: Paint
-  base?: Paint
-  /** Board over the windows: invented names only. */ name?: { text: string; fg: string; bg?: Paint; w: number; h?: number; u?: number; v?: number }
-  seed?: number
-}
-/** The shops at the back of the passage: large panes and glass doors between plain stone. */
-export function shopFront(out: Part, o: Shop, fine: boolean) {
-  const { L, D, top } = o,
-    f = new Face([0, D, 0], [0, -1, 0]),
-    m = out.m,
-    r = random(`shop${o.seed ?? 1}`),
-    look: WindowLook = {
-      w: 1,
-      h: 1,
-      sill: 0,
-      sashes: 1,
-      transom: 0,
-      bars: [1, 1],
-      frame: o.frame ?? '#2c2a28',
-      fw: 0.05,
-      deep: 0.1,
-      arch: 0,
-      room: 'shop',
-    },
-    glass = o.bays.filter(b => b.kind !== 'wall').map(b => ({ ...b, v0: b.v0 ?? (b.kind === 'door' ? 0.02 : 0.35), v1: b.v1 ?? 2.75 })),
-    d = fine ? -0.12 : 0.02
-  m.face(
-    [f.at(0, -DEEP), f.at(L, -DEEP), f.at(L, top), f.at(0, top)],
-    o.wall,
-    fine ? glass.map(b => [f.at(b.u0, b.v0), f.at(b.u1, b.v0), f.at(b.u1, b.v1), f.at(b.u0, b.v1)]) : [],
-  )
-  out.hit.face([f.at(0, -DEEP), f.at(L, -DEEP), f.at(L, top), f.at(0, top)])
-  for (const b of glass) {
-    if (fine)
-      for (const [p, q] of [
-        [[b.u0, b.v0], [b.u1, b.v0]],
-        [[b.u1, b.v0], [b.u1, b.v1]],
-        [[b.u1, b.v1], [b.u0, b.v1]],
-        [[b.u0, b.v1], [b.u0, b.v0]],
-      ] as [V2, V2][])
-        m.face([f.at(...p, 0), f.at(...q, 0), f.at(...q, d), f.at(...p, d)], o.wall)
-    out.panes.add(f, b.u0, b.v0, b.u1, b.v1, d, { ...look, sashes: b.kind === 'door' ? 2 : 1, fw: b.kind === 'door' ? 0.07 : 0.05, transom: b.kind === 'door' ? 0.84 : 0 }, r())
-    if (fine && b.kind === 'door')
-      for (const s of [-0.09, 0.09])
-        tube(m, [f.at((b.u0 + b.u1) / 2 + s, b.v0 + 0.85, d + 0.07), f.at((b.u0 + b.u1) / 2 + s, b.v0 + 1.45, d + 0.07)], 0.016, 5, { mat: 'metal', tint: '#b9b6ae' })
-  }
-  if (fine && o.base) for (const b of glass) if (b.v0 > 0.12) f.panel(m, b.u0 - 0.04, -DEEP, b.u1 + 0.04, b.v0 - 0.02, 0.015, o.base)
-  const n = o.name
-  if (n && fine) {
-    const u = n.u ?? L / 2,
-      v = n.v ?? 2.85,
-      h = n.h ?? 0.36
-    if (n.bg) f.block(m, u - n.w / 2, v, u + n.w / 2, v + h, 0, 0.05, n.bg)
-    out.signs.push({ text: n.text, at: f.at(u, v + h / 2, n.bg ? 0.065 : 0.03), bearing: 180, w: n.w * 0.9, h: h * 0.72, kind: 'letters', fg: n.fg })
-  }
-}
-
 // ---- walls and windows ---------------------------------------------------------------------------------
 /** A window hung into the wall: middle of its lower edge. */
 export type Spot = { u: number; v: number; win: Win }
@@ -269,6 +233,7 @@ export type WindowOf = Partial<WindowLook> & {
   frameD?: number
   rim?: [w: number, d: number]
   /** Sill: how far it stands out, its height and how far it runs past the opening. */ sillOut?: [d: number, h: number, over: number] | null
+  sillP?: Paint
   /** Height of an iron rail before the lower part, if there is one. */ rail?: number
   seed?: number
 }
@@ -288,7 +253,7 @@ const PANE: WindowLook = {
 /** A window with its reveal and whatever frames it. */
 export function windowOf(o: WindowOf, fine: boolean): Win {
   const part = new Part(),
-    { p, frameW = 0, frameD = 0.03, rim, rail = 0, seed = 1, sillOut = [0.05, 0.07, 0.06], ...rest } = o,
+    { p, frameW = 0, frameD = 0.03, rim, rail = 0, seed = 1, sillOut = [0.05, 0.07, 0.06], sillP = o.p, ...rest } = o,
     look = { ...PANE, ...rest, sill: 0 } as WindowLook,
     { w, h, arch, deep } = look,
     m = part.m,
@@ -305,7 +270,7 @@ export function windowOf(o: WindowOf, fine: boolean): Win {
   if (rim) band(m, F, w, h, arch, rim[0], rim[1], p, 0, frameW - rim[0])
   if (sillOut) {
     const [d, sh, over] = sillOut
-    F.block(m, -w / 2 - over, -sh, w / 2 + over, 0.015, -deep * 0.5, d + (frameW ? frameD : 0), p)
+    F.block(m, -w / 2 - over, -sh, w / 2 + over, 0.015, -deep * 0.5, d + (frameW ? frameD : 0), sillP)
     part.stain('sill', F, -w / 2 - over - 0.05, -sh - 0.8, w / 2 + over + 0.05, -sh, 0.6)
   }
   if (rail) railing(m, w, rail)
@@ -387,7 +352,7 @@ export const COURSE: V2[] = [
 /** A string course from u0 to u1 with closed ends. Rain leaves its traces below. */
 export function course(out: Part, u0: number, u1: number, v: number, profile: readonly V2[], p: Paint, fine: boolean, dirt = 0.45) {
   const m = out.m,
-    l = fine ? profile : [profile[0], [Math.max(...profile.map(q => q[0])), v * 0 - 0.05] as V2, profile[profile.length - 1]]
+    l = fine ? profile : [profile[0], [Math.max(...profile.map(q => q[0])), -0.05] as V2, profile[profile.length - 1]]
   mould(
     m,
     F,
@@ -465,6 +430,60 @@ export function roof(out: Part, o: { left: [V3, V3]; ridge: [V3, V3]; right: [V3
 }
 const add3 = (q: V3, z: number): V3 => [q[0], q[1], q[2] + z]
 
+/** The house behind the front, where the survey does not tell the two apart: its walls and roofs without the front wall, built by the kit like every other house. Coordinates are those of the front, so "s" in the edit is the street and "n" the yard. */
+export type Body = { id: string; foot: V2[]; walls: V3[][]; roofs: V3[][]; /** The neighbours: no windows look into them. */ near: Neighbour[]; edit: BuildingEdit }
+export function body(out: Part, b: Body, fine: boolean) {
+  const part = new Part(),
+    streets = [
+      {
+        name: 'Prinzipalmarkt',
+        line: [
+          [-40, -9],
+          [50, -9],
+        ] as V2[],
+      },
+    ]
+  raise({ id: b.id, z: -0.5, foot: b.foot, walls: b.walls, roofs: b.roofs, edit: { arcade: null, gable: 'none', verge: 0, ...b.edit } }, { ground: () => 0, near: b.near, streets }, part, fine)
+  out.put(part, [0, 0, 0])
+}
+
+/** The same for a plain saddle roof, from a few numbers instead of the survey's many small pieces. `left` and `right` are the party walls from the street to the yard, `pitch` is the rise of the two slopes per metre. Its front wall stands behind the front piece of the roof and only shows where it is higher. */
+export type Saddle = { id: string; left: V2[]; right: V2[]; ridge: [V3, V3]; pitch: [left: number, right: number]; /** Where the front wall begins. */ low?: number; near: Neighbour[]; edit: BuildingEdit }
+export function saddle(out: Part, o: Saddle, fine: boolean) {
+  const [a, b] = o.ridge,
+    [dx, dy] = [b[0] - a[0], b[1] - a[1]],
+    l = Math.hypot(dx, dy),
+    at =
+      (k: 0 | 1) =>
+      (q: V2): V3 => {
+        const t = ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (l * l),
+          far = Math.abs((q[0] - a[0]) * dy - (q[1] - a[1]) * dx) / l
+        return [q[0], q[1], a[2] + (b[2] - a[2]) * t - o.pitch[k] * far]
+      },
+    [A, B] = [o.left.map(at(0)), o.right.map(at(1))],
+    n = A.length - 1,
+    k = B.length - 1,
+    down = (q: V3, z = -0.5): V3 => [q[0], q[1], z]
+  body(
+    out,
+    {
+      ...o,
+      foot: [o.left[0], ...o.right, ...o.left.slice(1).reverse()],
+      walls: [
+        [down(A[0], o.low ?? 8), down(B[0], o.low ?? 8), B[0], a, A[0]],
+        ...B.slice(1).map((q, i) => [down(B[i]), down(q), q, B[i]]),
+        [down(B[k]), down(A[n]), A[n], b, B[k]],
+        ...A.slice(1).map((q, i) => [down(q), down(A[i]), A[i], q]),
+      ],
+      roofs: [
+        [...B, b, a],
+        [A[0], a, b, ...A.slice(1).reverse()],
+      ],
+    },
+    fine,
+  )
+}
+
 /** A block that goes right through the wall: crowns, kneelers, battlements. `d1` is its face, `d0` its back. */
 export function solid(m: Mesh, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, p?: Paint) {
   F.block(m, u0, v0, u1, v1, d0, d1, p)
@@ -492,6 +511,41 @@ export function rosetteOf(r: number, p: Paint, fine: boolean): Part {
     m.face([at(i, 0, 0.06), at(i, 0.3, 0.02), at(i + 1, 0.3, 0.02)])
   }
   return out
+}
+/** Half-round shell with ribs, as many gables wear it. Origin in the middle of its lower edge. */
+export function shellOf(o: { r: number; p: Paint; n?: number; d?: number }, fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    { r, p, n = 9, d = 0.09 } = o,
+    at = (a: number, k: number, e: number) => F.at(-Math.cos(a * Math.PI) * r * k, Math.sin(a * Math.PI) * r * k, e)
+  m.paint(p)
+  if (!fine) {
+    m.face([at(0, 1, d), ...[6, 5, 4, 3, 2, 1].map(i => at(i / 6, 1, d))])
+    return out
+  }
+  for (let i = 0; i < n; i++) {
+    const [a, c, b] = [i / n, (i + 0.5) / n, (i + 1) / n]
+    m.face([at(a, 0.2, d * 0.5), at(c, 0.2, d * 0.6), at(c, 1, d), at(a, 0.94, d * 0.35)])
+    m.face([at(c, 0.2, d * 0.6), at(b, 0.2, d * 0.5), at(b, 0.94, d * 0.35), at(c, 1, d)])
+    m.face([at(a, 0.94, d * 0.35), at(c, 1, d), at(c, 1, 0), at(a, 0.94, 0)])
+    m.face([at(c, 1, d), at(b, 0.94, d * 0.35), at(b, 0.94, 0), at(c, 1, 0)])
+  }
+  m.face([at(0, 0.24, d), ...[6, 5, 4, 3, 2, 1].map(i => at(i / 6, 0.24, d))])
+  for (let i = 0; i < 6; i++) m.face([at(i / 6, 0.24, d), at((i + 1) / 6, 0.24, d), at((i + 1) / 6, 0.24, 0), at(i / 6, 0.24, 0)])
+  return out
+}
+/** Corner stones, long and short ones in turn. With `side` 1 they reach from u to the right, with −1 to the left. */
+export function quoins(out: Part, u: number, side: -1 | 1, v0: number, v1: number, o: { p: Paint; long?: number; short?: number; h?: number; d?: number }, fine: boolean) {
+  const { p, long = 0.52, short = 0.32, h = 0.33, d = 0.016 } = o,
+    n = Math.max(1, Math.round((v1 - v0) / h)),
+    k = (v1 - v0) / n,
+    r = random(`quoins${u}${v0}`),
+    base = typeof p === 'object' ? p : { mat: p }
+  if (!fine) return F.panel(out.m, side > 0 ? u : u - (long + short) / 2, v0, side > 0 ? u + (long + short) / 2 : u, v1, d, p)
+  for (let i = 0; i < n; i++) {
+    const w = i % 2 ? short : long
+    F.block(out.m, side > 0 ? u : u - w, v0 + i * k + 0.005, side > 0 ? u + w : u, v0 + (i + 1) * k - 0.005, 0, d, { ...base, k: (base.k ?? 1) * r.range(0.92, 1.05) })
+  }
 }
 /** Dark sheet metal that closes the valley between two gables: it lies `back` behind the fronts. */
 export const valley = (m: Mesh, u0: number, u1: number, v0: number, v1: number, back = 0.18) =>

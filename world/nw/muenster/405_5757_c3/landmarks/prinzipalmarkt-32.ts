@@ -1,15 +1,16 @@
 // Prinzipalmarkt 32: warm sandstone, three axes, a straight gable under a block with a wide cornice.
-import { Part } from '../../../../../kit/landmark.ts'
+import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
+import { shop } from './markt-laden.ts'
 import {
-  archStones, back, type Arch, COPPER, COURSE, coping, course, edges, eyeOf, F, front, frontRing, hangBoard, houseNo, lampOf, name, passage, pier, pipe, roof, row, shopFront, solid, spotOf, valley, windowOf,
+  archStones, back, type Arch, COPPER, COURSE, coping, course, edges, eyeOf, F, front, frontRing, hangBoard, houseNo, lampOf, name, passage, pier, pipe, roof, row, site, solid, spotOf, valley, windowOf,
 } from './markt-parts.ts'
 
 const L = 6.99,
   M = 3.5, // the axis of the gable
   T = 0.45,
-  WALL: Paint = { mat: 'dressed', tint: '#bfac86' },
-  STONE: Paint = { mat: 'stone', tint: '#b9a680' }
+  WALL: Paint = { mat: 'dressed', tint: '#b09e7c' },
+  STONE: Paint = { mat: 'stone', tint: '#ac9a78' }
 
 export function build(fine: boolean): Part {
   const out = new Part(),
@@ -17,14 +18,14 @@ export function build(fine: boolean): Part {
     arches: Arch[] = [-1, 0, 1].map(i => ({ u0: M + 0.09 + i * 2.35 - 0.87, u1: M + 0.09 + i * 2.35 + 0.87, spring: 2.13 }))
   // ---- ground floor
   passage(out, { L, arches, t: 0.6, D: 3.42, top: 3.6 }, fine)
-  shopFront(
+  shop(
     out,
     {
-      L, D: 3.42, top: 3.6, wall: { mat: 'stone', tint: '#8f8a80' }, seed: 32,
+      L, D: 3.42, top: 3.6, wall: { mat: 'stone', tint: '#8f8a80' }, goods: 'herren', seed: 32,
       bays: [
-        { u0: 0.35, u1: 2.45, kind: 'glass', v0: 0.25 },
-        { u0: 2.95, u1: 4.55, kind: 'door' },
-        { u0: 4.85, u1: 6.65, kind: 'glass', v0: 0.25 },
+        { u0: 0.35, u1: 2.5, kind: 'glass', v0: 0.3 },
+        { u0: 2.75, u1: 4.4, kind: 'door' },
+        { u0: 4.65, u1: 6.65, kind: 'glass', v0: 0.3 },
       ],
     },
     fine,
@@ -78,8 +79,18 @@ export function build(fine: boolean): Part {
   out.on(F, lampOf(fine), 0.02, 3.35)
   const spot = spotOf(fine)
   for (const u of [2.415, 4.765]) out.on(F, spot, u, 2.72)
-  name(out, 'morgen', M + 0.05, 3.68, 1.5, 0.42)
-  houseNo(out, '32', 0.22, 2.5)
-  hangBoard(out, 'morgen', 3.6, 2.05, 3.6, {}, fine)
+  name(out, 'Knopf & Kragen', M + 0.05, 3.66, 2.9, 0.36)
+  houseNo(out, '32', 2.415, 2.55, 0.035)
+  hangBoard(out, 'Knopf & Kragen', 3.6, 2.05, 3.6, { w: 1.25, h: 0.3 }, fine)
   return out
 }
+export default landmark({
+  title: 'Prinzipalmarkt 32',
+  sources: [
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Prinzipalmarkt_--_2017_--_6882-9999.jpg',
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Prinzipalmarkt_--_2014_--_6859.jpg',
+    'Geobasis NRW: building models and terrain',
+  ],
+  ...site([228.89, 205.54], [231.09, 212.17], 60.72),
+  build: ({ fine }) => build(fine),
+})
