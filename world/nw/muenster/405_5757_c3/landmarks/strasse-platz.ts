@@ -10,7 +10,7 @@ export function stoneArcs(m: Mesh, f: Field, at: (x: number, y: number, z: numbe
     RISE = 0.21,
     n = f.arcs * STEPS,
     cols = f.rows[0].length - 1
-  m.paint({ mat: 'cobbles', tint: '#747271', uv: 1.7 })
+  m.paint({ mat: 'cobbles', tint: '#77736c', uv: 1.7 })
   let along = 0
   const lines = f.rows.map((row, i) => {
     const mid = (r: Field['rows'][0]) => [(r[0][0] + r[cols][0]) / 2, (r[0][1] + r[cols][1]) / 2]

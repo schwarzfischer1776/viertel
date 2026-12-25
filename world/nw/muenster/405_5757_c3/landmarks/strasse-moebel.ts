@@ -141,6 +141,27 @@ export function graniteBin(fine: boolean): Part {
   return out
 }
 
+/** Bin that presses its litter, before the hall of the government building: 0.91 m wide, 1.24 m high in front and 1.39 m behind (photo of 2023), two solar panels on its slanting lid. */
+export function litterPress(fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    [x, y, lo, front, back] = [0.455, 0.36, 0.21, 1.24, 1.39],
+    BODY: Paint = { mat: 'lacquer', tint: '#474a53' },
+    lid = (u: number, v: number, lift = 0): V3 => [u, v, front + ((back - front) * (v + y)) / (2 * y) + lift]
+  box(out.hit, [0, 0, 0], 0.95, 0.76, 1.3, 0, 'plain')
+  if (!fine) return out
+  box(m, [0, 0, -0.1], 0.98, 0.79, lo + 0.1, 0, { mat: 'concrete', tint: '#92959a' })
+  m.face([[-x, -y, lo], [x, -y, lo], lid(x, -y), lid(-x, -y)], BODY)
+  m.face([[x, -y, lo], [x, y, lo], lid(x, y), lid(x, -y)], BODY)
+  m.face([[-x, y, lo], [-x, -y, lo], lid(-x, -y), lid(-x, y)], BODY)
+  m.face([[x, y, lo], [-x, y, lo], lid(-x, y), lid(x, y)], BODY)
+  m.face([lid(-x, -y), lid(x, -y), lid(x, y), lid(-x, y)], BODY)
+  for (const u of [-0.21, 0.21]) m.face([lid(u - 0.19, -0.27, 0.006), lid(u + 0.19, -0.27, 0.006), lid(u + 0.19, 0.27, 0.006), lid(u - 0.19, 0.27, 0.006)], { mat: 'lacquer', tint: '#7d868d' })
+  m.face([[0.27, -y - 0.004, 0.92], [0.36, -y - 0.004, 0.92], [0.36, -y - 0.004, 1.1], [0.27, -y - 0.004, 1.1]], { mat: 'paint', tint: '#cfd0ce' })
+  for (const z of [0.215, 0.66]) m.face([[-x, -y - 0.003, z], [x, -y - 0.003, z], [x, -y - 0.003, z + 0.012], [-x, -y - 0.003, z + 0.012]], { mat: 'paint', tint: '#2b2c31' })
+  return out
+}
+
 /** Signs on a galvanised post. `s`: what it shows, `z`: its middle, all facing −y. */
 export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop' | 'closed' | 'board'; z: number }
 export function signPost(list: Sign[], h: number, fine: boolean): Part {

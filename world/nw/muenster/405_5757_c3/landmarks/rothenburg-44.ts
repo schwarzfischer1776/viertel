@@ -148,7 +148,7 @@ function passage(out: Part, fine: boolean) {
   g.panel(m, 0.85, LOW, 10.17, LIFT + 0.01, 0.02, FRAME)
   // a strip of pale green glass at the foot of both windows, a tall lit picture in the right one
   for (const [a, b] of [[0.9, 3.4], [7.45, 10.12]]) g.panel(m, a, LIFT + 0.04, b, 0.52, -0.06, { mat: 'paint', tint: '#93a79a' }) // prettier-ignore
-  g.block(m, 7.72, 0.62, 8.28, 2.1, -0.4, -0.34, { mat: 'glow', tint: '#8db4e6', k: 0.62 })
+  g.block(m, 7.72, 0.62, 8.28, 2.1, -0.4, -0.34, { mat: 'paint', tint: '#92a6b4' })
   optician(out, sheet([A[0], A[1] + 0.2], [C[0], C[1] + 0.2], 0).f, 0.85, 10.17, 0.2, 3.95, 2.5, [2.1, 9.2], 3)
   const word = (u: number) => out.signs.push({ text: 'Augenweide', at: g.at(u, 2.06, 0.012), bearing: 178, w: 1.0, h: 0.18, kind: 'letters', fg: '#dcdcd8' })
   word(2.15)
@@ -169,8 +169,8 @@ export function build(fine: boolean): Part {
   // ---- two storeys of five windows, three in the gable, one at its top
   const w1 = [0, 1, 2].map(i => crossWindow({ w: 1.335, h: 1.845, bar: [0.84, 0.94], seed: i + 1 }, fine)),
     w2 = [0, 1, 2].map(i => crossWindow({ w: 1.36, h: 1.81, bar: [0.84, 0.94], seed: i + 11 }, fine)),
-    w3 = crossWindow({ w: 1.328, h: 1.84, bar: [0.8, 0.93], side: [0.12, 0.09], seed: 21 }, fine),
-    w4 = crossWindow({ w: 1.32, h: 1.6, bar: [0.7, 0.83], side: [0.1, 0.1], seed: 22 }, fine)
+    w3 = crossWindow({ w: 1.328, h: 1.84, bar: [0.8, 0.93], side: [0.135, 0.135], seed: 21 }, fine),
+    w4 = crossWindow({ w: 1.32, h: 1.6, bar: [0.7, 0.83], side: [0.12, 0.12], seed: 22 }, fine)
   wall(out, F1, IN1, L - IN1, 5.0, 8.7, ONE.map((u, i) => ({ u, v: 5.55, win: w1[(i * 2) % 3] })), fine)
   wall(out, F2, IN2, L - IN2, 8.6, 11.62, TWO.map((u, i) => ({ u, v: 8.99, win: w2[(i * 2 + 1) % 3] })), fine)
   const spots = [THREE.map(u => ({ u, v: 11.82, win: w3 })), [{ u: FOUR, v: 14.76, win: w4 }], []]
@@ -242,7 +242,7 @@ export function build(fine: boolean): Part {
   out.put(vane(), F2.at(5.2, TOP.five + 1.3, -0.17))
   // letters of bronze that stand off the wall, and the shade they throw on it
   name(out, 'Augenweide', 5.28, 4.73, 2.5, 0.44, '#33241b', 0.03)
-  name(out, 'Augenweide', 5.25, 4.76, 2.5, 0.44, '#80562a', 0.06)
+  name(out, 'Augenweide', 5.25, 4.76, 2.5, 0.44, '#5f3d1d', 0.06)
   // ---- traces of rain below the ledges
   for (const [f, v, u0, u1] of [[F, 5.04, 0, L], [F1, 8.6, 0, L], [F2, 11.42, 0, L], [F2, 13.88, 0.05, 10.54], [F2, 16.5, 2.2, 8.2], [F2, 19, 4.1, 6.3]] as [Face, number, number, number][]) out.stain('ledge', f, u0, v - 0.8, u1, v, 0.5) // prettier-ignore
   // ---- hidden sheets inside the hollow house: they look away from the sun, as only such faces throw a shadow

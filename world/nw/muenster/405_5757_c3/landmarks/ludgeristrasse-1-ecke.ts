@@ -19,12 +19,14 @@ const H = 0.46,
 /** Lower edges of the white frame over the glass, from the corner outwards. */
 export const HEAD = [11.6, 10.4, 9.0, 8.05]
 export const WHITE: Paint = { mat: 'paint', tint: '#dcdbd6' },
-  BRICK: Paint = { mat: 'brick', tint: '#7d4b41', uv: 1.33 },
+  BRICK: Paint = { mat: 'brick', tint: '#965c4b', uv: 1.33 },
   CONCRETE: Paint = { mat: 'concrete', tint: '#c6c2b7' },
   MAROON: Paint = { mat: 'paint', tint: '#43282a' }
 const MIRROR: Paint = { mat: 'lacquer', tint: '#48524e' },
   LAMP: Paint = { mat: 'glow', tint: '#f2dcae', k: 0.95 }
-const GLASS: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#dcdbd6', fw: 0.05, deep: 0, arch: 0, room: 'office' }
+const GLASS: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#dcdbd6', fw: 0.05, deep: 0, arch: 0, room: 'dark' }
+/** Hidden dark sheets behind the glass keep the sun from shining through the empty house. */
+const SHEET: Paint = { mat: 'paint', tint: '#2b2a29' }
 const at = (i: number, j: number): V2 => [X0 + P[i], Q[j]]
 
 /** A white profile lying before the glass: its face and its underside. */
@@ -37,6 +39,7 @@ function field(out: Part, a: V2, b: V2, z0: number, z1: number, seed: number, fo
   const { f, L } = sheet(a, b, 0),
     m = out.m
   out.panes.add(f, 0, z0, L, z1, 0, GLASS, seed)
+  f.panel(m, 0.02, z0, L - 0.02, z1, -0.25, SHEET)
   for (let k = Math.ceil((z0 + 0.2 - Z0) / H); Z0 + k * H < z1 - 0.12; k++) bar(m, f, 0.04, L - 0.04, Z0 + k * H, 0.085)
   bar(m, f, 0, L, z0 + foot / 2, foot, 0.06)
   for (const u of [0, L - 0.08]) f.panel(m, u, z0, u + 0.08, z1, 0.058, WHITE)
@@ -115,9 +118,10 @@ function doors(out: Part) {
   for (const [u, w] of [[0, 0.3], [L - 0.3, 0.3]]) f.block(m, u, -0.2, u + w, ZS + 0.02, -0.05, 0.07, WHITE) // prettier-ignore
   const posts = [0.47, 1.36, 3.42, 5.4]
   for (const u of posts) f.block(m, u - 0.05, 0, u + 0.05, 2.42, -0.12, 0.0, WHITE)
-  for (const [a, b, s] of [[0.3, 0.42, 1], [0.52, 1.31, 1], [1.41, 3.37, 2], [3.47, 5.35, 2], [5.45, L - 0.3, 1]]) out.panes.add(f, a, 0.02, b, 2.42, -0.08, { ...look, sashes: s }, 0.21 * a) // prettier-ignore
+  for (const [a, b, s] of [[0.3, 0.42, 1], [0.52, 1.31, 1], [1.41, 3.37, 2], [3.47, 5.35, 2], [5.45, L - 0.3, 1]]) out.panes.add(f, a, 0.02, b, 2.42, -0.08, { ...look, sashes: s }, 0.3) // prettier-ignore
   for (const [a, b] of [[1.41, 3.37], [3.47, 5.35]]) f.panel(m, (a + b) / 2 - 0.5, 1.02, (a + b) / 2 + 0.5, 1.07, -0.04, { mat: 'metal', tint: '#a9aaa8' }) // prettier-ignore
-  const c = f.at(L / 2, 2.6, 0.05)
-  out.signs.push({ text: 'Kaufhaus', at: c, bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI, w: 2.7, h: 0.62, kind: 'letters', fg: '#2d4a5c' })
+  f.panel(m, 0, -0.3, L, 2.6, -0.5, SHEET)
+  const c = f.at(L / 2, 2.93, 0.05)
+  out.signs.push({ text: 'Kaufhaus', at: c, bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI, w: 2.6, h: 0.56, kind: 'letters', fg: '#2d4a5c' })
 
 }

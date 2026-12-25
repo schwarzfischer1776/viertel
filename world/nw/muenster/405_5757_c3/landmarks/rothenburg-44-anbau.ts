@@ -7,6 +7,7 @@ import { prism, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { F } from './markt-parts.ts'
 import { field, FRAME, leaves, optician } from './rothenburg-44-laden.ts'
+import { BRICK } from './rothenburg-44-teile.ts'
 import { sheet } from './rothenburg-plan.ts'
 
 const CLINKER: Paint = { mat: 'brick', tint: '#744940', uv: 1.15 },
@@ -150,13 +151,13 @@ function roofs(out: Part, fine: boolean) {
   for (const s of slopes) m.face(s, SLATE)
   // north end of the old house, east wall, yard side of the wing
   m.face([[10.34, BACK, LOW], [W, BACK, LOW], [W, BACK, zW(W)], [OX, BACK, OZ], [10.34, BACK, OZ - KE * (10.4 - OX)]], YARD) // prettier-ignore
-  m.face([[10.41, 3.33, LOW], [10.34, BACK, LOW], [10.34, BACK, 11.86], [10.41, 3.33, 11.76]], YARD)
+  m.face([[10.4, 3.12, LOW], [10.34, BACK, LOW], [10.34, BACK, 11.86], [10.4, 3.12, 11.76]], { ...(BRICK as object), k: 0.8 } as Paint)
   out.hit.face([[10.41, 3.33, LOW], [10.34, BACK, LOW], [10.34, BACK, 11.8], [10.41, 3.33, 11.8]])
   const flat: V2[] = [[W, 12.5], [W, BACK], [1.6, BACK], [1.6, 29.27], [-3.69, 29.36], [-3.6, 24.89], [-4.47, 24.24], [-4.44, 18.66], [-5.29, 17.94], [-5.18, 12.61], N], // prettier-ignore
     box: V2[] = [[1.6, BACK], [10.34, BACK], [10.32, 18.74], [10.19, 20.14], [8.98, 20.04], [8.96, 20.6], [1.6, 20.6]], // prettier-ignore
     rear: V2[] = [[1.6, 20.6], [8.96, 20.6], [8.88, 29.18], [1.6, 29.27]] // prettier-ignore
   prism(m, flat, LOW, 11.9, YARD, FLAT)
-  prism(m, box, LOW, 14.3, { mat: 'metal', tint: '#c3c6c4' }, { mat: 'roof-flat', tint: '#b9bab6' })
+  prism(m, box, LOW, 14.3, { mat: 'metal', tint: '#c3c6c4' }, { mat: 'copper', tint: '#b4bfc5' }) // white sheets with ribs
   prism(m, rear, LOW, 8.6, YARD, { mat: 'roof-flat', tint: '#4d4e50' })
   for (const r of [flat, box, rear]) prism(out.hit, r, LOW, 8.6)
   if (!fine) return

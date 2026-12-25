@@ -3,8 +3,9 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
-import { Face, lathe } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe } from '../../../../../kit/shapes.ts'
 import { BRICK, CONCRETE, corner, HEAD, MAROON, P, Q, WHITE, X0 } from './ludgeristrasse-1-ecke.ts'
+import { display } from './lud-auslage.ts'
 import { SITE } from './ludgeristrasse-1-plan.ts'
 import { site } from './markt-parts.ts'
 
@@ -17,12 +18,12 @@ const BANDS: V2[] = [[7.85, 8.25], [11.6, 12.06], [15.5, 15.87]], // prettier-ig
   BACK = 1.95,
   /** Axes of the fins, and of the piers with their lamps on the ground floor. */ FIN = 1.25,
   BAY = 5
-const SLIT: Paint = { mat: 'paint', tint: '#2a2628' },
-  JOINT: Paint = { mat: 'brick', tint: '#4a302c', uv: 1.33 },
+const SLIT: Paint = { mat: 'plain', tint: '#2c2624', k: 0.45 },
+  JOINT: Paint = { mat: 'brick', tint: '#5a3a33', uv: 1.33 },
   DARK: Paint = { mat: 'paint', tint: '#34322f' },
   STEEL: Paint = { mat: 'paint', tint: '#8b867d' },
   BLIND: Paint = { mat: 'paint', tint: '#b7b6ae' },
-  METAL: Paint = { mat: 'metal', tint: '#565d5e' },
+  METAL: Paint = { mat: 'metal', tint: '#7d8784' },
   RENDER: Paint = { mat: 'plaster', tint: '#b4b8b8' },
   GLOBE: Paint = { mat: 'glow', tint: '#f3dfae', k: 0.75 }
 /** One of the two fronts: `s` runs from the corner outwards. */
@@ -139,6 +140,12 @@ function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
   m.face([o.f.at(a, 3.2, deep), o.f.at(b, 3.2, deep), o.f.at(b, 3.2, 0), o.f.at(a, 3.2, 0)], DARK)
   plate(m, o, c, -0.3, end, 0.3, deep, DARK)
   plate(m, o, c, 3.0, end, 3.25, deep, DARK)
+  // sheets that keep the sun from shining through; behind the two windows with real rooms they lie further back
+  const lit = BAY * 1.5,
+    [far0, far1] = fine ? [lit, lit + 2 * BAY] : [c, c]
+  if (fine) plate(m, o, c, -0.3, lit, 3.3, deep - 0.4, DARK)
+  if (fine) plate(m, o, lit, -0.3, far1, 3.3, deep - 1.45, DARK)
+  plate(m, o, far1, -0.3, end, 3.3, deep - 0.4, DARK)
   const look: WindowLook = { w: 4, h: 2.7, sill: 0.3, sashes: 3, transom: 0, bars: [1, 1], frame: '#3a3633', fw: 0.05, deep: 0, arch: 0, room: 'shop' }
   for (let s = BAY * 1.5; s < end + 1; s += BAY) {
     const r = Math.min(s + 0.45, end)
@@ -146,7 +153,8 @@ function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
     else plate(m, o, s - 0.45, -0.3, r, 3.2, -0.12, BRICK)
     if (r < end) {
       const [u0, u1] = span(o, r, Math.min(s + BAY - 0.45, end))
-      out.panes.add(o.f, u0, 0.3, u1, 3.0, deep + 0.03, look, 0.17 * s)
+      if (s < far1 && s >= far0) out.on(o.f, display(u1 - u0, 2.7, s === lit ? 'clothes' : 'bags', `${o.len.toFixed(1)} ${s}`, 3), u0, 0.3, deep + 0.05)
+      else out.panes.add(o.f, u0, 0.3, u1, 3.0, deep + 0.03, look, 0.17 * s)
     }
     if (fine && s < 26) lathe(m, o.f.at(o.u(s), 2.42, 0.06), [[0.001, 0], [0.13, 0.05], [0.18, 0.18], [0.13, 0.31], [0.001, 0.36]], 7, GLOBE) // prettier-ignore
   }
@@ -184,7 +192,11 @@ export function build(fine: boolean): Part {
   new Face([27.23, 19.78, 0], [0, -1, 0]).panel(m, 0, 16, 2.51, z, 0, BRICK)
   new Face([27.2, 2.2, 0], [-1, 0, 0]).panel(m, 0, 16, 2.2, z, 0, RENDER)
   m.face([[X0 + 5.2, 0, 0.03], [X0 + P[4], 0, 0.03], [X0 + P[4], Q[1], 0.03], [X0 + 5.2, 2.6, 0.03]], { mat: 'plain', tint: '#8d8a84' })
-  if (fine) corner3(m)
+  if (fine) {
+    corner3(m)
+    // skylights, placed from the aerial picture
+    for (const [x, y] of [[4.8, 14.8], [8.8, 15], [8.7, 22.5], [18.1, 15.1], [18.2, 20], [18, 25.1], [9, 27.4], [5.1, 27.5]]) box(m, [x, y, z], 1.5, 1.5, 0.45, 0, WHITE) // prettier-ignore
+  }
   // what one bumps into
   for (const o of [WEST, KLEMENS]) {
     plate(out.hit, o, o.cells[4], 0, o.len, 16, 0, BRICK)

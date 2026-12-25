@@ -8,7 +8,7 @@ import { box, facing } from '../../../../../kit/shapes.ts'
 import { flowerStall } from './strasse-blumen.ts'
 import { FIELDS } from './strasse-pflaster.ts'
 import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
-import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, ringPost, signPost, slimPost, squareParasol, tableSet, trough } from './strasse-moebel.ts'
+import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough } from './strasse-moebel.ts'
 
 const X = 125,
   Y = 125,
@@ -16,7 +16,7 @@ const X = 125,
 type Spot = [number, number, number]
 // Domplatz: lamps with two tubes of glass, the crossbar at 129°
 const TWO: Spot[] = [
-    [150.79, 213.41, 1.274], [132.04, 199.81, 1.173], [157.14, 193.53, 1.031], [168.06, 198.74, 1.118], [167.64, 226.45, 1.109], [139.59, 233.28, 1.401], [130.38, 213.53, 1.28], [109.89, 205.22, 1.006], [103.47, 223.69, 1.39],
+    [150.79, 213.41, 1.274], [132.04, 199.81, 1.173], [157.14, 193.53, 1.031], [167.35, 199.75, 1.13], [167.64, 226.45, 1.109], [139.59, 233.28, 1.401], [130.38, 213.53, 1.28], [109.89, 205.22, 1.006], [103.47, 223.69, 1.39],
     [116.47, 242.5, 1.064], [81.56, 210.44, 0.933], [64.16, 230.16, 1.218], [75.68, 243.07, 0.963], [52.4, 214.16, 0.849], [39.84, 228.75, 0.908], [30.68, 231.58, 0.768], [21.82, 216.88, 0.441], [14.13, 232.23, 0.373],
   ], // prettier-ignore
   // Rothenburg and Königsstraße have the same lamps (photo of 2017), the crossbar along the kerb; second number: the direction of the bar
@@ -41,6 +41,7 @@ const TWO: Spot[] = [
     [[213.2, 116.4, -0.2], 8, 26], [[213.5, 114.9, -0.193], 12, 9], [[213.1, 113.3, -0.212], 190, 15],
     [[220.35, 180.35, 0.335], 215, 10], [[216.75, 181.75, 0.496], 292, 28], [[216.2, 181.95, 0.523], 110, 3],
     [[178.6, 194.75, 1.074], 111, 33], [[176.7, 195.45, 1.13], 292, 12], [[170.4, 185.3, 1.042], 285, 21], [[172.9, 184.6, 1.014], 104, 7], [[168.2, 185.9, 1.107], 286, 35],
+    /* before the hall and the west wing of the government building, photo of 2023 */ [[156.72, 193.25, 1.05], 6, 15], [[157.5, 192.1, 1.109], 12, 44], [[152.3, 194.2, 1.153], 13, 51], [[131.35, 199.35, 1.192], 281, 55], [[129.25, 199.75, 1.204], 284, 71],
   ], // prettier-ignore
   // tables and how many chairs stand round them, read from the aerial picture: the beer garden behind Domplatz 6, the terrace beside the Geisbergweg, the lane to the Lütke Gasse
   ROUND: [Spot, number][] = [[[46.6, 190.5, 1.073], 3], [[45.1, 188.8, 0.999], 2], [[52.1, 189.1, 1.079], 3], [[53.4, 189.05, 1.087], 4], [[55.2, 188.8, 1.097], 3], [[52.6, 187.4, 1.028], 3], [[54.5, 186.9, 1.034], 3], [[56.0, 186.65, 1.009], 3], [[57.8, 186.6, 1.011], 2], [[58.6, 189.2, 1.119], 3], [[60.6, 188.9, 1.108], 3], [[59.4, 187.4, 1.033], 3], [[62.2, 189.85, 1.138], 2], [[62.5, 187.7, 1.078], 3], [[65.6, 189.3, 1.134], 3], [[66.9, 189.25, 1.123], 2], [[68.1, 189.0, 1.109], 3], [[65.9, 187.25, 1.089], 4], [[67.6, 186.9, 1.092], 3], [[60.5, 186.05, 0.956], 3], [[62.1, 185.8, 0.985], 3], [[63.5, 185.6, 0.999], 4], [[65.0, 185.4, 1.009], 3], [[66.6, 185.15, 1.041], 3], [[69.7, 185.9, 1.32], 3], [[71.6, 185.5, 1.365], 3], [[70.2, 184.0, 1.298], 2]], // prettier-ignore
@@ -86,6 +87,7 @@ export default landmark({
     many(ringPost(fine), RINGS)
     many(slimPost(fine), SLIM)
     for (const [s, b] of BINS) put(graniteBin(fine), s, b)
+    put(litterPress(fine), [155.93, 193.32, 1.054], 8)
     put(lampPair(fine), [210.9, 105.7, -0.345], 262)
     put(signPost([{ s: 'no-entry', z: 2.55 }, { s: 'plate', z: 2.1 }], 2.9, fine), [210.83, 105.62, -0.348], 262)
     put(signPost([{ s: 'crossing', z: 3.15 }, { s: 'one-way', z: 2.5 }, { s: 'plate', z: 2.02 }], 3.6, fine), [203.7, 92, -0.32], 262)

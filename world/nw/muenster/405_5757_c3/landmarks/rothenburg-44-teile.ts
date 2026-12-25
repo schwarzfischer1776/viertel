@@ -9,7 +9,7 @@ import { type Arch, F, lineOf, type Win } from './markt-parts.ts'
 
 /** Sandstone of the walls, the darker one of the mullions, that of strings and shells, which rain and soot have reached, and
  *  the bricks. Tints were set by measuring the same places in the photo 0431a and in the game. */
-export const STONE = { mat: 'plaster', tint: '#b8ae94' } as const,
+export const STONE = { mat: 'plaster', tint: '#b1a78f' } as const,
   MULLION = { mat: 'plaster', tint: '#a0957f' } as const,
   GREY = { mat: 'plaster', tint: '#837a6a' } as const,
   DARK = { mat: 'plaster', tint: '#6f6759' } as const,
@@ -89,7 +89,7 @@ export function crossWindow(o: Cross, fine: boolean): Win {
     for (let v = 0; v < h - 0.01; long = !long) {
       let e = v + r.range(0.24, 0.5)
       if (h - e < 0.2) e = h
-      const reach = long ? r.range(0.72, 1) * side[s] : Math.min(side[s], r.range(0.1, 0.15))
+      const reach = side[s] < 0.18 ? side[s] : long ? r.range(0.72, 1) * side[s] : r.range(0.1, 0.15)
       s ? lay(w / 2, v, w / 2 + reach, e) : lay(-w / 2 - reach, v, -w / 2, e)
       v = e
     }
