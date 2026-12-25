@@ -6,6 +6,11 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, prism, tube } from '../../../../../kit/shapes.ts'
 
+import { courtFloor, floorAt } from './courtfloor.ts'
+import { courtWall } from './courtwall.ts'
+import { dormers } from './dormers.ts'
+import { wingFronts } from './wingfronts.ts'
+
 const steel: Paint = { mat: 'paint', tint: '#6d7376' },
   patina: Paint = { mat: 'copper', tint: '#3d6358' },
   granite: Paint = { mat: 'concrete', tint: '#a2a394' },
@@ -442,82 +447,90 @@ export default landmark({
     out.put(minister(fine), [186.3, 179.7, 59.38 - Z], turn(72))
 
     // Court of the Geomuseum: boulder in a ring of pebbles, tables, benches, notice pillar.
-    const court = 58.8 - Z
+    const at = (x: number, y: number) => floorAt(x, y) - Z,
+      court = at(166, 150.95)
+    // The erratic boulder lies in gravel inside a rusty steel ring.
     lathe(
       m,
-      [165.6, 151.35, court - 0.1],
+      [166, 150.95, court - 0.1],
       [
         [1.75, 0],
-        [1.75, 0.16],
-        [1.6, 0.17],
+        [1.75, 0.2],
+        [1.72, 0.2],
+        [1.72, 0.1],
       ],
-      fine ? 28 : 9,
-      { mat: 'metal', tint: '#6a4a3a' },
+      fine ? 32 : 9,
+      { mat: 'metal', tint: '#5d4033' },
     )
     lathe(
       m,
-      [165.6, 151.35, court],
+      [166, 150.95, court],
       [
-        [1.62, 0.05],
+        [1.73, 0.04],
         [0, 0.07],
       ],
-      fine ? 24 : 9,
-      { mat: 'gravel', tint: '#a08d80' },
+      fine ? 32 : 9,
+      { mat: 'gravel', tint: '#b5a89a' },
     )
-    const R = fine ? 26 : 8,
-      H = fine ? 11 : 4
-    m.paint({ mat: 'rustic', tint: '#6e5748' })
-    const stoneAt = (i: number, j: number): V3 => {
-      const t = (i / (H - 1)) * 1.45,
-        a = ((j % R) / R) * Math.PI * 2,
-        k = 1 + 0.09 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 5 + t * 6) + 0.045 * Math.sin(a * 9 + t * 11)
-      return [
-        165.6 + Math.cos(t) ** 0.6 * 0.85 * k * Math.cos(a),
-        151.35 + Math.cos(t) ** 0.6 * 1.25 * k * Math.sin(a),
-        court + Math.sin(t) * 1.08 * (1 + 0.12 * Math.sin(a * 2 + 0.6)),
-      ]
+    const R = fine ? 34 : 8,
+      H = fine ? 17 : 5
+    m.paint({ mat: 'compacted', tint: '#6f5a4d' })
+    /** A block with worn edges: steep, bulging sides and a back that slopes to one end; dents from a few slow waves. */
+    const boulder = (t: number, a: number): V3 => {
+      const c = Math.cos(t),
+        s = Math.sin(t),
+        [cx, cy, cz] = [c * Math.cos(a), c * Math.sin(a), s],
+        k = (cx ** 4 + cy ** 4 + cz ** 4) ** -0.25,
+        w = 1 + 0.05 * Math.sin(cx * 5 + cz * 4 + 1) + 0.045 * Math.sin(cy * 6 - cz * 5 + 2) + 0.022 * Math.sin(cx * 11 + cy * 9 + cz * 13)
+      return [166 + cx * k * w * 0.72, 151.02 + cy * k * w * 1.08 + cz * 0.1, court + 0.46 + cz * k * w * (0.68 - 0.1 * cy * k)]
     }
     m.sheet(H, R + 1, (i, j) => {
-      const p = stoneAt(i, j),
-        n = [p[0] - 165.6, (p[1] - 151.35) * 0.6, (p[2] - court) * 0.9 + 0.05],
-        l = Math.hypot(...n)
-      return { p, n: [n[0] / l, n[1] / l, n[2] / l] as V3, u: j * 0.25, v: i * 0.2 }
+      const t = -0.95 + (i / (H - 1)) * (Math.PI / 2 + 0.95 - 0.001),
+        a = ((j % R) / R) * Math.PI * 2,
+        p = boulder(t, a),
+        e = 0.03,
+        u = boulder(Math.min(t + e, 1.5698), a),
+        l = boulder(t - e, a),
+        q = boulder(t, a + e),
+        o = boulder(t, a - e),
+        A = [q[0] - o[0], q[1] - o[1], q[2] - o[2]],
+        B = [u[0] - l[0], u[1] - l[1], u[2] - l[2]],
+        n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]],
+        g = Math.hypot(...n)
+      return { p, n: g < 1e-7 || i === H - 1 ? ([0, 0, 1] as V3) : ([n[0] / g, n[1] / g, n[2] / g] as V3), u: (j / R) * 6, v: t * 1.1 }
     })
-    box(out.hit, [165.6, 151.35, court], 1.6, 2.4, 1)
+    box(out.hit, [166, 150.95, court], 1.6, 2.4, 1)
     const tb = table(fine),
       chairs = ['#c78a2c', '#a9c6d8', '#c9c1b8'].map(c => chair(c, fine))
     for (const [k, [x, y]] of [
-      [160.7, 150.2],
-      [161, 153.5],
-      [167.8, 149.4],
-      [168.2, 152.8],
-      [171.1, 148.7],
-      [172, 151.6],
+      [162.5, 149.4],
+      [163, 152.9],
+      [169.1, 148.7],
+      [169.9, 152.1],
+      [172.5, 148.1],
+      [172.5, 150.9],
     ].entries()) {
-      out.put(tb, [x, y, court], 0)
+      out.put(tb, [x, y, at(x, y)], 0)
       const n = [2, 2, 3, 3, 4, 2][k]
       for (let i = 0; i < n; i++) {
         const a = k * 1.3 + (i * 6.283) / n + 0.3 * Math.sin(k * 7 + i * 3)
-        out.put(
-          chairs[(k + i * 2) % 3],
-          [x + 0.72 * Math.cos(a), y + 0.72 * Math.sin(a), court],
-          a - Math.PI / 2 + Math.PI + 0.2 * Math.sin(i * 5 + k),
-        )
+        const [cx, cy] = [x + 0.72 * Math.cos(a), y + 0.72 * Math.sin(a)]
+        out.put(chairs[(k + i * 2) % 3], [cx, cy, at(cx, cy)], a - Math.PI / 2 + Math.PI + 0.2 * Math.sin(i * 5 + k))
       }
     }
     for (const [x, y, z] of [
-      [171.5, 157.0, court],
-      [168.6, 144.6, court],
+      [171.1, 156.4, at(171.1, 156.4) - 0.05],
+      [169.75, 143.75, at(169.75, 143.75) - 0.05],
     ]) {
       box(m, [x, y, z - 0.2], 3.4, 0.55, 0.6, -0.08, { mat: 'concrete', tint: '#c9c0b0' })
       box(m, [x - 0.4, y, z + 0.4], 2.3, 0.5, 0.05, -0.08, { mat: 'wood', tint: '#6b3f30' })
       box(out.hit, [x, y, z - 0.2], 3.4, 0.55, 0.65, -0.08)
     }
-    box(m, [178.15, 154.05, court - 0.45], 0.42, 0.42, 1.95, 0, black)
-    box(out.hit, [178.15, 154.05, court - 0.45], 0.42, 0.42, 1.95)
+    box(m, [178.15, 154.05, at(178.15, 154.05) - 0.35], 0.42, 0.42, 1.95, 0, black)
+    box(out.hit, [178.15, 154.05, at(178.15, 154.05) - 0.35], 0.42, 0.42, 1.95)
     lathe(
       m,
-      [186.0, 149.15, court - 0.65],
+      [185.55, 148.95, at(185.55, 148.95) - 0.1],
       [
         [0.055, 0],
         [0.055, 1.05],
@@ -527,97 +540,8 @@ export default landmark({
       black,
     )
 
-    // Between the English department and the Geomuseum the court ends at a retaining wall: the ground steps up three metres. The edge
-    // follows the foot of the step in the height data and the shadow line in the aerial picture. The railing is inferred from the drop.
-    const edge: [number, number, number, number, number][] = [
-      // foot x, y, crest x, y, height of the upper path
-      [141.8, 131.8, 142, 136.3, 58.98],
-      [146, 130.7, 146.2, 135, 59.36],
-      [151, 128.9, 151.2, 134, 59.58],
-      [157, 127.5, 157.3, 132.6, 59.7],
-      [163, 126.7, 163.4, 131.6, 59.72],
-      [167.7, 125.6, 168.4, 130, 59.68],
-    ]
-    const path: Paint = { mat: 'sett', tint: '#8a857b' }
-    edge.forEach(([x, y, X, Y, z], i) => {
-      const h = z - Z + 0.03
-      if (i === 0)
-        m.face(
-          [
-            [X, Y, 1],
-            [x, y, 1],
-            [x, y, h],
-            [X, Y, h],
-          ],
-          sand,
-        )
-      if (i === edge.length - 1) {
-        m.face(
-          [
-            [x, y, 1],
-            [X, Y, 1],
-            [X, Y, h],
-            [x, y, h],
-          ],
-          sand,
-        )
-        return
-      }
-      const [u, v, U, V, w] = edge[i + 1],
-        k = w - Z + 0.03
-      m.face(
-        [
-          [x, y, 1],
-          [u, v, 1],
-          [u, v, k],
-          [x, y, h],
-        ],
-        sand,
-      )
-      for (const mesh of [m, out.hit]) {
-        mesh.face(
-          [
-            [x, y, h],
-            [u, v, k],
-            [U, V, k],
-          ],
-          path,
-        )
-        mesh.face(
-          [
-            [x, y, h],
-            [U, V, k],
-            [X, Y, h],
-          ],
-          path,
-        )
-      }
-      prism(
-        out.hit,
-        [
-          [x, y],
-          [u, v],
-          [u + 0.05, v + 0.25],
-          [x + 0.05, y + 0.25],
-        ],
-        1,
-        h + 1,
-      )
-      tube(
-        m,
-        [
-          [x, y + 0.1, h + 0.04],
-          [u, v + 0.1, k + 0.04],
-        ],
-        0.19,
-        4,
-        sand,
-      )
-      const n = Math.round(Math.hypot(u - x, v - y) / (fine ? 0.14 : 2)),
-        at = (t: number, up: number): V3 => [x + (u - x) * t, y + 0.12 + (v - y) * t, h + (k - h) * t + up]
-      for (const up of [0.3, 1.05]) tube(m, [at(0, up), at(1, up)], 0.022, 5, black)
-      for (let j = 0; j < n; j++) tube(m, [at(j / n, 0.1), at(j / n, 1.05)], 0.011, 4, black)
-    })
+    out.put(courtWall(fine, Z), [0, 0, 0])
+    out.put(courtFloor(Z), [0, 0, 0])
 
     // In front of St. Petri: weathered sandstone posts along the path and the parish board.
     const post = new Part()
@@ -665,6 +589,9 @@ export default landmark({
         box(board.m, [x, -0.05, 1.2 + (0.55 - h) / 2], w, 0.012, h, 0, { mat: 'paint', tint: c })
     box(board.hit, [0, 0, 0], 1.3, 0.12, 2)
     out.put(board, [60, 198.3, 55.18 - Z], turn(315))
+    // Small things that belong to buildings the kit draws.
+    out.put(dormers(fine), [0, 0, 56 - Z])
+    out.put(wingFronts(fine, Z), [0, 0, 0])
     return out
   },
 })

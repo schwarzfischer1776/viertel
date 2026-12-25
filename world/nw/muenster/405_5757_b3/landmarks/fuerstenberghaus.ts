@@ -7,7 +7,7 @@ import { box, Face, sweep, tube } from '../../../../../kit/shapes.ts'
 
 const brick: Paint = { mat: 'brick-fine', tint: '#8f5c4b' },
   stone: Paint = { mat: 'stone', tint: '#cfba94' },
-  tile: Paint = { mat: 'roof-tile', tint: '#903f21' },
+  tile: Paint = { mat: 'roof-tile', tint: '#863c1b' },
   pale: Paint = { mat: 'concrete', tint: '#cfccc2' },
   metal: Paint = { mat: 'metal', tint: '#595b5e' },
   plaster: Paint = { mat: 'plaster', tint: '#e2d9bf' }

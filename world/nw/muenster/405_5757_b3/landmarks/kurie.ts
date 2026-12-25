@@ -9,7 +9,7 @@ import { box, Face, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 const brick: Paint = { mat: 'brick-fine', tint: '#73503f' },
   stone: Paint = { mat: 'stone', tint: '#c3b18b' },
   sand: Paint = { mat: 'ashlar', tint: '#b19c78' },
-  tile: Paint = { mat: 'roof-tile', tint: '#8e3d20' },
+  tile: Paint = { mat: 'roof-tile', tint: '#843b1a' },
   zinc: Paint = { mat: 'metal', tint: '#6f7475' },
   iron: Paint = { mat: 'metal', tint: '#23262a' }
 const EAVE = 10,
@@ -64,11 +64,11 @@ export default landmark({
       -0.9,
       EAVE,
       brick,
-      [-7.5, -4.63, 4.84, 7.74].flatMap(x => [hi(x - W0, 6.95), lo(x - W0, 2.33)]),
+      [-8.1, -5.2, 4.2, 7.15].flatMap(x => [hi(x - W0, 6.95), lo(x - W0, 2.33)]),
       fine,
     )
-    const a = -3.56,
-      b = 3.74,
+    const a = -4.15,
+      b = 3.15,
       c = (a + b) / 2
     const mid = wall(
       out,
@@ -77,7 +77,7 @@ export default landmark({
       -0.9,
       EAVE,
       brick,
-      [hiN(-1.9 - a, 6.95), hiW(0.05 - a, 6.95), hiN(1.99 - a, 6.95), lo(-1.86 - a, 2.33), lo(1.98 - a, 2.33)],
+      [hiN(-2.47 - a, 6.95), hiW(-0.5 - a, 6.95), hiN(1.43 - a, 6.95), lo(-2.5 - a, 2.33), lo(1.45 - a, 2.33)],
       fine,
     )
     for (const x of [a, b]) box(m, [x + (x < 0 ? 0.01 : -0.01), 0.1, -0.9], 0.02, 0.2, EAVE + 0.9, 0, brick)
@@ -199,7 +199,7 @@ export default landmark({
       )
       mid.block(m, 0, -0.9, b - a, 1.12, -0.02, 0.08, sand)
       // Cellar windows in the plinth, in pairs under the axes
-      for (const x of [-7.5, -4.63, 4.84, 7.74])
+      for (const x of [-8.1, -5.2, 4.2, 7.15])
         for (const s of [-0.34, 0.34]) {
           f.panel(m, x - W0 + s - 0.24, 0.3, x - W0 + s + 0.24, 0.74, 0.095, { mat: 'paint', tint: '#23272a' })
           band(m, new Face([x + s, Y0 - 0.08, 0.3], [0, -1, 0]), 0.48, 0.44, 0, 0.05, 0.03, { mat: 'paint', tint: '#d8d6cc' })
@@ -329,14 +329,14 @@ export default landmark({
         [r0, r1],
       ])
         tube(m, [p, q], 0.1, 7, tile)
-    for (const x of [-9.7, 10.1]) {
+    for (const x of [-9.9, 9.1]) {
       box(m, [x, 6.3, RIDGE - 0.6], 0.95, 0.75, 1.7, 0, { mat: 'brick', tint: '#6d4639' })
       box(m, [x, 6.3, RIDGE + 1.1], 1.1, 0.9, 0.1, 0, zinc, true)
       if (fine) box(m, [x, 6.3, RIDGE + 1.32], 1, 0.75, 0.05, 0, zinc, true)
     }
     const slope = (RIDGE - EAVE) / (6.3 - Y0 + o)
     // Six small hatches towards the court, eight shed dormers towards the garden.
-    for (const x of [-9.4, -6.6, -4.4, 5, 7.6, 10.2]) {
+    for (const x of [-10.5, -8, -5.3, 4.2, 6.8, 9.4]) {
       const z = EAVE + 1.9,
         y = Y0 - o + 1.9 / slope
       box(m, [x, y + 0.12, z - 0.12], 0.5, 0.5, 0.52, 0, zinc)
@@ -398,8 +398,8 @@ export default landmark({
       box(m, [c[0], c[1], 11.8], 0.78, 1.1, 0.12, 0, zinc, true)
     }
     const pieces: [V2, V2, number, number][] = [
-      [local(185.58, 142.75), local(186.64, 147.3), 0.45, 2.65],
-      [local(187.5, 151), local(188.6, 155.55), 0.55, 2.78],
+      [local(184.1, 142.7), local(184.75, 147.3), 0.45, 2.65],
+      [local(185.65, 151), local(186.7, 155.6), 0.55, 2.78],
     ]
     for (const [p, q, h, t] of pieces) {
       const l = Math.hypot(q[0] - p[0], q[1] - p[1]),
@@ -424,7 +424,7 @@ export default landmark({
       const bars = Math.round(l / 0.13)
       for (let i = 1; i < bars; i++) tube(m, [k.at((i * l) / bars, h + 0.1, -0.2), k.at((i * l) / bars, t, -0.2)], 0.011, 4, iron)
     }
-    const posts: V2[] = [local(186.64, 147.35), local(187.49, 150.95)]
+    const posts: V2[] = [local(184.75, 147.35), local(185.65, 150.95)]
     posts.forEach((p, i) => {
       box(m, [p[0], p[1] + 0.2, -1.2], 0.16, 0.16, 4, 0, iron)
       box(m, [p[0] + (i ? -0.05 : 0.05), p[1] - 0.1, -1.2], 0.3, 0.3, 1, 0, stone)
@@ -432,8 +432,7 @@ export default landmark({
       if (!fine) return
       // the leaves stand open towards the court
       const s = i ? 1 : -1,
-        leaf = (d: number, z: number): V3 => [p[0] + s * 0.25 * (d / 1.8), p[1] + 0.25 - d, z]
-      const inner = (d: number, z: number): V3 => [leaf(d, z)[0], p[1] + 0.2 + (p[1] + 0.2 - leaf(d, z)[1]) * -1, z]
+        inner = (d: number, z: number): V3 => [p[0] + (i ? 0.04 : 0.2) * d, p[1] + 0.2 + d, z]
       for (const z of [-0.35, 0.8, 2.35]) tube(m, [inner(0, z), inner(1.75, z)], 0.024, 5, iron)
       for (let j = 0; j <= 12; j++) tube(m, [inner(j * 0.145, -0.4), inner(j * 0.145, 2.62)], 0.012, 4, iron)
     })
