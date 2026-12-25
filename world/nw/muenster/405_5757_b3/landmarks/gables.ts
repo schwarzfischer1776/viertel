@@ -155,7 +155,7 @@ export function gables(fine: boolean, Z: number): Part {
     m.face([f.at(c - 1.15, 72.72, D + 0.06), f.at(c + 1.15, 72.72, D + 0.06), f.at(c, 73.34, D + 0.06)], ashlar)
   }
   // Where two surveyed houses meet, the plinth has a gap as wide as a finger.
-  for (const u of [7.99, 9.49]) f.block(m, u - 0.12, 54.9, u + 0.12, 58.68, -0.1, 0.075, { mat: 'ashlar', tint: '#ad987d' })
+  if (fine) for (const u of [7.99, 9.49]) f.block(m, u - 0.12, 54.9, u + 0.12, 58.68, -0.1, 0.075, { mat: 'ashlar', tint: '#ad987d' })
   // Rain from the valley between both roofs runs through a copper box into a long pipe.
   f.block(m, 8.32, 70.6, 9.24, 72.3, BACK, 0.02, ashlar)
   f.block(m, 8.3, 72.3, 9.26, 72.42, BACK, 0.2, lead)

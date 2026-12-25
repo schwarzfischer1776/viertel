@@ -129,9 +129,11 @@ export function bridge(fine: boolean, Z: number): Part {
       }
       prism(out.hit, [corner(ua, -w), corner(ua, over), corner(ub, over), corner(ub, -w)], lo - Z, h1 + 0.15 - Z)
     }
-    for (let i = 0; i < 4; i++) parapet(S0 + 0.7 + ((S1 - S0 - 1.4) * i) / 4, S0 + 0.7 + ((S1 - S0 - 1.4) * (i + 1)) / 4, 0.95, 0.4, 0)
-    parapet(S0, S0 + 0.7, 1.02, 0.52, 0.08)
-    parapet(S1 - 0.7, S1, 1.02, 0.52, 0.08)
+    if (fine) {
+      for (let i = 0; i < 4; i++) parapet(S0 + 0.7 + ((S1 - S0 - 1.4) * i) / 4, S0 + 0.7 + ((S1 - S0 - 1.4) * (i + 1)) / 4, 0.95, 0.4, 0)
+      parapet(S0, S0 + 0.7, 1.02, 0.52, 0.08)
+      parapet(S1 - 0.7, S1, 1.02, 0.52, 0.08)
+    } else parapet(S0, S1, 0.95, 0.4, 0)
     if (fine) f.block(m, Math.min(u(S0), u(S1)), 55.2, Math.max(u(S0), u(S1)), 55.36, 0, 0.09, cap)
   }
   for (let k = 0; k < N; k++) {
