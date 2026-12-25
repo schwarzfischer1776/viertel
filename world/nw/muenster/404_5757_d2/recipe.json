@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
+  "polished": [
+    { "date": "2026-12-25", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 85, "what": "One footbridge to the Stadtbad, not two" }
+  ],
   "about": "The stepped white offices of the LBS with their amber windows, the lawn down to the Aa, the Promenade on the old rampart and the brick Stadtbad beside the Westerholtsche Wiese.",
   "view": [104, 96, 300, 8, 65],
   "compared": [

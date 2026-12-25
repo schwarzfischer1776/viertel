@@ -36,7 +36,7 @@
 
 ## Detail check
 
-- Level: Ultra
+- Level: Polished
 - Buildings: LBS checked from the lawn, the park path, the forecourt, the garden court, Himmelreichallee and from the air: outline and height of all seven storeys, plant room, bands, joints, panes and porches. Stadtbad checked from the footbridge, the Promenade, the meadow, the brook and the north: gable with three glass strips, eleven bays, entrance wall with four doors, terrace, name on the wall. The two brick wings of the Paulinum get a plain style with 1960s windows, no free photo shows them near. Backs of both defining houses are guessed where the notes say so.
 - Ground: Promenade in asphalt with earth strips, sett path, grit paths by the river, Mack plaza, forecourt, garage ramp, garden court and the brook to the eastern edge follow the aerial picture. Water of the brook is level across the end of the survey. The deck keeps its height up to the southern wall. At y 250 the northern block goes on in other paving, that change lies on the block line.
 - Green: limes of the Promenade stand in their row beside the sett path, trunks measured from the survey, five more trunks along the river from pictures. No trunk or prop is left on a path or ramp, tested against all path outlines. Hedges at the lawn and the forecourt, beds in the court, round bushes on the terraces. Kinds of most lawn trees are unknown; the photo shows April, the game summer.
