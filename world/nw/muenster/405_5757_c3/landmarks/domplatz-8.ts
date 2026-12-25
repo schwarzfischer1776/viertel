@@ -195,9 +195,9 @@ export default landmark({
     'https://commons.wikimedia.org/wiki/File:Domplatz_8_Borrom%C3%A4um_C_IMG_0740.jpg',
     'https://commons.wikimedia.org/wiki/File:Domplatz_8_Borrom%C3%A4um_D_IMG_0741.jpg',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster2018_(70).JPG',
+    'https://commons.wikimedia.org/wiki/File:Domplatz_8_Borrom%C3%A4um_F_IMG_0742.jpg',
     'Geobasis NRW: building models, aerial picture and terrain',
   ],
   ...site(...SITE),
   build: ({ fine }) => build(fine),
 })
-export const steps = { wings, rear, roofs, annexes }

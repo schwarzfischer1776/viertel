@@ -11,9 +11,11 @@ import { F, reveal, rosetteOf } from './markt-parts.ts'
 export const XC = 3.98
 /** The middle bay stands this far before the brick of the wings. */
 export const MID = 0.11
-export const STONE: Paint = { mat: 'stone', tint: '#bfab8c' },
-  BLOCKS: Paint = { mat: 'dressed', tint: '#bda98a' },
-  FOOT: Paint = { mat: 'dressed', tint: '#b3a184' },
+export const STONE: Paint = { mat: 'stone', tint: '#bcab8c' },
+  BLOCKS: Paint = { mat: 'dressed', tint: '#b9a98a' },
+  FOOT: Paint = { mat: 'dressed', tint: '#b0a184' },
+  DULL: Paint = { mat: 'stone', tint: '#a18c72' }, // sills, grey-brown from rain
+  SOOT: Paint = { mat: 'stone', tint: '#92785b' }, // the hollow under the string course, which never gets washed
   PLINTH: Paint = { mat: 'dressed', tint: '#705d48' },
   BRICK: Paint = { mat: 'brick', tint: '#8a5145' },
   UPRIGHT: Paint = { mat: 'brick', tint: '#804a3f', turn: true }, // bricks standing on end over every field
@@ -56,7 +58,7 @@ export function sillOf(half: number, drops: boolean): Part {
       m.paint(p)
       for (let i = 0; i + 1 < k.length; i++) m.face([F.at(-h, k[i][1], k[i][0]), F.at(h, k[i][1], k[i][0]), F.at(h, k[i + 1][1], k[i + 1][0]), F.at(-h, k[i + 1][1], k[i + 1][0])])
     }
-  run(l, STONE, half)
+  run(l, DULL, half)
   m.face([...l, [0, -0.014] as V2].map(q => F.at(-half, q[1], q[0])))
   m.face([...l, [0, -0.014] as V2].map(q => F.at(half, q[1], q[0])).reverse())
   run([[0.12, -0.014], [0.135, -0.014], [0.135, 0], [-0.24, 0.02]], SHEET, half + 0.012)

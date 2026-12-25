@@ -204,8 +204,7 @@ function plant(out: Part, fine: boolean) {
     const deep = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, k) => (i === nu || k === 0 || k === nv ? 0.03 : 0.22 + r() * 0.42))),
       place = deep.map((l, i) =>
         l.map((_, k): V2 => {
-          const rim = i === nu || k === 0 || k === nv,
-            s = (reach / nu) * (i + (i ? (r() - 0.5) * (rim ? 0.8 : 0.5) : 0)),
+          const s = (reach / nu) * (i + (i === nu ? (r() - 0.5) * 0.8 : 0)),
             a = low(Math.min(s, reach)),
             step = (high(Math.max(0, s)) - a) / nv,
             v = a + step * (k + (r() - 0.5) * 0.7)
@@ -270,4 +269,3 @@ export default landmark({
   ...site(...SITE),
   build: ({ fine }) => build(fine),
 })
-export const steps = { walls, roofs, garden, plant }

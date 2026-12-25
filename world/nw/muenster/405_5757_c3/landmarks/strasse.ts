@@ -6,6 +6,8 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { V3 } from '../../../../../kit/mesh.ts'
 import { box, facing } from '../../../../../kit/shapes.ts'
 import { flowerStall } from './strasse-blumen.ts'
+import { FIELDS } from './strasse-pflaster.ts'
+import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
 import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, ringPost, signPost, slimPost, squareParasol, tableSet, trough } from './strasse-moebel.ts'
 
 const X = 125,
@@ -22,7 +24,7 @@ const TWO: Spot[] = [
     [[26.43, 49.5, -1.374], 88], [[44.05, 50.2, -1.244], 88], [[72.66, 57.3, -1.087], 88], [[98.2, 40.7, -0.844], 345], [[100.7, 12.6, -0.748], 1], [[107.5, 32.6, -0.849], 0], [[126.52, 57.5, -0.808], 64], [[150.41, 79.94, -0.691], 52], [[179.59, 94.63, -0.547], 45],
   ], // prettier-ignore
   // bus stops: the survey knows where, no photo shows a shelter at any of them
-  STOPS: [Spot, number][] = [[[106.89, 213.92, 1.272], 100], [[100.4, 25.57, -0.805], 176], [[133.77, 60.4, -0.79], 248], [[5.2, 226.65, 0.131], 92]],
+  STOPS: [Spot, number][] = [[[111.2, 212.6, 1.216], 100], [[100.4, 25.57, -0.805], 176], [[133.77, 60.4, -0.79], 248], [[5.2, 226.65, 0.131], 92]],
   THREE: Spot[] = [[212.6, 57.2, -0.244], [210.9, 34.6, -0.211], [212.9, 86.4, -0.359]],
   RINGS: Spot[] = [
     [139, 207.3, 1.179], [140.4, 206.9, 1.166], [141.8, 206.5, 1.177], [143.2, 206.2, 1.171], [144.7, 205.8, 1.151], [146.1, 205.5, 1.14], [147.5, 205.1, 1.136], [149.1, 204.8, 1.142], [150.4, 205.6, 1.164], [151.5, 206.5, 1.156], [152.8, 207.2, 1.15],
@@ -58,6 +60,8 @@ const TWO: Spot[] = [
 export default landmark({
   title: 'Straßenmöbel rund um Domplatz und Prinzipalmarkt',
   sources: [
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Domplatz,_WC-Anlage_--_2020_--_9309.jpg',
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Domplatz_--_2014_--_0328.jpg',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Prinzipalmarkt_--_2022_--_0248.jpg',
     'https://commons.wikimedia.org/wiki/File:20230520_xl_1910_Bezirksregierung,_Bibliothek_2.jpg',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Stadthausturm_--_2014_--_0269.jpg',
@@ -98,6 +102,11 @@ export default landmark({
     put(trough(1, fine), [239.3, 187.6, 0.594], 17)
     if (fine) put(foldedTables(3), [236.3, 185.4, 0.487], 14)
     put(flowerStall(fine), [233.16, 218.78, 0.868], 110)
+    // the Domplatz: stones in arcs, the toilets under the square, the shelter of the bus stop
+    if (fine) for (const f of FIELDS) stoneArcs(out.m, f, (x, y, z) => [x - X, y - Y, z])
+    put(toiletStair('FRAUEN', 5.7, fine), [96.35, 228.28, 1.39], 278.3)
+    put(toiletStair('MÄNNER', 5.6, fine), [95.5, 221.3, 1.453], 278.3)
+    put(busShelter(13.2, fine), [118.6, 213.1, 1.328], 189.6)
     for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.1, c, fine), s, 8.3)
     for (const [s, size, b, c] of SQUARE) put(squareParasol(size, c, fine), s, b)
     if (fine) for (const [s, b, n] of BIKES) put(bicycle(n), s, b)

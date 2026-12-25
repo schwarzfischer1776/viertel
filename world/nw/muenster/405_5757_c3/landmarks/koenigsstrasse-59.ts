@@ -16,9 +16,9 @@ import { coping, F, pipe, site } from './markt-parts.ts'
 import { sheet } from './rothenburg-plan.ts'
 
 const BRICK: Paint = { mat: 'paving-red', tint: '#91533f', uv: 1.3 },
-  GLAZED: Paint = { mat: 'brick', tint: '#744a3d' }, // the darker bricks of the figures
+  GLAZED: Paint = { mat: 'paving-red', tint: '#694842', uv: 1.3 }, // the darker, greyer bricks of the figures, the same size as the rest
   OLD: Paint = { mat: 'brick-fine', tint: '#74463a', uv: 1.2 }, // side wall between the houses
-  CLINKER: Paint = { mat: 'paving-red', tint: '#a15539', uv: 1.5 },
+  CLINKER: Paint = { mat: 'paving-red', tint: '#a45c44', uv: 1.89 },
   CONCRETE: Paint = { mat: 'concrete', tint: '#a39c8f' },
   TILE: Paint = { mat: 'roof-tile', tint: '#8b4b39' },
   SLATE: Paint = { mat: 'roof-slate', tint: '#565a5f' },
@@ -214,11 +214,7 @@ function sides(out: Part, fine: boolean) {
   ;(fine ? [[0.33, 2.56], [2.62, 4.02], [4.5, 5.27], [5.33, 7.65], [8.14, 9.01], [9.07, 10.84]] : [[0.33, 4.02], [4.5, 7.65], [8.14, 10.84]]).forEach(([z0, z1], i) => joint.f && out.panes.add(joint.f, a, z0, b, z1, 0.02, { ...LOOK, w: b - a, h: z1 - z0, frame: SILVER, fw: 0.03 }, (0.17 + 0.29 * i) % 1))
   for (const [z0, z1] of [[4.05, 4.47], [7.68, 8.11], [10.87, 11.42]]) joint.f.panel(m, a, z0, b, z1, 0.02, { mat: 'lacquer', tint: '#26292c' })
   if (fine) for (const u of [0, joint.L - 0.09]) joint.f.block(m, u, LOW, u + 0.06, 11.42, 0, 0.07, { mat: 'metal', tint: SILVER })
-  for (const e of ['5', '4', '3', '2']) {
-    const { f, L } = wall(EDGES[`9589a565/${e}`], LOW, 11.75, CLINKER)
-    if (fine && e === '4') for (const u of [0.13, L - 0.11]) f.panel(m, u - 0.01, LOW, u + 0.01, 11.72, 0.011, { mat: 'paint', tint: '#4d2c22' })
-    if (fine && e === '3') f.panel(m, L - 0.14, LOW, L - 0.12, 11.72, 0.011, { mat: 'paint', tint: '#4d2c22' })
-  }
+  clinker(out, fine)
   const pier: V2[] = [[-1.73, 5.18], [-2.45, 5.16], [-2.38, 0.67], [-1.65, 0.68], [-1.65, 1.45]]
   sweep(m, pier, fine ? [[0, 11.71], [0.1, 11.72], [0.1, 11.93], [0.07, 11.98], [-0.1, 11.99]] : [[0.1, 11.71], [0.1, 11.98]], 0, CONCRETE, false, false)
   m.face([[-2.4, 0.72, 11.94], [-1.7, 0.72, 11.94], [-1.7, 5.18, 11.94], [-2.4, 5.16, 11.94]], { mat: 'roof-flat', tint: '#8b8880' })
@@ -245,6 +241,29 @@ function sides(out: Part, fine: boolean) {
   m.face([[9.33, 13.97, LOW], [c[0], c[1], LOW], [c[0], c[1], 14.1], [9.33, 13.97, 12.6]])
   out.hit.face([[9.33, 13.97, LOW], [d[0], d[1], LOW], [d[0], d[1], 6], [9.33, 13.97, 6]])
   if (fine) for (const [u, v] of [[1.6, 1.55], [4.6, 1.55], [1.6, 5.42], [4.6, 5.42], [7.6, 5.42], [1.6, 9.43], [4.6, 9.43], [7.6, 9.43], [4.6, 13.1]]) out.on(back.f, small, u, v)
+}
+/** The end of the house next door: a wall of thin clinker with one window that the photos show, dark joints at every storey, and four plates without words. */
+function clinker(out: Part, fine: boolean) {
+  const skin = new Part(),
+    m = skin.m,
+    [w0, w1, w2, w3] = [1.9, 3.93, 8.01, 9.97], // the window, its left edge guessed
+    dark: Paint = { mat: 'paint', tint: '#4d2c22' }
+  for (const e of ['5', '4', '3', '2']) {
+    const { f, L } = sheet(...EDGES[`9589a565/${e}`], 0),
+      hole = rect(w0, w2, w1, w3),
+      wide = e === '3'
+    m.face(rect(0, LOW, L, 11.75).map(q => f.at(q[0], q[1], 0)), CLINKER, wide && fine ? [hole.map(q => f.at(q[0], q[1], 0))] : [])
+    if (wide && fine) hole.forEach((q, i) => m.face([f.at(...q, 0), f.at(...hole[(i + 1) % 4], 0), f.at(...hole[(i + 1) % 4], -0.13), f.at(...q, -0.13)]))
+    out.hit.face([f.at(0, LOW), f.at(L, LOW), f.at(L, 6), f.at(0, 6)])
+    if (wide) out.panes.add(f, w0, w2, w1, w3, fine ? -0.12 : 0.02, { ...LOOK, w: w1 - w0, h: w3 - w2, sashes: 2, frame: '#cfd1ce', fw: 0.08 }, 0.4)
+    if (!fine || e === '5' || e === '2') continue
+    if (!wide) for (const u of [0.13, L - 0.11]) f.panel(out.m, u - 0.01, LOW, u + 0.01, 11.72, 0.011, dark)
+    for (const z of [6.87, 10.55]) f.panel(out.m, 0, z, L, z + 0.018, 0.011, dark)
+    for (const [z0, z1, t] of [[1.2, 1.41, '#77746d'], [1.43, 1.63, '#5f524d'], [1.67, 1.86, '#8f8d86'], [1.92, 2.07, '#85827a']] as [number, number, string][]) f.block(out.m, wide ? L - 0.95 : 0, z0, wide ? L + 0.02 : 0.6, z1, 0, 0.02, { mat: 'metal', tint: t })
+  }
+  // the bricks are 24 cm long and only 5 high, longer than those of the material
+  for (let i = 0; i < m.verts; i++) m.uv[i * 2] *= 0.44
+  out.put(skin, [0, 0, 0])
 }
 /** A plain window for the walls nobody has photographed: a pane in its reveal under a flat stone. Origin: middle of its sill. */
 function quiet(w: number, h: number, fine: boolean): Part {

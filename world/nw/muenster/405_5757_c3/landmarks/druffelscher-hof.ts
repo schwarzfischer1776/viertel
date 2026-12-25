@@ -9,7 +9,7 @@ import { Face, sweep, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { SITE } from './druffelscher-hof-plan.ts'
 import {
-  balcony, BLOCKS, bracketOf, BRICK, cellar, door, FOOT, frameIn, GREEN, latticeOf, MID, PLINTH, rect, SHEET, showcase, sillOf, stairs, STONE, UPRIGHT, XC,
+  balcony, BLOCKS, bracketOf, BRICK, cellar, door, FOOT, frameIn, GREEN, latticeOf, MID, PLINTH, rect, SHEET, showcase, sillOf, SOOT, stairs, STONE, UPRIGHT, XC,
 } from './druffelscher-hof-teile.ts'
 import { F, pipe, reveal, site } from './markt-parts.ts'
 
@@ -185,7 +185,8 @@ function mouldings(out: Part, fine: boolean) {
     return
   }
   const line: V2[] = [[l, 0.5], [l, -0.035], [cl, -0.035], [cl, 0], [a, 0], [a, -MID], [b, -MID], [b, 0], [cr, 0], [cr, -0.035], [r, -0.035], [r, 0.2]]
-  sweep(m, line, BELT, 0, STONE)
+  sweep(m, line, BELT.slice(0, 5), 0, SOOT, false, false)
+  sweep(m, line, BELT.slice(4), 0, STONE, false, false)
   sweep(m, line, [[0.195, 6.2], [0.195, 6.222], [0, 6.275]], 0, SHEET, false, false)
   out.stain('ledge', F, l, 5.0, a, 5.93, 0.5)
   out.stain('ledge', F, b, 5.0, r, 5.93, 0.5)
@@ -276,7 +277,7 @@ function pediment(out: Part, fine: boolean) {
     const at = (r: number, y: number): V3 => [XC + s * r, y, APEX + e - r * PITCH],
       edge = back.map(([y, z]) => at(Math.min(TIP, (APEX + e - z) / PITCH), y)),
       q: V3[] = [at(TIP, y0), at(0, y0), at(0, 1.72), ...edge.reverse()]
-    m.face(s < 0 ? [q[0], ...q.slice(1).reverse()].reverse().reverse() : q, LEAD)
+    m.face(s < 0 ? q : q.reverse(), LEAD)
   }
 }
 
@@ -301,10 +302,10 @@ export function roofs(out: Part, fine: boolean) {
     skin = (a: V3[], b: V3[], p: Paint, split = false) => {
       m.paint(p)
       if (split) {
-        const [xl, xr] = [XC - TIP + 0.05, XC + TIP - 0.05],
-          cut = (x: number, l: V3[]): V3 => [x, l[0][1], l[0][2]]
-        m.face([a[0], cut(xl, a), cut(xl, b), b[0]])
-        m.face([cut(xr, a), a[1], b[1], cut(xr, b)])
+        // the tiles end just under the pediment's own roof, which is narrower the higher they are
+        const cut = (s: number, l: V3[]): V3 => [XC + s * (Math.min(TIP, (APEX + 0.02 - l[0][2]) / PITCH) - 0.05), l[0][1], l[0][2]]
+        m.face([a[0], cut(-1, a), cut(-1, b), b[0]])
+        m.face([cut(1, a), a[1], b[1], cut(1, b)])
       }
       for (let i = split ? 1 : 0; i < 4; i++) {
         const j = (i + 1) % 4,

@@ -351,7 +351,7 @@ function passage(out: Part, fine: boolean) {
   // the paving throws light up at the ceiling; the game does not know that, so it shines a little itself
   const lid = new Part()
   quad(lid.m, [[x0, DEEP, HEAD], [x1(DEEP), DEEP, HEAD], [GATE, 0.3, HEAD], [x0, 0.3, HEAD]], { mat: 'concrete', tint: '#c2beb4' }) // prettier-ignore
-  out.put(shine(lid, 0, 2.2), [0, 0, 0])
+  out.put(shine(lid, 0, 1.5), [0, 0, 0])
   quad(m, [[GATE, 0.04, -0.5], [GATE, 0.04, HEAD], [x1(DEEP), DEEP, HEAD], [x1(DEEP), DEEP, -0.5]], side) // prettier-ignore
   quad(m, [[x0, 0.37, -0.5], [x0, DEEP, -0.5], [x0, DEEP, HEAD], [x0, 0.37, HEAD]], side) // prettier-ignore
   quad(m, [[x0, DEEP, -0.5], [x1(DEEP), DEEP, -0.5], [x1(DEEP), DEEP, HEAD], [x0, DEEP, HEAD]], side) // prettier-ignore

@@ -220,7 +220,7 @@ function entrance(out: Part) {
   F.block(m, c + 0.05, 2.14, b - 0.05, top - 0.04, d - 0.05, d, GREY)
   F.block(m, c + 0.1, 0.92, c + 0.17, 1.22, d, d + 0.012, { mat: 'metal', tint: '#6c7072' })
   lathe(m, F.at(c + 0.135, 1.04, d + 0.05), [[0.001, -0.03], [0.03, -0.02], [0.03, 0.02], [0.001, 0.03]], 8)
-  out.signs.push({ text: 'Praxis Lindt', at: F.at(b - 0.24, 1.55, d + 0.006), bearing: 180, w: 0.3, h: 0.14, kind: 'plate' })
+  out.signs.push({ text: 'Praxis, 1. Stock', at: F.at(b - 0.24, 1.55, d + 0.006), bearing: 180, w: 0.3, h: 0.14, kind: 'plate' })
 }
 /** The way into the yard, under the left end of the house. It runs askew like the party walls. */
 function driveway(out: Part, fine: boolean) {
