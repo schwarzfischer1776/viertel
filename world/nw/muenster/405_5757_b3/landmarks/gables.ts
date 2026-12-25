@@ -154,12 +154,14 @@ export function gables(fine: boolean, Z: number): Part {
     f.block(m, c - 1.2, 72.55, c + 1.2, 72.72, D, D + 0.22, stone)
     m.face([f.at(c - 1.15, 72.72, D + 0.06), f.at(c + 1.15, 72.72, D + 0.06), f.at(c, 73.34, D + 0.06)], ashlar)
   }
+  // Where two surveyed houses meet, the plinth has a gap as wide as a finger.
+  for (const u of [7.99, 9.49]) f.block(m, u - 0.12, 54.9, u + 0.12, 59.13, -0.1, 0.075, { mat: 'ashlar', tint: '#ad987d' })
   // Rain from the valley between both roofs runs through a copper box into a long pipe.
   f.block(m, 8.32, 70.6, 9.24, 72.3, BACK, 0.02, ashlar)
   f.block(m, 8.3, 72.3, 9.26, 72.42, BACK, 0.2, lead)
   if (fine) {
     f.block(m, 8.56, 71.1, 9, 71.55, 0.02, 0.36, copper)
-    tube(m, [f.at(8.78, 71.15, 0.18), f.at(8.78, 70.4, 0.14), f.at(8.78, 56, 0.14)], 0.065, 8, copper)
+    tube(m, [f.at(8.78, 71.15, 0.18), f.at(8.78, 70.4, 0.14), f.at(8.78, 54.9, 0.14)], 0.065, 8, copper)
   }
   return out
 }

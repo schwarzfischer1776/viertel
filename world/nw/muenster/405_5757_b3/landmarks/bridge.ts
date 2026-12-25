@@ -64,6 +64,18 @@ export function bridge(fine: boolean, Z: number): Part {
         ],
         white,
       )
+  // Hidden in the fill: the light grid pairs surfaces from the sky down and would else take the deck for a slab over a dark hall.
+  m.face([at(1.5, SOUTH + 0.1, 54.95), at(12, SOUTH + 0.1, 54.95), at(12, NORTH - 0.1, 54.95), at(1.5, NORTH - 0.1, 54.95)], ashlar)
+  // The survey paints its centre line down the bank and into the river. A stone footing deep inside, at the eastern foot, covers what shows under the arch.
+  {
+    const [a, b, z] = [8.85, 11, 53.55],
+      s = -1.6,
+      n = 1.6
+    m.face([at(a, s, z), at(b, s, z), at(b, n, z), at(a, n, z)], cap)
+    m.face([at(a, n, 51.6), at(a, s, 51.6), at(a, s, z), at(a, n, z)], ashlar)
+    m.face([at(a, s, 51.6), at(b, s, 51.6), at(b, s, z), at(a, s, z)], ashlar)
+    m.face([at(b, n, 51.6), at(a, n, 51.6), at(a, n, z), at(b, n, z)], ashlar)
+  }
   // Both faces with the opening of the arch, a ring of wedge stones round it, the parapet on top.
   const N = fine ? 20 : 8,
     arc = (k: number, grow = 0): V2 => [

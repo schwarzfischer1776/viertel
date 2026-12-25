@@ -118,8 +118,8 @@ export function dormers(fine: boolean): Part {
     f.block(out.m, 13.38, 59.05, 15.12, 59.18, -0.1, 0.16, stone)
     // Stone over the glass door in the west front of the Fürstenberghaus.
     const w = new Face([124.44, 234.53, -56], [-0.9659, 0.2585, 0])
-    w.block(out.m, 22.42, 58.24, 24.38, 60.17, -0.1, 0.02, { mat: 'ashlar', tint: '#b6a48b' })
-    w.block(out.m, 22.3, 58.24, 24.5, 58.46, -0.1, 0.1, { mat: 'stone', tint: '#d4c09c' })
+    w.block(out.m, 22.3, 58.24, 24.5, 60.17, -0.1, 0.075, { mat: 'ashlar', tint: '#b6a48b' })
+    w.block(out.m, 22.3, 58.24, 24.5, 58.46, -0.1, 0.12, { mat: 'stone', tint: '#d4c09c' })
     // Stone above the glass door beside the observatory tower.
     const g = new Face([109.17, 131.82, -56], [-0.9427, -0.3332, 0])
     g.block(out.m, 1.33, 58.27, 3.27, 59.16, -0.1, 0.02, { mat: 'ashlar', tint: '#ad987d' })

@@ -313,7 +313,7 @@ export default landmark({
       ],
     ]
     for (const [ring, top, floor] of towers) tower(ccw(ring), top, floor)
-    // Under the tower by Aegidiistraße a covered way leads from the street to a door of the education centre.
+    // Under the tower by Aegidiistraße a covered way leads from the street into the court.
     const side: V2[] = [
       [160.4, -2.5],
       [162.7, 1.4],
@@ -322,18 +322,6 @@ export default landmark({
     ]
     prism(m, side, up(FLOOR), up(OVER), tile)
     prism(out.hit, side, up(FLOOR), up(OVER))
-    {
-      const { f, l } = sideOf(
-        [
-          [152.6, 7.2],
-          [153.9, 9.6],
-        ],
-        0,
-      )
-      out.panes.add(f, 0, up(59.45), l, up(OVER), 0, look(l, OVER - 59.45, 'office', 2, 0.72), 0.4)
-      f.block(m, 0, up(61.45), l, up(61.6), -0.05, 0.07, dark)
-      out.hit.face([f.at(0, up(FLOOR), 0), f.at(l, up(FLOOR), 0), f.at(l, up(OVER), 0), f.at(0, up(OVER), 0)])
-    }
     for (const [x, y, w, h] of [
       [163, 14.6, 1.6, 2.4],
       [118, 9.6, 1.5, 1.4],
