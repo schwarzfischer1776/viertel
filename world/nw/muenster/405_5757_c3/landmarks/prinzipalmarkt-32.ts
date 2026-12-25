@@ -3,13 +3,17 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { shop } from './markt-laden.ts'
 import {
-  archStones, back, type Arch, COPPER, COURSE, coping, course, edges, eyeOf, F, front, frontRing, hangBoard, houseNo, lampOf, name, passage, pier, pipe, roof, row, site, solid, spotOf, valley, windowOf,
+  archStones, back, type Arch, COURSE, coping, course, edges, eyeOf, F, front, frontRing, hangBoard, houseNo, lampOf, name, passage, pier, pipe, roof, row, site, solid, spotOf, valley, windowOf,
 } from './markt-parts.ts'
 
 const L = 6.99,
   M = 3.5, // the axis of the gable
   T = 0.45,
   WALL: Paint = { mat: 'dressed', tint: '#b09e7c' },
+  COPPER: Paint = { mat: 'copper', tint: '#74ab9f' },
+  BLOCK: Paint = { mat: 'plaster', tint: '#ada088' },
+  LID: Paint = { mat: 'plain', tint: '#55524c' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#a0543e' }, // young tiles, the brightest of the row
   STONE: Paint = { mat: 'stone', tint: '#ac9a78' }
 
 export function build(fine: boolean): Part {
@@ -60,13 +64,13 @@ export function build(fine: boolean): Part {
   coping(out, [[M - 2.94, foot + 0.1], [M - 0.87, 17.2]], { T, p: COPPER, over: 0.05, h: 0.09 }, fine)
   coping(out, [[M + 0.87, 17.2], [M + 2.94, foot + 0.1]], { T, p: COPPER, over: 0.05, h: 0.09 }, fine)
   // the block on top is deeper than the wall
-  const D = 0.76
-  solid(m, M - 0.95, 17.2, M + 0.95, 17.36, -D - 0.1, 0.1, STONE)
-  solid(m, M - 1.02, 17.36, M + 1.02, 17.5, -D - 0.16, 0.16, STONE)
-  solid(m, M - 0.66, 17.5, M + 0.66, 18.68, -D, 0, WALL)
-  solid(m, M - 0.8, 18.68, M + 0.8, 18.8, -D - 0.14, 0.14, STONE)
-  solid(m, M - 0.96, 18.8, M + 0.96, 18.92, -D - 0.3, 0.3, STONE)
-  solid(m, M - 1.0, 18.92, M + 1.0, 18.98, -D - 0.34, 0.34, COPPER)
+  const D = 0.55
+  solid(m, M - 0.86, 17.2, M + 0.86, 17.36, -D - 0.06, 0.09, STONE)
+  solid(m, M - 0.93, 17.36, M + 0.93, 17.46, -D - 0.1, 0.15, STONE)
+  solid(m, M - 0.7, 17.46, M + 0.7, 18.7, -D, 0, BLOCK)
+  solid(m, M - 0.75, 18.7, M + 0.75, 18.78, -D - 0.05, 0.05, BLOCK)
+  solid(m, M - 0.83, 18.78, M + 0.83, 18.92, -D - 0.11, 0.13, STONE)
+  solid(m, M - 0.86, 18.92, M + 0.86, 18.96, -D - 0.13, 0.16, LID)
   if (fine) {
     // sunk panel and fluted strips on the block; the carving in the panel is left out, its maker is not known
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) F.block(m, M + s * 0.52 - 0.095 + i * 0.055, 17.6, M + s * 0.52 - 0.065 + i * 0.055, 18.6, 0, 0.025, STONE)
@@ -74,7 +78,7 @@ export function build(fine: boolean): Part {
   }
 
   // ---- roof, pipes, lamps
-  roof(out, { left: [[0, 0.1, 10.73], [0.6, 3.42, 11.9]], ridge: [[3.6, 0.1, 18.3], [3.6, 3.47, 18.3]], right: [[L, 0.1, 11.39], [7.19, 3.54, 10.95]] }, fine)
+  roof(out, { left: [[0, 0.1, 10.73], [0.6, 3.42, 11.9]], ridge: [[3.6, 0.1, 18.3], [3.6, 3.47, 18.3]], right: [[L, 0.1, 11.39], [7.19, 3.54, 10.95]], tile: TILE }, fine)
   pipe(out, L - 0.02, 0.1, 10.45, {}, fine)
   out.on(F, lampOf(fine), 0.02, 3.35)
   const spot = spotOf(fine)

@@ -5,7 +5,7 @@
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face, sweep, tube } from '../../../../../kit/shapes.ts'
-import { BRICK, cut, DARK, disc, F, flip, FOOT, glass, giant, globe, GREEN, LEAD, LOW, PALE, ribbon, ringOf, scroll, solidOf, STONE, STRING, TOP, UPPER } from './domplatz-8-parts.ts' // prettier-ignore
+import { BRICK, bud, cut, DARK, disc, F, flip, FOOT, glass, giant, globe, GREEN, LEAD, LOW, PALE, ribbon, ringOf, scroll, solidOf, STONE, STRING, TOP, UPPER } from './domplatz-8-parts.ts' // prettier-ignore
 import { sheet } from './rothenburg-plan.ts'
 
 const AX = 7.744, // middle of the bay along the front
@@ -142,21 +142,36 @@ export function sideLow(fine: boolean): Part {
   out.stain('damp', F, -1.4, -0.05, 1.4, 0.36, 0.5, 0.09)
   return out
 }
-const OAK: Paint = { mat: 'lacquer', tint: '#8a4c26' },
-  DEEP: Paint = { mat: 'lacquer', tint: '#6d3a1d' }
-/** Leaf of the door, w × h, with the lozenge lattice before its dark glass. */
-function leaf(out: Part, u: number, v: number, w: number, h: number, high: number) {
+const OAK: Paint = { mat: 'lacquer', tint: '#a45628' },
+  DEEP: Paint = { mat: 'lacquer', tint: '#6d3a1d' },
+  /** What one sees through the openings of the door. */ GAP: Paint = { mat: 'lacquer', tint: '#17191a' }
+/** Cuts a polygon to the frame a…b × c…e. */
+function within(l: V2[], a: number, b: number, c: number, e: number): V2[] {
+  for (const [axis, at, s] of [[0, a, 1], [0, b, -1], [1, c, 1], [1, e, -1]] as const) { // prettier-ignore
+    const out: V2[] = []
+    l.forEach((p, i) => {
+      const q = l[(i + 1) % l.length],
+        [x, y] = [(p[axis] - at) * s, (q[axis] - at) * s]
+      if (x >= 0) out.push(p)
+      if (x * y < 0) out.push([p[0] + ((q[0] - p[0]) * x) / (x - y), p[1] + ((q[1] - p[1]) * x) / (x - y)])
+    })
+    l = out
+  }
+  return l
+}
+/** Leaf of the door, w × h: broad oak bars that leave rows of pointed openings, every second column shifted by half (photo F).
+ *  `turn` mirrors the pattern for the right leaf. */
+function leaf(out: Part, u: number, v: number, w: number, h: number, turn: boolean, foot: number) {
   const m = out.m,
-    d = -0.42
-  out.panes.add(F, u, v, u + w, v + h, d, { w, h, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#6d3a1d', fw: 0.05, deep: 0.3, arch: 0, room: 'dark' }, 0.3) // prettier-ignore
-  const [a, b, c, e] = [u + 0.09, u + w - 0.09, v + 0.1, v + h - 0.1]
-  for (const q of [[u, v, a, v + h], [b, v, u + w, v + h], [a, v, b, c], [a, e, b, v + h]]) F.block(m, q[0], q[1], q[2], q[3], d, d + 0.06, OAK) // prettier-ignore
-  const s = (b - a) / 3
-  for (let k = 0; k < 3; k++) {
-    const mid = a + s * (k + 0.5)
-    for (const side of [-1, 1]) {
-      const l = Array.from({ length: high * 2 + 1 }, (_, i): V2 => [mid + side * s * (i % 2 ? 0.44 : 0.1), c + ((e - c) * i) / (high * 2)])
-      ribbon(m, F, l, 0.05, d, d + 0.045, DEEP, 0)
+    d = -0.36,
+    [a, b, c, e] = [u + (turn ? 0.13 : 0.09), u + w - (turn ? 0.09 : 0.13), v + foot, v + h - 0.09],
+    [W, P] = [b - a, 0.525]
+  F.panel(m, u + 0.006, v + 0.006, u + w - 0.006, v + h - 0.006, d, OAK)
+  for (let j = 0; j < 6; j++) {
+    const x = (turn ? b : a) + (turn ? -1 : 1) * j * 0.195 * W
+    for (let y = e - (j % 2 ? 0.18 : 0.69) * P; y > c - 0.17; y -= P) {
+      const l = within([[x, y - 0.185], [x + 0.066, y - 0.07], [x + 0.066, y + 0.07], [x, y + 0.185], [x - 0.066, y + 0.07], [x - 0.066, y - 0.07]], a, b, c, e) // prettier-ignore
+      if (l.length > 2) m.face(l.map(q => F.at(...q, d + 0.004)), GAP)
     }
   }
 }
@@ -174,6 +189,11 @@ export function portal(fine: boolean): Part {
   ribbon(m, F, [[-1.235, 0], [-1.235, 3.34], [1.235, 3.34], [1.235, 0]], 0.07, 0.06, 0.1)
   for (const s of [-1, 1]) for (let i = 0; i < 7; i++) F.block(m, s * 1.12 - 0.05, 0.42 + i * 0.375, s * 1.12 + 0.05, 0.58 + i * 0.375, 0.06, 0.1) // prettier-ignore
   // shield (left blank) and scrolls
+  const mass: V2[] = [[0.3, 3.88], [0.5, 3.91], [0.72, 3.86], [0.9, 3.77], [1.08, 3.73], [1.21, 3.6], [1.31, 3.41]], // prettier-ignore
+    ring = [[-1.31, 3.4] as V2, [1.31, 3.4] as V2, ...[...mass].reverse(), ...mass.map((q): V2 => [-q[0], q[1]])]
+  m.face(ring.map(q => F.at(...q, 0.075)), STONE)
+  cut(m, F, [...ring].reverse(), 0.075, 0)
+  for (const s of [-1, 1]) for (const [u, v, r] of [[0.33, 3.8, 0.07], [0.62, 3.83, 0.06], [0.68, 3.5, 0.07], [0.99, 3.68, 0.055], [1.24, 3.47, 0.06], [0.34, 3.48, 0.06], [0.88, 3.45, 0.05], [0.2, 3.32, 0.055]]) bud(m, F, s * u, v, r, r * 0.8, 0.07, 0.17) // prettier-ignore
   const key: V2[] = [[-0.17, 3.12], [0.17, 3.12], [0.27, 3.5], [0.24, 3.92], [-0.24, 3.92], [-0.27, 3.5]] // prettier-ignore
   m.face(key.map(q => F.at(...q, 0.2)), STONE) // prettier-ignore
   cut(m, F, [...key].reverse(), 0.2, 0)
@@ -182,11 +202,12 @@ export function portal(fine: boolean): Part {
     ribbon(m, F, l, 0.075, 0.02, 0.15, undefined, 1)
     ribbon(m, F, flip(l), 0.075, 0.02, 0.15, undefined, 1)
   }
-  leaf(out, -w, 0.03, w, 2.05, 3)
-  leaf(out, 0, 0.03, w, 2.05, 3)
-  leaf(out, -w, 2.08, w, 1, 1)
-  leaf(out, 0, 2.08, w, 1, 1)
-  F.block(m, -0.035, 0.03, 0.035, h, -0.42, -0.34, OAK)
+  F.panel(m, -w, 0, w, h, -0.375, DEEP)
+  for (const turn of [false, true]) {
+    leaf(out, turn ? 0 : -w, 0.03, w, 2.05, turn, 0.2)
+    leaf(out, turn ? 0 : -w, 2.08, w, 1, turn, 0.18)
+  }
+  F.block(m, -0.03, 0.03, 0.03, h, -0.36, -0.33, OAK)
   F.block(m, -w - 0.25, LOW, w + 0.25, 0.03, -0.45, 0.16, FOOT)
   return out
 }
@@ -369,6 +390,7 @@ export function attic(out: Part, fine: boolean) {
     l.slice(1).forEach((b, i) => sheet(l[i], b, 0).f.panel(m, 0, 14.9, Math.hypot(b[0] - l[i][0], b[1] - l[i][1]), 17.12, 0, BRICK)) // prettier-ignore
     sweep(m, l, fine ? [[0, 17.02], [0.07, 17.04], [0.09, 17.18], [0.16, 17.22], [0.26, 17.34], [0.32, 17.38], [0.32, 17.5]] : [[0, 17.02], [0.32, 17.5]], 0, STONE, false, false) // prettier-ignore
     sweep(m, l, [[0.33, 17.48], [0.34, 17.54], [-0.2, 17.6]], 0, GREEN, false, false) // prettier-ignore
+    m.face([...l, [AX + s * 2.6, 5.2] as V2].map(q => up(q, 17.52)), LEAD)
     if (!fine) continue
     const f = faceAt(s * 6.1, d)
     f.block(m, -0.62, 15.2, 0.62, 17.06, 0, 0.07, STONE)

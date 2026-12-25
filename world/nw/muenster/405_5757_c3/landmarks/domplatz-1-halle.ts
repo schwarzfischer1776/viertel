@@ -272,9 +272,8 @@ function door(out: Part, r: Part) {
   F.block(m, a, head, b, 4.56, -0.12, 0.13, DOOR)
   F.panel(m, a, 4.56, b, LINES[0], 0.004, LINE)
   for (const [i, [u, w]] of posts.entries()) F.block(m, a + u, -0.2, a + u + w, head, -0.08, i === 0 || i === 5 ? 0.13 : 0.045, DOOR)
-  // cover joints of the head, a sensor over the middle, a dark track above the leaves
+  // cover joints of the head, a dark track above the leaves. The small dark boxes that open the doors are left out: one could take them for cameras
   for (const u of [1, 2.85]) F.panel(m, a + u - 0.006, head, a + u + 0.006, 4.56, 0.132, LINE)
-  F.block(m, a + 1.86, 4.36, a + 2.06, 4.42, 0.13, 0.16, LINE)
   F.panel(m, a + 0.15, head - 0.05, b - 0.15, head, 0.012, LINE)
   for (const [u0, u1] of [[0.15, 0.97], [1.12, 1.88], [2.08, 2.83], [2.97, b - a - 0.15]]) {
     F.block(m, a + u0, -0.2, a + u1, 0.07, -0.03, 0.02, DOOR)
@@ -297,7 +296,6 @@ function door(out: Part, r: Part) {
     const [u0, u1] = s < 0 ? [p0 + 0.12, p0 + 2.42] : [p1 - 2.42, p1 - 0.12],
       mid = (u0 + u1) / 2
     g.block(n, u0, 4.33, u1, top, -0.12, 0.12, JAMB)
-    g.block(n, mid - 0.16, 4.42, mid + 0.16, 4.52, 0.12, 0.2, LINE)
     for (const [u, w] of [[u0, 0.1], [mid - 0.06, 0.12], [u1 - (s < 0 ? 0.22 : 0.1), s < 0 ? 0.22 : 0.1]]) g.block(n, u, 0, u + w, 4.33, -0.08, 0.08, JAMB)
     g.panel(c, u0 + 0.1, 0.02, mid - 0.06, 4.33, 0, 'plain')
     g.panel(c, mid + 0.06, 0.02, u1 - 0.1, 4.33, 0, 'plain')
@@ -403,9 +401,9 @@ function tree(seed: number): Part {
   tube(m, way([[0, 0, 0], [0.03, 0, 1.1], [-0.05, 0, 2]]), 0.085, 7, bark)
   tube(m, way([[-0.05, 0, 1.95], [-0.25, 0.1, 3], [-0.2, 0.05, 4.4], [-0.3, 0, 6]]), 0.06, 6, bark)
   tube(m, way([[-0.05, 0, 1.95], [0.3, -0.1, 2.6], [0.55, -0.1, 3.8], [0.6, 0, 5.4]]), 0.05, 6, bark)
-  for (const q of [[[-0.2, 0, 2.5], [-0.9, -0.2, 2.95], [-1.7, -0.3, 2.7]], [[0.3, 0, 2.6], [1, -0.2, 2.85], [1.7, -0.2, 2.4]], [[-0.22, 0, 3.4], [-1.1, 0, 4.3]], [[0.5, 0, 3.6], [1.3, 0, 4.4]]] as V3[][]) tube(m, way(q), 0.022, 4, bark)
-  // crown and boughs: middle, half axes, how many pieces
-  const clouds = [[-0.05, 0.1, 5.75, 1.45, 1.1, 1.8, 120], [-0.95, 0, 4.4, 0.95, 0.7, 0.95, 52], [1, 0, 4.7, 0.95, 0.7, 1, 54], [-1.5, -0.3, 2.95, 0.68, 0.4, 0.6, 30], [1.55, -0.2, 2.65, 0.62, 0.4, 0.6, 26], [0.1, -0.2, 3.75, 0.6, 0.4, 0.5, 14]]
+  for (const q of [[[-0.2, 0, 2.5], [-0.9, -0.2, 2.95], [-1.4, -0.3, 2.7]], [[0.3, 0, 2.6], [1, -0.2, 2.85], [1.7, -0.2, 2.4]], [[-0.22, 0, 3.4], [-1.1, 0, 4.3]], [[0.5, 0, 3.6], [1.3, 0, 4.4]]] as V3[][]) tube(m, way(q), 0.022, 4, bark)
+  // crown and boughs: middle, half axes, how many pieces. The third one is short: on that side stand the glass walls of the porch
+  const clouds = [[-0.05, 0.1, 5.8, 1.7, 1.1, 1.95, 138], [-1.15, 0, 4.45, 1.05, 0.7, 1, 58], [1.2, 0, 4.75, 1.05, 0.7, 1.05, 60], [-1.36, -0.3, 2.95, 0.52, 0.4, 0.6, 28], [1.7, -0.2, 2.65, 0.66, 0.4, 0.6, 26], [0.1, -0.2, 3.75, 0.6, 0.4, 0.5, 14]]
   for (const [x, y, z, a, b, c, n] of clouds)
     for (let i = 0; i < n * 2.1; i++) {
       const inner = i > n * 1.35,
@@ -414,7 +412,7 @@ function tree(seed: number): Part {
         k = inner ? 0.2 + 0.45 * r() : 0.62 + 0.45 * Math.sqrt(r()),
         d: V3 = [Math.cos(t) * Math.cos(e), -Math.abs(Math.sin(t) * Math.cos(e)), Math.sin(e)],
         o: V3 = [x * s + d[0] * a * k, y + d[1] * b * (inner ? 0.1 : k), z + d[2] * c * k],
-        w = inner ? r.range(0.17, 0.27) : r.range(0.1, 0.17),
+        w = inner ? r.range(0.18, 0.29) : r.range(0.11, 0.18),
         // seen one by one the small ones have the shape of a leaf
         slim = inner ? 0.8 : 0.55,
         turn = r() * 6.28,

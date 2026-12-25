@@ -9,7 +9,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Face, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { portal } from './domplatz-9-portal.ts'
-import { at, bend, BRICK, BROWN, bud, course, cut, DARK, dormerOf, FLAT, FOOTZ, giant, GREEN, headFront, HEADAXES, LEAD, LOW, lunetteOf, plain, RIDGE, ribbon, ringOf, rounded, runs, slope, STRING, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
+import { at, bend, BRICK, BROWN, course, cut, DARK, dormerOf, FLAT, FOOTZ, giant, GREEN, headFront, HEADAXES, LEAD, LOW, lunetteOf, plain, RIDGE, ribbon, ringOf, rounded, runs, slope, STRING, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
 import { site } from './markt-parts.ts'
 import { sheet } from './rothenburg-plan.ts'
 
@@ -51,12 +51,13 @@ function tall(fine: boolean): Part {
   return out
 }
 /** Brick wall of the head's ground floor from u0 to u1 with tall windows; the bays between them lie a little behind the piers. */
-function groundWall(out: Part, f: Face, u0: number, u1: number, windows: readonly number[], fine: boolean) {
+function groundWall(out: Part, f: Face, u0: number, u1: number, windows: readonly number[], fine: boolean, relief = true) {
   const part = tall(fine)
   f.panel(out.hit, u0, LOW, u1, 4.1)
   for (const u of windows) out.on(f, part, u, 0)
   if (!fine) return
   out.m.face([[u0, LOW], [u1, LOW], [u1, 4.1], [u0, 4.1]].map(q => f.at(q[0], q[1])), BRICK, windows.map(u => ringOf(u, 0.73, 0.96, 2.21).map(q => f.at(...q)))) // prettier-ignore
+  if (!relief) return
   const piers = [u0 - 0.82, ...windows, u1 + 0.82]
   for (let i = 0; i + 1 < piers.length; i++) f.block(out.m, piers[i] + 0.82, 0.7, piers[i + 1] - 0.82, 3.36, 0, 0.035, BRICK)
   f.block(out.m, u0, 3.36, u1, 3.53, 0, 0.035, BRICK)
@@ -88,11 +89,8 @@ function walls(out: Part, fine: boolean) {
     rows = [[0.9, 1.06, 2.02], [4.5, 1.06, 1.9], [8.12, 1.06, 1.9], [11.57, 1.06, 1.6]] as const // prettier-ignore
   bend(out, [...o.se, on(MID - HALF)], fine)
   bend(out, [on(MID + HALF), ...o.ne], fine)
-  groundWall(out, s.f, 0, s.L, [3, 5.9, 8.9, 12], fine)
-  const upper = new Part()
-  plain(upper, south[0], south[1], TOP + 0.03, { n: 4, rows: rows.slice(1), edge: 2.4 }, fine)
-  if (fine) s.f.panel(m, 0, 4.1, s.L, 4.12, 0, BRICK)
-  out.put(upper, [0, 0, 0])
+  groundWall(out, s.f, 0, s.L, [3, 5.9, 8.9, 12], fine, false)
+  plain(out, south[0], south[1], TOP + 0.03, { n: 4, rows: rows.slice(1), edge: 2.4, from: 4.1 }, fine)
   plain(out, north[0], north[1], TOP + 0.03, { n: 5, rows, flat: true, edge: 2.45 }, fine)
   for (const u of [2.45, 5.65, 8.85, 12.15, 15.55]) out.on(n.f, dormerOf(GREEN, false), u, 0, -0.28)
   bend(out, o.nw, fine)
@@ -184,29 +182,70 @@ function garden(out: Part, fine: boolean) {
   }
   prism(m, [[from[0] - 0.05, from[1]], [to[0] - 0.05, to[1]], [to[0] + 0.29, to[1]], [from[0] + 0.29, from[1]]], 2.45, 2.52, LEAD, LEAD) // prettier-ignore
 }
-/** The climbing plants in the inner corner, ivy with wisteria over it. They hide the last window of the wing and the near half of the
- *  head's side up to the gutter, as in photo D: a dark sheet with round clumps of leaves on it. */
+/** The climbing plants in the inner corner, ivy with wisteria over it: an uneven sheet of leaves with a ragged edge. They hide the last
+ *  window of the wing and the near half of the head's side up to the gutter (photo D) and leave its ground floor free (photo E). */
 function plant(out: Part, fine: boolean) {
   const r = random('climber'),
     m = out.m,
-    IVY: Paint = { mat: 'foliage', tint: '#3c5426' },
-    LIGHT: Paint = { mat: 'foliage', tint: '#6d8a3c' }
-  // both walls: how wide the plant is, and how high it reaches at a place
-  const walls: [f: Face, u0: number, u1: number, high: (u: number) => number, n: number][] = [
-    [sheet([0, 0], INNER, 0).f, 19.7, 21.9, u => 9 + (u - 19.7) * 2.6, 17],
-    [sheet(INNER, [22.3, -6.4], 0).f, 0.1, 6.2, u => 14.9 - u * u * 0.14, 36],
+    LEAVES: Paint = { mat: 'foliage', tint: '#46602a' }
+  // each wall: the plant's edges as one goes away from the corner, `low` and `high` over the distance s
+  const walls: [f: Face, corner: number, dir: number, reach: number, nu: number, nv: number, low: (s: number) => number, high: (s: number) => number][] = [ // prettier-ignore
+    [sheet([0, 0], INNER, 0).f, 22, -1, 2.5, 4, 14, s => -0.6 + s * s * 0.5, s => 14.9 - s * s * 0.9],
+    [sheet(INNER, [22.52, -11], 0).f, 0, 1, 8.6, 9, 11, s => (s < 0.9 ? -0.6 : 3.4 + Math.sin(s * 1.7) * 0.5), s => 15 - s * s * 0.055],
   ]
-  for (const [f, u0, u1, high, n] of walls) {
-    const top = [0, 1, 2, 3].map((i): V2 => [u1 + ((u0 - u1) * i) / 3, high(u1 + ((u0 - u1) * i) / 3)])
-    m.face([[u0, LOW] as V2, [u1, LOW] as V2, ...top].map(q => f.at(q[0], q[1], 0.28)), IVY)
-    if (!fine) continue
-    for (let i = 0; i < n; i++) {
-      // evenly spread along the height, higher clumps a little smaller
-      const u = u0 + (u1 - u0) * ((i * 0.618 + r() * 0.25) % 1),
-        v = 0.3 + (high(u) - 0.5) * ((i + r()) / n),
-        a = 0.75 + r() * 0.5
-      m.paint(r() < 0.45 ? LIGHT : IVY)
-      bud(m, f, u, v, a, a * (0.8 + r() * 0.5), 0.05, 0.42 + r() * 0.35)
+  for (const [f, corner, dir, reach, nu, nv, low, high] of walls) {
+    if (!fine) {
+      const line = [0, 0.5, 1].map(t => t * reach),
+        ring = [...line.map((s): V2 => [corner + dir * s, low(s)]), ...line.reverse().map((s): V2 => [corner + dir * s, high(s)])]
+      m.face((dir > 0 ? ring : ring.reverse()).map(q => f.at(q[0], q[1], 0.3)), LEAVES)
+      continue
+    }
+    // how far the leaves stand out, nought at the free edges
+    const deep = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, k) => (i === nu || k === 0 || k === nv ? 0.03 : 0.22 + r() * 0.42))),
+      place = deep.map((l, i) =>
+        l.map((_, k): V2 => {
+          const rim = i === nu || k === 0 || k === nv,
+            s = (reach / nu) * (i + (i ? (r() - 0.5) * (rim ? 0.8 : 0.5) : 0)),
+            a = low(Math.min(s, reach)),
+            step = (high(Math.max(0, s)) - a) / nv,
+            v = a + step * (k + (r() - 0.5) * 0.7)
+          return [corner + dir * Math.max(0, s), v]
+        }),
+      ),
+      // light follows the lie of the leaves, so that no edges of the sheet show
+      vert = (i: number, k: number) => {
+        const [a, b, c, e] = [deep[Math.max(0, i - 1)][k], deep[Math.min(nu, i + 1)][k], deep[i][Math.max(0, k - 1)], deep[i][Math.min(nv, k + 1)]],
+          [x, y, l] = [(-dir * (b - a) * nu) / reach / 2, ((c - e) * nv) / 22 + 0.15, 1],
+          n = [0, 1, 2].map(t => ((f.t[t] ?? 0) * x + (t === 2 ? y : 0) + f.n[t] * l) / Math.hypot(x, y, l)),
+          p = f.at(...place[i][k], deep[i][k])
+        return m.vert(p[0], p[1], p[2], n[0], n[1], n[2], place[i][k][0], place[i][k][1])
+      }
+    m.paint(LEAVES)
+    const tri = (...l: readonly (readonly [number, number])[]) => {
+      // where the jitter has folded the sheet over, its neighbours cover the spot already
+      const [p, q, t] = l.map(([i, k]) => place[i][k])
+      if (dir * ((q[0] - p[0]) * (t[1] - p[1]) - (q[1] - p[1]) * (t[0] - p[0])) < 0.004) return
+      const [a, b, c] = l.map(([i, k]) => vert(i, k))
+      if (dir > 0) m.tri(a, b, c)
+      else m.tri(a, c, b)
+    }
+    for (let i = 0; i < nu; i++)
+      for (let k = 0; k < nv; k++) {
+        tri([i, k], [i + 1, k], [i + 1, k + 1])
+        tri([i, k], [i + 1, k + 1], [i, k + 1])
+      }
+    // single shoots beyond the edge
+    const rim: V2[] = [...place.map(l => l[0]), ...place[nu].slice(1), ...place.map(l => l[nv]).reverse().slice(1)]
+    for (let i = 0; i + 1 < rim.length; i++) {
+      const [a, b] = [rim[i], rim[i + 1]],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        [x, y] = [(dir * (b[1] - a[1])) / l, (-dir * (b[0] - a[0])) / l]
+      for (const t of [0.02, 0.36, 0.68]) {
+        const [c, e] = [t, t + 0.34].map((k): V2 => [a[0] + (b[0] - a[0]) * k - x * 0.1, a[1] + (b[1] - a[1]) * k - y * 0.1]),
+          far = 0.15 + r() * 0.5,
+          tip: V2 = [(c[0] + e[0]) / 2 + x * far + (r() - 0.5) * 0.3, (c[1] + e[1]) / 2 + y * far - r() * 0.2]
+        m.face((dir > 0 ? [c, e, tip] : [e, c, tip]).map(q => f.at(q[0], q[1], 0.1)))
+      }
     }
   }
 }

@@ -24,7 +24,8 @@ const BRICK: Paint = { mat: 'brick', tint: '#775a53' },
   RENDER: Paint = { mat: 'plaster', tint: '#dcd7ca' },
   SMOOTH: Paint = { mat: 'plaster', tint: '#e2dfd6' },
   CREAM: Paint = { mat: 'plaster', tint: '#d6c8a8' },
-  ZINC: Paint = { mat: 'paint', tint: '#6f7c84' },
+  ZINC: Paint = { mat: 'paint', tint: '#566169' },
+  FASCIA: Paint = { mat: 'plaster', tint: '#4d565e' }, // dull, or it mirrors the sun
   ROOF: Paint = { mat: 'metal', tint: '#929b9a' },
   STEEL: Paint = { mat: 'paint', tint: '#a4a9ab' },
   BOARDS: Paint = { mat: 'concrete', tint: '#a0937d' },
@@ -353,7 +354,7 @@ function attic(out: Part, fine: boolean) {
     [u0, u1] = [L0 + 0.12, L1 + 0.02],
     d = -0.6 // the zinc board under the gutter
   m.face([F.at(u0, 12.28, -BACK), F.at(u1, 12.28, -BACK), F.at(u1, 12.28, d), F.at(u0, 12.28, d)].reverse(), CREAM)
-  F.panel(m, u0, 12.28, u1, 12.6, d, ZINC)
+  F.panel(m, u0, 12.28, u1, 12.6, d, FASCIA)
   m.face([F.at(u0, 12.28, -BACK), F.at(u0, 12.28, d), F.at(u0, 12.6, d), F.at(u0, 12.6, -BACK)])
   gutter(m, u0 - 0.03, u1, EAVES, d + 0.11, 0.095, fine ? 5 : 2)
   m.face([[u0, 0.5, EAVES], [u1 + 0.05, 0.5, EAVES], [right(KINK[0]), KINK[0], KINK[1]], [left(KINK[0]), KINK[0], KINK[1]]], ROOF)
@@ -366,9 +367,10 @@ function attic(out: Part, fine: boolean) {
     m.face([F.at(u + 0.01, 12.31, d + 0.03), F.at(u + 0.01, 12.31, d), F.at(u + 0.01, 12.55, d), F.at(u + 0.01, 12.55, d + 0.03)])
   }
   // the plastered end of No 33's wall beside the balcony
-  const e: V2[] = [[0.03, 9.6], [0.82, 9.6], [0.82, 12.3], [0.55, 12.3], [0.03, 11.5]] // prettier-ignore
-  m.face(e.map(([y, z]): V3 => [13.6, y, z]).reverse(), { mat: 'plaster', tint: '#dad5c9' })
-  m.face([[13.6, 0.03, 9.6], [L1, 0.03, 9.6], [L1, 0.03, 11.5], [13.6, 0.03, 11.5]]) // prettier-ignore
+  const e: V2[] = [[0.03, 9.6], [0.82, 9.6], [0.82, 12.5], [0.03, 12.5]] // prettier-ignore
+  m.face(e.map(([y, z]): V3 => [13.6, y, z]).reverse(), { mat: 'plaster', tint: '#e2e5e8' })
+  m.face([[13.6, 0.03, 9.6], [L1, 0.03, 9.6], [L1, 0.03, 12.5], [13.6, 0.03, 12.5]], BRICK) // prettier-ignore
+  F.block(m, 13.56, 12.5, L1 + 0.03, 12.57, -0.85, 0.02, FASCIA)
 }
 /** Walls to the yard and the tiled roof, grown by the kit on corrected planes. */
 function body(out: Part, fine: boolean) {
@@ -416,7 +418,8 @@ function boxSign(out: Part, u: number, fine: boolean) {
     [v0, v1, d0, d1] = [2.98, 3.45, 0.16, 0.94],
     half = [0.055, 0.1, 0.12, 0.1, 0.055],
     side = (s: number) => half.map((w, i): V2 => [u + s * w, -(d0 + ((d1 - d0) * i) / 4)])
-  prism(m, [...side(1), ...side(-1).reverse()].reverse(), v0, v1, { mat: 'glow', tint: '#dfe2de', k: 0.5 })
+  // lit from inside, by day as well
+  prism(m, [...side(1), ...side(-1).reverse()].reverse(), v0, v1, { mat: 'glow', tint: '#c4c9c6' })
   m.face([...side(1), ...side(-1).reverse()].map(([x, y]): V3 => [x, y, v0]), { mat: 'paint', tint: '#b9bbb8' })
   for (const v of [v0 + 0.08, v1 - 0.1]) F.block(m, u - 0.015, v, u + 0.015, v + 0.03, 0.06, d0 + 0.02, { mat: 'metal', tint: '#6f7374' })
   for (const s of [-1, 1]) out.signs.push({ text: 'Stadtbank', at: [u + s * 0.126, -(d0 + d1) / 2, (v0 + v1) / 2], bearing: s > 0 ? 90 : 270, w: 0.56, h: 0.12, kind: 'letters', fg: SIGN })

@@ -272,7 +272,9 @@ export function slope(m: Mesh, ...l: V3[]) {
 }
 /** The hidden underside of a slope in the sun. */
 export const under = (m: Mesh, ...l: V3[]) => m.face(l.map((q): V3 => [q[0], q[1], q[2] - 0.35]).reverse(), UPPER)
-/** Edge above the pavement: a point of the plan at a height. */
+/** The same as a level sheet from x0, y0 to x1, y1: the roofs let the sun through onto every front that lies in their shade. */
+export const lidOf = (m: Mesh, x0: number, y0: number, x1: number, y1: number, z: number) => m.face([[x0, y0, z], [x0, y1, z], [x1, y1, z], [x1, y0, z]], UPPER) // prettier-ignore
+
 export const at = (p: V2, z: number): V3 => [p[0], p[1], z]
 /** Foot of the upper roof: the copper edge, set back from the wall. */
 export const INNER = 0.62,
@@ -370,7 +372,7 @@ export function wing(out: Part, a: V2, b: V2, axes: readonly number[], fine: boo
   }
   const [axis, ground] = [axisOf(fine), groundOf(fine)]
   for (const u of axes) put(axis, u)
-  for (const u of low) put(ground, u)
+  if (fine) for (const u of low) put(ground, u) // from afar cars and hedges hide them
   if (fine && (o.strips ?? true)) {
     const strip = stripOf(0.44, fine)
     axes.slice(1).forEach((u, i) => put(strip, (u + axes[i]) / 2))
@@ -379,15 +381,16 @@ export function wing(out: Part, a: V2, b: V2, axes: readonly number[], fine: boo
   o.dormers?.forEach((p, i) => put(dormerOf(p, fine), axes[i]))
 }
 /** Plain wall at the back: rows of windows without any ornament. */
-export function plain(out: Part, a: V2, b: V2, top: number, o: { n: number; rows: readonly (readonly [v: number, w: number, h: number])[]; p?: Paint; edge?: number; flat?: boolean }, near: boolean) { // prettier-ignore
+export function plain(out: Part, a: V2, b: V2, top: number, o: { n: number; rows: readonly (readonly [v: number, w: number, h: number])[]; p?: Paint; edge?: number; flat?: boolean; /** foot of the wall, when something else stands below it */ from?: number }, near: boolean) { // prettier-ignore
   const { f, L } = sheet(a, b, 0),
     fine = near && !o.flat,
     e = o.edge ?? L / o.n / 2,
     n = near ? o.n : Math.ceil(o.n / 2),
     at = Array.from({ length: n }, (_, i) => (n > 1 ? e + ((L - 2 * e) * i) / (n - 1) : L / 2)),
     list = at.flatMap(u => o.rows.map(([v, w, h]) => ({ u, v, w, h })))
-  f.panel(out.hit, 0, LOW, L, top)
-  out.m.face(ringOf(L / 2, LOW, L, top - LOW).map(q => f.at(...q)), o.p ?? BRICK, fine ? list.map(q => ringOf(q.u, q.v, q.w, q.h).map(c => f.at(...c))) : []) // prettier-ignore
+  const from = o.from ?? LOW
+  f.panel(out.hit, 0, from, L, top)
+  out.m.face(ringOf(L / 2, from, L, top - from).map(q => f.at(...q)), o.p ?? BRICK, fine ? list.map(q => ringOf(q.u, q.v, q.w, q.h).map(c => f.at(...c))) : []) // prettier-ignore
   list.forEach((q, i) => {
     glass(out, f, q.u, q.v, { w: q.w, h: q.h, d: fine ? -0.16 : 0.03, cols: [2, 2], rows: [3, 1], split: 0.68, seed: 20 + i }, near)
     if (fine) cut(out.m, f, ringOf(q.u, q.v, q.w, q.h), 0, -0.16, o.p ?? BRICK)

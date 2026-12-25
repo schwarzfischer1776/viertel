@@ -5,17 +5,19 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, type Face, lathe, random, sweep } from '../../../../../kit/shapes.ts'
 
+/** A paint with a tint, not only the name of a material: only such a one can be changed a little for a single stone. */
+type Coat = Exclude<Paint, string>
 export const SPRING = 2.53, // top of the slabs on the columns
   HALF = 1.12, // half the width of an opening
   R = 2 * HALF, // each half of an arch is drawn round the foot of the other
   LIP = 0.007 // stones that lie flush stand so much before the wall behind them, or the two would flicker
 const CUT = 0.065, // the hollow along the edge
   RING = 0.36, // length of the arch stones
-  STONE: Paint = { mat: 'plain', tint: '#c3b395' },
-  HEAD: Paint = { mat: 'plain', tint: '#9c8f79' }, // slab and rolls hold the dust
-  GAP: Paint = { mat: 'plain', tint: '#4a4236' },
-  JOINT: Paint = { mat: 'plain', tint: '#77694f' },
-  FOOT: Paint = { mat: 'plain', tint: '#6d675b' },
+  STONE: Coat = { mat: 'plain', tint: '#c3b395' },
+  HEAD: Coat = { mat: 'plain', tint: '#9c8f79' }, // slab and rolls hold the dust
+  GAP: Coat = { mat: 'plain', tint: '#4a4236' },
+  JOINT: Coat = { mat: 'plain', tint: '#77694f' },
+  FOOT: Coat = { mat: 'plain', tint: '#6d675b' },
   RINGS = ['#cbb892', '#bcab8b', '#c9ae82', '#b6a88e', '#d0be9c'] // the arch stones differ more than the wall does
 
 /** Point of an arch round `mid`: s runs from the left foot (0) over the tip (1) to the right foot (2), e is the distance outside the edge of the opening. */

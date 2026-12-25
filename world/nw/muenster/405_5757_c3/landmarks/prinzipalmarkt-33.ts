@@ -25,7 +25,9 @@ const L = 6.93,
   ARCH = '#a8957d', // the stones of the arches are redder than the wall, the columns darker
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint between the two drums instead of running down the shaft.
   DRUM: Paint = { mat: 'stone', tint: '#a18b72', uv: 0.592, turn: true },
-  GREEN: Paint = { mat: 'copper', tint: '#7f9c8c' },
+  GREEN: Paint = { mat: 'copper', tint: '#77a497' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#6a4d41' }, // as the kit builds the house behind
+  NORTH: Paint = { mat: 'roof-tile', tint: '#403936' }, // the side that never dries is nearly black with lichen
   SPOUT: Paint = { mat: 'metal', tint: '#4a5750' }
 
 // ---- columns -------------------------------------------------------------------------------------------
@@ -323,7 +325,10 @@ export function build(fine: boolean): Part {
   for (const u of [0, L - 0.235]) F.panel(m, u, EAVE - 0.05, u + 0.235, 12, -0.12, { mat: 'plain', tint: '#3b3937' })
 
   // ---- roof, rain pipe, lamps, names
-  roof(out, { left: [[0, T, 10.82], [0.27, 3.53, 10.82]], ridge: [[M, T, 16.94], [3.59, 3.65, 16.94]], right: [[L, T, 10.82], [L, 3.77, 10.82]] }, fine)
+  roof(out, { left: [[0, T, 10.82], [0.27, 3.53, 10.82]], ridge: [[M, T, 16.94], [3.59, 3.65, 16.94]], right: [[L, T, 10.82], [L, 3.77, 10.82]], tile: TILE }, fine)
+  out.m.face([[M + 0.12, T, 16.88], [L, T, 10.97], [L, 3.77, 10.97], [3.71, 3.65, 16.88]], NORTH)
+  // and the same slope of the house behind
+  out.m.face([[6.93, 3.77, 9.98], [7.25, 16.37, 11.11], [7.7, 22.46, 11.08], [7.91, 25.23, 11.07], [4.77, 25.71, 16.95], [3.28, 3.63, 16.77], [3.35, 3.64, 16.64], [6.39, 3.75, 10.97]])
   if (fine) {
     spout(out)
     const spot = spotOn()

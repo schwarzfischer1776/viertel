@@ -57,12 +57,13 @@ const L = 8.58,
   SHADE = stone('#463c30'), // the thin dark line where stones stand over plaster
   SOOT = stone('#4a3d28'), // hollows of the mouldings
   SHEET = stone('#3a3733'), // old lead and copper, nearly black
-  GREEN: Paint = { mat: 'copper', tint: '#6b9089' },
+  GREEN: Paint = { mat: 'copper', tint: '#74ab9f' },
   WHITE = '#d0d1d0',
   PIPE: Paint = { mat: 'metal', tint: '#383431' },
   IRON: Paint = { mat: 'paint', tint: '#34363c' }, // spotlights
   GOLD: Paint = { mat: 'paint', tint: '#a58341' },
-  ROOF: Paint = { mat: 'roof-tile', tint: '#7b4e39' } // as the kit builds the house behind
+  ROOF: Paint = { mat: 'roof-tile', tint: '#6d5145' }, // as the kit builds the house behind
+  NORTH: Paint = { mat: 'roof-tile', tint: '#403936' } // the side that never dries is nearly black with lichen
 
 // ---- columns ---------------------------------------------------------------------------------------------
 /** Skin between outlines at different heights, from below. Every outline runs counter-clockwise and has the same number of points. */
@@ -315,7 +316,7 @@ function slope(out: Part, right: boolean, fine: boolean) {
     // from its foot to the shoulder, and level to the inner end of the shoulder
     inner = right ? 5.125 : 3.515,
     line = (v0: number, v1: number): V2[] => (right ? [side(v1), side(v0)] : [side(v0), side(v1)]),
-    metal = right ? SHEET : GREEN,
+    metal = GREEN,
     corner: V2[] = right ? [[inner, HIP], side(HIP), side(16.2)] : [side(16.2), side(HIP), [inner, HIP]]
   if (!fine) {
     mould(m, F, right ? [[inner, HIP], side(HIP), side(KNEE)] : [side(KNEE), side(HIP), [inner, HIP]], [[0, -0.2], [0.09, 0]], stone(RAKED))
@@ -339,15 +340,14 @@ function slope(out: Part, right: boolean, fine: boolean) {
     mould(m, F, line(seams[i], seams[i + 1]), [[0.07, -0.024], [0.108, -0.03], [0.111, lift], [-T - 0.03, lift], [-T - 0.03, -0.03]], metal)
   }
   // studs in two rows, a pair below every seam and one in the middle of every sheet
-  m.paint(right ? { mat: 'metal', tint: '#4d4c45' } : { mat: 'copper', tint: '#8fb3a0' })
+  m.paint({ mat: 'copper', tint: '#93bdaf' })
   const [a, b] = [side(KNEE), side(HIP)],
     len = Math.hypot(b[0] - a[0], b[1] - a[1]),
     up: V2 = [(b[0] - a[0]) / len, (b[1] - a[1]) / len],
     off: V2 = right ? [up[1], -up[0]] : [-up[1], up[0]]
   for (let i = 0; i + 1 < seams.length; i++)
     for (const v of [(seams[i] + seams[i + 1]) / 2, seams[i + 1] - 0.075])
-      // on the dark slope nobody can see the row behind
-      for (const d of right ? [0.02] : [0.02, -0.2]) {
+      for (const d of [0.02, -0.2]) {
         const c = side(v),
           p = (x: number, y: number, h: number) => F.at(c[0] + up[0] * x + off[0] * h, c[1] + up[1] * x + off[1] * h, d + y),
           l = [p(-0.026, 0, 0.012), p(0, 0.026, 0.012), p(0.026, 0, 0.012), p(0, -0.026, 0.012)]
@@ -505,12 +505,15 @@ export function build(fine: boolean): Part {
   F.block(m, RIGHT(KNEE)[0] - 0.02, KNEE - 0.02, END, KNEE, -T, 0.01, SHEET)
   slope(out, false, fine)
   slope(out, true, fine)
-  crownpiece(m, [[a, T], [a, 0], [3.515, 0], [3.515, 0.01]], HIP, SHOULDER, LID, SHOULDERS, GREEN, fine)
-  crownpiece(m, [[5.125, 0.01], [5.125, 0], [b, 0], [b, T]], HIP, SHOULDER, LID, SHOULDERS, GREEN, fine)
+  crownpiece(m, [[a, T], [a, 0], [3.515, 0], [3.515, 0.01]], HIP, SHOULDER, LID, SHOULDERS, SHEET, fine)
+  crownpiece(m, [[5.125, 0.01], [5.125, 0], [b, 0], [b, T]], HIP, SHOULDER, LID, SHOULDERS, SHEET, fine)
   crown(m, fine)
 
   // ---- roof: on the planes of the body behind, in front a little lower, because it stays under the edge of the gable
   roof(out, { left: [[0, T + 0.03, 11.2], [-0.01, 3.61, 11.42]], ridge: [[4.28, T + 0.03, 17.9], [4.28, 3.52, 18.21]], right: [[L, T + 0.03, 11.2], [8.57, 3.41, 11.43]], tile: ROOF }, fine)
+  m.face([[4.4, T + 0.03, 17.87], [L, T + 0.03, 11.35], [8.57, 3.41, 11.58], [4.4, 3.52, 18.18]], NORTH)
+  // and the same slope of the house behind
+  m.face([[4.4, 3.52, 18.17], [8.57, 3.41, 11.58], [8.29, 21.03, 11.87], [8.26, 22.73, 11.9], [8.23, 24.45, 11.93], [8.15, 25.45, 12.05], [4.28, 25.32, 18.17]])
   if (fine) {
     spout(out)
     // a spotlight between every two arches; the arms do not lie quite straight

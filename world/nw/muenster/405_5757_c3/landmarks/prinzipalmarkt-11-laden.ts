@@ -13,7 +13,8 @@ type Hole = Bay & { v0: number; v1: number }
 /** Could anybody in the passage see the front of this triangle through one of the openings? Eyes are between 0.9 and 2.5 m high, and nobody looks along the glass. */
 function seen(q: V3[], holes: Hole[], D: number): boolean {
   const n = cross(sub(q[1], q[0]), sub(q[2], q[0])),
-    c = [0, 1, 2].map(i => (q[0][i] + q[1][i] + q[2][i]) / 3) as V3
+    mid = (i: 0 | 1 | 2) => (q[0][i] + q[1][i] + q[2][i]) / 3,
+    c: V3 = [mid(0), mid(1), mid(2)]
   for (const h of holes) {
     const wide = (c[1] - D) * 2.4,
       [x0, x1] = [Math.max(h.u0, c[0] - wide), Math.min(h.u1, c[0] + wide)],

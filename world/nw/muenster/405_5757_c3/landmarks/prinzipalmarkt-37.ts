@@ -416,7 +416,7 @@ export function build(fine: boolean): Part {
   }
 
   // ---- roof: a little flatter than the survey has it, as it stays below the edge of the gable
-  roof(out, { left: [[0, T + 0.03, 11.7], [-0.1, 3.22, 11.81]], ridge: [[2.9, T + 0.03, 17.66], [2.92, 3.55, 17.8]], right: [[5.69, T + 0.03, 11.55], [5.6, 3.2, 12.1]] }, fine)
+  roof(out, { left: [[0, T + 0.03, 11.7], [-0.1, 3.22, 11.81]], ridge: [[2.9, T + 0.03, 17.66], [2.92, 3.55, 17.8]], right: [[5.69, T + 0.03, 11.55], [5.6, 3.2, 12.1]], tile: { mat: 'roof-tile', tint: '#87543f' } }, fine)
   if (fine) {
     spout(out)
     spotlight(out)

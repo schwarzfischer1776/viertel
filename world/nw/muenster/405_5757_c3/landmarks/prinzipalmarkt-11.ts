@@ -20,8 +20,8 @@ const L = 12.97,
   // neighbour, and less in the middle of the gable than at its top, so the tints make up for that: seen from the square they agree
   wall = (tint: string): Paint => ({ mat: 'dressed', tint, uv: 1.35 }),
   LOW = wall('#bfae90'), // between the arches, yellow and dirty
-  WALL = ['#dfd0b9', '#d5c8b2', '#dccbb5', '#d8c9b6', '#c3b6a4', '#a2988a'].map(wall), // from the first floor up to the last step
-  BAND: Paint = { mat: 'stone', tint: '#cfc3b4' }, // stones round the windows, a little pinker than the wall
+  WALL = ['#dfd0b9', '#d5c8b2', '#dccbb5', '#d8c9b6', '#cbbcaa', '#a2988a'].map(wall), // from the first floor up to the last step
+  BAND: Exclude<Paint, string> = { mat: 'stone', tint: '#cfc3b4' }, // stones round the windows, a little pinker than the wall
   CHEEK: Paint = { mat: 'stone', tint: '#d9ccbb' },
   BAR: Paint = { mat: 'stone', tint: '#d6cab9' }, // the stone crosses
   ROLL: Paint = { mat: 'stone', tint: '#c4bba8' }, // under the ledges of the gable
@@ -141,7 +141,7 @@ const PLAIN: Strip[] = [
   ],
   RICH: Strip[] = [
     [[[0, 0], [0.037, 0.048]], ROLL],
-    [[[0.037, 0.048], [0.1, 0.045]], SOOT],
+    [[[0.037, 0.048], [0.1, 0.045]], tone(SOOT, 1.35)],
     [[[0.1, 0.045], [0.112, 0.072]], NOSE],
     [[[0.112, 0.072], [0, 0.21]], SLOPE],
   ]
@@ -344,7 +344,10 @@ export function build(fine: boolean): Part {
   m.face([l[0], k[0], k[1], l[1]], TILE)
   m.face([k[0], r[0], r[1], k[1]])
   m.face([r[1], l[1], k[1]], PALE)
-  if (!fine) return out
+  if (!fine) {
+    F.panel(m, 0, 0, L, TOP, -D, { mat: 'plain', tint: '#3b312a' }) // from afar the shops are the dark behind the arches
+    return out
+  }
   kneeler(m, -1)
   kneeler(m, 1)
   // the body of the house has a higher roof: slate closes the step between the two, and a grey board runs along its edge

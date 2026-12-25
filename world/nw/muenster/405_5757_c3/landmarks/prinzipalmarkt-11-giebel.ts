@@ -209,7 +209,7 @@ function side(m: Mesh, f: Face, z0: number, feet: number, top: V2[], p: Paint) {
   // soot and shadow gather under the hood
   m.face([f.at(0, z, 0), f.at(W, z, 0), ...top.map(q => f.at(q[0], feet + q[1], 0))], tone(p, 1), [], q => 1 - 0.4 * Math.max(0, Math.min(1, (q[2] - feet) / 0.2)))
   // the hole is only painted: a hand wide and fifteen metres up nobody sees its depth
-  m.face(TREFOIL.map(q => f.at(q[0], feet + q[1], 0.005)), tone(p, 0.62))
+  m.face(TREFOIL.map(q => f.at(q[0], feet + q[1], 0.005)), tone(p, 0.76))
 }
 /** Leaf on an edge: root at distance r from the axis, `out` long, with a blunt end that turns up. */
 function crocket(m: Mesh, [c, s]: V2, r: number, z: number, out: number, tall: number, wide: number) {

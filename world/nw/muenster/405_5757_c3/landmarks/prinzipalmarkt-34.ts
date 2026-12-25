@@ -1,7 +1,8 @@
 // Prinzipalmarkt 34: a broad sandstone front, five windows in a row, a straight gable under a block with a bowed cornice.
 import { mould } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V2 } from '../../../../../kit/mesh.ts'
+import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { sweep } from '../../../../../kit/shapes.ts'
 import { shop } from './markt-laden.ts'
 import {
   archStones, back, type Arch, COURSE, coping, course, edges, F, front, frontRing, hangBoard, houseNo, lampOf, name, passage, pier, pipe, roof, row, saddle, site, solid, spotOf, THIN, valley, windowOf,
@@ -14,7 +15,11 @@ const L = 8.06,
   STONE: Paint = { mat: 'stone', tint: '#b0a085' },
   SLATE: Paint = { mat: 'stone', tint: '#5d5a55' },
   TILE: Paint = { mat: 'roof-tile', tint: '#84503b' },
-  GREEN: Paint = { mat: 'copper', tint: '#4f6a60' }
+  GREEN: Paint = { mat: 'copper', tint: '#4f6a60' },
+  NORTH: Paint = { mat: 'roof-tile', tint: '#5e3a33' }, // the shaded side of the roof is darker
+  BLOCK: Paint = { mat: 'plaster', tint: '#b1a793' }, // smoother and greyer than the wall
+  LID: Paint = { mat: 'plain', tint: '#55524c' },
+  SLAB: Paint = { mat: 'plaster', tint: '#918e84' } // the cover of the north slope: old slabs, black with lichen where the rain runs
 
 export function build(fine: boolean): Part {
   const out = new Part(),
@@ -65,7 +70,24 @@ export function build(fine: boolean): Part {
     solid(m, a - 0.02, foot - 0.05, b + 0.02, foot + 0.04, -T - 0.1, 0.13, STONE)
   }
   coping(out, [[M - 3.66, foot + 0.04], [M - 1.15, 17.35]], { T, p: STONE, over: 0.06, h: 0.13, up: 0.05 }, fine)
-  coping(out, [[M + 1.15, 17.35], [M + 3.66, foot + 0.04]], { T, p: STONE, over: 0.06, h: 0.13, up: 0.05 }, fine)
+  const peak: V2 = [M + 1.15, 17.35],
+    heel: V2 = [M + 3.66, foot + 0.04]
+  coping(out, [peak, heel], { T, p: SLAB, over: 0.06, h: 0.13, up: 0.05 }, fine)
+  if (fine) {
+    const len = Math.hypot(heel[0] - peak[0], heel[1] - peak[1]),
+      off: V2 = [(peak[1] - heel[1]) / len, (heel[0] - peak[0]) / len],
+      // three slabs, their joints a little lower
+      cuts = [0, 0.08, 0.16, 0.24, 0.325, 0.335, 0.42, 0.5, 0.58, 0.655, 0.665, 0.75, 0.83, 0.91, 1],
+      p = (t: number, d: number) => F.at(peak[0] + (heel[0] - peak[0]) * t + off[0] * 0.054, peak[1] + (heel[1] - peak[1]) * t + off[1] * 0.054, d),
+      dark = ([, y, z]: V3) => {
+        const s = 0.5 + 0.28 * Math.sin(z * 2.3 + 1) + 0.24 * Math.sin(y * 9 + z * 3.7) + 0.2 * Math.sin(z * 7.9 - y * 5)
+        return Math.min(1, Math.max(0.5, 0.48 + s * 0.7))
+      }
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const joint = cuts[i + 1] - cuts[i] < 0.02
+      for (const [d0, d1] of [[0.06, -0.13], [-0.13, -0.32], [-0.32, -T - 0.06]]) m.face([p(cuts[i], d1), p(cuts[i], d0), p(cuts[i + 1], d0), p(cuts[i + 1], d1)], SLAB, [], joint ? () => 0.3 : dark)
+    }
+  }
 
   // ---- the block on top, deeper than the wall, its cornice bowed in the middle
   const D = 0.7,
@@ -73,16 +95,18 @@ export function build(fine: boolean): Part {
       const t = (i / n) * 2 - 1
       return [M + t * 0.83, v + 0.37 * (1 - t * t)]
     }), [M + 1.15, v]],
-    ring: V2[] = [[M - 1.15, 17.3], [M + 1.15, 17.3], ...bow(18.95).reverse()]
-  m.face(ring.map(q => F.at(q[0], q[1])), WALL)
-  m.face([...ring].reverse().map(q => F.at(q[0], q[1], -D)), WALL)
-  for (const s of [-1, 1]) {
-    F.block(m, M + s * 1.15 - 0.001, 17.3, M + s * 1.15 + 0.001, 18.95, -D, 0, WALL)
-    // the cornice returns round the sides
-    for (const [e, v0, v1] of [[0.07, 18.76, 18.92], [0.13, 18.92, 19.12], [0.21, 19.12, 19.36]] as const) solid(m, s < 0 ? M - 1.15 - e : M + 1.15, v0, s < 0 ? M - 1.15 : M + 1.15 + e, v1, -D - e, e, STONE)
-  }
-  mould(m, F, bow(19.36), [[0, -0.6], [0.05, -0.58], [0.07, -0.44], [0.13, -0.4], [0.15, -0.26], [0.2, -0.22], [0.21, -0.02], [0.18, 0]], STONE)
-  coping(out, bow(19.36), { T: D, p: STONE, over: 0.21, h: 0.05, up: 0.03 }, fine)
+    ring: V2[] = [[M - 1.15, 17.3], [M + 1.15, 17.3], ...bow(18.95).reverse()],
+    // one long hollow under a thin lid
+    COVE: V2[] = fine ? [[0, -0.62], [0.015, -0.47], [0.05, -0.33], [0.105, -0.21], [0.165, -0.13], [0.165, -0.1], [0.205, -0.095], [0.21, 0]] : [[0, -0.5], [0.21, -0.1], [0.21, 0]]
+  m.face(ring.map(q => F.at(q[0], q[1])), BLOCK)
+  m.face([...ring].reverse().map(q => F.at(q[0], q[1], -D)), BLOCK)
+  for (const s of [-1, 1]) F.block(m, M + s * 1.15 - 0.001, 17.3, M + s * 1.15 + 0.001, 18.95, -D, 0, BLOCK)
+  mould(m, F, bow(19.36), COVE, BLOCK)
+  // the same hollow round the sides, up to the back
+  sweep(m, [[M - 1.15, D], [M - 1.15, 0], [M - 1.149, 0]], [...COVE, [0, 0.004]], 19.36, BLOCK, false, false)
+  sweep(m, [[M + 1.149, 0], [M + 1.15, 0], [M + 1.15, D]], [...COVE, [0, 0.004]], 19.36, BLOCK, false, false)
+  F.block(m, M - 1.15, 18.9, M + 1.15, 19.37, -D - 0.001, -D + 0.001, BLOCK)
+  coping(out, bow(19.36), { T: D - 0.2, p: LID, over: 0.215, h: 0.012, up: 0.028 }, fine)
   if (fine) {
     // two strips of carved leaves; the figure between them and the lines below are left out, their maker is not known
     for (const s of [-1, 1]) {
@@ -100,6 +124,7 @@ export function build(fine: boolean): Part {
 
   // ---- roofs: the piece behind the gable, and the house itself
   roof(out, { left: [[0, 0.2, 11.9], [-0.12, 3.6, 11.9]], ridge: [[4.07, 0.2, 18.55], [4.07, 3.6, 18.55]], right: [[L, 0.2, 11.9], [8.12, 3.6, 11.9]], tile: TILE }, fine)
+  m.face([[4.19, 0.2, 18.5], [L, 0.2, 12.05], [8.12, 3.6, 12.05], [4.19, 3.6, 18.5]], NORTH)
   saddle(
     out,
     {
@@ -116,6 +141,8 @@ export function build(fine: boolean): Part {
     },
     fine,
   )
+
+  m.face([[4.2, 3.6, 18.58], [8.12, 3.6, 12.98], [8.72, 24.77, 12.62], [4.53, 25.05, 18.58]], NORTH)
 
   // ---- pipes, lamps, names
   pipe(out, L - 0.02, 0.1, 11.7, { p: GREEN }, fine)
