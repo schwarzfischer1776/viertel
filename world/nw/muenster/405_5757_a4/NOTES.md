@@ -49,6 +49,8 @@ To know before you change something:
 
 Still open:
 
+- `recipe.json` lists 18 landmarks, a block may have 8: neighbouring houses have to share one landmark before this can be handed in.
+- `postcard.webp` still shows the old street.
 - Bäckergasse 1, Schlossplatz 38 and its neighbours, Jüdefelderstraße and Krummer Timpen are still houses of the kit. Those with `brick-fine` look craggy in low sun.
 - The shaded side of no. 33 is pinkish brown, in the photo it is white. One clump of leaves at the corner of no. 19 is too dark.
 - `problems` and `compared` in `recipe.json` and the Detail check above describe the block before this pass.
