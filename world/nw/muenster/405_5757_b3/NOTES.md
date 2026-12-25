@@ -39,9 +39,9 @@ Left out because the artists’ rights still run or are unknown: the fountain sc
 - Green: The big tree by the Fürstenberghaus is one crown of 19.6 m, most likely a pin oak; one lime at the church added, trees in walls and routes removed, two hedges moved off the path, planted roof and geraniums at the market. Doors, the statue and the church front stay visible.
 - Street: Eight double lanterns, the Fürstenberg monument, cycle stands, five posts and the board at the church, bus shelter, tables, benches, boulder, notice pillar and bollard in the museum court, tubs and parasols in the market court. Paths and doors stay clear.
 - Materials: Brick, sandstone, rubble, tiles, zinc and glazed market tiles toned after photos, roof tiles measured against them. Looked at in sun and in shade.
-- Movement: @@MOVE@@
+- Movement: Walked with the game's own character: gate, court, ramp and both wing doors of the Geomuseum, the passage with its steps, the market steps, under the glass bridge, round the fountain, the market passage. Gate wall, ramp parapet, glazed hall and pavilion stop it. Not walked again since the church piers, turret, portal and south porch were rebuilt.
 - Views: 48.6,210,135 | 198.6,148.5,276 | 149.5,50.6,150 | 141,92,335 | 160.3,114,10
-- Cost: @@COST@@
-- Remaining: @@REMAIN@@
+- Cost: Frame time against main, in turns: market view high 68.5 before and 67.0 ms after; museum view medium 29.1 and 32.1 ms, high 40.1 and 34.8 ms. The noise was 22 to 40 ms on a loaded computer, so no difference can be told. Not measured since the last changes; draw calls against main are missing.
+- Remaining: To do before Ultra: look at the last fixes in pictures (lecture building Johannisstraße 1, dormers, brick arches, market tiles, ceiling at the inner corner, sign, bicycles), walk round the church, second independent review, fresh postcard. Still missing: glass door beside the observatory tower, coats of arms at its portal, wide loggia at the upper left of the market court, roof hatches on the museum pavilions; slabs collide without a border at 170, 90.
 - Measurements: Three solved cameras: St. Petri with six anchors and 9 px mean error, the Geomuseum with ten anchors and 4.3 px, the market court with 13 anchors and 21 px, all at 1280 px. Dimensions, counts, colours and their uncertainty are listed above.
-- Review: @@REVIEW@@
+- Review: A separate Claude agent without a part in the building took 25 pictures and judged: not Ultra, buildings only Medium. Its six blockers (church piers, north turret, lecture building, hole at an inner corner of the market, tree inside a building, turned sign) have been worked on since, but nobody has reviewed the result.

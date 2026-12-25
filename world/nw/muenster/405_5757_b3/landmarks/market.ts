@@ -8,8 +8,8 @@ import type { WindowLook } from '../../../../../kit/types.ts'
 
 export const DATUM = 56.17,
   up = (z: number) => z - DATUM
-export const tile: Paint = { mat: 'paving-small', tint: '#805848' }
-export const tileDark: Paint = { mat: 'paving-small', tint: '#6d4b3e' }
+export const tile: Paint = { mat: 'paving', tint: '#805848', uv: 2.4 }
+export const tileDark: Paint = { mat: 'paving', tint: '#6d4b3e', uv: 2.4 }
 export const roofing: Paint = { mat: 'roof-flat', tint: '#a3a698' }
 export const gravel: Paint = { mat: 'roof-flat', tint: '#7e7d78' }
 export const soffit: Paint = { mat: 'metal', tint: '#5a3a31' }
@@ -142,6 +142,8 @@ export function market(out: Part, fine: boolean, seed: string) {
       up(bands[0][0]),
     )
     prism(out.hit, ring, up(bands[0][0]), up(top))
+    // One ceiling under the whole attic: strips along each side would leave a wedge of sky at every inner corner.
+    m.face(ring.map(q => [q[0], q[1], up(attic) + 0.01] as V3).reverse(), soffit)
     const holes: V3[][] = []
     ring.forEach((_, i) => {
       const { f, l, t } = sideOf(ring, i),
@@ -186,7 +188,6 @@ export function market(out: Part, fine: boolean, seed: string) {
         tile,
         cuts.map(c => [at(c.u - c.w / 2, c.z0), at(c.u + c.w / 2, c.z0), at(c.u + c.w / 2, c.z1), at(c.u - c.w / 2, c.z1)]),
       )
-      if (low === attic) f.block(m, 0, up(attic), l, up(attic) + 0.02, -0.85, -0.01, soffit)
       for (const c of cuts) {
         const a = c.u - c.w / 2,
           b = c.u + c.w / 2,

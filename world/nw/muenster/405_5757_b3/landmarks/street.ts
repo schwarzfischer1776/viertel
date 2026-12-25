@@ -3,8 +3,8 @@
 // board in front of St. Petri. Places come from the solved photos and the aerial picture.
 import { lump } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V3 } from '../../../../../kit/mesh.ts'
-import { box, lathe, prism, tube } from '../../../../../kit/shapes.ts'
+import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { box, Face, lathe, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 
 import { courtFloor, floorAt } from './courtfloor.ts'
 import { courtWall } from './courtwall.ts'
@@ -541,6 +541,39 @@ export default landmark({
     )
 
     out.put(courtWall(fine, Z), [0, 0, 0])
+    // The lecture building Johannisstraße 1 carries a leaning band of brown sheet metal with standing seams, a stone frame between its windows below.
+    {
+      const ring: V2[] = [
+          [89.06, 105.51],
+          [101.19, 109.37],
+          [91.17, 141.16],
+          [90.34, 143.77],
+          [78.12, 139.88],
+        ],
+        bronze: Paint = { mat: 'metal', tint: '#4b3a34' }
+      sweep(
+        m,
+        ring,
+        [
+          [0, 65.1 - Z],
+          [0.42, 65.14 - Z],
+          [0.42, 65.3 - Z],
+          [0.1, 67.3 - Z],
+          [-0.35, 67.34 - Z],
+        ],
+        0,
+        bronze,
+        true,
+      )
+      if (fine)
+        ring.forEach((a, i) => {
+          const b = ring[(i + 1) % ring.length],
+            l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+            f = new Face([a[0], a[1], 0], [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0]),
+            n = Math.round(l / 0.6)
+          for (let k = 0; k <= n; k++) tube(m, [f.at((k * l) / n, 65.3 - Z, 0.43), f.at((k * l) / n, 67.3 - Z, 0.11)], 0.018, 4, bronze)
+        })
+    }
     out.put(courtFloor(Z), [0, 0, 0])
 
     // In front of St. Petri: weathered sandstone posts along the path and the parish board.

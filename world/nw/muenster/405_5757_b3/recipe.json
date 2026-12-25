@@ -52,7 +52,7 @@
     "UUID_0c94364b-3ec2-47b0-8b4e-82e521b9d9cd": { "style": "altbau-brick", "wall": { "mat": "brick-fine", "tint": "#71493d" }, "base": { "mat": "ashlar", "tint": "#ad987d" }, "baseH": 1.61, "trim": { "mat": "stone", "tint": "#ceb993" }, "roof": { "mat": "roof-tile", "tint": "#843b1a" }, "bay": 2.77, "win": { "w": 1.49, "h": 2.02, "frame": "#f3ebdc", "bars": [2, 3], "transom": 0.72, "arch": 0, "sashes": 2 }, "lift": 0.36, "surround": "frame", "quoins": true, "course": "none", "cornice": "none", "dormers": "none", "chimneys": 0, "skylights": 0, "doorPaint": { "mat": "wood", "tint": "#5c3626" }, "floors": 3, "ground": 3.63, "door": "panel", "wear": 0.45 },
     "UUID_734bd399-f34f-48e6-aed9-393ae8bd5baf": { "style": "town-plaster", "wall": { "mat": "plaster", "tint": "#eee7da" }, "roof": { "mat": "roof-tile", "tint": "#9a4935" }, "floors": 4, "bay": 2.52, "win": { "w": 1.26, "h": 1.66, "frame": "#f7f3e8" }, "dormers": "none", "surround": "frame", "chimneys": 0 },
     "UUID_c808f728-3cd9-47e6-87d2-62f0f515ef5c": { "style": "town-plaster", "wall": { "mat": "plaster", "tint": "#eee7da" }, "roof": { "mat": "roof-tile", "tint": "#9a4935" }, "floors": 4, "bay": 2.52, "win": { "w": 1.26, "h": 1.66, "frame": "#f7f3e8" }, "dormers": "none", "surround": "frame", "chimneys": 0 },
-    "DENW49AL00009OKo": { "style": "uni-60s", "wall": { "mat": "brick", "tint": "#875a4c" }, "roof": { "mat": "roof-flat", "tint": "#91918c" }, "floors": 3, "bay": 2.75, "win": { "w": 2.1, "h": 2.43, "frame": "#e7dfd3" }, "trim": { "mat": "stone", "tint": "#d4c09c" } },
+    "DENW49AL00009OKo": { "style": "uni-60s", "wall": { "mat": "brick-fine", "tint": "#7d4437" }, "roof": { "mat": "roof-flat", "tint": "#91918c" }, "floors": 3, "ground": 3.45, "baseH": 0.5, "bay": 2.75, "win": { "w": 2.42, "h": 1.85, "frame": "#eceae2", "sashes": 2, "sill": 0.9, "transom": 0 }, "trim": { "mat": "stone", "tint": "#d2c6ae" }, "pilasters": 2.75, "bands": true },
     "DENW49AL00009OKe": { "style": "uni-modern", "wall": { "mat": "metal", "tint": "#94a6b0" }, "roof": { "mat": "roof-flat", "tint": "#555955" }, "base": { "mat": "concrete", "tint": "#7e8383" }, "floors": 2, "bay": 2.03, "win": { "h": 2.91, "w": 1.62, "frame": "#434648" } },
     "UUID_5a6010dd-4a6d-48e7-88b5-8471cc0f19b1": { "style": "town-brick", "wall": { "mat": "brick", "tint": "#895641" }, "roof": { "mat": "roof-tile", "tint": "#6a5245" }, "floors": 3, "bay": 2.52, "win": { "w": 1.26, "h": 1.66, "frame": "#f7f3e8" }, "dormers": "none", "surround": "frame", "chimneys": 0 },
     "UUID_7e80229b-a2ee-4649-a40e-60e58c3d0246": { "style": "town-brick", "wall": { "mat": "brick", "tint": "#895641" }, "roof": { "mat": "roof-tile", "tint": "#6a5245" }, "floors": 4, "bay": 2.52, "win": { "w": 1.26, "h": 1.66, "frame": "#f7f3e8" }, "dormers": "none", "surround": "frame", "chimneys": 0 },
@@ -203,7 +203,6 @@
     ["bench-flat", 170.6, 192.3, 194],
     ["bench-flat", 173.3, 191.6, 194],
     ["lamp-park", 165.9, 38, 47],
-    ["bin", 150.4, 45, 190],
     ["bench-flat", 178.24, 180.2, 202],
     ["bench-flat", 181.1, 179.6, 202],
     ["cafe-table", 191.9, 94.42, 102],
@@ -235,7 +234,9 @@
     ["cafe-table", 117.6, 46.8, 50],
     ["cafe-table", 115.6, 52.6, 15],
     ["parasol", 167.6, 38.8, 0],
-    ["parasol", 189.8, 42.2, 0]
+    ["parasol", 189.8, 42.2, 0],
+    ["bikes", 128.6, 101.9, 97, 20],
+    ["bikes", 142.6, 100.3, 97, 14]
   ],
   "removeProps": [
     [131.46, 179.48, 0.5],
@@ -253,7 +254,8 @@
     [183, 143, 0.5],
     [181.37, 145.69, 0.6],
     [183.14, 154.2, 0.6],
-    [186.09, 179.71, 0.5]
+    [186.09, 179.71, 0.5],
+    [153.05, 79.7, 1]
   ],
   "trees": {
     "remove": [
@@ -363,7 +365,8 @@
       [203.5, 163.5, 0.4],
       [151.5, 125.5, 0.4],
       [174.34, 175.45, 0.2],
-      [180.5, 171.5, 0.2]
+      [180.5, 171.5, 0.2],
+      [145.5, 7.5, 1]
     ],
     "add": [
       [68, 208, 13, 6.3, "Tilia"],
@@ -372,6 +375,6 @@
   },
   "signs": [
     { "text": "JO 1", "at": [70.19, 153.23, 3.8], "bearing": 78.5, "w": 1.75, "h": 0.64, "kind": "board", "bg": "#2e4e53", "fg": "#faf4dd" },
-    { "text": "Bibelmuseum", "at": [179.25, 122.37, 3.66], "bearing": 77.1, "w": 3.24, "h": 0.52, "kind": "letters", "fg": "#dfc793" }
+    { "text": "Bibelmuseum", "at": [179.3, 122.36, 3.66], "bearing": 103, "w": 3.24, "h": 0.52, "kind": "letters", "fg": "#dfc793" }
   ]
 }

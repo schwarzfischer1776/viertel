@@ -311,7 +311,7 @@ export default landmark({
       [118, 9.6, 1.5, 1.4],
       [92, 29.4, 1.5, 1.3],
     ] as const)
-      box(m, [x, y, up(h > 2 ? 75.8 : 72.8)], w, w * 0.8, h, 0.53, { mat: 'paving-small', tint: '#a47a65' })
+      box(m, [x, y, up(h > 2 ? 75.8 : 72.8)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#a47a65', uv: 2.4 })
 
     // The entrance in the corner: a dark canopy and glass doors under it.
     prism(
