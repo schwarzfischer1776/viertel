@@ -1,0 +1,232 @@
+// What the university buildings on Einsteinstraße share: slabs of washed concrete with their joints, dark grooves between the storeys, bands of
+// windows with blind boxes and louvres, plain sheets of metal. Lengths along a wall count from its left end, seen from outside.
+import { Part } from '../../../../../kit/landmark.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { Face, random, sweep, type Random } from '../../../../../kit/shapes.ts'
+import type { WindowLook } from '../../../../../kit/types.ts'
+
+type Coat = Exclude<Paint, string>
+/** Washed concrete: pebbles in light grey cement. */
+export const SLAB: Coat = { mat: 'roof-flat', tint: '#a6a29a', uv: 1.5 },
+  SEAM: Paint = { mat: 'concrete', tint: '#7a756d' },
+  /** The recess that runs round the house below every storey. */ GROOVE: Paint = { mat: 'paint', tint: '#34322f' },
+  FOOT: Paint = { mat: 'concrete', tint: '#4b4a47' },
+  /** Aluminium that has stood in the rain for fifty years. */ ALU: Paint = { mat: 'paint', tint: '#a3a8a7' },
+  POST: Paint = { mat: 'paint', tint: '#6d6f6b' },
+  BOX: Paint = { mat: 'paint', tint: '#bfc3c2' },
+  DARK: Paint = { mat: 'paint', tint: '#2d3032' },
+  STEEL: Paint = { mat: 'metal', tint: '#8d9496' },
+  TAR: Paint = { mat: 'roof-flat', tint: '#3d3d3e' },
+  CREAM: Paint = { mat: 'plaster', tint: '#d8d3bb' }
+
+export const far = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1])
+/** The wall from a to b as a sheet of paper; outside lies on the right of the way. */
+export const side = (a: V2, b: V2, z = 0) => {
+  const l = far(a, b)
+  return new Face([a[0], a[1], z], [(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0])
+}
+export const quad = (f: Face, u0: number, v0: number, u1: number, v1: number, d = 0): V3[] => [
+  f.at(u0, v0, d),
+  f.at(u1, v0, d),
+  f.at(u1, v1, d),
+  f.at(u0, v1, d),
+]
+/** Even steps from a to b, both included. */
+export const steps = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
+
+const HALF = 0.009
+/** One course of slabs between the joints `us`. Every slab has a shade of its own, and the joint is a strip beside it and not a line on top of it, so
+ *  that nothing can flicker from afar. */
+export function course(m: Mesh, f: Face, us: readonly number[], v0: number, v1: number, p: Coat, r: Random, fine: boolean, d = 0) {
+  if (!fine) return m.face(quad(f, us[0], v0, us[us.length - 1], v1, d), p)
+  for (let i = 0; i + 1 < us.length; i++) {
+    const a = us[i] + (i ? HALF : 0),
+      b = us[i + 1] - (i + 2 < us.length ? HALF : 0)
+    m.face(quad(f, a, v0, b, v1, d), { ...p, k: (p.k ?? 1) * r.range(0.94, 1.03) })
+    if (i) m.face(quad(f, us[i] - HALF, v0, us[i] + HALF, v1, d), SEAM)
+  }
+}
+/** Several courses with level joints between them. */
+export function courses(m: Mesh, f: Face, us: readonly number[], vs: readonly number[], p: Coat, r: Random, fine: boolean, d = 0) {
+  if (!fine) return m.face(quad(f, us[0], vs[0], us[us.length - 1], vs[vs.length - 1], d), p)
+  for (let i = 0; i + 1 < vs.length; i++) {
+    course(m, f, us, vs[i] + (i ? HALF : 0), vs[i + 1] - (i + 2 < vs.length ? HALF : 0), p, r, fine, d)
+    if (i) {
+      const cuts = us.flatMap((u, k) => (k && k + 1 < us.length ? [u - HALF, u + HALF] : [u]))
+      for (let k = 0; k + 1 < cuts.length; k++) m.face(quad(f, cuts[k], vs[i] - HALF, cuts[k + 1], vs[i] + HALF, d), SEAM)
+    }
+  }
+}
+/** A groove round a house at height z, `h` high and `d` deep. */
+export const groove = (m: Mesh, ring: readonly V2[], z: number, h = 0.08, d = 0.035, p: Paint = GROOVE) =>
+  sweep(
+    m,
+    ring,
+    [
+      [0, 0],
+      [-d, 0],
+      [-d, h],
+      [0, h],
+    ],
+    z,
+    p,
+    true,
+  )
+/** A sheet of metal round the edge of a flat roof: stands out, goes over the top and down again inside to the roof. */
+export const coping = (m: Mesh, ring: readonly V2[], z0: number, z1: number, p: Paint, out = 0.05, back = 0.3, roof = z1 - 0.45, inner: Paint = p) => {
+  sweep(
+    m,
+    ring,
+    [
+      [0, z0],
+      [out, z0],
+      [out, z1],
+      [-back, z1],
+    ],
+    0,
+    p,
+    true,
+  )
+  sweep(
+    m,
+    ring,
+    [
+      [-back, z1],
+      [-back, roof],
+    ],
+    0,
+    inner,
+    true,
+  )
+}
+/** The outline of a house moved `d` metres inwards. Counter-clockwise, corners stay corners. */
+export function inset(ring: readonly V2[], d: number): V2[] {
+  const n = ring.length
+  return ring.map((q, i) => {
+    const p = ring[(i + n - 1) % n],
+      s = ring[(i + 1) % n],
+      [ax, ay, bx, by] = [q[0] - p[0], q[1] - p[1], s[0] - q[0], s[1] - q[1]],
+      [la, lb] = [Math.hypot(ax, ay), Math.hypot(bx, by)],
+      // inward normals of the two walls that meet here
+      [nx, ny, mx, my] = [-ay / la, ax / la, -by / lb, bx / lb],
+      k = 1 + nx * mx + ny * my
+    return [q[0] + ((nx + mx) * d) / k, q[1] + ((ny + my) * d) / k]
+  })
+}
+export const lid = (m: Mesh, ring: readonly V2[], z: number, p: Paint) =>
+  m.face(
+    ring.map(q => [q[0], q[1], z] as V3),
+    p,
+  )
+export const soffit = (m: Mesh, ring: readonly V2[], z: number, p: Paint) => m.face([...ring].reverse().map(q => [q[0], q[1], z] as V3), p)
+
+export const PANE: WindowLook = {
+  w: 1,
+  h: 1.2,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#a9aeac',
+  fw: 0.04,
+  deep: 0.1,
+  arch: 0,
+  room: 'office',
+}
+/** A band of n windows, `w` apart, as it runs along every storey of the tower. Zero is the groove below the storey; the band fills the wall from 1.05
+ *  to 2.95. From afar it is one long pane. */
+export function ribbon(n: number, w: number, fine: boolean, seed: string): Part {
+  const p = new Part(),
+    m = p.m,
+    f = new Face([0, 0, 0], [0, -1, 0]),
+    L = n * w,
+    r = random(seed)
+  if (!fine) {
+    p.panes.add(f, 0, 1.12, L, 2.42, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#7d807d' }, 0.4)
+    m.face(quad(f, 0, 2.42, L, 2.7), BOX)
+    m.face(quad(f, 0, 2.7, L, 2.95), POST)
+    m.face(quad(f, 0, 1.05, L, 1.12), POST)
+    return p
+  }
+  // behind everything a dark sheet, and the flanks of the opening
+  m.face(quad(f, 0, 1.05, L, 2.95, -0.2), DARK)
+  m.face([f.at(0, 1.05, 0), f.at(0, 1.05, -0.2), f.at(0, 2.95, -0.2), f.at(0, 2.95, 0)], SEAM)
+  m.face([f.at(L, 1.05, -0.2), f.at(L, 1.05, 0), f.at(L, 2.95, 0), f.at(L, 2.95, -0.2)], SEAM)
+  m.face([f.at(0, 2.95, -0.2), f.at(L, 2.95, -0.2), f.at(L, 2.95, 0), f.at(0, 2.95, 0)], SEAM)
+  f.block(m, 0, 1.05, L, 1.12, -0.19, 0.045, STEEL)
+  for (let i = 0; i <= n; i++) {
+    const u = i * w,
+      a = Math.max(0, u - 0.13),
+      b = Math.min(L, u + 0.13)
+    f.block(m, a, 1.12, b, 2.44, -0.19, -0.07, POST)
+    const c = Math.max(0.02, Math.min(L - 0.02, u))
+    f.block(m, c - 0.018, 1.12, c + 0.018, 2.44, -0.07, 0.04, ALU) // the rail of the blind
+    if (i === n) continue
+    p.panes.add(f, a === 0 ? b : u + 0.13, 1.12, Math.min(L, u + w - 0.13), 2.42, -0.12, PANE, r())
+  }
+  f.block(m, -0.03, 2.42, L + 0.03, 2.66, -0.19, 0.14, BOX)
+  for (const v of [2.7, 2.765, 2.83, 2.895]) f.block(m, 0, v, L, v + 0.022, -0.16, 0.0, ALU)
+  p.stain('sill', f, 0, 0.15, L, 1.03, 0.55)
+  return p
+}
+/** A plain window in a sheet of a wall: reveal, pane and a thin metal sill. Its zero is the lower left corner of the opening. */
+export function plain(w: number, h: number, look: Partial<WindowLook>, fine: boolean, reveal: Paint, seed = 0.5): Part {
+  const p = new Part(),
+    m = p.m,
+    f = new Face([0, 0, 0], [0, -1, 0]),
+    d = look.deep ?? 0.12
+  if (!fine) {
+    p.panes.add(f, 0, 0, w, h, 0.02, { ...PANE, ...look, w, h }, seed)
+    return p
+  }
+  m.paint(reveal)
+  m.face([f.at(0, 0, 0), f.at(0, 0, -d), f.at(0, h, -d), f.at(0, h, 0)])
+  m.face([f.at(w, 0, -d), f.at(w, 0, 0), f.at(w, h, 0), f.at(w, h, -d)])
+  m.face([f.at(0, h, -d), f.at(w, h, -d), f.at(w, h, 0), f.at(0, h, 0)])
+  m.face([f.at(0, 0, 0), f.at(w, 0, 0), f.at(w, 0, -d), f.at(0, 0, -d)])
+  p.panes.add(f, 0, 0, w, h, -d, { ...PANE, ...look, w, h }, seed)
+  f.block(m, -0.03, -0.03, w + 0.03, 0.012, -d, 0.05, STEEL)
+  p.stain('sill', f, -0.05, -0.85, w + 0.05, -0.04, 0.4)
+  return p
+}
+/** A handrail with posts along a path: `h` high, with level bars between. */
+export function railing(m: Mesh, path: readonly V3[], h: number, bars: number, p: Paint, fine: boolean, step = 1.3) {
+  const bar = (a: V3, b: V3, t: number) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      n: V3 = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0],
+      q = (e: V3, s: number, z: number): V3 => [e[0] + n[0] * s * t, e[1] + n[1] * s * t, e[2] + z * t]
+    m.face([q(a, 1, -1), q(b, 1, -1), q(b, 1, 1), q(a, 1, 1)], p)
+    m.face([q(b, -1, -1), q(a, -1, -1), q(a, -1, 1), q(b, -1, 1)], p)
+    m.face([q(a, 1, 1), q(b, 1, 1), q(b, -1, 1), q(a, -1, 1)], p)
+    m.face([q(a, -1, -1), q(b, -1, -1), q(b, 1, -1), q(a, 1, -1)], p)
+  }
+  const up = (q: V3, z: number): V3 => [q[0], q[1], q[2] + z]
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [a, b] = [path[i], path[i + 1]]
+    bar(up(a, h), up(b, h), 0.022)
+    if (!fine) continue
+    for (let k = 1; k <= bars; k++) bar(up(a, (h * k) / (bars + 1)), up(b, (h * k) / (bars + 1)), 0.011)
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      n = Math.max(1, Math.round(l / step))
+    for (let k = i ? 1 : 0; k <= n; k++) {
+      const t = k / n,
+        q: V3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
+        s = 0.018
+      for (const [x0, y0, x1, y1] of [
+        [-s, -s, s, -s],
+        [s, -s, s, s],
+        [s, s, -s, s],
+        [-s, s, -s, -s],
+      ])
+        m.face(
+          [
+            [q[0] + x0, q[1] + y0, q[2]],
+            [q[0] + x1, q[1] + y1, q[2]],
+            [q[0] + x1, q[1] + y1, q[2] + h],
+            [q[0] + x0, q[1] + y0, q[2] + h],
+          ],
+          p,
+        )
+    }
+  }
+}

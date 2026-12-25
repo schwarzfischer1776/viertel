@@ -1,0 +1,99 @@
+{
+ "title": "Mathematik, Einsteinstraße und Hittorfstraße",
+ "stage": "draft",
+ "by": [
+  "schwarzfischer1776"
+ ],
+ "agents": [
+  "Claude Opus 5.6"
+ ],
+ "trees": {
+  "remove": [
+   [
+    88,
+    138,
+    26
+   ],
+   [
+    62,
+    150,
+    14
+   ]
+  ]
+ },
+ "landmarks": [
+  {
+   "src": "mathematik",
+   "replaces": [
+    "DENW49AL00009WlC",
+    "UUID_a8a93681-7f71-4f29-b1d4-803816e97a09",
+    "UUID_6260e013-02df-4e80-8aad-88118a7c3e96"
+   ]
+  },
+  {
+   "src": "hoersaele",
+   "replaces": [
+    "UUID_f4c813c6-3edb-4eb6-93e5-41b569f29476",
+    "UUID_c17820e5-9172-44a4-91c8-60613789a62c",
+    "UUID_550f2b95-7bdf-4d80-87ad-e59c0530839b",
+    "UUID_214e3e8c-79f7-4551-acf0-b6a2a44d2767"
+   ]
+  },
+  {
+   "src": "cit",
+   "replaces": [
+    "DENW49AL0000UJMt",
+    "UUID_113f3f3e-e284-4ea8-bba2-2e2bf6d42d14",
+    "UUID_06ffc8f6-4b27-40b9-8a03-a29e4f353bd6",
+    "UUID_18ccc9d9-6315-4acd-88b9-9d732ca71241",
+    "UUID_3cf5e4ce-c0ce-4633-b4e3-3d05b8edfd11",
+    "UUID_d94dc644-eae0-453c-b1a3-b5b490fe5a28"
+   ]
+  },
+  {
+   "src": "orleans-ring",
+   "replaces": [
+    "UUID_ec1fee4a-b14d-49c7-8939-f41d8a5e6ccc",
+    "UUID_4ffd1f73-5df9-4385-bd6a-d8a88b7f60a3",
+    "UUID_d776639e-f629-4a8d-9d9b-793618b471ed",
+    "UUID_c98019c5-dff9-468b-9d35-c186979b0ece",
+    "UUID_2672fe11-5b44-4623-9761-b55078ccbb55",
+    "DENW49AL00009WlJ",
+    "UUID_8eff95a3-3c65-4e9c-a115-9290e010dc82",
+    "UUID_6528b5b2-3c2a-408c-992c-f88c45755c75"
+   ]
+  },
+  {
+   "src": "hittorfstrasse-62",
+   "replaces": [
+    "UUID_b04212d6-9d3d-445b-b33b-ae1cbddcb161",
+    "UUID_8c59c4bf-0ac8-400a-94d5-82166041ae85",
+    "UUID_d5dacf8f-0b8d-4118-a80b-5499419976d2",
+    "UUID_32bff9de-2276-4efc-9c27-9d3060109b71",
+    "UUID_412892cc-eb62-4080-bc89-2f17105af0a8"
+   ]
+  },
+  {
+   "src": "wohnzeilen",
+   "replaces": [
+    "DENW49AL00009Qwi",
+    "DENW49AL00009Qx6",
+    "DENW49AL00009Qxs",
+    "DENW49AL00009QwV",
+    "DENW49AL00009Qxr",
+    "DENW49AL00009QxR",
+    "DENW49AL00009Qwh",
+    "DENW49AL00009QwU"
+   ]
+  },
+  {
+   "src": "kaserne",
+   "replaces": [
+    "UUID_6acabf6d-8ce4-42b1-aaa5-a7860bd970f4",
+    "UUID_bf996f8d-ef84-4d59-b501-a1f262ad6cb7",
+    "UUID_7457cba6-a24d-4dad-8c12-fd6e3807eca4",
+    "UUID_081c943d-ce0d-45a6-a5b0-3876af0d1e7d"
+   ]
+  }
+ ]
+}
