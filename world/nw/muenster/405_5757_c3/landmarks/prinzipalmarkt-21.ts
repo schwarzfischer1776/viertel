@@ -12,7 +12,7 @@ import { box, Face, lathe, mitres, random, sweep, tube } from '../../../../../ki
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { shine, shop } from './markt-laden.ts'
 import {
-  type Arch, back, circle, COPPER, edges, F, front, frontRing, hangBoard, houseNo, lampOf, lineOf, name, PALE, passage, pipe, PIPE, reveal, roof, row, site, solid, spotOf, type Win,
+  type Arch, back, BLACK, circle, COPPER, edges, F, front, frontRing, hangBoard, houseNo, lampOf, lineOf, name, PALE, passage, pipe, PIPE, reveal, roof, row, site, solid, spotOf, type Win,
 } from './markt-parts.ts'
 
 const L = 9.65,
@@ -29,20 +29,22 @@ const L = 9.65,
   COLUMNS = [3.287, 6.523],
   /** Upper edge of the gable from left to right: shoulders, slopes, and the flat top that carries the stone. */
   LINE: V2[] = [[0, 12.12], [1.205, 12.12], [3.99, 16.83], [5.81, 16.83], [8.495, 12.12], [L, 12.12]],
-  WALL: Paint = { mat: 'plaster', tint: '#c3b8ac' },
+  WALL: Paint = { mat: 'plaster', tint: '#c6b8ad' },
   // the texture called `stone` has upright lines every half metre, like boards; these stones are smooth and pale
-  STONE: Paint = { mat: 'plain', tint: '#b8a57c' }, // frames, quoins, the stone on top
-  RING: Paint = { mat: 'plain', tint: '#af9a72' },
-  COLUMN: Paint = { mat: 'plain', tint: '#a9926b' },
+  STONE: Paint = { mat: 'plain', tint: '#c7b18a' }, // frames, quoins, the stone on top
+  RING: Paint = { mat: 'plain', tint: '#c0a882' },
+  COLUMN: Paint = { mat: 'plain', tint: '#bba57b' },
   OLD: Paint = { mat: 'plain', tint: '#83714f' }, // mouldings under the copper, black with rain
   JOINT: Paint = { mat: 'plaster', tint: '#6a5d4c' },
   SHEET: Paint = { mat: 'metal', tint: '#35332f' },
   WHITE: Paint = { mat: 'paint', tint: '#e6e3da' },
-  GOLD: Paint = { mat: 'metal', tint: '#b9822f' },
+  GOLD: Paint = { mat: 'metal', tint: '#a97c38' },
   BLUE: Paint = { mat: 'paint', tint: '#3d86a0' },
+  ROOF: Paint = { mat: 'roof-tile', tint: '#834e3b' }, // as the recipe gives it to the body of the house
   // the shops
   STEEL = '#8a8a86',
-  DARK: Paint = { mat: 'metal', tint: '#45433f' }
+  DARK: Paint = { mat: 'metal', tint: '#45433f' },
+  BROWN: Paint = { mat: 'paint', tint: '#332e2a' }
 
 const shade = (p: Paint, k: number): Paint => ({ ...(p as { mat: 'stone' }), k })
 
@@ -85,9 +87,10 @@ function column(out: Part, u: number, side: Side, fine: boolean) {
     return
   }
   const from = side === 1 ? Math.PI / 2 : -Math.PI / 2
-  m.paint(shade(COLUMN, 0.84))
+  m.paint(shade(COLUMN, 0.92))
   stack(m, u, side, [[0.44, low], [0.44, 0.028], [0.345, 0.088], [0.327, 0.1]], true)
-  lathe(m, [u, T / 2, 0], [[r, 0.07], [r, 0.917], [r - 0.007, 0.923], [r, 0.929], [r, 1.436]], side ? 9 : 18, COLUMN, side ? from : 0, side ? from + Math.PI : Math.PI * 2)
+  // two drums, not quite of the same colour
+  for (const [z0, z1, k] of [[0.07, 0.92, 0.97], [0.92, 1.436, 1.03]]) lathe(m, [u, T / 2, 0], [[r, z0], [r, z1]], side ? 12 : 24, shade(COLUMN, k), side ? from : 0, side ? from + Math.PI : Math.PI * 2)
   const h = 0.35,
     [z0, z1] = [1.461, 1.548],
     // how far the hollow lies inside the corner of the square, along the diagonal
@@ -133,24 +136,36 @@ const outline = (gable: V2[], fine: boolean): V2[] => {
 function ring(m: Mesh, a: Arch, seed: number) {
   const lip = 0.014,
     cut = 0.055,
-    l = lineOf(a, 20),
+    l = lineOf(a, 30),
     n = l.length - 1,
     off = mitres(l, false),
     r = random(`21 arch${seed}`),
-    broad = l.map((_, i) => 0.24 + 0.045 * Math.max(0, 1 - Math.min(i, n - i) / 4)),
-    out = (i: number, by: number): V2 => [l[i][0] - off[i][0] * by, l[i][1] - off[i][1] * by],
+    broad = l.map((_, i) => 0.24 + 0.045 * Math.max(0, 1 - Math.min(i, n - i) / 6)),
+    // the feet are level, whatever the slope of the first piece
+    out = (i: number, by: number): V2 => [l[i][0] - off[i][0] * by, i && i < n ? l[i][1] - off[i][1] * by : SPRING - 0.004],
     bevel = l.map((_, i) => (i && i < n ? cut : 0.001))
-  let k = 1
+  let p = RING
   for (let i = 0; i < n; i++) {
     const j = i + 1,
       [a1, b1] = [out(i, bevel[i]), out(j, bevel[j])],
       [a2, b2] = [out(i, broad[i]), out(j, broad[j])],
-      [a3, b3] = [out(i, 0.275), out(j, 0.275)]
-    if (i % 2 === 0) k = r.range(0.92, 1.06)
-    m.paint(shade(RING, k))
+      [a3, b3] = [out(i, 0.275), out(j, 0.275)],
+      stone = i - (i % 3)
+    if (i === stone) p = shade(RING, r.range(0.92, 1.06))
+    m.paint(p)
+    if (i === stone) {
+      // The hollow side is rounded: its corners share their normals. `q` runs from the passage to the street and on over the bevel.
+      const round = (front: number, at: (i: number, q: number) => [V2, number]) => m.sheet(2, 4, (q, c) => {
+        const o = off[stone + c],
+          w = Math.hypot(...o),
+          [e, d] = at(stone + c, q),
+          s = Math.sqrt(1 - front * front) / w
+        return { p: F.at(...e, d), n: [o[0] * s, -front, o[1] * s], u: d, v: (stone + c) * 0.11 }
+      })
+      round(0, (i, q) => [l[i], q ? -bevel[i] : -T - 0.006])
+      round(0.7071, (i, q) => (q ? [out(i, bevel[i]), lip] : [l[i], -bevel[i]]))
+    }
     m.face([F.at(...a1, lip), F.at(...b1, lip), F.at(...b2, lip), F.at(...a2, lip)])
-    m.face([F.at(...l[i], -bevel[i]), F.at(...l[j], -bevel[j]), F.at(...b1, lip), F.at(...a1, lip)])
-    m.face([F.at(...l[i], -T), F.at(...l[j], -T), F.at(...l[j], -bevel[j]), F.at(...l[i], -bevel[i])])
     m.face([F.at(...l[j], -T - 0.006), F.at(...l[i], -T - 0.006), F.at(...a3, -T - 0.006), F.at(...b3, -T - 0.006)])
     // the dark line between stone and plaster
     m.face([F.at(...a2, 0.004), F.at(...b2, 0.004), F.at(...out(j, broad[j] + 0.013), 0.004), F.at(...out(i, broad[i] + 0.013), 0.004)], JOINT)
@@ -208,10 +223,10 @@ function iron(m: Mesh, line: readonly V2[], w: (t: number) => number, d1: number
 /** Two bows back to back with a band round their middle, half as wide as a and half as high as b. */
 function bows(a: number, b: number, fine: boolean): Part {
   const out = new Part(),
-    half: V2[] = [[0.9, 0.36], [0.82, 0.74], [0.56, 0.95], [0.28, 0.92], [0.09, 0.72], [0.045, 0.36], [0.045, -0.5], [0.15, -0.8], [0.4, -0.96], [0.68, -0.93], [0.93, -0.7], [1.02, -0.36], [0.98, -0.2]],
+    half: V2[] = [[0.9, 0.36], [0.88, 0.58], [0.78, 0.8], [0.6, 0.94], [0.4, 0.97], [0.2, 0.86], [0.09, 0.68], [0.045, 0.4], [0.045, -0.5], [0.12, -0.76], [0.27, -0.91], [0.48, -0.97], [0.7, -0.92], [0.89, -0.76], [1, -0.54], [1.03, -0.34], [0.98, -0.18]],
     k = Math.min(1, (a + b) / 0.46)
   if (!fine) return out
-  for (const s of [-1, 1]) iron(out.m, half.map((q): V2 => [q[0] * a * s, q[1] * b]), t => k * (0.011 + 0.034 * t * (1 - t)), 0.045)
+  for (const s of [-1, 1]) iron(out.m, half.map((q): V2 => [q[0] * a * s, q[1] * b]), t => k * (0.0095 + 0.027 * t * (1 - t)), 0.04)
   F.block(out.m, -0.034 * k, -0.036 * k, 0.034 * k, 0.036 * k, 0.012, 0.056, GOLD)
   return out
 }
@@ -224,13 +239,13 @@ function cross(to: number, fine: boolean): Part {
     curl = (u: number, v: number, r0: number, a0: number, turn: number) =>
       iron(
         m,
-        Array.from({ length: 14 }, (_, i): V2 => {
-          const t = i / 13,
+        Array.from({ length: 17 }, (_, i): V2 => {
+          const t = i / 16,
             r = r0 * (t < 0.15 ? 1 : 1 - 0.86 * ((t - 0.15) / 0.85) ** 0.85),
             a = a0 + turn * t * Math.PI * 3
           return [s * (u + Math.cos(a) * r), v + Math.sin(a) * r]
         }),
-        t => 0.02 - 0.009 * t,
+        t => 0.0175 - 0.0075 * t,
         0.05,
       )
   if (!fine) return out
@@ -314,7 +329,7 @@ function crown(m: Mesh, fine: boolean) {
     const w = (i / 80) * Math.PI * 2,
       k = i % 2 ? 0.205 : 0.308
     return F.at(u + Math.cos(w) * k, v + Math.sin(w) * k, -0.004)
-  }), GOLD)
+  }), { mat: 'metal', tint: '#d9a945' }) // cleaner than the anchors
   m.face(circle(0.15, 18, u, v).map(q => F.at(...q, 0.002)), BLUE)
 }
 
@@ -325,52 +340,79 @@ function shops(out: Part, fine: boolean) {
     B = new Face([0, D, 0], [0, -1, 0]),
     left = new Part(),
     right = new Part(),
-    [p0, p1, r0] = [4.55, 5.05, 6.2], // pillar, entrance, right shop
-    [step, back] = [2.88, 3.8] // the entrance gets narrower on its way in, and ends at a door
+    [k0, p0, p1, r0] = [3.66, 4.55, 5.05, 6.2], // show case, pillar, entrance, right shop
+    // The entrance is a deep dark porch under a lower ceiling. Its left side steps out, before the corner stones that the kit gives the body of the house.
+    [e, q1, step, back, low] = [5.32, 6.1, 2.8, 3.8, 2.98]
   shop(
     left,
     {
-      L: p0, D, top: TOP, wall: DARK, frame: STEEL, goods: 'herren', seed: 21, depth: 2.9,
+      L: k0, D, top: TOP, wall: DARK, frame: STEEL, goods: 'herren', seed: 21, depth: 2,
       bays: [
         { u0: 0.38, u1: 1.72, kind: 'glass', v0: 0.07, v1: 3.04 },
         { u0: 1.77, u1: 2.75, kind: 'door', v1: 3.04 },
-        { u0: 2.8, u1: 4.46, kind: 'glass', v0: 0.07, v1: 3.04 },
+        { u0: 2.8, u1: 3.6, kind: 'glass', v0: 0.07, v1: 3.04 },
       ],
-      name: { text: 'Leinen & Loden', fg: '#e8e2d0', bg: { mat: 'paint', tint: '#28302b' }, w: 1.5, h: 0.44, u: 2.3, v: 2.92 },
+      name: { text: 'LEINEN & LODEN', fg: '#e8e2d0', bg: { mat: 'paint', tint: '#28302b' }, w: 1.5, h: 0.44, u: 2.3, v: 2.92 },
     },
     fine,
   )
-  shop(right, { L: L - r0, D, top: TOP, wall: { mat: 'plaster', tint: '#aaa294' }, base: DARK, frame: STEEL, goods: 'herren', seed: 22, depth: 2.9, bays: [{ u0: 0.1, u1: 3.05, kind: 'glass', v0: 0.14, v1: 2.82 }] }, fine)
+  shop(right, { L: L - r0, D, top: TOP, wall: WALL, base: DARK, frame: STEEL, goods: 'herren', seed: 22, depth: 2, bays: [{ u0: 0.14, u1: 3.05, kind: 'glass', v0: 0.14, v1: 2.82 }] }, fine)
   out.put(left, [0, 0, 0]).put(right, [r0, 0, 0])
-  // The pillar and the entrance, which lies deeper than the shops. Its left side steps out before the corner stones that the kit gives the body of the house.
-  const e = p1 + 0.27,
-    walls: [Face, number, number][] = [[new Face([p1, 0, 0], [1, 0, 0]), D, step], [new Face([0, step, 0], [0, -1, 0]), p1, e], [new Face([e, 0, 0], [1, 0, 0]), step, back], [new Face([r0, back + D, 0], [-1, 0, 0]), D, back]]
+  const walls: [Face, number, number][] = [[new Face([p1, 0, 0], [1, 0, 0]), D, step], [new Face([0, step, 0], [0, -1, 0]), p1, e], [new Face([e, 0, 0], [1, 0, 0]), step, back], [new Face([0, back, 0], [0, -1, 0]), e, q1], [new Face([q1, back + D, 0], [-1, 0, 0]), D, back], [B, q1, r0]]
   for (const t of [m, out.hit]) {
-    t.paint(WALL)
-    B.panel(t, p0, -0.25, p1, TOP, 0)
-    for (const [f, a, b] of walls) f.panel(t, a, -0.25, b, TOP, 0)
-    B.panel(t, e, -0.25, r0, TOP, D - back)
+    B.panel(t, p0, -0.25, p1, TOP, 0, WALL)
+    B.panel(t, p1, low, r0, TOP, 0, WALL)
+    for (const [f, a, b] of walls) f.panel(t, a, -0.25, b, low, 0, BROWN)
   }
-  m.face([[p1, D, TOP], [p1, back, TOP], [r0, back, TOP], [r0, D, TOP]], PALE)
-  m.face([[p1, D, 0.03], [r0, D, 0.03], [r0, back, 0.03], [p1, back, 0.03]], { mat: 'paving', tint: '#6d675f' })
+  B.panel(m, k0, -0.25, p0, TOP, fine ? -0.15 : 0, DARK)
+  m.face([[p1, D, low], [p1, back, low], [q1, back, low], [q1, D, low]], shade(BROWN, 1.3))
+  m.face([[p1, D, 0.03], [q1, D, 0.03], [q1, back, 0.03], [p1, back, 0.03]], { mat: 'paving', tint: '#6d675f' })
+  B.panel(out.hit, k0, -0.25, p0, TOP, 0, 'plain')
   if (!fine) return
-  const door = D - back,
-    BROWN: Paint = { mat: 'paint', tint: '#2f2a27' }
-  B.block(m, e, 0.03, r0, 2.78, door, door + 0.05, BROWN)
-  B.block(m, e + 0.09, 0.12, r0 - 0.09, 2.12, door + 0.05, door + 0.075, shade(BROWN, 1.25))
-  B.block(m, e + 0.09, 2.22, r0 - 0.09, 2.7, door + 0.05, door + 0.075, shade(BROWN, 1.25))
-  tube(m, [B.at(r0 - 0.2, 0.95, door + 0.075), B.at(r0 - 0.2, 0.98, door + 0.13), B.at(r0 - 0.2, 1.32, door + 0.13), B.at(r0 - 0.2, 1.35, door + 0.075)], 0.014, 5, { mat: 'metal', tint: '#b9b6ae' })
-  // plate with the names of the offices upstairs, left blank, and the bells
-  B.block(m, 4.62, 1.22, 4.94, 2.1, 0, 0.012, { mat: 'metal', tint: '#b9bab4' })
-  B.block(m, 4.7, 0.86, 4.8, 1.06, 0, 0.02, { mat: 'metal', tint: '#6f6f6c' })
-  // more of those corner stones stand behind the glass: posts inside the shops cover them
-  const post = (x0: number, x1: number, y0: number, y1: number, tint: string) => {
-    const q = new Part()
-    box(q.m, [(x0 + x1) / 2, (y0 + y1) / 2, 0], x1 - x0, y1 - y0, 2.95, 0, { mat: 'paint', tint })
-    out.put(shine(q), [0, 0, 0.1])
-  }
-  post(4.32, 4.62, 2.86, 3.1, '#7d6a55')
-  post(8.9, 9.42, 2.92, 3.2, '#aeb6aa')
+  const steel: Paint = { mat: 'metal', tint: STEEL },
+    pale: Paint = { mat: 'metal', tint: '#b9bab4' },
+    door = D - back
+  // the show case beside the pillar: a poster on a dark board behind glass
+  B.block(m, k0, 3.04, p0, TOP, -0.15, 0, DARK)
+  B.block(m, k0, -0.25, p0, 0.07, -0.15, 0, DARK)
+  new Face([k0, D, 0], [1, 0, 0]).panel(m, 0, 0, 0.15, 3.1, 0, DARK)
+  new Face([p0, D + 0.15, 0], [-1, 0, 0]).panel(m, 0, 0, 0.15, 3.1, 0, WALL)
+  for (const [u0, v0, u1, v1] of [[k0, 0.07, k0 + 0.06, 3.04], [p0 - 0.06, 0.07, p0, 3.04], [k0 + 0.06, 0.07, p0 - 0.06, 0.12], [k0 + 0.06, 2.99, p0 - 0.06, 3.04]]) B.block(m, u0, v0, u1, v1, -0.14, -0.07, steel)
+  B.panel(m, k0 + 0.06, 0.1, p0 - 0.06, 3.02, -0.145, { mat: 'wood', tint: '#5b4331' })
+  B.block(m, 3.84, 0.95, 4.38, 2.25, -0.145, -0.13, { mat: 'paint', tint: '#cdbf9f' })
+  const coat: V2[] = [[-0.045, 2.02], [-0.13, 1.97], [-0.2, 1.5], [-0.14, 1.48], [-0.105, 1.78], [-0.16, 1.15], [0.16, 1.15], [0.105, 1.78], [0.14, 1.48], [0.2, 1.5], [0.13, 1.97], [0.045, 2.02]]
+  m.face(coat.map(([u, v]) => B.at(4.11 + u, v, -0.128)), { mat: 'paint', tint: '#46573f' })
+  out.clear.face([B.at(k0 + 0.06, 0.1, -0.11), B.at(p0 - 0.06, 0.1, -0.11), B.at(p0 - 0.06, 3.0, -0.11), B.at(k0 + 0.06, 3.0, -0.11)], 'plain')
+  // door leaf, light over it, handle
+  B.block(m, e + 0.05, 0.03, q1 - 0.05, 2.46, door, door + 0.05, shade(BROWN, 1.25))
+  B.block(m, e + 0.05, 2.54, q1 - 0.05, 2.9, door, door + 0.03, { mat: 'paint', tint: '#5a5853' })
+  B.block(m, q1 - 0.17, 0.98, q1 - 0.12, 1.2, door + 0.05, door + 0.06, pale)
+  B.block(m, q1 - 0.26, 1.09, q1 - 0.135, 1.115, door + 0.06, door + 0.1, pale)
+  // Plate with the names of the offices upstairs, left blank, letter boxes in a dark panel beside it, and the bell.
+  B.block(m, 4.57, 1.17, 4.84, 2.1, 0, 0.012, pale)
+  B.block(m, 4.88, 0.95, p1, 2.18, 0, 0.012, steel)
+  B.panel(m, 4.9, 1.07, p1 - 0.01, 2.1, 0.013, BLACK)
+  B.block(m, 4.66, 0.88, 4.74, 1.04, 0, 0.02, { mat: 'metal', tint: '#6f6f6c' })
+  // more of those corner stones stand behind the right window: a post inside the shop covers them
+  const post = new Part()
+  box(post.m, [9.16, 3.06, 0], 0.52, 0.28, 2.95, 0, { mat: 'paint', tint: '#48564f' })
+  out.put(shine(post), [0, 0, 0.1])
+}
+
+/** The right half of the house. The survey has cut it in two along the ridge and given this half a saddle of its own, which stands 3 m too high in the
+ *  middle and leaves a trough beside the real ridge. Here is the slope it has in truth, with its two outer walls a little inside those of the survey. It fills
+ *  the trough now, and would be seen completely if the recipe let this file replace the survey's half (62248af8) as well. */
+function half(out: Part, fine: boolean) {
+  const m = out.m,
+    ridge: V3[] = [[4.82, 2.96, 18.15], [4.04, 21.35, 18.2], [2.97, 27.2, 16.87]],
+    // as steep as the gable, so that they lie as low as those of the left half
+    eaves: V3[] = [[9.4, 3, 10.08], [8.72, 21.81, 10.1], [8.52, 28.03, 9.6]],
+    side: V2[] = [[9.32, 3.1], [9.0, 6.92], [8.9, 16.35], [8.68, 21.81], [8.27, 24.86], [8.5, 28.02]]
+  for (const i of [0, 1]) m.face([ridge[i], eaves[i], eaves[i + 1], ridge[i + 1]], ROOF)
+  side.slice(1).forEach(([x, y], i) => m.face([[side[i][0], side[i][1], 3.6], [x, y, 3.6], [x, y, 10], [side[i][0], side[i][1], 10]], PALE))
+  m.face([[8.5, 28.02, -0.3], [3.0, 27.17, -0.3], [3.0, 27.17, 16.7], [8.5, 28.02, 9.5]], PALE)
+  // tiles along the whole ridge, which the kit leaves out where two bodies meet
+  if (fine) tube(m, ridge.map((q): V3 => [q[0], q[1], q[2] + 0.015]), 0.1, 6, shade(ROOF, 0.88))
 }
 
 export function build(fine: boolean): Part {
@@ -378,7 +420,11 @@ export function build(fine: boolean): Part {
     m = out.m
   // well looked after: the photos show no streaks on the plaster and only a little dirt on the sills
   m.wear = 0.5
-  passage(out, { L, arches: ARCHES, t: T, D, top: TOP }, fine)
+  // the common passage hangs lanterns into the arches: this house has none, so they are not taken over
+  const hall = new Part()
+  hall.put = () => hall
+  passage(hall, { L, arches: ARCHES, t: T, D, top: TOP }, fine)
+  out.put(hall, [0, 0, 0])
   shops(out, fine)
   column(out, 0, -1, fine)
   for (const u of COLUMNS) column(out, u, undefined, fine)
@@ -433,14 +479,25 @@ export function build(fine: boolean): Part {
   out.on(F, cross(0.11, fine), 9.537, 3.358)
 
   // ---- roof, pipes, lamps
-  roof(out, { left: [[0, G - 0.02, 9.8], [-0.11, 2.96, 9.8]], ridge: [[4.9, G - 0.02, 18.02], [4.82, 2.96, 18.02]], right: [[L, G - 0.02, 9.95], [9.4, 3.0, 9.95]] }, fine)
+  roof(out, { left: [[0, G - 0.02, 9.8], [-0.11, 2.96, 9.8]], ridge: [[4.9, G - 0.02, 18.02], [4.82, 2.96, 18.02]], right: [[L, G - 0.02, 9.95], [9.4, 3.0, 9.95]], tile: ROOF }, fine)
+  half(out, fine)
   pipe(out, 9.3, 0.1, 10.19, { bend: [9.9, 0.36], d: 0.12 }, fine)
   if (fine) tube(m, [F.at(9.63, 12.08, 0.1), F.at(9.63, 11.9, 0.035), F.at(9.63, 10.52, 0.035), F.at(9.43, 10.5, 0.06)], 0.017, 5, PIPE)
   out.on(F, lampOf(fine), 0.02, 3.45)
   const spot = spotOf(fine)
   for (const u of [3.27, 6.53]) out.on(F, spot, u, 2.86)
-  name(out, 'Leinen & Loden', 4.88, 4.17, 2.35, 0.33)
-  houseNo(out, '21', 3.29, 2.5, 0.012)
+  if (fine) {
+    // the blue sign that tells where the water pipe runs, and a small loudspeaker
+    F.block(m, 6.372, 2.76, 6.466, 2.9, 0, 0.006, { mat: 'paint', tint: '#8ea7b1' })
+    F.panel(m, 6.38, 2.845, 6.458, 2.855, 0.007, WHITE)
+    F.panel(m, 6.416, 2.79, 6.424, 2.845, 0.007, WHITE)
+    F.block(m, 6.466, 2.27, 6.579, 2.43, 0, 0.07, BLACK)
+  }
+  // raised letters: a dark copy behind them gives them thickness
+  name(out, 'LEINEN & LODEN', 4.895, 4.158, 2.9, 0.42, '#5a4524', 0.014)
+  name(out, 'LEINEN & LODEN', 4.88, 4.17, 2.9, 0.42, '#a9803a', 0.034)
+  // the number stands over the plate at the entrance
+  houseNo(out, '21', 4.7, 2.42, -D + 0.012, 0.22)
   hangBoard(out, 'Leinen & Loden', 3.29, 1.62, TOP, { w: 1.1, h: 0.3 }, fine)
   return out
 }

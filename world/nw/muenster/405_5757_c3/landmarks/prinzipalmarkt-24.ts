@@ -321,7 +321,7 @@ const inner = new Face([0, D, 0], [0, -1, 0]),
   CUT = 5.23, // left of here the windows are closed at the back, right of it one looks into the shop
   SILL = 0.98,
   HEAD = 3.08,
-  /** Glass fields from left to right; the third is the door. The last ends where the neighbour's wall comes in behind the shop. */ FIELDS = [[0.55, 2.8], [2.95, 5.1], [5.5, 6.86], [7.05, 10.05]] as const
+  /** Glass fields from left to right; the third is the door. The last stops short of the party wall, which runs in at an angle behind the shop. */ FIELDS = [[0.55, 2.8], [2.95, 5.1], [5.5, 6.86], [7.05, 9.84]] as const
 /** What the lamps of the shop shine on. They light nothing in the game, so a thing in their light shines a little itself, just as in markt-laden.ts. */
 function lit(tint: string, light: number): Paint {
   const c = [1, 3, 5].map(i => (parseInt(tint.slice(i, i + 2), 16) / 255) ** 2.2),
@@ -343,7 +343,7 @@ function leaded(m: Mesh, a: number, b: number, fine: boolean) {
 /** Clothes on a rail along the left side wall of the shop and pictures on both, so that one does not look at bare walls through the door. */
 function sides(m: Mesh, x0: number, x1: number) {
   const r = random('stange24'),
-    [y0, y1, z] = [D + 1.1, D + 3.2, 1.62],
+    [y0, y1, z] = [D + 1.1, D + 3.1, 1.62],
     steel = lit('#a4a8aa', 0.7)
   for (const y of [y0, y1]) box(m, [x0 + 0.32, y, 0.11], 0.03, 0.03, z - 0.1, 0, steel)
   box(m, [x0 + 0.32, (y0 + y1) / 2, z], 0.025, y1 - y0, 0.025, 0, steel, true)
@@ -352,8 +352,19 @@ function sides(m: Mesh, x0: number, x1: number) {
       y = y0 + 0.12 + (i * (y1 - y0 - 0.24)) / 16,
       [a, b, c] = [x0 + 0.1, x0 + 0.32, x0 + 0.54],
       l: V2[] = [[a, z - h], [c, z - h], [c, z - 0.13], [b, z - 0.02], [a, z - 0.13]],
-      tint = ['#7d3b34', '#2f3d55', '#b89a6a', '#3f4a3c', '#8a8d92', '#c9bfae', '#5a3f4d', '#a8583b'][Math.floor(r() * 8)]
+      tint = i ? ['#7d3b34', '#2f3d55', '#b89a6a', '#3f4a3c', '#8a8d92', '#c9bfae', '#5a3f4d', '#a8583b'][Math.floor(r() * 8)] : '#8f7a5c'
     m.face(l.map((q): V3 => [q[0], y - 0.025, q[1]]), lit(tint, 0.95))
+    if (!i) {
+      // the first coat is seen from the front: collar, the edge where it closes, sleeves
+      const before = (q: V2[], light: number) => m.face(q.map((e): V3 => [b + e[0], y - 0.029, z + e[1]]), lit(tint, light))
+      before([[-0.006, -h], [0.006, -h], [0.006, -0.3], [-0.006, -0.3]], 0.45)
+      before([[0, -0.32], [0.055, -0.05], [-0.055, -0.05]], 0.3)
+      for (const k of [-1, 1]) {
+        const q: V2[] = [[k * 0.02, -0.36], [k * 0.1, -0.2], [k * 0.075, -0.05], [k * 0.05, -0.05]]
+        before(k > 0 ? q : q.reverse(), 1.15)
+        before([[k * 0.145 - 0.004, -h + 0.12], [k * 0.145 + 0.004, -h + 0.12], [k * 0.145 + 0.004, -0.2], [k * 0.145 - 0.004, -0.2]], 0.5)
+      }
+    }
     m.face(l.map((q): V3 => [q[0], y + 0.025, q[1]]).reverse(), lit(tint, 0.6))
     m.face([[c, y - 0.025, z - h], [c, y + 0.025, z - h], [c, y + 0.025, z - 0.13], [c, y - 0.025, z - 0.13]], lit(tint, 0.78))
     m.face([[c, y - 0.025, z - 0.13], [c, y + 0.025, z - 0.13], [b, y + 0.025, z - 0.02], [b, y - 0.025, z - 0.02]], lit(tint, 1.05))
@@ -418,7 +429,7 @@ export function build(fine: boolean): Part {
   shop(
     right,
     {
-      L: L - CUT, D, top: TOP, wall: PANEL, base: CREAM, goods: 'mode', seed: 4, frame: '#9a845e',
+      L: L - CUT, D, top: TOP, wall: PANEL, base: CREAM, goods: 'mode', seed: 4, frame: '#9a845e', depth: 3.4,
       bays: [
         { u0: door[0], u1: door[1], kind: 'door', v1: HEAD },
         { u0: glass[0], u1: glass[1], kind: 'glass', v0: SILL, v1: HEAD },
@@ -550,6 +561,7 @@ export default landmark({
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Prinzipalmarkt_22_--_2017_--_9774.jpg',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Prinzipalmarkt_21-27_--_2022_--_0233.jpg',
     'https://commons.wikimedia.org/wiki/File:Muenster_Prinzipalmarkt_7752.jpg',
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster_1817.JPG',
     'Geobasis NRW: building models and terrain',
   ],
   ...site([202.23, 138.09], [206.43, 147.96], 59.96),
