@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["GPT-6"],
+  "polished": [
+    { "date": "2026-12-25", "by": "schwarzfischer1776", "agent": "GPT-6", "pr": 101, "what": "Recessed the Amtsgericht arches, laid radial bricks and red courses, and joined the stonework around the corner." }
+  ],
   "about": "From the yellow brick arches by Schlossplatz, a glazed bridge crosses Badestraße. The street bends back along the old institute roofs to the trees by the water.",
   "view": [285.19, 206.97, 230.59, 10.63, 33.5, 2.7],
   "compared": [

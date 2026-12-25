@@ -48,7 +48,7 @@ In one paired local Node run with landmark files cached, near assembly took 753 
 
 The Ultra review for [#64](https://github.com/schwarzfischer1776/viertel/pull/64) included a second look at the west bridge and reverse footbridge from (33.7,208.7) and (39,17.2). After the joints and asphalt were continued, the uneven plinth capped and the canal bank gap closed, all 15 test rays hit terrain. The 94 walks and six drives were repeated.
 
-## Gerichtsstraße brick arches · December 2026
+## Gerichtsstraße brick arches · [#101](https://github.com/schwarzfischer1776/viertel/pull/101)
 
 Compared the accepted Ultra block on 6dd77cf with the new masonry. Of the issues recorded in the photographs and pins, the shallow relief was especially visible from both streets. From the Schloss axis and then the courthouse corner, I checked how much of each façade could still be read across the open space. At the courthouse the blind arches looked flat and bright, the projecting bands stopped short of the corner and the red centre obscured the light brick between the piers.
 
@@ -70,10 +70,16 @@ Paired HD runs on the same local build, 24 displayed frames per sample. Counts i
 | Corner, 960 × 660 | 16.83 → 16.68 ms | 266 → 266 | 3,906,514 → 4,143,416 |
 | Far version, 960 × 540 | 16.66 → 16.91 ms | 253 → 253 | 4,526,865 → 4,526,850 |
 
-The view from the houses at (146,80), bearing 74°, already exceeded the 7 M Schlossplatz reference, rising from 7.63 to 7.86 M triangles at 397 calls. Synchronised frames near 16.7 ms say little about spare GPU time. The court model alone changed from 62,001 to 153,698 near triangles and 4,088 to 4,074 far. Estimated compressed size changed from 62,685 to 84,822 bytes near and 21,491 to 21,692 far. All six models now total 155,724 or 49,092 bytes. One cached assembly took 694 → 699 ms near and about 91 ms far. No isolated GPU time or cold network transfer was measured.
+The view from the houses at (146,80), bearing 74°, already exceeded the 7 M Schlossplatz reference, rising from 7.63 to 7.86 M triangles at 397 calls. Synchronised frames near 16.7 ms say little about spare GPU time. The court model alone changed from 62,001 to 153,698 near triangles and 4,088 to 4,074 far. Estimated compressed size changed from 62,685 to 84,822 bytes near and 21,491 to 21,692 far. All six models now total 155,724 or 49,092 bytes. One cached assembly took 694 → 699 ms near and about 91 ms far. The command-line checker, including part loading, took 0.72–1.99 s in the target checks under different loads. The one-second assembly goal was exceeded in some runs. No isolated GPU time or cold network transfer was measured.
+
+The parallel Full HD comparison timed out on the original city. Repeated the captures one camera at a time with the same project views and renderer at 1,280 × 720. The court photograph view stayed at 328 calls and rose from 7.57 to 7.80 M triangles. The fixed Schlossplatz view stayed at 281 calls and rose from 5.70 to 5.84 M with shadows. All eight pairs loaded. The palace façade and paving, Prinzipalmarkt, Frauenstraße, Hoyastraße, the roof panorama and the sign view showed no visible regression.
+
+At the fixed Schlossplatz camera the project’s alternating frame test on an Apple M1 Pro measured 7.78 → 7.76 ms at HD (1,600 × 900) and 20.63 → 20.82 ms at Full HD (2,560 × 1,440). The median paired differences, +0.015 and +0.060 ms, were smaller than the measured noise of 0.23 and 0.74 ms. HD was within the 10 ms budget here. Full HD was above a 60 fps frame interval on both versions.
+
+Opened the block card on the local map, checked the pass link and used Teleport there and Play. The default centre at (125,125) faces the low courtyard wall. Forward movement stops at the wall after about a metre. Moving left along it covered 8.44 m. Starting instead at (285.19,206.97) facing 230.59° gives a clear approach to the arches and 8.61 m of forward travel. Both loaded the close model without reported scene errors.
 
 ## Detail check
-- Level: Ultra
+- Level: Polished
 - Buildings: Matched the courthouse corner, blind bays, band heights, recessed windows and central arcade. Checked the glazed link, office steps, western roofs and long view. Kept the court plinth closed.
 - Ground: Compared the overhead image, bridge approaches, banks, grade changes, kerbs, red crossings and street joins. The west paving tone still changes at the bridge.
 - Green: Rechecked the crowns against the aerial view and the March photograph. The canopy still screens parts of the north wing. Both walks remain clear.
@@ -84,4 +90,4 @@ The view from the houses at (146,80), bearing 74°, already exceeded the 7 M Sch
 - Cost: Assembled near block 266,735 → 358,432 triangles, far 23,376 → 23,362. Main camera 293 calls both times, 16.67 → 16.63 ms. The model adds 22,137 compressed bytes near and 201 far. See the table and limits above.
 - Remaining: Shaded arches are dark and some rolled edges catch sharp glints. Brick profiles and plain panels are estimates. The five earlier pins for the sign, trees, roofs, rear bays and paving still apply. Court access and recent artworks remain excluded.
 - Measurements: Seven-point fit 6.6 px RMS at 720 wide. The 0.91 and 0.97 m returns frame repeated openings of 1.47 × 3.01 and 1.52 × 3.46 m. The second sign fit was within about 4 px at 540 square. See the course counts and colour samples above.
-- Review: A separate GPT-6 reviewer spotted split corners, overlaps and repeated texture starts under the arches. Joined the stone returns, reserved the end margins, continued the lower wall around the rings and followed the curve with the brick texture. Rechecked at grazing angles, from below and across the road, then repeated the walks and cost tests.
+- Review: A separate GPT-6 reviewer spotted split corners, overlaps and repeated texture starts under the arches. Joined the stone returns, reserved the end margins, continued the lower wall around the rings and followed the curve with the brick texture. Rechecked at grazing angles, from below and across the road, then repeated the walks and cost tests. The reviewer confirmed the three repairs in the final views.
