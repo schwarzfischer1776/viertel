@@ -11,7 +11,7 @@ contributors ──────────▶ recipe.json ┘
 
 - **`pipeline/`** turns official data into `survey.json`. Runs on a contributor's machine, rarely.
 - **`kit/`** is pure: survey and recipe in, arrays out. No browser, no three.js, no randomness except `random(seed)`. The same code runs in the game's workers, in the checks and in the tests. `kit/block.ts` `assemble()` is the way in; `ground.ts`, `rows.ts` (which way cobbles lie), `roads.ts`, `building.ts`, `furnish.ts` do the work; `mesh.ts` and `shapes.ts` are the tools.
-- **`engine/`** draws and plays. `stage.ts` sets up light and materials, `world.ts` streams blocks (simple beyond 200 m, full detail near), `game.ts` ties walker, car, camera, sound and map together. All opaque things share one material (`surface.ts`) with texture layers, so a block is a handful of draw calls.
+- **`engine/`** draws and plays. `stage.ts` sets up light and materials, `world.ts` streams blocks (simple beyond 200 m, full detail near), `game.ts` ties walker, car, bicycle, camera, sound and map together. All opaque things share one material (`surface.ts`) with texture layers, so a block is a handful of draw calls.
 - **`tools/`** are for contributors and the site build. `vite.config.ts` lists every data file the site consists of.
 
 The kit works in metres with x east, y north, z up. `Mesh.pack()` turns that into the renderer's axes (x, z, −y). The engine keeps positions relative to `world.origin`; `world.pos(e, n, h)` and `world.map(v)` convert.
@@ -34,7 +34,7 @@ It costs 0.3 ms per frame at "HD" and 1 to 2.5 ms at "Full HD", about 1.3 s of a
 
 ## Cars and bicycles
 
-`kit/cars.ts` and `kit/bikes.ts` make every kind in several levels of detail. `kit/carpack.ts` gets a kind ready in a worker (`engine/carworker.ts`), so nothing it needs may touch the browser or three.js: how much daylight the car keeps from its own seats, wheel housings and underside, what is lining (it lies so close under the skin that a shadow map would let the sun through, so it takes none), which narrow strips are gaps between its panels (`kit/shutlines.ts`), and a simple shape that throws its shadow. `engine/fleet.ts` draws all cars at rest as instances: the finest level within 12 m, the others to 36, 130 and 480 m, a little less at "HD" and "Fast", more at "Ultra HD". Of two that stand in each other it leaves one out (`doubles`), the same one on every load. `engine/drive.ts` has the one somebody drives.
+`kit/cars.ts` and `kit/bikes.ts` make every kind in several levels of detail. `kit/carpack.ts` gets a kind ready in a worker (`engine/carworker.ts`), so nothing it needs may touch the browser or three.js: how much daylight the car keeps from its own seats, wheel housings and underside, what is lining (it lies so close under the skin that a shadow map would let the sun through, so it takes none), which narrow strips are gaps between its panels (`kit/shutlines.ts`), and a simple shape that throws its shadow. `engine/fleet.ts` draws all cars at rest as instances: the finest level within 12 m, the others to 36, 130 and 480 m, a little less at "HD" and "Fast", more at "Ultra HD". Of two that stand in each other it leaves one out (`doubles`), the same one on every load. `engine/drive.ts` has the one somebody drives. Where the built city ends it brakes by itself and stays inside, as people on foot and bicycles do (`tests/edge.test.ts`).
 
 - **Paint** (`engine/paint.ts`) is a coloured layer, solid or full of flakes, under a clear coat. Solid colours give back less light than their number says, or white would have no shape left on film and red would glow. Flakes get three fifths of their light from around the mirrored direction and the rest from everywhere, which is what makes silver silver; single sparks show only within 70 cm of the eye.
 - **Looks**: `lookOf` in `kit/cars.ts` packs three bits, for trim, wheels and metallic paint, and behind the comma how dusty the car is. What only some cars of a kind have is marked with `ONLY` while it is built.
@@ -81,6 +81,14 @@ What cobbles, lawn and hedge cost on the Schlossplatz, in milliseconds per frame
 | looking down at the stones | 0.2 | 1.2 | 1.8 |
 
 Which stones the texture holds is written once, in `SETTS` in `kit/materials.ts`; after a change there run `node pipeline/textures.ts cobbles`. It is a picture of the ground: for a wall of rough stones take `sett-small`.
+
+## Bicycles
+
+Every parked bicycle can be taken with E and left anywhere. `engine/cycle.ts` has the one somebody rides. It is no rigid body like the car: the rider keeps the balance, so it only works out speed, curve and two wheels that follow the ground, and the lean comes from speed and curve. How fast it goes is `RIDE` in `engine/pace.ts`: 29 km/h at ease, 45 with Enter or Shift. That takes more power than people have, or full speed would take a minute. Grass, gravel and kerbs cost speed, and what is higher than `KERB` is a wall. It is pushed out of walls and cars at three places along its length, in steps of at most 10 cm. Where the built city ends it stops, and only the way back is open.
+
+`bikeParts` in `kit/bikes.ts` makes the same model as `bikeModel`, in parts that turn, and `bikeFit` says where saddle, grips and pedals are. From that `engine/cyclist.ts` seats either person on any kind: hips on the saddle, fists around the grips, feet on the pedals, and the left foot on the ground when it stands. A new kind of bicycle needs an entry in the kit and nothing here. `engine/cyclesound.ts` has tyres, dynamo, ratchet and bell.
+
+`tests/cycle.test.ts` holds all this. `node tools/playtest.ts --only bike` rides through the real city, 200 times into its walls as well. On level "HD" riding costs 0.1 to 0.2 ms per frame and 14 draw calls more than walking.
 
 ## Sound
 

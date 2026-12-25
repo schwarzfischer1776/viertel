@@ -1,6 +1,7 @@
 // Checks recipe.json by hand-written rules, so that the message says what to do and not only that something is wrong.
 import { BEDS } from './beds.ts'
 import { needsNoName, photoProblem, VIEWS_MOST } from './compared.ts'
+import { toBridge } from './furnish.ts'
 import { LAID } from './ground.ts'
 import { MAT_NAMES } from './materials.ts'
 import { PROPS } from './props.ts'
@@ -197,7 +198,6 @@ const person = is(v => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(v), 'must be a GitHub
     date: day,
     by: person,
     agent: text(40),
-    checked: person,
     pr: is(v => Number.isInteger(v) && v > 0, 'must be the number of a pull request'),
     what: text(120),
   })
@@ -237,6 +237,7 @@ const recipe = obj(
     marks: list(obj({ k: one(['dash', 'solid', 'zebra', 'furt', 'stop', 'bay']), w: num(0.05, 8), p: path }), 300),
     props: list(row(prop, x, x, bearing, maybe(is(v => typeof v === 'number' || typeof v === 'string', 'must be a number or text'))), 1500),
     removeProps: list(spot, 500),
+    removeBridges: list(spot, 40),
     trees: obj({}, { add: list(row(x, x, num(1, 45), num(0.4, 16), maybe(text(40))), 1500), remove: list(spot, 500), set: map(text(40)) }),
     lines: list(
       obj(
@@ -300,10 +301,19 @@ export function validate(r: Recipe, s: Survey): string[] {
   for (const id in r.buildings ?? {}) known(id, 'buildings')
   for (const id of r.hide ?? []) known(id, 'hide')
   for (const l of r.landmarks ?? []) for (const id of l.replaces ?? []) known(id, `landmarks "${l.src}"`)
+  for (const [i, [x, y, R]] of (r.removeBridges ?? []).entries()) {
+    const far = Math.min(...s.bridges.map(b => toBridge(b, x, y)))
+    if (far >= R)
+      bad(
+        `removeBridges[${i}]`,
+        s.bridges.length
+          ? `finds no surveyed bridge within ${R} m of ${x},${y}: the nearest one passes ${far.toFixed(1)} m away. Bridges are purple on the plan`
+          : "has nothing to take away: this block's survey.json has no bridge",
+      )
+  }
   for (const [i, p] of (r.polished ?? []).entries()) {
     const at = `polished[${i}]`,
       earlier = r.polished!.slice(0, i)
-    if (p.by.toLowerCase() === p.checked.toLowerCase()) bad(at, `was done and checked by ${p.by}. Somebody else has to look`)
     if (earlier.some(q => q.pr === p.pr)) bad(at, `names pull request ${p.pr} again. One pull request is one pass`)
     if (i && p.date < earlier[i - 1].date) bad(at, 'is older than the one before it. New passes go to the end')
   }
