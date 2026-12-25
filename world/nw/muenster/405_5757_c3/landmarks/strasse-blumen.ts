@@ -193,6 +193,30 @@ export function flowerStall(fine: boolean, drop = 0.12): Part {
     }
     box(m, [x, -(FRONT + BACK) / 2, EAVE - 0.08], 0.026, FRONT - BACK - 0.27, 0.026, 0, TUBE, true)
   }
+  // before the southern tent a second, lower cloth reaches over the setts (aerial picture; the photo of April 2026 shows its corner)
+  const FLY: [number, number, number] = [2.95, 6.1, 4.4],
+    fly = (x: number, d: number, z: number): V3 => [x, -d, z]
+  slope(m, fly(FLY[0], FLY[2], EAVE - 0.17), fly(FLY[1], FLY[2], EAVE - 0.17), fly(FLY[1], FRONT - 0.05, EAVE + 0.04), fly(FLY[0], FRONT - 0.05, EAVE + 0.04), [0, 1], true)
+  for (const x of [FLY[0] + 0.06, FLY[1] - 0.06]) {
+    lathe(m, [x, -FLY[2] + 0.12, -drop], [[0.017, 0], [0.017, EAVE - 0.2 + drop]], 7, TUBE)
+    box(m, [x, -FLY[2] + 0.12, -drop], 0.12, 0.12, 0.012, 0, { mat: 'metal', tint: '#3b3f3e' })
+    box(out.hit, [x, -FLY[2] + 0.12, -drop], 0.06, 0.06, EAVE, 0, 'plain')
+    box(m, [x, -(FRONT + FLY[2]) / 2, EAVE - 0.13], 0.026, FLY[2] - FRONT - 0.1, 0.026, 0, TUBE, true)
+  }
+  // north corner: the green wind net, drawn aside and hanging in folds on both sides of the post
+  const folds = (p: (t: number, out: number) => V3, w: number) => {
+    const n = 14
+    for (let i = 0; i < n; i++) {
+      const q = [i / n, (i + 1) / n].map((t, k) => [t * w, (i + k) % 2 ? 0.035 : -0.02] as const),
+        ring: V3[] = [p(q[0][0], q[0][1]), p(q[1][0], q[1][1]), p(q[1][0], q[1][1]), p(q[0][0], q[0][1])].map((v, k): V3 => [v[0], v[1], k < 2 ? 0.16 + ((i * 7) % 5) * 0.018 : EAVE - 0.09])
+      m.paint({ mat: 'plain', tint: '#1f4a37', k: i % 2 ? 1.1 : 0.86 })
+      m.face(ring)
+      m.face([...ring].reverse())
+    }
+  }
+  folds((t, o) => [u1 - 0.16 - t, -FRONT + 0.1 - o, 0], 0.95)
+  folds((t, o) => [u1 - 0.08 + o, -FRONT + 0.16 + t, 0], 0.7)
+
   // south end: clear plastic held by green straps against the wind
   const x = u0 + 0.05,
     [d0, d1] = [BACK + 0.12, FRONT - 0.08],
@@ -235,8 +259,8 @@ export function flowerStall(fine: boolean, drop = 0.12): Part {
   for (const e of [-0.25, 0.25]) box(empty.m, [e, 0, 0], 0.014, 0.34, 0.22, 0, WOOD)
   box(empty.m, [0, 0, 0.005], 0.49, 0.33, 0.012, 0, WOOD)
   for (const [px, d, z, t] of [[s1 + 0.42, 2.35, 0, 0.1], [s1 + 0.44, 2.33, 0.22, -0.06], [s1 + 0.4, 1.8, 0, 0.3], [s1 + 1.0, 2.1, 0, 1.4]]) out.put(empty, [px, -d, z], t)
-  box(m, [s1 - 0.9, -1.12, 0], 0.5, 0.55, 0.95, 0.08, { mat: 'plain', tint: '#4f8f35' })
-  box(m, [s1 - 0.9, -1.12, 0.95], 0.54, 0.6, 0.05, 0.08, { mat: 'plain', tint: '#437c2c' })
+  box(m, [s1 - 0.9, -1.12, 0], 0.5, 0.55, 0.95, 0.08, { mat: 'plain', tint: '#46653a' })
+  box(m, [s1 - 0.9, -1.12, 0.95], 0.54, 0.6, 0.05, 0.08, { mat: 'plain', tint: '#3b5631' })
   // slates for the prices, left blank
   for (let i = 0; i < 9; i++) {
     const px = s0 + 0.8 + i * ((s1 - s0 - 1.2) / 8),

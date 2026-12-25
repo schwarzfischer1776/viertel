@@ -31,12 +31,17 @@ const TWO: Spot[] = [
     [[231.15, 206.3, 0.538], 21, 4], [[233.0, 216.75, 0.844], 200, 11], [[233.75, 219.0, 0.891], 18, 23], [[234.2, 214.0, 0.613], 205, 31], [[234.75, 213.7, 0.616], 24, 2], [[240.55, 237.0, 0.977], 22, 17], [[242.5, 236.35, 0.883], 196, 8],
     [[242.95, 236.9, 0.763], 20, 40], [[224.35, 192.2, 0.522], 24, 13], [[209.6, 156.4, 0.141], 199, 29], [[200.9, 134.6, -0.143], 24, 6], [[195.2, 123.6, -0.313], 30, 37], [[212.2, 127.2, -0.192], 200, 19], [[216.4, 137.5, -0.087], 205, 5],
     [[213.2, 116.4, -0.2], 8, 26], [[213.5, 114.9, -0.193], 12, 9], [[213.1, 113.3, -0.212], 190, 15],
+    [[178.6, 194.75, 1.074], 111, 33], [[176.7, 195.45, 1.13], 292, 12], [[170.4, 185.3, 1.042], 285, 21], [[172.9, 184.6, 1.014], 104, 7], [[168.2, 185.9, 1.107], 286, 35],
   ], // prettier-ignore
   // Domplatz 6: middle of the back edge on the wall, width, colour
   SHADES: [Spot, number, string][] = [
     [[51, 205.88, 1.138], 5.25, '#d3cec0'], [[56.8, 205.03, 1.175], 5.3, '#d3cec0'], [[62.65, 204.18, 1.204], 5.2, '#d3cec0'], [[68.4, 203.35, 1.23], 5.1, '#d3cec0'], [[74.2, 202.51, 1.242], 4.9, '#6f3230'], [[79.95, 201.67, 1.263], 4.9, '#6f3230'],
   ], // prettier-ignore
-  SQUARE: [Spot, number, number][] = [[[59.7, 188.3, 1.081], 4, 8], [[70.7, 185, 1.341], 4, 8], [[76.2, 184.5, 1.335], 3.6, 8]]
+  SQUARE: [Spot, number, number, string][] = [
+    [[59.7, 188.3, 1.081], 4, 8, '#d6d2c6'], [[70.7, 185, 1.341], 4, 8, '#d6d2c6'], [[76.2, 184.5, 1.335], 3.6, 8, '#d6d2c6'],
+    // the bakery in the lane Michaelisplatz: two dark squares and a paler strip between them in the aerial picture, their height is a guess
+    [[193.45, 187.85, 0.722], 2.45, 21.4, '#3a4148'], [[196.7, 186.6, 0.667], 2.45, 21.4, '#3a4148'],
+  ] // prettier-ignore
 
 export default landmark({
   title: 'Straßenmöbel rund um Domplatz und Prinzipalmarkt',
@@ -67,7 +72,7 @@ export default landmark({
     put(signPost([{ s: 'no-entry', z: 2.4 }], 2.75, fine), [224.5, 189.8, 0.467], 160)
     put(flowerStall(fine), [233.16, 218.78, 0.868], 110)
     for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.1, c, fine), s, 8.3)
-    for (const [s, size, b] of SQUARE) put(squareParasol(size, '#d6d2c6', fine), s, b)
+    for (const [s, size, b, c] of SQUARE) put(squareParasol(size, c, fine), s, b)
     if (fine) for (const [s, b, n] of BIKES) put(bicycle(n), s, b)
 
     // the pergola over the bed, a small one south of it, and the glass roof with its white bars

@@ -7,6 +7,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { shine, shop } from './markt-laden.ts'
+import { letters } from './prinzipalmarkt-38-letters.ts'
 import { back, BLACK, body, course, F, hangBoard, lampOf, name, PALE, passage, reveal, roof, site, type Spot, type Win } from './markt-parts.ts'
 
 const L = 5.68, // the joint to No 39
@@ -14,14 +15,14 @@ const L = 5.68, // the joint to No 39
   LEFT = -0.11, // above the arcade the wall ends a little before the joints: rain pipes run in the slots
   RIGHT = 5.55,
   SLOT = 0.13,
-  T = 0.45, // thickness of the gable
+  T = 0.43, // thickness of the gable
   t = 0.6, // and of the wall over the arches
   D = 3.2,
   TOP = 3.73, // ceiling of the passage
   // ---- arcade
   C1 = 1.2425, // middles of the arches
   C2 = 4.17,
-  MID = 2.7, // the column between them
+  MID = 2.692, // the column between them
   R = 1.165,
   CUT = 0.03, // the edge of the arches is cut off, from the springing upwards
   SPRING = 2.2,
@@ -33,16 +34,18 @@ const L = 5.68, // the joint to No 39
   EAVE = 11.57, // of the third
   STEP: [number, number] = [12.65, 14.97], // lower edges of the cornices on the shoulders
   HAT = 17.42, // of the one under the pediment
-  FOOT = 17.62, // and its upper edge
+  FOOT = 17.588, // and its upper edge
   AXIS = 2.765, // of the gable
   PEAK = 18.24,
   SUNK = 0.026, // the roughcast lies this far behind the stone
   DEEP = 0.2, // so far the windows
   // ---- colours, from the photo of a grey day
-  ROUGH: Paint = { mat: 'plaster', tint: '#c1b39c' },
-  LOW: Paint = { mat: 'plaster', tint: '#ab9573' }, // the same render over the arches, browner with rain and smoke
-  STONE = '#bcaf98',
-  PIER = '#b9a98e',
+  // The sun in the game makes pale walls white, so everything is a tenth darker than in the photo.
+  // Render as coarse as this one is not among the materials. The picture of small dense leaves has what makes it: short dark marks on a flat ground.
+  ROUGH: Paint = { mat: 'foliage', tint: '#b1a18c', uv: 1.6, turn: true },
+  LOW: Paint = { mat: 'foliage', tint: '#a08b6c', uv: 1.6, turn: true }, // the same render over the arches, browner with rain and smoke
+  STONE = '#ada084',
+  PIER = '#a99a7c',
   RING = '#918069',
   SOFT = '#988768',
   JOINT: Paint = { mat: 'plain', tint: '#85775f' },
@@ -54,7 +57,18 @@ const L = 5.68, // the joint to No 39
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint of the drums instead of running down the shaft.
   DRUM: Paint = { mat: 'stone', tint: SOFT, uv: 0.63, turn: true }
 
-const stone = (tint: string, k = 1): Paint => ({ mat: 'stone', tint, k, uv: 1.7 })
+// the fine lines in the picture of this material are drawn so far apart that they do not pass for joints
+const stone = (tint: string, k = 1): Paint => ({ mat: 'stone', tint, k, uv: 0.62, turn: true })
+/** A face of roughcast. Its marks are 3 to 5 cm long and stand upright, as the trowel left them. */
+function roughcast(m: Mesh, ring: V3[], p: Paint, holes: V3[][] = []) {
+  const from = m.verts
+  m.face(ring, p, holes)
+  // the picture is turned, so its first coordinate runs up the wall
+  for (let i = from; i < m.verts; i++) {
+    m.uv[i * 2] *= 0.55
+    m.uv[i * 2 + 1] *= 1.3
+  }
+}
 
 // ---- columns and arches ----------------------------------------------------------------------------------
 /** Square with cut corners round the axis of a column. `side` −1 keeps the right half (joint to No 37), 1 the left one; both end at `cut`. */
@@ -78,7 +92,7 @@ function stack(m: Mesh, l: readonly [ring: V2[], z: number][], p: Paint) {
   m.face(q.map((v): V3 => [v[0], v[1], z]))
 }
 /** Round shaft of three drums, the lowest a little thinner, [radius, height]. */
-const SHAFT: V2[] = [[0.31, 0.1], [0.302, 0.13], [0.302, 0.533], [0.292, 0.54], [0.306, 0.55], [0.308, 0.6], [0.308, 0.993], [0.297, 1], [0.308, 1.007], [0.306, 1.4], [0.3, 1.78], [0.288, 1.825]],
+const SHAFT: V2[] = [[0.302, 0.045], [0.295, 0.075], [0.295, 0.533], [0.285, 0.54], [0.298, 0.55], [0.3, 0.6], [0.3, 0.993], [0.289, 1], [0.3, 1.007], [0.298, 1.4], [0.293, 1.78], [0.283, 1.825]],
   /** The one at the joint to No 37 is the right half of the column which that house begins. */
   JOINED: V2[] = [[0.31, 0.12], [0.31, 0.595], [0.322, 0.605], [0.325, 0.64], [0.325, 1.024], [0.314, 1.03], [0.325, 1.036], [0.324, 1.274], [0.313, 1.28], [0.324, 1.286], [0.322, 1.84], [0.305, 1.915]]
 /** A column with the block above it, on which the arches stand. Which: −1 at the joint to No 37, 0 in the middle, 1 at the joint to No 39. */
@@ -102,10 +116,10 @@ function column(out: Part, which: -1 | 0 | 1, fine: boolean) {
     slab(1.942, 1.995, 0.372, 0.347)
     slab(1.995, top, 0.385, 0.349)
   } else {
-    const more = which ? Math.asin((L - u) / 0.3) : 0,
+    const more = which ? Math.asin((L - u) / 0.29) : 0,
       dz = top - 2.02,
       shaft = SHAFT.map((q, i): V2 => (i > 9 ? [q[0], q[1] + dz] : q))
-    stack(m, [[eight(u, 0.385, 0.385, 0.13, which, cut), -0.25], [eight(u, 0.385, 0.385, 0.13, which, cut), 0.06], [eight(u, 0.365, 0.365, 0.12, which, cut), 0.075]], { ...DRUM, k: 0.84 })
+    stack(m, [[eight(u, 0.385, 0.385, 0.13, which, cut), -0.25], [eight(u, 0.385, 0.385, 0.13, which, cut), 0.035], [eight(u, 0.365, 0.365, 0.12, which, cut), 0.05]], { ...DRUM, k: 0.84 })
     lathe(m, [u, t / 2, 0], shaft, which ? 9 : 16, DRUM, which ? Math.PI / 2 - more : -Math.PI / 2, which ? Math.PI * 1.5 + more : Math.PI * 1.5)
     // the head: a ring, a cushion that swells from round to square, and a slab in two steps
     lathe(m, [u, t / 2, 0], [[0.288, 1.82 + dz], [0.316, 1.826 + dz], [0.32, 1.84 + dz], [0.308, 1.852 + dz]], which ? 9 : 16, stone('#94866f'), which ? Math.PI / 2 - more : -Math.PI / 2, which ? Math.PI * 1.5 + more : Math.PI * 1.5)
@@ -198,7 +212,7 @@ const rect = (u0: number, v0: number, u1: number, v1: number): V2[] => [[u0, v0]
 /** Faces of stone with a shade of their own. */
 function stones(m: Mesh, list: readonly V2[][], tint: string, seed: string) {
   const r = random(seed)
-  for (const l of list) m.face(l.map(q => F.at(...q)), stone(r.chance(0.16) ? '#bda57c' : tint, r.range(0.94, 1.045)))
+  for (const l of list) m.face(l.map(q => F.at(...q)), stone(r.chance(0.14) ? '#b2a07d' : tint, r.range(0.94, 1.045)))
 }
 /** Fine dark lines between them. */
 function joints(m: Mesh, list: readonly (readonly [u: number, v0: number, v1: number])[], flat: readonly (readonly [v: number, u0: number, u1: number])[] = []) {
@@ -208,7 +222,7 @@ function joints(m: Mesh, list: readonly (readonly [u: number, v0: number, v1: nu
 }
 /** The edges of the stone round a panel of roughcast. `skip` lists the sides where the panel runs out to the end of the wall. */
 function sink(m: Mesh, ring: readonly V2[], skip: readonly number[] = []) {
-  m.paint(stone('#aa9b80'))
+  m.paint(stone('#9e9075'))
   ring.forEach((a, i) => {
     const c = ring[(i + 1) % ring.length]
     if (!skip.includes(i)) m.face([F.at(...a, 0), F.at(...c, 0), F.at(...c, -SUNK), F.at(...a, -SUNK)])
@@ -261,51 +275,49 @@ function triple(m: Mesh, o: Row, seed: string) {
 }
 /** The strips on the gable. */
 function gableStones(m: Mesh) {
-  const [a0, a1, b0, b1] = [1.485, 2.525, 2.925, 3.975], // the two windows
+  const [a0, a1, b0, b1] = [1.475, 2.515, 2.915, 3.965], // the two windows
     [s0, s1] = STEP,
     lid0 = s0 + 0.21,
-    lid1 = s1 + 0.21,
-    q = random('gable38')
-  void q
+    lid1 = s1 + 0.21
   stones(
     m,
     [
       // band under the windows, corner strips, the stones that carry the lower cornices
-      rect(0.09, EAVE, 1.36, 11.745), rect(1.36, EAVE, 2.72, 11.745), rect(2.72, EAVE, 4.1, 11.745), rect(4.1, EAVE, 5.38, 11.745),
-      rect(0.09, 11.745, 0.35, 12.64), rect(5.09, 11.745, 5.38, 12.64),
+      rect(0.09, EAVE, 1.36, 11.745), rect(1.36, EAVE, 2.72, 11.745), rect(2.72, EAVE, 4.1, 11.745), rect(4.1, EAVE, 5.4, 11.745),
+      rect(0.09, 11.745, 0.32, 12.64), rect(5.09, 11.745, 5.4, 12.64),
       [[0.09, 12.64], [a0, 12.64], [a0, 12.92], [0.535, 12.92], [0.535, lid0], [0.09, lid0]],
-      [[b1, 12.64], [5.38, 12.64], [5.38, lid0], [4.96, lid0], [4.96, 12.92], [b1, 12.92]],
+      [[b1, 12.64], [5.4, 12.64], [5.4, lid0], [4.96, lid0], [4.96, 12.92], [b1, 12.92]],
       // lintels
-      lintel(1.36, 2.72, a0, a1, 13.775, 0.05, 14.04), lintel(2.72, 4.1, b0, b1, 13.775, 0.05, 14.04), rect(0.535, 13.775, 1.36, 14.04), rect(4.1, 13.775, 4.96, 14.04),
+      lintel(1.36, 2.72, a0, a1, 13.79, 0.05, 14.04), lintel(2.72, 4.1, b0, b1, 13.79, 0.05, 14.04), rect(0.535, 13.79, 1.36, 14.04), rect(4.1, 13.79, 4.96, 14.04),
       // corner strips of the middle step, with a stone that juts into the panel at their head
-      rect(0.535, 12.92, 0.79, 13.775), rect(4.68, 12.92, 4.96, 13.775), rect(0.535, 14.04, 0.79, 14.745), rect(4.68, 14.04, 4.96, 14.745), rect(0.535, 14.745, 1.03, 14.95), rect(4.45, 14.745, 4.96, 14.95),
+      rect(0.535, 12.92, 0.77, 13.79), rect(4.7, 12.92, 4.96, 13.79), rect(0.535, 14.04, 0.77, 14.745), rect(4.7, 14.04, 4.96, 14.755), rect(0.535, 14.745, 1.01, 14.95), rect(4.46, 14.755, 4.96, 14.95),
       [[0.535, 14.95], [4.96, 14.95], [4.96, lid1], [4.185, lid1], [4.185, 15.19], [1.35, 15.19], [1.35, lid1], [0.535, lid1]],
       // the block on top
-      rect(1.35, 15.19, 1.59, 16.17), rect(3.915, 15.19, 4.185, 16.17), rect(1.35, 16.17, 1.6, 16.38), rect(1.6, 16.17, 2.3, 16.38), rect(2.3, 16.17, 3.2, 16.38), rect(3.2, 16.17, 3.9, 16.38), rect(3.9, 16.17, 4.185, 16.38),
-      rect(1.35, 16.38, 1.59, 17.05), rect(3.925, 16.38, 4.185, 17.05), rect(1.35, 17.05, 1.845, 17.26), rect(3.67, 17.05, 4.185, 17.26), rect(1.35, 17.26, 2.02, HAT), rect(2.02, 17.26, 4.185, HAT),
+      rect(1.35, 15.19, 1.59, 16.2), rect(3.915, 15.19, 4.185, 16.2), rect(1.35, 16.2, 1.6, 16.4), rect(1.6, 16.2, 2.3, 16.4), rect(2.3, 16.2, 3.2, 16.4), rect(3.2, 16.2, 3.9, 16.4), rect(3.9, 16.2, 4.185, 16.4),
+      rect(1.35, 16.4, 1.59, 17.1), rect(3.925, 16.4, 4.185, 17.1), rect(1.35, 17.1, 1.83, 17.3), rect(3.685, 17.1, 4.185, 17.3), rect(1.35, 17.3, 2.02, HAT), rect(2.02, 17.3, 4.185, HAT),
     ],
-    '#c0b49e',
+    '#b0a48b',
     'gable',
   )
   stones(
     m,
     [
-      rect(1.27, 11.745, a0, 12.64), rect(1.29, 12.92, a0, 13.775), rect(a1, 11.745, b0, 12.64), rect(a1, 12.64, b0, 12.92), rect(a1, 12.92, b0, 13.775), rect(b1, 11.745, 4.18, 12.64), rect(b1, 12.92, 4.18, 13.775),
-      rect(2.24, 15.19, 2.43, 16.17), rect(3.07, 15.19, 3.25, 16.17),
+      rect(1.25, 11.745, a0, 12.64), rect(1.28, 12.92, a0, 13.79), rect(a1, 11.745, b0, 12.64), rect(a1, 12.64, b0, 12.92), rect(a1, 12.92, b0, 13.79), rect(b1, 11.745, 4.18, 12.64), rect(b1, 12.92, 4.18, 13.79),
+      rect(2.24, 15.19, 2.43, 16.2), rect(3.07, 15.19, 3.25, 16.2),
     ],
-    '#bfb199',
+    '#ae9f84',
     'gablep',
   )
   joints(
     m,
-    [[1.36, EAVE, 11.745], [2.72, EAVE, 11.745], [4.1, EAVE, 11.745], [1.36, 13.79, 14.04], [2.72, 13.775, 14.04], [4.1, 13.79, 14.04], [1.6, 16.17, 16.38], [2.3, 16.19, 16.38], [3.2, 16.17, 16.38], [3.9, 16.17, 16.38], [2.02, 17.26, HAT]],
-    [[12.64, 1.27, a0], [12.92, 1.29, a0], [12.64, a1, b0], [12.92, a1, b0], [12.64, b1, 4.18], [12.92, b1, 4.18], [13.775, a1, b0], [12.64, 0.09, 0.35], [14.745, 0.535, 0.79], [14.745, 4.68, 4.96], [17.05, 1.35, 1.59], [17.05, 3.925, 4.185], [16.17, 2.24, 2.43], [16.17, 3.07, 3.25]],
+    [[1.36, EAVE, 11.745], [2.72, EAVE, 11.745], [4.1, EAVE, 11.745], [1.36, 13.79, 14.04], [2.72, 13.79, 14.04], [4.1, 13.79, 14.04], [1.6, 16.2, 16.4], [2.3, 16.21, 16.4], [3.2, 16.2, 16.4], [3.9, 16.2, 16.4], [2.02, 17.3, HAT]],
+    [[12.64, 1.25, a0], [12.92, 1.28, a0], [12.64, a1, b0], [12.92, a1, b0], [12.64, b1, 4.18], [12.92, b1, 4.18], [13.79, a1, b0], [12.64, 0.09, 0.32], [14.745, 0.535, 0.77], [14.755, 4.7, 4.96], [17.1, 1.35, 1.59], [17.1, 3.925, 4.185], [16.2, 2.24, 2.43], [16.2, 3.07, 3.25]],
   )
   for (const l of [
-    rect(0.35, 11.745, 1.27, 12.64), rect(4.18, 11.745, 5.09, 12.64), rect(0.79, 12.92, 1.29, 13.775), rect(4.18, 12.92, 4.68, 13.775),
-    [[0.79, 14.04], [4.68, 14.04], [4.68, 14.745], [4.45, 14.745], [4.45, 14.95], [1.03, 14.95], [1.03, 14.745], [0.79, 14.745]] as V2[],
-    rect(1.59, 15.19, 2.24, 16.17), rect(3.25, 15.19, 3.915, 16.17),
-    [[1.59, 16.38], [3.925, 16.38], [3.925, 17.05], [3.67, 17.05], [3.67, 17.26], [1.845, 17.26], [1.845, 17.05], [1.59, 17.05]] as V2[],
+    rect(0.32, 11.745, 1.25, 12.64), rect(4.18, 11.745, 5.09, 12.64), rect(0.77, 12.92, 1.28, 13.79), rect(4.18, 12.92, 4.7, 13.79),
+    [[0.77, 14.04], [4.7, 14.04], [4.7, 14.755], [4.46, 14.755], [4.46, 14.95], [1.01, 14.95], [1.01, 14.745], [0.77, 14.745]] as V2[],
+    rect(1.59, 15.19, 2.24, 16.2), rect(3.25, 15.19, 3.915, 16.2),
+    [[1.59, 16.4], [3.925, 16.4], [3.925, 17.1], [3.685, 17.1], [3.685, 17.3], [1.83, 17.3], [1.83, 17.1], [1.59, 17.1]] as V2[],
   ])
     sink(m, l)
 }
@@ -342,23 +354,25 @@ function pane(w: number, h: number, rise: number, bars: [number, number], seed: 
     part.panes.add(F, -w / 2, 0, w / 2, top, 0.03, { ...look, fw: 0.1 }, s)
     return { part, ring }
   }
-  reveal(m, ring, DEEP, stone('#a8956f'))
+  reveal(m, ring, DEEP, stone('#a08d68'))
+  // Frame and sash lie almost in one plane: the shadow of a deeper step is finer than the game can draw, and would flicker.
   const e = 0.048,
-    [a, b] = [rect(-w / 2, 0, w / 2, top), rect(-w / 2 + e, e, w / 2 - e, top - e)],
+    rail = w > 1 ? 0.085 : 0.06, // the lower side of the frame is broader
+    [a, b] = [rect(-w / 2, 0, w / 2, top), rect(-w / 2 + e, rail, w / 2 - e, top - e - 0.02)],
     p = (q: V2, d: number) => F.at(...q, d)
   // the dark line between frame and sash is the ground one sees through a gap
-  F.panel(m, -w / 2, 0, w / 2, top, -DEEP - 0.004, { mat: 'plain', tint: '#4a4844' })
-  part.panes.add(F, -w / 2 + e + 0.007, e + 0.007, w / 2 - e - 0.007, top - e - 0.007, -DEEP, look, s)
+  F.panel(m, -w / 2, 0, w / 2, top, -DEEP - 0.005, { mat: 'plain', tint: '#4a4844' })
+  part.panes.add(F, b[0][0] + 0.007, b[0][1] + 0.007, b[2][0] - 0.007, b[2][1] - 0.007, -DEEP, look, s)
   m.paint({ mat: 'paint', tint: WHITE })
   a.forEach((q, i) => {
     const j = (i + 1) % 4
-    m.face([p(q, -DEEP + 0.028), p(a[j], -DEEP + 0.028), p(b[j], -DEEP + 0.028), p(b[i], -DEEP + 0.028)])
-    m.face([p(b[i], -DEEP + 0.028), p(b[j], -DEEP + 0.028), p(b[j], -DEEP), p(b[i], -DEEP)])
+    m.face([p(q, -DEEP + 0.007), p(a[j], -DEEP + 0.007), p(b[j], -DEEP + 0.007), p(b[i], -DEEP + 0.007)])
   })
-  // a rail that throws the rain off, and the holes under it
-  F.block(m, -w / 2 + e, e - 0.004, w / 2 - e, e + 0.022, -DEEP, -DEEP + 0.045)
+  // a rail that throws the rain off, and the slits below it
+  F.panel(m, -w / 2 + e, rail - 0.012, w / 2 - e, rail + 0.018, -DEEP + 0.03)
+  m.face([p([-w / 2 + e, rail - 0.012], -DEEP), p([w / 2 - e, rail - 0.012], -DEEP), p([w / 2 - e, rail - 0.012], -DEEP + 0.03), p([-w / 2 + e, rail - 0.012], -DEEP + 0.03)])
   const n = w > 1 ? 4 : 2
-  for (let i = 0; i < n; i++) F.panel(m, ((i + 0.62) / n - 0.5) * w - 0.03, 0.014, ((i + 0.62) / n - 0.5) * w + 0.03, 0.024, -DEEP + 0.03, { mat: 'plain', tint: '#4a4844' })
+  for (let i = 0; i < n; i++) F.panel(m, ((i + 0.62) / n - 0.5) * w - 0.03, 0.014, ((i + 0.62) / n - 0.5) * w + 0.03, 0.026, -DEEP + 0.009, { mat: 'plain', tint: '#4a4844' })
   return { part, ring }
 }
 
@@ -370,7 +384,7 @@ const FIRST: V2[] = [[0, 0], [0.03, 0.002], [0.034, 0.02], [0.048, 0.03], [0.064
   /** Under the shoulders: a belly that rises almost upright and opens again below the lid. */
   CORNICE: V2[] = [[0, -0.004], [0.022, -0.002], [0.05, 0.014], [0.078, 0.04], [0.094, 0.07], [0.101, 0.105], [0.108, 0.14], [0.124, 0.166], [0.15, 0.178], [0.15, 0.196]],
   LID: V2[] = [[0.14, 0.195], [0.186, 0.195], [0.186, 0.217]],
-  CROWN: V2[] = [[0, 0], [0.03, 0.002], [0.034, 0.02], [0.027, 0.026], [0.05, 0.034], [0.074, 0.06], [0.084, 0.1], [0.09, 0.13], [0.108, 0.15], [0.127, 0.158], [0.127, 0.2]]
+  CROWN: V2[] = [[0, 0], [0.03, 0.002], [0.034, 0.016], [0.027, 0.02], [0.048, 0.026], [0.07, 0.045], [0.08, 0.07], [0.086, 0.092], [0.104, 0.112], [0.127, 0.118], [0.127, 0.168]]
 const plain = (l: readonly V2[]): V2[] => [l[0], l[Math.floor(l.length * 0.55)], l[l.length - 1]]
 /** The cornice on a shoulder of the gable. It turns round the corner of the wall and, at its inner end, back into it. `a` is that inner end, `b` the edge of the step, `c` the edge of the wall above. */
 function shoulder(m: Mesh, v: number, a: number, b: number, c: number, fine: boolean) {
@@ -393,12 +407,12 @@ function pediment(out: Part, fine: boolean) {
     half = 1.56,
     out1 = 0.17,
     tan = (PEAK - 17.595) / half,
-    y1 = T + 0.05,
+    y1 = T + 0.012,
     st = stone('#ad9c80')
   sweep(m, [[u0, T], [u0, 0], [u1, 0], [u1, T]], fine ? CROWN : plain(CROWN), HAT, st, false, false)
   m.face([[u0 - 0.127, -0.127, FOOT], [u1 + 0.127, -0.127, FOOT], [u1 + 0.127, T, FOOT], [u0 - 0.127, T, FOOT]], stone('#a0957f'))
   // bands between lines that run parallel to the roof: [below it, out of the wall]
-  const lines: V2[] = fine ? [[0.018, 0.158], [0.05, 0.15], [0.056, 0.122], [0.085, 0.116], [0.092, 0.092], [0.15, 0.07], [0.205, 0.03], [0.212, 0.012], [0.262, 0.006], [0.264, -0.035]] : [[0.018, 0.15], [0.23, 0]],
+  const lines: V2[] = fine ? [[0.018, 0.158], [0.05, 0.15], [0.056, 0.122], [0.082, 0.116], [0.088, 0.092], [0.13, 0.07], [0.172, 0.03], [0.178, 0.01], [0.192, 0.006], [0.194, -0.06]] : [[0.018, 0.15], [0.19, 0]],
     low = (h: number) => (PEAK - h - FOOT) / tan
   lines.forEach(([h, d], i) => {
     if (!i) return
@@ -410,7 +424,7 @@ function pediment(out: Part, fine: boolean) {
     }
   })
   const [h, d] = lines[lines.length - 1]
-  m.face([F.at(AXIS - low(h), FOOT, d), F.at(AXIS + low(h), FOOT, d), F.at(AXIS, PEAK - h, d)], ROUGH)
+  roughcast(m, [F.at(AXIS - low(h), FOOT, d), F.at(AXIS + low(h), FOOT, d), F.at(AXIS, PEAK - h, d)], ROUGH)
   m.face([F.at(AXIS + low(0.018), FOOT, -T), F.at(AXIS - low(0.018), FOOT, -T), F.at(AXIS, PEAK - 0.018, -T)], stone('#a79a8a'))
   // the roof itself: upper side, edge and underside
   for (const s of [-1, 1]) {
@@ -447,7 +461,7 @@ function spout(out: Part) {
   tube(m, [F.at(u - 0.02, z2, 0.1), F.at(u - 0.02, 11.8, 0.1)], 0.054, 8, undefined, true)
   tube(m, [F.at(u, 10.6, inner), F.at(u, 4.98, inner), F.at(u, 4.76, 0.08), F.at(u, 4.52, front)], 0.05, 8)
   tube(m, [F.at(u, 4.58, front), F.at(u, 0.3, front), F.at(u + 0.015, 0.16, 0.17), F.at(u + 0.05, -0.04, 0.25)], (i: number) => (i ? 0.062 : 0.056), 8, undefined, true)
-  for (const [v, w, e] of [[9.35, 0.05, inner], [6.62, 0.05, inner], [5.2, 0.05, inner], [3.1, 0.057, front], [1.75, 0.062, front], [0.28, 0.062, front]]) lathe(m, F.at(u, v, e), [[w, 0], [w + 0.013, 0.006], [w + 0.013, 0.05], [w, 0.056]], 7, SPOUT)
+  for (const [v, w, e] of [[9.35, 0.05, inner], [6.62, 0.05, inner], [3.1, 0.057, front], [1.75, 0.062, front], [0.28, 0.062, front]]) lathe(m, F.at(u, v, e), [[w, 0], [w + 0.014, 0.004], [w + 0.014, 0.055]], 7, SPOUT)
 }
 /** Small things on the wall: a spotlight on a long arm between the arches, the number and a plate below it, a box beside the lamp, a stump of iron on the gable, and the cables along the sills. */
 function trifles(out: Part) {
@@ -458,15 +472,17 @@ function trifles(out: Part) {
   lathe(m, F.at(u, 2.63, 0.77), [[0.001, 0], [0.07, 0.002], [0.07, 0.125], [0.001, 0.127]], 8)
   F.block(m, 2.632, 2.51, 2.748, 2.61, 0, 0.012, { mat: 'paint', tint: '#cfccc4' })
   F.block(m, 2.65, 2.22, 2.75, 2.37, 0, 0.014, { mat: 'metal', tint: '#737d88' })
-  F.block(m, -0.15, 2.2, -0.045, 2.39, 0, 0.07, BLACK)
+  F.block(m, -0.155, 2.2, -0.05, 2.39, 0, 0.07, BLACK)
   const iron: Paint = { mat: 'metal', tint: '#7d7a74' }
-  lathe(m, [0.25, -0.004, 12.05], [[0.001, 0], [0.001, 0]], 3, iron)
-  tube(m, [F.at(0.25, 12.05, 0), F.at(0.25, 12.05, 0.13)], 0.014, 5, iron, true)
-  tube(m, [F.at(0.25, 12.05, 0.002), F.at(0.25, 12.05, 0.012)], 0.045, 8, iron, true)
+  tube(m, [F.at(0.22, 12.06, 0), F.at(0.22, 12.06, 0.13)], 0.014, 5, iron, true)
+  tube(m, [F.at(0.22, 12.06, 0.002), F.at(0.22, 12.06, 0.012)], 0.045, 8, iron, true)
   for (const [v, seed] of [[4.79, 1], [8.28, 2]]) {
     const r = random(`cable${seed}`),
       l = [LEFT, 0.45, 1.75, 2.05, 3.32, 3.66, 4.9, RIGHT],
-      p: V3[] = l.flatMap((x, i): V3[] => (i ? [F.at((x + l[i - 1]) / 2, v - r.range(0.012, 0.045), 0.022), F.at(x, v + r.range(-0.008, 0.01), 0.016)] : [F.at(x, v - 0.02, 0.016)]))
+      p: V3[] = l.flatMap((x, i): V3[] => {
+        const sag = r.range(0.008, 0.03)
+        return i ? [F.at(l[i - 1] * 0.7 + x * 0.3, v - sag, 0.02), F.at(l[i - 1] * 0.3 + x * 0.7, v - sag, 0.02), F.at(x, v + r.range(-0.006, 0.008), 0.016)] : [F.at(x, v - 0.02, 0.016)]
+      })
     tube(m, p, 0.0065, 3, { mat: 'plain', tint: '#5d7a72' })
   }
 }
@@ -493,16 +509,16 @@ function umbrellas(out: Part) {
     }
     tube(m, [[u, D + y, z - 0.42], [u + 0.24 * lean, D + y, z + 0.27]], 0.007, 4, { mat: 'metal', tint: '#9a9a98' })
   }
-  for (const [u, y] of [[0.5, 0.4], [1.52, 0.42], [5.2, 0.42]]) {
-    lathe(m, [u, D + y, 0.27], [[0.13, 0], [0.14, 0.03], [0.14, 0.46], [0.125, 0.46], [0.125, 0.06]], 9, { mat: 'metal', tint: '#8a6f45' })
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + r() * 0.5,
+  for (const [u, y] of [[0.5, 0.4], [5.2, 0.42]]) {
+    lathe(m, [u, D + y, 0.27], [[0.14, 0], [0.14, 0.46], [0.125, 0.46], [0.125, 0.2]], 8, { mat: 'metal', tint: '#8a6f45' })
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + r() * 0.5,
         q = (s: number, z: number): V3 => [u + Math.cos(a) * s, D + y + Math.sin(a) * s * 0.8, 0.27 + z],
         top = r.range(0.8, 0.95),
         closed = i % 3 !== 2
-      tube(m, [q(0.05, 0.08), q(0.09, 0.5), q(0.115, top - 0.12)], (j: number) => (closed ? [0.012, 0.034, 0.014][j] : 0.011), 5, { mat: 'paint', tint: closed ? r.pick(ink) : '#6b4527' })
+      tube(m, [q(0.05, 0.08), q(0.09, 0.5), q(0.115, top - 0.12)], (j: number) => (closed ? [0.012, 0.034, 0.014][j] : 0.011), 4, { mat: 'paint', tint: closed ? r.pick(ink) : '#6b4527' })
       // the crook
-      tube(m, [q(0.115, top - 0.13), q(0.125, top), q(0.155, top + 0.035), q(0.19, top + 0.02), q(0.2, top - 0.03)], 0.011, 4, { mat: 'paint', tint: closed ? '#7a5130' : '#8f6a3f' })
+      tube(m, [q(0.115, top - 0.13), q(0.13, top + 0.01), q(0.175, top + 0.03), q(0.2, top - 0.03)], 0.012, 3, { mat: 'paint', tint: closed ? '#7a5130' : '#8f6a3f' })
     }
   }
   out.put(shine(p), [0, 0, 0])
@@ -518,7 +534,7 @@ export function build(fine: boolean): Part {
   shop(
     low,
     {
-      L: L - A, D, top: TOP, wall: { mat: 'plaster', tint: '#bdb3a0' }, base: { mat: 'stone', tint: '#6d6154' }, goods: 'herren', seed: 37, depth: 1.8, frame: '#2e2b29',
+      L: L - A, D, top: TOP, wall: { mat: 'plaster', tint: '#bdb3a0' }, base: { mat: 'stone', tint: '#6d6154' }, goods: 'herren', seed: 44, depth: 1.8, frame: '#2e2b29',
       bays: [
         { u0: 0.4, u1: 1.95, kind: 'glass', v0: 0.3, v1: 3 },
         { u0: 2.95, u1: 4.5, kind: 'door', v1: 2.75 },
@@ -538,7 +554,7 @@ export function build(fine: boolean): Part {
     ground: V2[] = fine
       ? [...(e1[0][0] > A + 1e-6 ? [[A, e1[0][1]] as V2] : []), ...e1, ...e2.slice(1), ...(e2[e2.length - 1][0] < L - 1e-6 ? [[L, e2[e2.length - 1][1]] as V2] : []), [L, BELT], [A, BELT]]
       : [[A, SPRING], [C1 - R, SPRING], ...arcFar(C1), [C1 + R, SPRING], [C2 - R, SPRING], ...arcFar(C2), [C2 + R, SPRING], [L, SPRING], [L, BELT], [A, BELT]]
-  m.face(ground.map(q => F.at(...q)), LOW)
+  roughcast(m, ground.map(q => F.at(...q)), LOW)
   out.hit.face([F.at(A, SPRING + R), F.at(L, SPRING + R), F.at(L, EAVE), F.at(A, EAVE)])
   if (fine) {
     // the stones reach down to the springing also where wall and joint cut them off
@@ -551,16 +567,16 @@ export function build(fine: boolean): Part {
   // ---- windows
   const row1 = pane(1.2, 2.06, 0, [4, 6], 1, fine),
     row2 = pane(1.21, 1.985, 0.045, [4, 6], 2, fine),
-    row3 = pane(1.045, 2.03, 0.05, [4, 6], 3, fine),
-    small = pane(0.64, 0.98, 0, [2, 2], 4, fine),
+    row3 = pane(1.04, 2.045, 0.05, [4, 6], 3, fine),
+    small = pane(0.64, 1.01, 0, [2, 2], 4, fine),
     lower: Spot[] = [...ROWS[0].c.map(u => ({ u, v: ROWS[0].v[1], win: row1 })), ...ROWS[1].c.map(u => ({ u, v: ROWS[1].v[1], win: row2 }))],
-    upper: Spot[] = [{ u: 2.005, v: 11.745, win: row3 }, { u: 3.45, v: 11.745, win: row3 }, { u: 2.75, v: 15.19, win: small }],
+    upper: Spot[] = [{ u: 1.995, v: 11.745, win: row3 }, { u: 3.44, v: 11.745, win: row3 }, { u: 2.75, v: 15.19, win: small }],
     render = (ring: V2[], spots: Spot[]) => {
       const d = fine ? -SUNK : 0
-      m.face(ring.map(q => F.at(...q, d)), ROUGH, fine ? spots.map(s => s.win.ring.map(q => F.at(s.u + q[0], s.v + q[1], d))) : [])
+      roughcast(m, ring.map(q => F.at(...q, d)), ROUGH, fine ? spots.map(s => s.win.ring.map(q => F.at(s.u + q[0], s.v + q[1], d))) : [])
       for (const s of spots) out.on(F, s.win.part, s.u, s.v)
     },
-    gable: V2[] = [[0.09, EAVE], [5.38, EAVE], [5.38, STEP[0] + 0.2], [4.96, STEP[0] + 0.2], [4.96, STEP[1] + 0.2], [4.185, STEP[1] + 0.2], [4.185, HAT], [1.35, HAT], [1.35, STEP[1] + 0.2], [0.535, STEP[1] + 0.2], [0.535, STEP[0] + 0.2], [0.09, STEP[0] + 0.2]]
+    gable: V2[] = [[0.09, EAVE], [5.4, EAVE], [5.4, STEP[0] + 0.2], [4.96, STEP[0] + 0.2], [4.96, STEP[1] + 0.2], [4.185, STEP[1] + 0.2], [4.185, HAT], [1.35, HAT], [1.35, STEP[1] + 0.2], [0.535, STEP[1] + 0.2], [0.535, STEP[0] + 0.2], [0.09, STEP[0] + 0.2]]
   render(rect(LEFT, BELT, RIGHT, EAVE), lower)
   render(gable, upper)
   if (fine) {
@@ -582,10 +598,10 @@ export function build(fine: boolean): Part {
   }
   F.panel(m, RIGHT, BELT, L + 0.03, 11.95, -SLOT, DARK)
   // the ledge where the gable begins, covered with sheet metal
-  for (const [a, b] of [[LEFT, 0.09], [5.38, RIGHT]]) m.face([F.at(a, EAVE, 0), F.at(b, EAVE, 0), F.at(b, EAVE, -T), F.at(a, EAVE, -T)], DARK)
+  for (const [a, b] of [[LEFT, 0.09], [5.4, RIGHT]]) m.face([F.at(a, EAVE, 0), F.at(b, EAVE, 0), F.at(b, EAVE, -T), F.at(a, EAVE, -T)], DARK)
   back(m, gable, T, stone('#a79a8a'))
   flank(m, 0.09, EAVE, STEP[0], false, false)
-  flank(m, 5.38, EAVE, STEP[0], true, false)
+  flank(m, 5.4, EAVE, STEP[0], true, false)
   flank(m, 0.535, STEP[0] + 0.2, STEP[1], false, fine)
   flank(m, 4.96, STEP[0] + 0.2, STEP[1], true, fine)
   flank(m, 1.35, STEP[1] + 0.2, HAT, false, fine)
@@ -598,9 +614,9 @@ export function build(fine: boolean): Part {
     course(out, LEFT - 0.035, RIGHT, 4.385, FIRST_TOP, MOSS, true, 0)
     course(out, LEFT - 0.015, RIGHT, 11.2, THIRD_TOP, MOSS, true, 0)
   }
-  shoulder(m, STEP[0], 0.8, 0.09, 0.535, fine)
-  shoulder(m, STEP[0], 4.7, 5.38, 4.96, fine)
-  shoulder(m, STEP[1], 1.565, 0.535, 1.35, fine)
+  shoulder(m, STEP[0], 0.765, 0.09, 0.535, fine)
+  shoulder(m, STEP[0], 4.7, 5.4, 4.96, fine)
+  shoulder(m, STEP[1], 1.52, 0.535, 1.35, fine)
   shoulder(m, STEP[1], 3.935, 4.96, 4.185, fine)
   pediment(out, fine)
 
@@ -609,10 +625,12 @@ export function build(fine: boolean): Part {
   house(out, fine)
 
   // ---- what hangs on the front
-  name(out, 'Schirm & Stock', 2.7, 4.03, 2.8, 0.38, '#b08a3c', 0.045)
+  // raised gilded letters like the ones in the photo; the name is made up
+  if (fine) letters(m, NAME, { u: 2.7, v: 3.87, h: 0.3, d0: 0.012, d1: 0.05, face: { mat: 'paint', tint: '#a8803a' }, edge: { mat: 'paint', tint: '#7a5a2a' } })
+  else name(out, NAME, 2.7, 4, 3.2, 0.38, '#8f6d31', 0.05)
   out.signs.push({ text: '38', at: F.at(2.69, 2.56, 0.014), bearing: 180, w: 0.1, h: 0.085, kind: 'letters', fg: '#2a2a2c' })
-  hangBoard(out, 'Schirm & Stock', 3.35, 1.9, TOP, { w: 1.3, h: 0.3, bg: { mat: 'lacquer', tint: '#1f1f21' }, fg: '#c7a14f' }, fine)
-  out.on(F, lampOf(fine), -0.055, 3.4)
+  hangBoard(out, NAME, 3.35, 1.9, TOP, { w: 1.3, h: 0.3, bg: { mat: 'lacquer', tint: '#1f1f21' }, fg: '#c7a14f' }, fine)
+  out.on(F, lampOf(fine), -0.1, 3.4)
   if (fine) {
     spout(out)
     trifles(out)
@@ -620,7 +638,8 @@ export function build(fine: boolean): Part {
   }
   return out
 }
-const arcFar = (c: number): V2[] => Array.from({ length: 5 }, (_, i): V2 => [c - Math.cos(((i + 1) * Math.PI) / 6) * R, SPRING + Math.sin(((i + 1) * Math.PI) / 6) * R])
+const NAME = 'Schirm & Stock',
+  arcFar = (c: number): V2[] => Array.from({ length: 5 }, (_, i): V2 => [c - Math.cos(((i + 1) * Math.PI) / 6) * R, SPRING + Math.sin(((i + 1) * Math.PI) / 6) * R])
 
 /** The house behind: the survey's walls and ridge, but with a hipped end to the street. The high gable the survey draws there would show above the front, and no photo has it. */
 function house(out: Part, fine: boolean) {
