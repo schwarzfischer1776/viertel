@@ -8,11 +8,11 @@ import type { WindowLook } from '../../../../../kit/types.ts'
 
 export const DATUM = 56.17,
   up = (z: number) => z - DATUM
-export const tile: Paint = { mat: 'paving', tint: '#805848', uv: 2.4 }
-export const tileDark: Paint = { mat: 'paving', tint: '#6d4b3e', uv: 2.4 }
+export const tile: Paint = { mat: 'paving', tint: '#96604f', uv: 2.4 }
+export const tileDark: Paint = { mat: 'paving', tint: '#7f5243', uv: 2.4 }
 export const roofing: Paint = { mat: 'roof-flat', tint: '#a3a698' }
 export const gravel: Paint = { mat: 'roof-flat', tint: '#7e7d78' }
-export const soffit: Paint = { mat: 'metal', tint: '#5a3a31' }
+export const soffit: Paint = { mat: 'metal', tint: '#67443a' }
 export const frame: Paint = { mat: 'metal', tint: '#2c2725' }
 export const yellow: Paint = { mat: 'paint', tint: '#d39a18' }
 export const steel: Paint = { mat: 'metal', tint: '#59605f' }
@@ -41,7 +41,15 @@ export const look = (w: number, h: number, room: WindowLook['room'], sashes: num
   arch: 0,
   room,
 })
-export type Cut = { u: number; w: number; z0: number; z1: number; pit?: number; /** A roofed balcony this deep. */ loggia?: number }
+export type Cut = {
+  u: number
+  w: number
+  z0: number
+  z1: number
+  pit?: number
+  /** A roofed balcony this deep. */ loggia?: number
+  /** Pier in the middle, columns at both ends, white flower boxes on the rail. */ piers?: boolean
+}
 export type Side = {
   /** How far the shops stand back. */ ground?: number
   mid?: boolean
@@ -264,6 +272,34 @@ export function market(out: Part, fine: boolean, seed: string) {
         out.panes.add(f, A + 0.3, up(sole) + 0.05, B - 0.3, up(sole) + 2.3, D + 0.03, look(B - A - 0.6, 2.25, 'home', 3), rnd())
         out.clear.face([at(a, c.z0 + 0.04, -0.2), at(b, c.z0 + 0.04, -0.2), at(b, c.z0 + 0.86, -0.2), at(a, c.z0 + 0.86, -0.2)], glass)
         tube(m, [at(a, c.z0 + 0.9, -0.2), at(b, c.z0 + 0.9, -0.2)], 0.028, 6, steel)
+        if (c.piers) {
+          f.block(m, c.u - 0.15, up(c.z0), c.u + 0.15, up(c.z1), -0.42, -0.01, tile)
+          for (const u of [a + 0.28, b - 0.28])
+            lathe(
+              m,
+              at(u, c.z0, -0.44),
+              [
+                [0.36, 0],
+                [0.36, c.z1 - c.z0],
+              ],
+              14,
+              tile,
+            )
+          for (let u = a + 1.15; u < b - 1.1; u += 0.86) {
+            if (Math.abs(u - c.u) < 0.55) continue
+            f.block(m, u - 0.36, up(c.z0) + 0.78, u + 0.36, up(c.z0) + 0.96, -0.14, 0.05, { mat: 'paint', tint: '#e8e6df' })
+            for (let k = 0; k < 7; k++)
+              lump(
+                m,
+                at(u - 0.3 + k * 0.1, c.z0 + 1 + rnd() * 0.08, -0.05),
+                0.07 + rnd() * 0.05,
+                k % 3 ? { mat: 'foliage', tint: '#567033' } : bloom,
+                0.8,
+                k,
+                5,
+              )
+          }
+        }
         holes.push([at(A, rim, -0.43), at(B, rim, -0.43), at(B, rim, D), at(A, rim, D)])
         for (const [p, q] of [
           [A - 0.32, A],

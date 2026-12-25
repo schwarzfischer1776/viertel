@@ -108,5 +108,17 @@ export function dormers(fine: boolean): Part {
         }
       }
     }
+  // Stone surround of the door on Johannisstraße, up to the edge of the rustic base.
+  {
+    const f = new Face([116.8, 108.46, -56], [-0.1168, -0.9932, 0]),
+      stone: Paint = { mat: 'stone', tint: '#ceb993' }
+    f.block(out.m, 13.46, 55.7, 13.7, 58.36, -0.1, 0.07, stone)
+    f.block(out.m, 14.8, 55.7, 15.04, 58.36, -0.1, 0.07, stone)
+    f.block(out.m, 13.46, 58.3, 15.04, 59.05, -0.1, 0.07, stone)
+    f.block(out.m, 13.38, 59.05, 15.12, 59.18, -0.1, 0.16, stone)
+    // Stone above the glass door beside the observatory tower.
+    const g = new Face([109.17, 131.82, -56], [-0.9427, -0.3332, 0])
+    g.block(out.m, 1.33, 58.27, 3.27, 59.16, -0.1, 0.02, { mat: 'ashlar', tint: '#ad987d' })
+  }
   return out
 }

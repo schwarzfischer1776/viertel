@@ -285,7 +285,7 @@ export default landmark({
       [104.8, 67.9, 1.5, 1.4],
       [160.4, 62.8, 1.3, 4.3],
     ] as const)
-      box(m, [x, y, up(72.7)], w, w * 0.8, h, 0.53, { mat: 'paving-small', tint: '#a47a65' })
+      box(m, [x, y, up(72.7)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#a47a65', uv: 2.4 })
 
     // Folded glass roofs: each bay rises to a point and drains to its corners.
     const bays: V2[][] = [

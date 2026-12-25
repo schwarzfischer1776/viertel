@@ -57,7 +57,7 @@ export default landmark({
         { cuts: [slot(3), slot(6.8), terrace(13.6, 3.6)] },
         { cuts: [slot(7.4)] },
         { cuts: [slot(1.6)] },
-        { cuts: [terrace(3.2, 3.8), slot(7.3)] },
+        { cuts: [{ ...terrace(4.42, 7.5), piers: true }] },
         { ground: 0.4 },
         { ground: 0.4 },
         { ground: 0.4 },

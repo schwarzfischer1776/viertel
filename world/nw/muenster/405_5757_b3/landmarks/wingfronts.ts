@@ -38,6 +38,37 @@ export const FRONTS: Front[] = [
 ]
 
 /** Everything in block coordinates, `Z` is the height above sea level of its zero. */
+const red: Paint = { mat: 'paint', tint: '#9c4a30' },
+  zinc: Paint = { mat: 'metal', tint: '#6d6f6e' }
+/** Up from the slope, the corners of the hatch from the upper left on, both ends of the snow guard. */
+const ROOFS: [V3, [V3, V3, V3, V3], [V3, V3]][] = [
+  [
+    [0.05, 0.71, 0.7],
+    [
+      [180.4, 140.26, 69.4],
+      [179.7, 140.31, 69.4],
+      [179.76, 141.1, 68.5],
+      [180.46, 141.05, 68.5],
+    ],
+    [
+      [184.2, 142.13, 66.68],
+      [177.9, 142.58, 66.68],
+    ],
+  ],
+  [
+    [-0.05, -0.71, 0.7],
+    [
+      [181.7, 159.05, 69.4],
+      [182.4, 159.0, 69.4],
+      [182.33, 158.17, 68.5],
+      [181.63, 158.22, 68.5],
+    ],
+    [
+      [179.3, 156.84, 66.72],
+      [186.9, 156.26, 66.72],
+    ],
+  ],
+]
 export function wingFronts(fine: boolean, Z: number): Part {
   const out = new Part(),
     m = out.m,
@@ -171,5 +202,28 @@ export function wingFronts(fine: boolean, Z: number): Part {
     const q = f.at(u0 - 0.25, 58.4 - Z, d - 0.1)
     box(m, q, 0.24, 0.24, 1.55, 0, { mat: 'metal', tint: '#4b4d4c' })
   }
+  // Louvred hatch and snow guard on the court slope of each pavilion, placed with the solved camera of the photo.
+  if (fine)
+    for (const [slope, hatch, guard] of ROOFS) {
+      const at = ([x, y, z]: V3, up = 0): V3 => [x + slope[0] * up, y + slope[1] * up, z - Z + 0.16 + slope[2] * up],
+        mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k],
+        [lt, rt, rb, lb] = hatch
+      m.face([at(lb, 0.03), at(rb, 0.03), at(rt, 0.03), at(lt, 0.03)], { mat: 'paint', tint: '#1d1b1a' })
+      for (const [a, b] of [
+        [lt, rt],
+        [rt, rb],
+        [rb, lb],
+        [lb, lt],
+      ])
+        tube(m, [at(a, 0.08), at(b, 0.08)], 0.06, 4, red, true)
+      for (let k = 1; k < 5; k++) tube(m, [at(mix(lt, lb, k / 5), 0.07), at(mix(rt, rb, k / 5), 0.07)], 0.03, 4, red)
+      const [a, b] = guard,
+        n = 36
+      for (const h of [0.05, 0.22]) tube(m, [at([a[0], a[1], a[2] + h]), at([b[0], b[1], b[2] + h])], 0.012, 4, zinc)
+      for (let k = 0; k <= n; k++) {
+        const q = mix(a, b, k / n)
+        tube(m, [at([q[0], q[1], q[2] + 0.05]), at([q[0], q[1], q[2] + 0.22])], 0.007, 3, zinc)
+      }
+    }
   return out
 }

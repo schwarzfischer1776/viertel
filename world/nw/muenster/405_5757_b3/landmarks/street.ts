@@ -541,6 +541,21 @@ export default landmark({
     )
 
     out.put(courtWall(fine, Z), [0, 0, 0])
+    // The stop by the poster drums is only a flat steel post with its round sign, the shelter stands across the road.
+    box(m, [153.05, 79.7, 56 - Z], 0.36, 0.09, 3.2, 0.33, steel)
+    box(m, [153.05, 79.7, 57.3 - Z], 0.3, 0.1, 0.7, 0.33, white)
+    lathe(
+      m,
+      [153.05, 79.7, 59.2 - Z],
+      [
+        [0.24, 0],
+        [0.24, 0.4],
+        [0, 0.41],
+      ],
+      fine ? 16 : 6,
+      { mat: 'paint', tint: '#d8c21f' },
+    )
+    box(out.hit, [153.05, 79.7, 56 - Z], 0.36, 0.36, 3)
     // The lecture building Johannisstraße 1 carries a leaning band of brown sheet metal with standing seams, a stone frame between its windows below.
     {
       const ring: V2[] = [
