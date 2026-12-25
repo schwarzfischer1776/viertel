@@ -69,8 +69,8 @@ export function bridge(fine: boolean, Z: number): Part {
   // The survey paints its centre line down the bank and into the river. A stone ledge along the whole eastern foot covers what shows under the arch; a shorter one leaves kerbs of that road in view.
   {
     const [a, b, z] = [8.85, 11, 53.55],
-      s = SOUTH + 0.35,
-      n = NORTH - 0.35
+      s = SOUTH + 1,
+      n = NORTH - 1
     m.face([at(a, s, z), at(b, s, z), at(b, n, z), at(a, n, z)], cap)
     m.face([at(a, n, 51.6), at(a, s, 51.6), at(a, s, z), at(a, n, z)], ashlar)
     m.face([at(a, s, 51.6), at(b, s, 51.6), at(b, s, z), at(a, s, z)], ashlar)
