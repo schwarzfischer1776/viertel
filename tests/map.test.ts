@@ -3,6 +3,18 @@ import { test } from 'node:test'
 import { taken } from '../site/claims.ts'
 import { taskBudget } from '../site/task-cost.ts'
 import { taskIndex } from '../site/task-index.ts'
+import { cities, surveySquares } from '../tools/world.ts'
+
+test('Schlachthof is selectable inside a gap in the model until it becomes playable', () => {
+  const city = cities().find(c => c.path === 'nw/muenster')!
+  const tiles = ['404_5756', '404_5757', '404_5758', '405_5757', '405_5758', '406_5757']
+  const choices = surveySquares({ ...city, tiles })
+  const square = choices.find(t => t.id === '406_5758')
+  assert.equal(square?.main, 'Schlachthof')
+  assert.equal(square?.count, 16)
+  assert.ok(!choices.some(t => tiles.includes(t.id) || t.id === '407_5758'))
+  assert.ok(!surveySquares({ ...city, tiles: [...tiles, '406_5758'] }).some(t => t.id === '406_5758'))
+})
 
 const block = 'block:404_5757_c3',
   claim = {
@@ -85,6 +97,19 @@ test('task search combines street, district, kind, size and claims shared by a w
   assert.deepEqual(find(id, 'block', 'S', false, held), [])
   assert.deepEqual(find('Frauenstraße', '', '', true, held), [kit])
   assert.deepEqual(find('bike-parking', 'kit', 'S', true, held), [kit])
+})
+
+test('polishing has its own place in the search, most urgent first', () => {
+  const make = (key: string, polish?: { open: number; last?: string }) =>
+      ({ key, kind: 'block', block: key.slice(6), title: 'Polish', size: 'S', text: '', polish }) as const,
+    build = make('block:404_5757_a1'),
+    recent = make('block:404_5757_a2', { open: 0, last: '2027-03-01' }),
+    broken = make('block:404_5757_a3', { open: 2, last: '2027-04-01' }),
+    never = make('block:404_5757_a4', { open: 0 }),
+    find = taskIndex({ tasks: [build, recent, broken, never], blocks: {} }, () => 'Schloss')
+  assert.deepEqual(find('', 'polish', '', false, null), [broken, never, recent])
+  assert.deepEqual(find('', 'block', '', false, null), [build])
+  assert.deepEqual(find('', '', '', false, null), [build, recent, broken, never])
 })
 
 test('the token estimate counts each open task once, including when a size has no tasks', () => {

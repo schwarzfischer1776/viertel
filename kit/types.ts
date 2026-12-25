@@ -159,12 +159,20 @@ export type BlockView = [number, number, number, number?, number?, number?]
 /** The rows of the table in spec/REALISM.md, worst first. */
 export const PROBLEMS = ['light', 'ground', 'outline', 'green', 'near', 'life'] as const
 export type Problem = [x: number, y: number, kind: (typeof PROBLEMS)[number], text: string]
+/** One finished round of polishing: an accepted pull request that made an Ultra block visibly better. */
+export type Pass = {
+  /** The day it was done: "2027-01-09". */ date: string
+  /** GitHub name of who did it. */ by: string
+  /** The model that did the work, or "by hand". */ agent: string
+  /** Number of the pull request. */ pr: number
+  /** What got better, in a few words. */ what: string
+}
 export type Recipe = {
   title: string
   stage: Stage
   /** GitHub names, first builder first. */ by?: string[]
   /** The models that did the work, first one first: "Claude Opus 5.6". Whoever worked without one writes "by hand". */ agents?: string[]
-  /** GitHub names of people who did not build here, walked through and found nothing wrong. */ confirmed?: string[]
+  /** Every round of polishing since the block reached Ultra, oldest first. Entries are only ever added (spec/QUALITY.md#polished). */ polished?: Pass[]
   about?: string
   /** Where the block's postcard is taken from. */
   view?: BlockView
@@ -195,6 +203,8 @@ export type Recipe = {
   marks?: { k: 'dash' | 'solid' | 'zebra' | 'furt' | 'stop' | 'bay'; w: number; p: [number, number][] }[]
   props?: [string, number, number, number, (number | string)?][]
   removeProps?: [number, number, number][]
+  /** Takes away every surveyed bridge whose middle line passes within a radius: x, y, radius. */
+  removeBridges?: [number, number, number][]
   trees?: { add?: [number, number, number, number, string?][]; remove?: [number, number, number][]; set?: Record<string, string> }
   lines?: {
     k: 'hedge' | 'fence' | 'wall' | 'guard_rail' | 'rail' | 'chain' | 'reeds' | 'lilies'
