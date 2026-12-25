@@ -1,10 +1,28 @@
 {
   "title": "Prinzipalmarkt, Westseite und Rothenburg",
-  "stage": "draft",
+  "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
   "about": "The west side of Prinzipalmarkt with its arcades and gables, the curve of Rothenburg, Michaelisplatz and the south edge of the cathedral square.",
   "view": [215.5, 152, 24, 5, 68],
+  "compared": [
+    { "view": [266.03, 279.375, 193.317, 0, 34.259, 1.22], "photo": "https://commons.wikimedia.org/wiki/File:M%C3%BCnster_-_Prinzipalmarkt.jpg", "by": "Jorge Franganillo, CC BY 4.0", "differs": "Evening sun from the west in the photo, morning sun here, so the lit and the shaded side change places. People, cars and more bicycles in the photo. The setts look coarser here, and the flower stall is shorter." },
+    { "view": [150.988, 223.039, 194.876, 0, 52.736, 1.73], "photo": "https://commons.wikimedia.org/wiki/File:20230520_xl_1910_Bezirksregierung,_Bibliothek_2.jpg", "by": "Molgreen, CC BY-SA 4.0", "differs": "Flags and a banner in the photo, bare poles here. The glass is clearer and greyer here, the sky in it is missing. The setts are paler and more yellow in the sun." },
+    { "view": [165.592, 191.619, 31.41, 13.978, 51.707, 1.82], "photo": "https://commons.wikimedia.org/wiki/File:C%C3%A4sar_Pinnau,_Bankhaus_Lampe,_M%C3%BCnster_(Westfalen),_Domplatz_2020.jpg", "by": "Marsupium, CC0", "differs": "The copper beech is green and stands more upright here. The fountain has a plain block instead of its figure. The porch is lighter inside, and the bicycles at the fence are missing." },
+    { "view": [25.731, 150.303, 158.914, 15.918, 42.506, 1.93], "photo": "https://commons.wikimedia.org/wiki/File:Domplatz_8_Borrom%C3%A4um_A_IMG_0747.jpg", "by": "RoxFuchs, CC BY-SA 4.0", "differs": "A plain disc stands for the relief in the pediment, because its maker is not known. The front lies in shade here. Other cars, and no red shrub in front on the right." },
+    { "view": [-1.459, 47.556, 75.488, 11.297, 51.1, 1.56], "photo": "https://commons.wikimedia.org/wiki/File:Rothenburg,_1,_Mitte,_M%C3%BCnster.jpg", "by": "GeorgDerReisende, CC BY-SA 4.0", "differs": "Shop names are invented. The bicycles stand in tidier rows, with too many wooden boxes. The traffic signs on the right are missing, and the houses there lie in deeper shade." }
+  ],
+  "problems": [
+    [225, 112, "outline", "The annex north of Stadthaus 1 is missing. It belongs to the block next door."],
+    [195, 219, "green", "The copper beech of the bank is green, because the kit has no copper leaves."],
+    [102, 84, "outline", "The yard side of the wing beside Rothenburg 44 is guessed: no free photo shows it."],
+    [30, 57, "life", "The parked bicycles carry too many wooden boxes, all of one kind."],
+    [183, 165, "ground", "The setts of the yard bend in sharp folds where the ground rises."],
+    [236, 222, "life", "The flower stall is shorter than in photos, and its sheet looks like glass."],
+    [206, 0, "ground", "A thin bright line shows where this block meets the next one."],
+    [98, 218, "near", "The stairs down to the toilets are only painted: the ground cannot have holes."],
+    [71, 196, "light", "From afar at a flat angle the dark roof of Domplatz 6 looks too pale."]
+  ],
   "landmarks": [
     { "src": "lwl-museum", "replaces": ["UUID_10cf92fa-da0e-4b81-a84a-6e586b68b6cc", "UUID_5c5e11ad-eca0-45dc-b67b-57ab82a48c29", "UUID_584507c9-fc01-4130-bca5-880bb1a7a59a"] },
     { "src": "stadthausturm", "replaces": [] },
@@ -92,7 +110,7 @@
     "UUID_fc792900-fabd-4cb8-9e88-777014ae1f25": { "style": "town-brick", "wall": { "mat": "brick", "tint": "#6f5047" }, "roof": { "mat": "roof-slate", "tint": "#5e6467" } },
     "UUID_f6ef9ffd-5854-4e8a-b8cd-cf59116531c5": { "style": "town-plaster", "wall": { "mat": "dressed", "tint": "#a59b87" }, "trim": { "mat": "stone", "tint": "#9b9281" }, "roof": { "mat": "roof-tile", "tint": "#91593d" }, "ground": 4.4, "storey": 3.2, "bay": 1.9, "edge": 0.9, "win": { "w": 1.15, "h": 1.85, "sashes": 2, "transom": 0, "bars": [2, 4], "frame": "#e8e6df" }, "surround": "frame", "course": "ground", "dormers": "shed" },
     "DENW49AL00009OD9": { "wall": { "mat": "plaster", "tint": "#c1b7a5" }, "roof": { "mat": "roof-flat", "tint": "#7e8382" } },
-    "DENW49AL00009Oxu": { "wall": { "mat": "plaster", "tint": "#d1ccc0" }, "roof": { "mat": "roof-flat", "tint": "#42515e" } },
+    "DENW49AL00009Oxu": { "wall": { "mat": "plaster", "tint": "#d1ccc0" }, "roof": { "mat": "roof-flat", "tint": "#55585a" } },
     "UUID_973ed5f0-71fa-4e38-b1d2-ff003b20036c": { "wall": { "mat": "brick", "tint": "#7a5c54" }, "roof": { "mat": "roof-flat", "tint": "#66676a" } },
     "UUID_8d15fd59-7ab9-48b6-976b-0ee5828ab442": { "wall": { "mat": "plaster", "tint": "#c8c4bb" }, "roof": { "mat": "roof-flat", "tint": "#524d51" } },
     "UUID_8d0c9dea-7c71-470c-a68e-6fac16e34162": { "wall": { "mat": "plaster", "tint": "#cac3b3" }, "roof": { "mat": "roof-tile", "tint": "#925c40" } },
@@ -101,7 +119,7 @@
     "UUID_c60aa8eb-e8db-4e72-b7d3-fd0ec646c591": { "wall": { "mat": "plaster", "tint": "#bcb19b" }, "roof": { "mat": "roof-tile", "tint": "#87563e" } },
     "UUID_d8f712a6-5be6-4c5d-8218-dbc88e22fada": { "wall": { "mat": "brick", "tint": "#7a5c54" }, "roof": { "mat": "roof-flat", "tint": "#66676a" } },
     "DENW49AL00009OwX": { "wall": { "mat": "plaster", "tint": "#cac3b3" }, "roof": { "mat": "roof-flat", "tint": "#66676a" } },
-    "UUID_b163a9a3-348b-4153-a559-01afa9a4287f": { "wall": { "mat": "plaster", "tint": "#c1b7a5" }, "roof": { "mat": "roof-flat", "tint": "#5c6871" } },
+    "UUID_b163a9a3-348b-4153-a559-01afa9a4287f": { "wall": { "mat": "plaster", "tint": "#c1b7a5" }, "roof": { "mat": "roof-flat", "tint": "#64686a" } },
     "DENW49AL00009OvH": { "wall": { "mat": "brick", "tint": "#6e534b" }, "roof": { "mat": "roof-tile", "tint": "#87563e" } },
     "DENW49AL00009OvW": { "wall": { "mat": "plaster", "tint": "#bcb19b" }, "roof": { "mat": "roof-flat", "tint": "#564f49" } },
     "DENW49AL00009Owr": { "wall": { "mat": "brick", "tint": "#7a5c54" }, "roof": { "mat": "roof-flat", "tint": "#66676a" } },
@@ -342,7 +360,8 @@
     { "k": "hedge", "h": 1.25, "w": 0.75, "p": [[50.5, 191], [50.4, 188.6], [51, 186.9], [52.6, 186.1], [57, 185.2], [62, 184.55], [68, 183.95]] }
   ],
   "lineEdits": [
-    { "at": [175, 204.3], "r": 1, "k": "fence", "h": 0 }
+    { "at": [175, 204.3], "r": 1, "k": "fence", "h": 0 },
+    { "at": [32, 161.4], "r": 1.2, "k": "fence", "h": 0 }
   ],
   "props": [
     ["bikes", 138.43, 71.83, 54, 8],
