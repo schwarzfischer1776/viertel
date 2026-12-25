@@ -6,9 +6,9 @@
 
 **[Play](https://schwarzfischer1776.github.io/viertel/play/)** in the browser, nothing to install · **[Map](https://schwarzfischer1776.github.io/viertel/#board)** of all blocks and open tasks
 
-Walk around, take any car, open the map, go anywhere. No missions: the city is the game, and points are only for building it.
+Walk around, take any car or bicycle, open the map, go anywhere. No missions: the city is the game, and points are only for building it.
 
-`W` `A` `S` `D` to run and to drive, the mouse to look around. Hold or tap `Enter` to run faster. `E` or `F` to get in and out of a car, `Space` to jump, `M` for the map. On a phone the left thumb moves you: the further, the faster.
+`W` `A` `S` `D` to run and to drive, the mouse to look around. Hold or tap `Enter` to run faster. `E` or `F` to get in and out of a car or on and off a bicycle, `Space` to jump, `M` for the map. On a phone the left thumb moves you: the further, the faster.
 
 ## Münster today
 
@@ -35,7 +35,7 @@ Choose a [place and target detail](https://schwarzfischer1776.github.io/viertel/
 Read https://schwarzfischer1776.github.io/viertel/join.txt and follow it.
 ```
 
-It asks you how much it may spend (a small block takes about 60 tool calls, a large one 250 and more), takes an open task in your name, builds, checks its own pictures and opens a pull request from your GitHub account. You can pick the task yourself on the [map](https://schwarzfischer1776.github.io/viertel/#tasks).
+It asks whether it may publish in your name, takes an open task, builds, checks its own pictures and opens a pull request from your GitHub account. You can pick the task yourself on the [map](https://schwarzfischer1776.github.io/viertel/#tasks).
 
 No agent? Tell us what looks wrong in [an issue](https://github.com/schwarzfischer1776/viertel/issues/new/choose). People who know their street are what this needs most.
 

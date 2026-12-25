@@ -1,4 +1,7 @@
 // The paper side of the game: minimap in the corner, full map on M, both drawn from the same sheets.
+import { blockIdAt, tileOf } from '../pipeline/geo.ts'
+import { blockLabels, gridLabel } from '../site/grid.ts'
+import { ALL, COLOUR, LEVELS, levelName, type Level } from '../site/levels.ts'
 import { distance, type Directions, type Point, type RequestRoute, type RouteResult } from './route.ts'
 import type { World } from './world.ts'
 type Label = { t: string; e: number; n: number; a?: number; k: number; kind?: string }
@@ -6,7 +9,16 @@ export type Mark = { e: number; n: number; t: string }
 type Plan = { pin: Mark; id: number; car: boolean; from: Point; route?: Directions | null; progress: number }
 const format = (m: number) => (m < 995 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km')
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!
-const STAGE: Record<string, string> = { finished: 'Finished', draft: 'Being built', raw: 'Still open: grown from survey data only' }
+const landmarkName = (l: Label) => (l.t === 'Fürstbischöfliches Schloss' ? 'Schloss' : l.t)
+const shade = (level: Level) => COLOUR[LEVELS[level].key]
+function detailLabel(level: Level) {
+  const label = document.createElement('span')
+  label.className = 'detail-level'
+  label.style.setProperty('--shade', shade(level))
+  label.style.setProperty('--level', String(level))
+  label.textContent = levelName(level)
+  return label
+}
 
 export class Atlas {
   sheets = new Map<string, HTMLImageElement>()
@@ -36,7 +48,7 @@ export class Atlas {
   private cy = 0
   private s = 1
   private picked: Mark | null = null
-  me = { e: 0, n: 0, yaw: 0, car: false }
+  me = { e: 0, n: 0, yaw: 0, car: false, bike: false }
   onClose: () => void = () => {}
   constructor(world: World) {
     this.world = world
@@ -263,6 +275,42 @@ export class Atlas {
       this.preview = null
     }
   }
+  private surveyAt(m?: Mark) {
+    if (!m) return
+    const id = tileOf(blockIdAt(m.e, m.n))
+    const name = this.world.index.surveys?.[id]
+    if (name) return { id, name }
+  }
+  private drawSurveys(g: CanvasRenderingContext2D, X: (e: number) => number, Y: (n: number) => number, selected?: string) {
+    const size = 1000 * this.s
+    g.save()
+    g.textAlign = 'center'
+    g.font = '600 13px Archivo, sans-serif'
+    for (const [id, name] of Object.entries(this.world.index.surveys ?? {})) {
+      const [e, n] = id.split('_').map(Number)
+      const x = X(e * 1000),
+        y = Y(n * 1000 + 1000)
+      if (x + size < 0 || y + size < 0 || x > innerWidth || y > innerHeight) continue
+      const active = selected === id
+      g.fillStyle = active ? '#dce8ed' : '#e5e7e5'
+      g.fillRect(x, y, size, size)
+      g.strokeStyle = active ? COLOUR.survey : '#9eb6c1'
+      g.lineWidth = active ? 3 : 1
+      g.setLineDash(active ? [] : [5, 4])
+      g.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3)
+      const left = Math.max(x, 0),
+        right = Math.min(innerWidth, x + size)
+      const top = Math.max(y, 0),
+        bottom = Math.min(innerHeight, y + size)
+      if (right - left < 72 || bottom - top < 52) continue
+      const cx = (left + right) / 2,
+        cy = (top + bottom) / 2
+      g.fillStyle = active ? COLOUR.survey : '#737c7c'
+      g.fillText(name, cx, cy - 4, right - left - 12)
+      gridLabel(g, id, cx, cy + 12, 11, 'center')
+    }
+    g.restore()
+  }
   draw() {
     const c = this.big,
       d = Math.min(2, devicePixelRatio),
@@ -283,62 +331,85 @@ export class Atlas {
     g.translate(W / 2, H / 2)
     this.paint(g, this.cx, this.cy, s, Math.max(W, H))
     g.restore()
-    if (this.grid)
-      for (const b of this.world.blocks.values()) {
-        const x = X(b.e),
-          y = Y(b.n + 250),
-          w = 250 * s,
-          st = b.meta.stage
-        if (st !== 'raw') {
-          g.fillStyle = st === 'finished' ? 'rgb(26 109 156 / .16)' : 'rgb(196 96 74 / .2)'
-          g.fillRect(x, y, w, w)
-        }
-        g.strokeStyle = 'rgb(29 31 32 / .42)'
-        g.lineWidth = 1
-        g.strokeRect(x, y, w, w)
-        if (w > 150) {
-          g.font = '600 11px Archivo, sans-serif'
-          g.fillStyle = 'rgb(29 31 32 / .72)'
-          g.textAlign = 'left'
-          g.fillText(b.id, x + 6, y + 15)
-        }
-      }
-    g.save()
-    g.translate(W / 2, H / 2)
-    this.drawRoute(g, this.picked ? this.preview : this.active, this.cx, this.cy, s)
-    g.restore()
+    const boxes: number[][] = [[X(this.me.e) - 14, Y(this.me.n) - 16, 28, 30]]
     const m = this.picked ?? this.mark
-    const boxes: number[][] = [[X(this.me.e) - 14, Y(this.me.n) - 16, 28, 30]],
-      free = (x: number, y: number, w: number, h: number) => {
-        if (x + w < 0 || y + h < 0 || x > W || y > H) return false
-        for (const q of boxes) if (x < q[0] + q[2] && x + w > q[0] && y < q[1] + q[3] && y + h > q[1]) return false
-        boxes.push([x, y, w, h])
-        return true
-      }
-    g.textAlign = 'center'
-    g.lineJoin = 'round'
-    g.strokeStyle = 'rgb(255 255 255 / .9)'
+    const survey = this.surveyAt(m)
+    const free = (x: number, y: number, w: number, h: number) => {
+      if (x + w < 0 || y + h < 0 || x > W || y > H) return false
+      for (const q of boxes) if (x < q[0] + q[2] && x + w > q[0] && y < q[1] + q[3] && y + h > q[1]) return false
+      boxes.push([x, y, w, h])
+      return true
+    }
+    // Reserve room for landmarks before placing the block markers.
     this.visiblePlaces.length = 0
     if (m) boxes.push([X(m.e) - 14, Y(m.n) - 36, 28, 38])
     if (s <= 1.9 && s >= 0.2) {
       g.font = '600 12px Archivo, sans-serif'
       for (const l of this.landmarks) {
-        const name = l.t === 'Fürstbischöfliches Schloss' ? 'Schloss' : l.t
+        const name = landmarkName(l)
         const x = X(l.e),
           y = Y(l.n),
           w = g.measureText(name).width + 8
         if (x < w / 2 || x > W - w / 2 || !free(x - w / 2, y - 22, w, 26)) continue
         this.visiblePlaces.push({ place: l, x, y, half: w / 2 })
-        g.fillStyle = '#9c3f2b'
-        g.lineWidth = 4
-        g.strokeText(name, x, y - 7)
-        g.fillText(name, x, y - 7)
-        g.beginPath()
-        g.arc(x, y, 3.8, 0, Math.PI * 2)
-        g.lineWidth = 2
-        g.stroke()
-        g.fill()
       }
+    }
+    if (this.grid) {
+      this.drawSurveys(g, X, Y, survey?.id)
+      const w = 250 * s
+      g.save()
+      g.lineWidth = 1
+      for (const b of this.world.blocks.values()) {
+        const x = X(b.e),
+          y = Y(b.n + 250)
+        if (x + w < 0 || y + w < 0 || x > W || y > H) continue
+        const level = b.meta.level ?? 1
+        g.fillStyle = shade(level)
+        if (level > 1) {
+          g.globalAlpha = 0.18
+          g.fillRect(x, y, w, w)
+          g.globalAlpha = 1
+        }
+        g.strokeStyle = 'rgb(49 39 31 / .18)'
+        g.strokeRect(x, y, w, w)
+        // The number of ticks gives the same information as the tint.
+        if (w < 90 && level === 1) continue
+        const step = w < 90 ? 5 : 7,
+          inset = w < 90 ? 4 : 6,
+          left = Math.round(x + inset),
+          top = [Math.round(y + inset), Math.round(y + w - inset - step - 1)].find(t => free(left - 3, t - 3, level * step + 4, step + 7))
+        if (top === undefined) continue
+        g.beginPath()
+        g.roundRect(left - 2, top - 2, level * step + 2, step + 5, 3)
+        g.save()
+        g.fillStyle = '#fff'
+        g.fill()
+        g.stroke()
+        g.restore()
+        for (let i = 0; i < level; i++) g.fillRect(left + i * step, top, step - 2, step + 1)
+      }
+      g.restore()
+      blockLabels(g, this.world.index.tiles, s, X, Y, free)
+    }
+    g.save()
+    g.translate(W / 2, H / 2)
+    this.drawRoute(g, this.picked ? this.preview : this.active, this.cx, this.cy, s)
+    g.restore()
+    g.textAlign = 'center'
+    g.lineJoin = 'round'
+    g.strokeStyle = 'rgb(255 255 255 / .9)'
+    g.font = '600 12px Archivo, sans-serif'
+    for (const { place, x, y } of this.visiblePlaces) {
+      const name = landmarkName(place)
+      g.fillStyle = '#9c3f2b'
+      g.lineWidth = 4
+      g.strokeText(name, x, y - 7)
+      g.fillText(name, x, y - 7)
+      g.beginPath()
+      g.arc(x, y, 3.8, 0, Math.PI * 2)
+      g.lineWidth = 2
+      g.stroke()
+      g.fill()
     }
     for (const l of this.streets) {
       const size = Math.max(10.5, Math.min(15, 8 + s * 2))
@@ -376,21 +447,22 @@ export class Atlas {
         g.strokeText(l.t, x, y - 4)
         g.fillText(l.t, x, y - 4)
       }
-    if (m) this.flag(g, X(m.e), Y(m.n), 11)
+    if (m && !(survey && this.grid)) this.flag(g, X(m.e), Y(m.n), 11)
     g.save()
     g.translate(X(this.me.e), Y(this.me.n))
     g.rotate(Math.PI - this.me.yaw)
     this.arrow(g, 11)
     g.restore()
-    if (innerWidth < 560 && !$('#pick').hidden) return
+    if (W < 620 && !$('#pick').hidden) return
+    const scaleY = W < 780 && this.grid && $('#pick').hidden ? H - 90 : H - 26
     const L = [10, 20, 50, 100, 200, 500, 1000].find(v => v * s >= 70) ?? 500
     g.fillStyle = '#1d1f20'
-    g.fillRect(W - 88 - L * s, H - 26, L * s, 3)
+    g.fillRect(W - 88 - L * s, scaleY, L * s, 3)
     g.font = '600 12px Archivo, sans-serif'
     g.textAlign = 'right'
     g.lineWidth = 3
-    g.strokeText(`${L} m`, W - 88, H - 32)
-    g.fillText(`${L} m`, W - 88, H - 32)
+    g.strokeText(`${L} m`, W - 88, scaleY - 6)
+    g.fillText(`${L} m`, W - 88, scaleY - 6)
   }
   private fit(m: Mark) {
     // Leave room for the floating card while keeping both ends of a route visible.
@@ -418,19 +490,27 @@ export class Atlas {
     if (!m) return
     const b = this.world.blockAt(m.e, m.n),
       button = $('#pick .destination')
-    $('#pick h2').textContent = m.t || b?.meta.title || 'Map pin'
+    const survey = this.surveyAt(m)
+    const task = $<HTMLAnchorElement>('#pick .survey')
+    task.hidden = !survey
+    if (survey) task.href = '../#tasks/survey:' + survey.id
+    $('#pick h2').textContent = survey?.name || m.t || b?.meta.title || 'Map pin'
     const route = plan?.route
-    $('#pick p').textContent = !b
-      ? 'Outside the playable area'
-      : route === undefined
-        ? 'Finding a route…'
-        : route === null
-          ? 'No route found · Pin only'
-          : format(route.metres) + ' · ' + (plan?.car ? 'Driving' : 'On foot')
+    $('#pick p').textContent = survey
+      ? 'Unbuilt · 1 km² · ' + survey.id
+      : !b
+        ? 'Outside the playable area'
+        : route === undefined
+          ? 'Finding a route…'
+          : route === null
+            ? 'No route found · Pin only'
+            : format(route.metres) + ' · ' + (plan?.car ? 'Driving' : this.me.bike ? 'By bicycle' : 'On foot')
     const info = $('#pick small')
     info.hidden = !b || !this.grid
-    if (b)
-      info.textContent = b.id + ' · ' + (STAGE[b.meta.stage] ?? b.meta.stage) + (b.meta.by?.length ? ', by ' + b.meta.by.join(', ') : '')
+    if (b) {
+      info.replaceChildren(detailLabel(b.meta.level ?? 1), ' detail · ' + b.id)
+      if (b.meta.by?.length) info.append(document.createElement('br'), 'By ' + b.meta.by.join(', '))
+    }
     button.hidden = !plan
     button.textContent = this.picked ? 'Set destination' : 'Clear route'
     button.onclick = () => {
@@ -446,6 +526,7 @@ export class Atlas {
     }
   }
   private wire() {
+    $('#detail-key').replaceChildren($('#detail-key strong'), ...ALL.map(detailLabel))
     const c = this.big,
       at = (x: number, y: number): [number, number] => [this.cx + (x - innerWidth / 2) / this.s, this.cy - (y - innerHeight / 2) / this.s],
       zoom = (k: number, x = innerWidth / 2, y = innerHeight / 2) => {

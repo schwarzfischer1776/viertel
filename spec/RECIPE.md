@@ -10,7 +10,7 @@ Everything is optional except `title` and `stage`. Lengths in metres, x east and
 | `stage` | `"draft"` | `raw`, `draft`, `finished` |
 | `by` | `["octocat"]` | GitHub names; `submit` adds yours |
 | `agents` | `["Claude Opus 5.6"]` | the model that did the work, with its version, shown on the block for everyone. Add yours behind the others and leave theirs. Without a model: `"by hand"` |
-| `polished` | `[{ "date": "2027-01-09", "by": "octocat", "agent": "Claude Opus 5.6", "checked": "hubber", "pr": 71, "what": "Steps at the main door" }]` | one entry for every [polishing pass](QUALITY.md#polished) since Ultra, oldest first: the day it was checked, who did it with which model (or `by hand`), who else checked it, the number of the pull request, and what got better in up to 120 characters. Only ever add to the end |
+| `polished` | `[{ "date": "2027-01-09", "by": "octocat", "agent": "Claude Opus 5.6", "pr": 71, "what": "Steps at the main door" }]` | one entry for every [polishing pass](QUALITY.md#polished) since Ultra, oldest first: the day, who did it with which model (or `by hand`), the number of the pull request, and what got better in up to 120 characters. Only ever add to the end |
 | `about` | one or two sentences | shown on the map |
 | `view` | `[120, 60, 20]` | where the postcard is taken: x, y, bearing, then if needed pitch, field of view, eye height. x and y may lie up to 250 m outside |
 | `compared` | `[{ "view": [82, 142, 274], … }]` | up to 8 views that were put beside a real photo ([REALISM.md](REALISM.md)). `finished` needs two, one of them not an aerial picture. `view` as above |
@@ -97,6 +97,7 @@ Surfaces `s`: `node tools/kit.ts surfaces`. Role `r`: `road`, `lane`, `walk`, `p
 |---|---|
 | `props` | `[["bench", x, y, bearing]]`, names from `node tools/kit.ts props`. `["bikes", x, y, bearing, 20]` is a rack with 20 places along the bearing |
 | `removeProps` | `[[x, y, radius]]` takes surveyed ones away |
+| `removeBridges` | `[[x, y, radius]]` takes away every surveyed bridge whose middle line passes within the radius, with its rails and everything one could stand on: for a bridge that a landmark models, or one that does not exist. Bridges are purple on the plan (`node tools/plan.ts <block>`). `[[139, 198, 1]]` means only the bridge at that spot. Directions on the map go on using the way, because as a rule the landmark or the ground carries it |
 | `lines` | `[{ "k": "hedge", "h": 1.2, "w": 0.7, "p": [[0, 5], [30, 5]] }]`: `hedge`, `fence`, `wall`, `guard_rail`, `rail`, `chain` (stone posts with a chain); walls can have `"look": "brick"` or `"stone"`. `reeds` and `lilies` grow in a band of width `w` along the line, but only where there is water or soft ground |
 | `lineEdits` | `[{ "at": [75, 140], "r": 30, "k": "hedge", "h": 0.6 }]` changes surveyed lines that pass within `r` metres; `h` 0 removes them |
 | `trees` | `{ "add": [[x, y, height, crownRadius, "Tilia"]], "remove": [[x, y, radius]], "set": { "1234,5678": "Platanus" } }`. `set` names a surveyed tree by its centimetres |

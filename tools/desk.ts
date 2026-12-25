@@ -31,7 +31,7 @@ import {
   type Claim,
   type Issue,
 } from './github.ts'
-import { branchOf, describe, KINDS, openTasks, reports, TOKENS, type Task } from './tasks.ts'
+import { branchOf, describe, KINDS, openTasks, reports, type Task } from './tasks.ts'
 import { current, pulls, taskOn, valid, checkScope, editedBlocks } from './ownership.ts'
 import { fitting, looks, markdown } from './proof.ts'
 import { FINISHED, LEVELS, goalOf, levelName, nextName, polishOrder } from '../site/levels.ts'
@@ -177,9 +177,7 @@ async function next() {
           ),
         ]
   } else if (!all) l = l.slice(0, 12)
-  say(
-    `${total} open tasks${size ? ` of size ${size}` : ''}${kind ? ` of kind ${kind}` : ''}, ${held.length} being worked on. S ${TOKENS.S}, M ${TOKENS.M}, L ${TOKENS.L}.`,
-  )
+  say(`${total} open tasks${size ? ` of size ${size}` : ''}${kind ? ` of kind ${kind}` : ''}, ${held.length} being worked on.`)
   for (const t of l) say(line(t))
   if (!l.length) say('  Nothing that fits. Try another size or kind.')
   if (l.length < total) say(`  … ${total - l.length} more: --all, or --size, --kind, --near <block>`)
@@ -194,14 +192,14 @@ const SHARED = [
 ]
 const DONE: Record<string, string[]> = {
   block: [
-    'Follow the requested column in spec/QUALITY.md. Stop at that level or the agreed budget. Complete the Detail check in NOTES.md.',
+    'Work until the requested column in spec/QUALITY.md passes. If your human has set a limit, keep to it. Complete the Detail check in NOTES.md.',
     'Every larger building has the right style, wall and roof colour and number of storeys, compared with a photo or the aerial picture.',
     'Ground, hedges, walls, trees, street furniture and parked cars are plausible; nothing floats, sticks into something else or blocks a door or a road.',
     'You looked at your own pictures from at least four street-level views.',
     'node tools/check.ts <block> passes, postcard.webp shows the block from its best side.',
     'For Medium or High, use "draft" with open points in NOTES.md. High includes a ground-level photo comparison in "compared" (spec/BLOCK.md).',
     'For Ultra, follow the Schloss method in spec/QUALITY.md. Use "finished" and record at least two matched cameras in "compared".',
-    'For Polished, start from Ultra, fix the worst thing left and have somebody else check it. Then add the pass to "polished" in the recipe (spec/QUALITY.md#polished).',
+    'For Polished, start from Ultra and improve what your human asks for, or else the worst thing left. Then add the pass to "polished" in the recipe (spec/QUALITY.md#polished).',
   ],
   landmark: [
     'People from here recognise it at a glance: outline, proportions, materials, the details everyone knows.',
@@ -219,7 +217,7 @@ const DONE: Record<string, string[]> = {
   engine: SHARED,
 }
 async function show(t: Task, claim: Claim | undefined, tips: Issue[], before: Issue[], me: string) {
-  say(`${t.key}   ${t.size} (${TOKENS[t.size]})\n${KINDS[t.kind]}: ${t.title}\n`)
+  say(`${t.key}   size ${t.size}\n${KINDS[t.kind]}: ${t.title}\n`)
   if (claim)
     say(
       `${claim.user === me ? 'You are' : `${claim.user} is`} ${claim.key === t.key ? 'on it' : `working in this block (${claim.key})`}: ${claim.url}\n`,
@@ -268,7 +266,7 @@ async function show(t: Task, claim: Claim | undefined, tips: Issue[], before: Is
       next = LEVELS[goalOf(current)]
     say(`Detail now    ${levelName(current, passes.length)} · ${problems.length} recorded problems`)
     say(`Default goal  ${nextName(current, passes.length)} · ${next.next}`)
-    for (const p of passes.slice(-3)) say(`  polished ${p.date} by ${p.by} with ${p.agent}, checked by ${p.checked} (#${p.pr}): ${p.what}`)
+    for (const p of passes.slice(-3)) say(`  polished ${p.date} by ${p.by} with ${p.agent} (#${p.pr}): ${p.what}`)
     for (const [x, y, kind, text] of problems) say(`  ${kind} at ${x},${y} (observation only)    ${text}`)
     say(`  node tools/check.ts ${t.block} --target ${current < FINISHED ? next.name : 'Ultra'}    use the agreed level if different`)
   }
@@ -653,9 +651,9 @@ async function submit() {
   say('Handed in. If the checks or a reviewer ask for changes, change them on this branch and submit again.')
   if (polished) say(PASS)
 }
-/** Said to whoever has polished a block, because the number of the pull request and the reviewer are known only after it is open. */
+/** Said to whoever has polished a block, because the number of the pull request is known only after it is open. */
 const PASS =
-  'This polishes a finished block. It counts once somebody else has checked it: add the pass to "polished" in recipe.json, with this pull request and their GitHub name, set Level to Polished in NOTES.md, and submit again (spec/QUALITY.md#polished).'
+  'This polishes a finished block. To count it, add the pass to "polished" in recipe.json with the number of this pull request, set Level to Polished in NOTES.md, and submit again (spec/QUALITY.md#polished).'
 /** What the recipe of a block said in an earlier commit. */
 function recipeAt(commit: string, city: string, block: string): Recipe | undefined {
   const file = `world/${city}/${block}/recipe.json`

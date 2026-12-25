@@ -161,10 +161,9 @@ export const PROBLEMS = ['light', 'ground', 'outline', 'green', 'near', 'life'] 
 export type Problem = [x: number, y: number, kind: (typeof PROBLEMS)[number], text: string]
 /** One finished round of polishing: an accepted pull request that made an Ultra block visibly better. */
 export type Pass = {
-  /** The day it was checked: "2027-01-09". */ date: string
+  /** The day it was done: "2027-01-09". */ date: string
   /** GitHub name of who did it. */ by: string
   /** The model that did the work, or "by hand". */ agent: string
-  /** GitHub name of who looked at the result. Never the same person. */ checked: string
   /** Number of the pull request. */ pr: number
   /** What got better, in a few words. */ what: string
 }
@@ -204,6 +203,8 @@ export type Recipe = {
   marks?: { k: 'dash' | 'solid' | 'zebra' | 'furt' | 'stop' | 'bay'; w: number; p: [number, number][] }[]
   props?: [string, number, number, number, (number | string)?][]
   removeProps?: [number, number, number][]
+  /** Takes away every surveyed bridge whose middle line passes within a radius: x, y, radius. */
+  removeBridges?: [number, number, number][]
   trees?: { add?: [number, number, number, number, string?][]; remove?: [number, number, number][]; set?: Record<string, string> }
   lines?: {
     k: 'hedge' | 'fence' | 'wall' | 'guard_rail' | 'rail' | 'chain' | 'reeds' | 'lilies'
