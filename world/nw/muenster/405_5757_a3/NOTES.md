@@ -60,7 +60,7 @@ The Juridicum sculpture, the glass door in the court, the archive coat of arms, 
 
 ## Detail check
 
-- Level: Ultra
+- Level: Polished
 - Buildings: Eight buildings are modelled by hand: Juridicum, theology faculty, Bistumsarchiv, Bispinghof 9–14, Bispinghof 3, the workshop in its yard, Krummer Timpen 48 and the old library with its stacks. The Juridicum was built anew from four solved photos: covered walk through the north wing with both portals, arch, east and west front, court, clock tower, roofs. Theology, both Bispinghof houses and Krummer Timpen 48 were built anew on their measured outlines, library and archive got their missing parts (porch vault, pediment, twin stairs). Rear and side fronts without a photo repeat the measured rhythm. The other houses have a style, wall, roof and storeys of their own in the recipe, now with crisp bricks of the right size.
 - Ground: Lawns, paths, parking bays, forecourts and pavements follow the aerial picture. The floor of the covered walk lies above the survey's ground, which dips under the house. The court has worn asphalt and small grey pavers instead of coloured cobbles. New are the paved strip under the bicycles at the western portal and the beds along the court front.
 - Green: Double trees were removed and missing ones added, with species where the photo or the crown shows it. The court has five clipped yews and twelve box balls, counted in the aerial picture and photo D. The two big yews and the evergreens before theology are grown in the landmark bough by bough, because those of the kit are open, and so is the blue cedar at Universitätsstraße. Shrubs stand beside the steps of Bispinghof 9 and a hedge, a bed and two maples in the forecourt of Bispinghof 3, as in the photos.
