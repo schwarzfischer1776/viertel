@@ -1,0 +1,357 @@
+// The rondell on the Aasee: ashlar walls along the lake, a wide flight of steps down to a sunken lawn, three rings of stone steps
+// into the water and a low wall around the terrace. Every line is traced from the aerial picture (19.5 px per metre); heights come
+// from the 2 m terrain grid (terrace 55.75, lawn 54.6, water 54.09).
+import { landmark, Part } from '../../../../../kit/landmark.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { box, prism, sweep } from '../../../../../kit/shapes.ts'
+
+const AT: [number, number] = [26, 142],
+  Z = 54,
+  WALL: Paint = { mat: 'ashlar', tint: '#a08d70' },
+  COPE: Paint = { mat: 'dressed', tint: '#a79c88' },
+  STEP: Paint = { mat: 'dressed', tint: '#a29a89' },
+  RISER: Paint = { mat: 'dressed', tint: '#8b8372' },
+  HIT: Paint = { mat: 'plain' },
+  L = (p: V2): V2 => [p[0] - AT[0], p[1] - AT[1]],
+  // lake walls, water on the left of travel for the first, going south
+  NORTH: V2[] = [
+    [1.48, 183.7],
+    [3.52, 181.54],
+    [5.55, 179.39],
+    [7, 177.17],
+    [8.45, 174.94],
+    [9.87, 171.63],
+    [11.3, 168.32],
+    [12.72, 165.02],
+    [14.14, 161.71],
+    [15.57, 158.4],
+    [16.6, 155.95],
+  ],
+  SOUTH: V2[] = [
+    [23.5, 126.2],
+    [23.49, 118.3],
+    [23.52, 111],
+    [23.33, 106.9],
+    [23.1, 103.1],
+    [22.7, 100.9],
+    [22.2, 98.6],
+  ],
+  // flight of steps: head and foot
+  HEAD: [V2, V2] = [
+    [20.35, 156.9],
+    [27.05, 126.5],
+  ],
+  FOOT: [V2, V2] = [
+    [16.75, 155.9],
+    [23.35, 126.5],
+  ],
+  // edge of the stone at the water, from north to south, and where the lawn begins
+  OUT: V2[] = [
+    [16.2, 157.4],
+    [14.2, 156.1],
+    [12.7, 154.1],
+    [10.8, 150.3],
+    [9.8, 146.2],
+    [9.65, 142.1],
+    [10.25, 138],
+    [11.75, 133.4],
+    [14.5, 129.3],
+    [18.6, 125.7],
+    [23.3, 122.9],
+  ],
+  IN: V2[] = [
+    [16.7, 155.4],
+    [16.1, 154.1],
+    [14.9, 152.2],
+    [13.2, 149.4],
+    [12.3, 146],
+    [12.05, 142],
+    [12.75, 137.1],
+    [14.4, 133],
+    [17.4, 129.5],
+    [20.6, 127.2],
+    [23.4, 126],
+  ],
+  // low wall behind the benches, from the north round to the south
+  ARC: V2[] = [
+    [25.1, 161.3],
+    [27.6, 161],
+    [30.2, 160.3],
+    [33, 159.2],
+    [35.8, 157.6],
+    [38.3, 155.4],
+    [40.4, 152.7],
+    [42, 149.6],
+    [43.1, 146.2],
+    [43.6, 142.6],
+    [43.5, 138.9],
+    [42.7, 135.3],
+    [41.2, 131.9],
+    [39, 128.9],
+    [36.4, 126.5],
+    [33.5, 124.9],
+  ]
+
+const mix = (a: V2, b: V2, t: number): V2 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+
+/** Wall of squared blocks with a coping of slabs; the path is the middle of the wall. */
+function stoneWall(p: Part, path: V2[], z0: number, z1: number, w: number, fine: boolean) {
+  const h = w / 2,
+    line = path.map(L),
+    c = 0.13
+  sweep(
+    p.m,
+    line,
+    [
+      [h, z0],
+      [h, z1 - c],
+      [-h, z1 - c],
+      [-h, z0],
+    ],
+    0,
+    WALL,
+  )
+  sweep(
+    p.m,
+    line,
+    [
+      [h + 0.05, z1 - c],
+      [h + 0.05, z1 - 0.02],
+      [h + 0.02, z1],
+      [-h - 0.02, z1],
+      [-h - 0.05, z1 - 0.02],
+      [-h - 0.05, z1 - c],
+      [h + 0.05, z1 - c],
+    ],
+    0,
+    COPE,
+  )
+  if (!fine) return
+  // joints of the coping, one slab about a metre long
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [a, b] = [line[i], line[i + 1]],
+      len = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      turn = Math.atan2(b[1] - a[1], b[0] - a[0]),
+      n = Math.max(1, Math.round(len / 1.05))
+    for (let k = 0; k < n; k++) {
+      const q = mix(a, b, k / n)
+      box(p.m, [q[0], q[1], z1 - c - 0.004], 0.012, w + 0.112, c + 0.007, turn, { mat: 'stone', tint: '#5f584b' })
+    }
+  }
+}
+function hitWall(m: Mesh, path: V2[], z0: number, z1: number, w: number) {
+  const h = w / 2 + 0.05
+  sweep(
+    m,
+    path.map(L),
+    [
+      [h, z0],
+      [h, z1],
+      [-h, z1],
+      [-h, z0],
+    ],
+    0,
+    HIT,
+  )
+}
+
+export default landmark({
+  title: 'Aasee rondell',
+  sources: [
+    'aerial picture of Geobasis NRW (dl-de/zero-2-0): outline of walls, steps, lawn and terrace',
+    'terrain model of Geobasis NRW (dl-de/zero-2-0): heights of terrace, lawn and water',
+    'https://commons.wikimedia.org/wiki/File:Münster,_Aasee,_Treppe_--_2021_--_9794.jpg (Dietmar Rabich, CC BY-SA 4.0): steps into the water',
+    'https://commons.wikimedia.org/wiki/File:Aa-Farm.JPG: lake wall and its coping',
+    'https://www.mapillary.com/app/?pKey=254511396409628 (asdf, CC BY-SA 4.0): lake wall seen from the path',
+  ],
+  at: AT,
+  bearing: 180,
+  z: Z,
+  build({ fine }) {
+    const p = new Part(),
+      m = p.m
+    // ---- walls
+    const top = 56.42 - Z
+    stoneWall(p, NORTH, -0.6, top, 0.42, fine)
+    stoneWall(p, SOUTH, -0.6, top, 0.42, fine)
+    stoneWall(p, [NORTH[NORTH.length - 1], [20.1, 157.1]], 0.3, top, 0.42, fine)
+    stoneWall(
+      p,
+      [
+        [23.5, 126],
+        [27, 126.1],
+      ],
+      0.2,
+      top,
+      0.42,
+      fine,
+    )
+    stoneWall(p, ARC, 1.4, 56.5 - Z, 0.36, fine)
+    for (const [w, a, b] of [
+      [NORTH, -0.6, top],
+      [SOUTH, -0.6, top],
+      [[NORTH[NORTH.length - 1], [20.1, 157.1]], 0.3, top],
+      [
+        [
+          [23.5, 126],
+          [27, 126.1],
+        ],
+        0.2,
+        top,
+      ],
+      [ARC, 1.4, 56.5 - Z],
+    ] as [V2[], number, number][])
+      hitWall(p.hit, w, a, b, 0.4)
+
+    // ---- the flight: eight steps between lawn and terrace
+    const n = 8,
+      z0 = 54.6 - Z,
+      z1 = 55.77 - Z,
+      rise = (z1 - z0) / n,
+      line = (t: number): [V2, V2] => [L(mix(FOOT[0], HEAD[0], t)), L(mix(FOOT[1], HEAD[1], t))]
+    if (fine)
+      for (let i = 0; i < n; i++) {
+        const [a, b] = line(i / n),
+          [c, d] = line((i + 1) / n),
+          z = z0 + rise * (i + 1)
+        // riser looks west to the lake
+        m.face(
+          [
+            [a[0], a[1], z - rise - 0.1],
+            [a[0], a[1], z - 0.03],
+            [b[0], b[1], z - 0.03],
+            [b[0], b[1], z - rise - 0.1],
+          ].reverse() as unknown as V3[],
+          RISER,
+        )
+        // nosing and tread, cut into slabs
+        const slabs = 14
+        for (let k = 0; k < slabs; k++) {
+          const s0 = k / slabs + 0.0004,
+            s1 = (k + 1) / slabs - 0.0004,
+            nose = (q: V2, r: V2): V2 => mix(q, r, -0.06)
+          const q0 = mix(a, b, s0),
+            q1 = mix(a, b, s1),
+            r0 = mix(c, d, s0),
+            r1 = mix(c, d, s1),
+            [f0, f1] = [nose(q0, r0), nose(q1, r1)]
+          m.face(
+            [
+              [f1[0], f1[1], z],
+              [r1[0], r1[1], z],
+              [r0[0], r0[1], z],
+              [f0[0], f0[1], z],
+            ],
+            STEP,
+          )
+          m.face(
+            [
+              [f0[0], f0[1], z - 0.05],
+              [f1[0], f1[1], z - 0.05],
+              [f1[0], f1[1], z],
+              [f0[0], f0[1], z],
+            ].reverse() as unknown as V3[],
+            RISER,
+          )
+        }
+      }
+    // a plain ramp to walk on; steps this low need no more
+    const [a, b] = line(0),
+      [c, d] = line(1)
+    p.hit.face(
+      [
+        [b[0], b[1], z0],
+        [d[0], d[1], z1],
+        [c[0], c[1], z1],
+        [a[0], a[1], z0],
+      ],
+      HIT,
+    )
+    if (!fine)
+      m.face(
+        [
+          [b[0], b[1], z0 + 0.05],
+          [d[0], d[1], z1],
+          [c[0], c[1], z1],
+          [a[0], a[1], z0 + 0.05],
+        ],
+        STEP,
+      )
+
+    // ---- three rings of steps into the water and the paved edge of the lawn
+    const heights = [54.3, 54.43, 54.56, 54.67].map(z => z - Z),
+      cuts = [0, 0.24, 0.48, 0.72, 1],
+      out = OUT.map(L),
+      inn = IN.map(L)
+    for (let k = 0; k < 4; k++) {
+      const z = heights[k],
+        lo = k ? heights[k - 1] : -0.6
+      for (let i = 0; i + 1 < out.length; i++) {
+        const [o0, o1] = [mix(out[i], inn[i], cuts[k]), mix(out[i + 1], inn[i + 1], cuts[k])],
+          [i0, i1] = [mix(out[i], inn[i], cuts[k + 1]), mix(out[i + 1], inn[i + 1], cuts[k + 1])]
+        m.face(
+          [
+            [o0[0], o0[1], z],
+            [o1[0], o1[1], z],
+            [i1[0], i1[1], z],
+            [i0[0], i0[1], z],
+          ],
+          k === 3 ? { mat: 'sett-small', tint: '#8d8473' } : STEP,
+        )
+        m.face(
+          [
+            [o0[0], o0[1], lo],
+            [o1[0], o1[1], lo],
+            [o1[0], o1[1], z],
+            [o0[0], o0[1], z],
+          ],
+          RISER,
+        )
+        if (fine && k < 3) {
+          // joints every metre or so
+          const len = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]),
+            s = Math.max(1, Math.round(len / 1.3))
+          for (let j = 0; j < s; j++) {
+            const e = mix(o0, o1, j / s),
+              g = mix(i0, i1, j / s),
+              w = 0.008,
+              t: V2 = [((o1[0] - o0[0]) / len) * w, ((o1[1] - o0[1]) / len) * w]
+            m.face(
+              [
+                [e[0] - t[0], e[1] - t[1], z + 0.003],
+                [e[0] + t[0], e[1] + t[1], z + 0.003],
+                [g[0] + t[0], g[1] + t[1], z + 0.003],
+                [g[0] - t[0], g[1] - t[1], z + 0.003],
+              ],
+              { mat: 'stone', tint: '#514b40' },
+            )
+          }
+        }
+      }
+    }
+    // inner edge drops to the lawn
+    for (let i = 0; i + 1 < inn.length; i++)
+      m.face(
+        [
+          [inn[i + 1][0], inn[i + 1][1], 0.4],
+          [inn[i][0], inn[i][1], 0.4],
+          [inn[i][0], inn[i][1], heights[3]],
+          [inn[i + 1][0], inn[i + 1][1], heights[3]],
+        ],
+        RISER,
+      )
+    // one gentle slope is enough for feet
+    for (let i = 0; i + 1 < out.length; i++)
+      p.hit.face(
+        [
+          [out[i][0], out[i][1], heights[0]],
+          [out[i + 1][0], out[i + 1][1], heights[0]],
+          [inn[i + 1][0], inn[i + 1][1], heights[3]],
+          [inn[i][0], inn[i][1], heights[3]],
+        ],
+        HIT,
+      )
+    void prism
+    return p
+  },
+})
