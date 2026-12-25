@@ -3,8 +3,9 @@
 // from the 2 m terrain grid (terrace 55.75, lawn 54.6, water 54.09).
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, prism, sweep } from '../../../../../kit/shapes.ts'
+import { box, sweep } from '../../../../../kit/shapes.ts'
 
+type V4 = [number, number, number, number]
 const AT: [number, number] = [26, 142],
   Z = 54,
   WALL: Paint = { mat: 'ashlar', tint: '#a08d70' },
@@ -51,29 +52,91 @@ const AT: [number, number] = [26, 142],
   // edge of the stone at the water, from north to south, and where the lawn begins
   OUT: V2[] = [
     [16.2, 157.4],
+    [15.8, 157.14],
+    [15.4, 156.88],
+    [15, 156.62],
+    [14.6, 156.36],
     [14.2, 156.1],
+    [13.45, 155.1],
     [12.7, 154.1],
+    [11.75, 152.2],
     [10.8, 150.3],
+    [10.3, 148.25],
     [9.8, 146.2],
+    [9.73, 144.15],
     [9.65, 142.1],
+    [9.95, 140.05],
     [10.25, 138],
+    [11, 135.7],
     [11.75, 133.4],
+    [13.13, 131.35],
     [14.5, 129.3],
+    [16.55, 127.5],
     [18.6, 125.7],
+    [19.54, 125.14],
+    [20.48, 124.58],
+    [21.42, 124.02],
+    [22.36, 123.46],
     [23.3, 122.9],
   ],
   IN: V2[] = [
     [16.7, 155.4],
+    [16.58, 155.14],
+    [16.46, 154.88],
+    [16.34, 154.62],
+    [16.22, 154.36],
     [16.1, 154.1],
+    [15.5, 153.15],
     [14.9, 152.2],
+    [14.05, 150.8],
     [13.2, 149.4],
+    [12.75, 147.7],
     [12.3, 146],
+    [12.18, 144],
     [12.05, 142],
+    [12.4, 139.55],
     [12.75, 137.1],
+    [13.58, 135.05],
     [14.4, 133],
+    [15.9, 131.25],
     [17.4, 129.5],
+    [19, 128.35],
     [20.6, 127.2],
+    [21.16, 126.96],
+    [21.72, 126.72],
+    [22.28, 126.48],
+    [22.84, 126.24],
     [23.4, 126],
+  ],
+  /** Height of the four rings at each of these points, outermost first. Towards both walls the terrain grid rises, and the stone with it. */
+  RINGS: V4[] = [
+    [55.04, 54.98, 54.93, 54.88],
+    [54.85, 54.81, 54.78, 54.79],
+    [54.67, 54.66, 54.69, 54.73],
+    [54.54, 54.58, 54.62, 54.67],
+    [54.46, 54.54, 54.59, 54.67],
+    [54.41, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.4, 54.5, 54.59, 54.67],
+    [54.57, 54.66, 54.73, 54.78],
+    [54.97, 55, 54.99, 54.96],
   ],
   // low wall behind the benches, from the north round to the south
   ARC: V2[] = [
@@ -320,79 +383,63 @@ export default landmark({
       )
 
     // ---- three rings of steps into the water and the paved edge of the lawn
-    const heights = [54.3, 54.43, 54.56, 54.67].map(z => z - Z),
-      cuts = [0, 0.24, 0.48, 0.72, 1],
+    const cuts = [0, 0.24, 0.48, 0.72, 1],
       out = OUT.map(L),
-      inn = IN.map(L)
-    for (let k = 0; k < 4; k++) {
-      const z = heights[k],
-        lo = k ? heights[k - 1] : -0.6
+      inn = IN.map(L),
+      high = (i: number, k: number) => RINGS[i][k] - Z,
+      top3 = (i: number): V3 => [inn[i][0], inn[i][1], high(i, 3)],
+      foot = (i: number): V3 => [out[i][0], out[i][1], high(i, 0)]
+    for (let k = 0; k < 4; k++)
       for (let i = 0; i + 1 < out.length; i++) {
         const [o0, o1] = [mix(out[i], inn[i], cuts[k]), mix(out[i + 1], inn[i + 1], cuts[k])],
-          [i0, i1] = [mix(out[i], inn[i], cuts[k + 1]), mix(out[i + 1], inn[i + 1], cuts[k + 1])]
+          [i0, i1] = [mix(out[i], inn[i], cuts[k + 1]), mix(out[i + 1], inn[i + 1], cuts[k + 1])],
+          [z0, z1] = [high(i, k), high(i + 1, k)],
+          [l0, l1] = k ? [high(i, k - 1), high(i + 1, k - 1)] : [-0.6, -0.6]
         m.face(
           [
-            [o0[0], o0[1], z],
-            [o1[0], o1[1], z],
-            [i1[0], i1[1], z],
-            [i0[0], i0[1], z],
+            [o0[0], o0[1], z0],
+            [o1[0], o1[1], z1],
+            [i1[0], i1[1], z1],
+            [i0[0], i0[1], z0],
           ],
           k === 3 ? { mat: 'sett-small', tint: '#8d8473' } : STEP,
         )
         m.face(
           [
-            [o0[0], o0[1], lo],
-            [o1[0], o1[1], lo],
-            [o1[0], o1[1], z],
-            [o0[0], o0[1], z],
+            [o0[0], o0[1], Math.min(l0, z0)],
+            [o1[0], o1[1], Math.min(l1, z1)],
+            [o1[0], o1[1], z1],
+            [o0[0], o0[1], z0],
           ],
           RISER,
         )
-        if (fine && k < 3) {
-          // joints every metre or so
-          const len = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]),
-            s = Math.max(1, Math.round(len / 1.3))
-          for (let j = 0; j < s; j++) {
-            const e = mix(o0, o1, j / s),
-              g = mix(i0, i1, j / s),
-              w = 0.008,
-              t: V2 = [((o1[0] - o0[0]) / len) * w, ((o1[1] - o0[1]) / len) * w]
-            m.face(
-              [
-                [e[0] - t[0], e[1] - t[1], z + 0.003],
-                [e[0] + t[0], e[1] + t[1], z + 0.003],
-                [g[0] + t[0], g[1] + t[1], z + 0.003],
-                [g[0] - t[0], g[1] - t[1], z + 0.003],
-              ],
-              { mat: 'stone', tint: '#514b40' },
-            )
-          }
+        if (!fine || k === 3) continue
+        // joints every metre or so
+        const len = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]),
+          s = Math.max(1, Math.round(len / 1.3)),
+          w = 0.008,
+          t: V2 = [((o1[0] - o0[0]) / len) * w, ((o1[1] - o0[1]) / len) * w]
+        for (let j = 0; j < s; j++) {
+          const e = mix(o0, o1, j / s),
+            g = mix(i0, i1, j / s),
+            z = z0 + ((z1 - z0) * j) / s + 0.004
+          m.face(
+            [
+              [e[0] - t[0], e[1] - t[1], z],
+              [e[0] + t[0], e[1] + t[1], z],
+              [g[0] + t[0], g[1] + t[1], z],
+              [g[0] - t[0], g[1] - t[1], z],
+            ],
+            { mat: 'stone', tint: '#514b40' },
+          )
         }
       }
+    for (let i = 0; i + 1 < inn.length; i++) {
+      // inner edge drops to the lawn
+      m.face([[inn[i + 1][0], inn[i + 1][1], 0.4], [inn[i][0], inn[i][1], 0.4], top3(i), top3(i + 1)], RISER)
+      // one gentle slope is enough for feet
+      p.hit.face([foot(i), foot(i + 1), top3(i + 1), top3(i)], HIT)
     }
-    // inner edge drops to the lawn
-    for (let i = 0; i + 1 < inn.length; i++)
-      m.face(
-        [
-          [inn[i + 1][0], inn[i + 1][1], 0.4],
-          [inn[i][0], inn[i][1], 0.4],
-          [inn[i][0], inn[i][1], heights[3]],
-          [inn[i + 1][0], inn[i + 1][1], heights[3]],
-        ],
-        RISER,
-      )
-    // one gentle slope is enough for feet
-    for (let i = 0; i + 1 < out.length; i++)
-      p.hit.face(
-        [
-          [out[i][0], out[i][1], heights[0]],
-          [out[i + 1][0], out[i + 1][1], heights[0]],
-          [inn[i + 1][0], inn[i + 1][1], heights[3]],
-          [inn[i][0], inn[i][1], heights[3]],
-        ],
-        HIT,
-      )
-    void prism
     return p
   },
 })

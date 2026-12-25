@@ -112,9 +112,9 @@ export default landmark({
     // two low annexes at the west end, outlines from the aerial picture; their height and walls are a guess
     const west = Math.atan2(-1.4, 4.7)
     box(p.m, [121.25, 230.2, 57.6], 4.6, 5.7, 2.65, west, { mat: 'wood', tint: '#5b4b3c' })
-    box(p.m, [121.25, 230.2, 60.25], 5, 6.05, 0.14, west, { mat: 'metal', tint: '#59656f' })
+    box(p.m, [121.25, 230.2, 60.18], 5, 6.05, 0.2, west, { mat: 'metal', tint: '#59656f' })
     box(p.m, [123.62, 234.05, 57.6], 2.2, 2.7, 2.9, west, BRICK)
-    box(p.m, [123.62, 234.05, 60.5], 2.4, 2.9, 0.16, west, { mat: 'roof-tile', tint: '#8a5a44' })
+    box(p.m, [123.62, 234.05, 60.43], 2.4, 2.9, 0.22, west, { mat: 'roof-tile', tint: '#8a5a44' })
     box(p.hit, [121.25, 230.2, 57.4], 4.6, 5.7, 3, west)
     box(p.hit, [123.62, 234.05, 57.4], 2.2, 2.7, 3, west)
     // chimney clad in copper, placed by its bearing in the photo

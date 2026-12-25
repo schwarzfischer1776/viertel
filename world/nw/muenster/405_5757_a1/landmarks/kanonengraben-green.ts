@@ -20,6 +20,7 @@ const AT: [number, number] = [170.06, 151.75],
   ROOF: Paint = { mat: 'metal', tint: '#636c6a' },
   WALL: Paint = { mat: 'ashlar', tint: '#94866f' },
   COPE: Paint = { mat: 'dressed', tint: '#a79c88' },
+  GRAVEL: Paint = { mat: 'compacted', tint: '#8d8474' },
   LEAVES: Paint = { mat: 'forest', tint: '#5f4a31' },
   RUBBER: Paint = { mat: 'paint', tint: '#25282a' },
   // the memorial faces 285 degrees
@@ -175,6 +176,15 @@ export default landmark({
       back = beside(LOW, 2.3)
     wall(p, [back[0], ...front, back[back.length - 1]], 57.9, 61.05, 0.5)
     wall(p, HIGH, 61, 62.72, 0.4)
+    // an even bank of gravel at its foot covers the peaks of the grid, which rises to the upper level in front of the wall
+    const near = beside(LOW, -0.65),
+      far = beside(LOW, -3.4),
+      low = [58.87, 58.75, 58.69, 58.61, 58.56, 58.49, 58.46, 58.46, 58.42]
+    for (let i = 0; i + 1 < near.length; i++) {
+      const q = [W(...far[i], low[i]), W(...far[i + 1], low[i + 1]), W(...near[i + 1], 59.5), W(...near[i], 59.5)]
+      m.face(q, GRAVEL)
+      p.hit.face(q, GRAVEL)
+    }
     for (let i = 0; i + 1 < front.length; i++) {
       const q = [W(...front[i], 60.9), W(...front[i + 1], 60.9), W(...back[i + 1], 60.93), W(...back[i], 60.93)]
       m.face(q, LEAVES)
