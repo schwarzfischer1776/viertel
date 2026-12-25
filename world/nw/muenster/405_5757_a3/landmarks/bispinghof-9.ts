@@ -3,6 +3,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import { add, axes as across, dot, normalOf, unit, type Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 import { axes, grid, ring, ridge, shed, windows, type Span } from './fassade.ts'
+import { cedar } from './zeder.ts'
 
 const BRICK: Paint = { mat: 'brick', tint: '#8f695b' },
   FIN: Paint = { mat: 'concrete', tint: '#bfae98' },
@@ -792,6 +793,7 @@ export default landmark({
         [b[0], b[1], 0.9],
       ])
     }
+    cedar(out, [185.2, 92.6, -0.03], fine)
     return out
   },
 })

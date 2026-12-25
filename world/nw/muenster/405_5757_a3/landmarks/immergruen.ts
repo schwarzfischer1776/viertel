@@ -1,4 +1,5 @@
 // Evergreens that a landmark plants itself: clipped or free yews and box balls, closed and dark, with tufts of leaves on them.
+import { rgb } from '../../../../../kit/materials.ts'
 import type { Mesh, V2, V3 } from '../../../../../kit/mesh.ts'
 import { random } from '../../../../../kit/shapes.ts'
 
@@ -156,6 +157,7 @@ function grown(m: Mesh, g: Green, b: Boughs) {
     peak = Math.max(...g.side.map(q => q[1])),
     [rows, cols] = g.net,
     low = b.low ?? -9,
+    /** No colour may run over 255, or it starts again at black. */ ceiling = Math.min(2, 235 / Math.max(...g.tints.flatMap(c => rgb(c)))),
     outline = (t: number): V2 => {
       const q = clamp(t) * whole
       let i = 0
@@ -278,7 +280,7 @@ function grown(m: Mesh, g: Green, b: Boughs) {
       L = b.spray * wide * (0.65 + kind * 0.1),
       W = L * (kind % 2 ? 0.11 : 0.15),
       soft = coarse([up[0] * 0.3 + q[0] * 0.7, up[1] * 0.3 + q[1] * 0.7, up[2] * 0.3 + q[2] * 0.7 + 0.3]),
-      own = Math.min(2, Math.round(bright * shade(q) * r.range(0.9, 1.1) * 14) / 14),
+      own = Math.min(ceiling, Math.round(bright * shade(q) * r.range(0.9, 1.1) * 14) / 14),
       put = (u: number, v: number, lift: number, dark: number) =>
         m.vert(
           cm(g.at[0] + p[0] + along[0] * u + right[0] * v + up[0] * lift),

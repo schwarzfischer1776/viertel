@@ -160,10 +160,9 @@ export default landmark({
     // the lawn lies higher here than elsewhere
     bays(H2, P2, [12], [0.36, 0.72])
     // the court: 30 axes in both long wings
-    const wc = offices(C1, C4, 0.87, 30, { pipes: [0.2, 24.55], bare: i => i === 15 }),
+    const wc = offices(C1, C4, 0.87, 30, { pipes: [24.55], bare: i => i === 15 }),
       lc = far(C3, C2),
       ec = offices(C3, C2, lc - 0.79 - 29 * GRID, 30, {
-        pipes: [lc - 0.2],
         skip: (i, k) => i === 27 && k === 2,
         bare: i => i === 27 || i === 26,
         more: [win(lc - 4.06, 1.8, 1.24, 2.99, { transom: 0.77, upright: 0.37 })],
@@ -173,7 +172,7 @@ export default landmark({
       for (const u of [20.5, 27.1]) out.on(wc, globe(), u, 1.72)
       rail(out, wc, 5.5, 11.4, 1.75, 0.83)
       out.on(ec, globe(), lc - 4.15, 5.2)
-      out.on(ec, flight({ s: -1, land: [-5.1, -3.8], out: [0.02, 2.16], z: 1.8, run: 2.2, low: 0.18, steps: 8 }), lc, 0)
+      out.on(ec, flight({ s: -1, land: [3.3, 5.1], out: [0.02, 2.16], way: [0.85, 2.16], z: 1.8, run: 2.2, low: -0.02, steps: 9 }), lc, 0)
     }
     // above the walk: two rows, and a band of stone that carries the bricks
     const over = far(C4, C3),
@@ -196,6 +195,8 @@ export default landmark({
       // Behind the corner of the court, where a wall in the shade begins right beside the one that shades it. Above the walk it reaches further.
       ec.panel(out.m, -0.5, -1.2, 0.9, TOP + 0.3, -0.8, STONE)
       ec.panel(out.m, -6, CEIL + 0.7, -0.4, TOP + 0.3, -0.8, STONE)
+      // and the same at its other end, where it meets the reading rooms
+      ec.panel(out.m, lc - 0.9, -1.2, lc + 5, TOP + 0.3, -0.8, STONE)
     }
     walk(out, fine)
 

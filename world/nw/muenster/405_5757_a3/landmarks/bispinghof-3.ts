@@ -322,10 +322,8 @@ export default landmark({
         -0.06,
         L + 0.06,
         [-0.27, 0.15, 0.55, 1, 1.45, 1.98],
-        cellars.flatMap(([a, b]): Span[] => [
-          [a, b, 0.55, 1.45],
-          [a - 0.16, b + 0.16, 1.45, 1.8],
-        ]),
+        // the blocks run on over the cellar windows, as in the photo
+        cellars.map(([a, b]): Span => [a, b, 0.55, 1.45]),
         0.06,
         0.75,
         true,
@@ -335,8 +333,7 @@ export default landmark({
       f.block(m, -0.1, 1.98, L + 0.1, 2.16, 0, 0.1, LINTEL)
       if (fine) {
         f.block(m, -0.05, 2.16, L + 0.05, 2.42, 0, 0.05, BRICK)
-        // heavy lintels over the cellar, soldier courses and a frame line over the windows
-        for (const [u0, u1] of cellars) f.panel(m, u0 - 0.16, 1.45, u1 + 0.16, 1.8, 0.09, LINTEL)
+        // soldier courses and a frame line over the windows
         for (const [u0, u1] of cols) {
           f.block(m, u0 - 0.24, 5.71, u1 + 0.24, 5.95, 0, 0.025, SOLDIER)
           // the fields of the first floor step back twice round each window
@@ -1370,7 +1367,8 @@ export default landmark({
               deep: 0.02,
               fw: 0.05,
               frame: '#ece9df',
-              room: 'hall',
+              // no lamps: from below they were white bars across the leaded glass
+              room: 'dark',
             },
             true,
           ),

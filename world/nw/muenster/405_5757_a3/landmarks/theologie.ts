@@ -98,7 +98,6 @@ const EAST: V2[] = [
 
 const far = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1]),
   between = (a: V2, b: V2, k: number): V2 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k],
-  angle = (f: Face) => Math.atan2(f.t[1], f.t[0]),
   /** Running length at every corner. */ marks = (p: readonly V2[]) =>
     p.reduce<number[]>((l, q, i) => [...l, i ? l[i - 1] + far(p[i - 1], q) : 0], [])
 

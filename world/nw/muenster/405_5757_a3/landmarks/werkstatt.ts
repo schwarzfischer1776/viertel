@@ -297,6 +297,18 @@ export default landmark({
                 front.at(q, z(y0) - 0.1, -y0),
               ]
               m.face(flip ? under.reverse() : under, PINK)
+              // the same once more inside the roof and further back: its shadow reaches up to the edge, that of the underside begins too low
+              const [i, o] = p === u0 ? [q + 0.5, p + 0.03] : [p - 0.5, q - 0.03],
+                [l, r] = [Math.min(i, o), Math.max(i, o)]
+              m.face(
+                [
+                  front.at(l, z(y0) - 0.07, -y0),
+                  front.at(l, z(y1) - 0.07, -y1),
+                  front.at(r, z(y1) - 0.07, -y1),
+                  front.at(r, z(y0) - 0.07, -y0),
+                ],
+                STONE,
+              )
             }
           }
       back.panel(m, -x1 + L / 2, z(rear) - 0.3, -x0 + L / 2, z(rear), rear - D, ROOFING)

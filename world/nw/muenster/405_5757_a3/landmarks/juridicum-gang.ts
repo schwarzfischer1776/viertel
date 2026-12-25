@@ -373,6 +373,15 @@ export function walk(out: Part, fine: boolean) {
     flat(m, strip(NEAR, p, q, -1.2, CEIL + 0.05), north, WARM)
     // only faces turned away from the sun cast a shadow, and it starts a little behind them: a second one inside the wall keeps its foot dark
     flat(m, strip((NEAR + SKIN) / 2, u0 + 0.1, u1 - 0.1, -1.2, CEIL), north, STONE)
+    // the sun shines almost along these walls, so the way in from the east is closed as well
+    const lock = [
+      g.at(u1 - 0.02, -1.2, NEAR + 0.03 * Math.sign(SKIN - NEAR)),
+      g.at(u1 - 0.1, -1.2, (NEAR + SKIN) / 2),
+      g.at(u1 - 0.1, CEIL, (NEAR + SKIN) / 2),
+      g.at(u1 - 0.02, CEIL, NEAR + 0.03 * Math.sign(SKIN - NEAR)),
+    ]
+    m.face(lock, STONE)
+    m.face([...lock].reverse(), STONE)
     if (i === 0) flat(m, strip(0.4, a, -0.4, -1.2, CEIL), north, STONE)
     if (i === 3) flat(m, strip(0.4, L + 0.4, b, -1.2, CEIL), north, STONE)
     // cheeks towards the bays, and the face to the court

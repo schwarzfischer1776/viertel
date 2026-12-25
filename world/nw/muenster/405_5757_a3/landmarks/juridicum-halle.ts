@@ -124,13 +124,17 @@ function barrel(out: Part, fine: boolean) {
   const edges: V2[] = [[0.11, end]]
   for (let i = 1; i <= ribs; i++) edges.push([end + i * pitch - wide, end + i * pitch])
   edges.push([DEPTH - end, DEPTH - 0.11])
+  // Paler towards the middle: the light grid does not see the two ends of a long vault and would leave its bricks black, where the photo of the
+  // court shows every course.
+  const deep = (y: number) => ({ ...VAULT, k: 1 + 0.95 * Math.min(1, Math.max(0, Math.min(y, DEPTH - y) - 0.6) / 4) })
   for (const [i, [a, b]] of edges.entries()) {
-    strip(m, at(low, a), at(low, b), inward(low), VAULT)
-    if (i) strip(m, at(low, a), at(high, a), () => [0, -1, 0], VAULT)
+    const p = deep((a + b) / 2)
+    strip(m, at(low, a), at(low, b), inward(low), p)
+    if (i) strip(m, at(low, a), at(high, a), () => [0, -1, 0], p)
     const next = edges[i + 1]
     if (!next) continue
-    strip(m, at(low, b), at(high, b), () => [0, 1, 0], VAULT)
-    strip(m, at(high, b), at(high, next[0]), inward(high), { ...VAULT, k: 0.92 })
+    strip(m, at(low, b), at(high, b), () => [0, 1, 0], p)
+    strip(m, at(high, b), at(high, next[0]), inward(high), { ...p, k: p.k * 0.95 })
   }
 }
 
@@ -192,12 +196,12 @@ function tall(o: { rail: boolean; box: boolean }, fine: boolean): Part {
   if (o.box) f.block(m, 0, h - 0.29, w, h - 0.02, -d, -d + 0.14, WHITE)
   p.stain('sill', f, -0.25, -1.1, w + 0.25, -ENDS, 0.45)
   if (!o.rail) return p
-  f.block(m, 0, 0.75, w, 0.785, -0.12, -0.085, STEEL)
-  f.block(m, 0, 0.03, w, 0.055, -0.115, -0.09, STEEL)
+  f.block(m, 0, 0.75, w, 0.785, -0.12, -0.085, ZINC)
+  f.block(m, 0, 0.03, w, 0.055, -0.115, -0.09, ZINC)
   const n = 8
   for (let i = 0; i < n; i++) {
     const [u, v] = [(i * w) / n, ((i + 0.5) * w) / n]
-    tube(m, [f.at(u, 0.05, -0.1), f.at(v, 0.76, -0.1), f.at(((i + 1) * w) / n, 0.05, -0.1)], 0.01, 4, STEEL)
+    tube(m, [f.at(u, 0.05, -0.1), f.at(v, 0.76, -0.1), f.at(((i + 1) * w) / n, 0.05, -0.1)], 0.01, 4, ZINC)
   }
   return p
 }
@@ -232,12 +236,13 @@ export type Flight = {
   s: 1 | -1
   /** Landing along the wall and out from it. */ land: V2
   out: V2
+  /** The same for the steps, where they are narrower than the landing. */ way?: V2
   z: number
   run: number
   low: number
   steps: number
 }
-export function flight({ s, land: [l0, l1], out: [d0, d1], z: top, run, low, steps }: Flight): Part {
+export function flight({ s, land: [l0, l1], out: [d0, d1], way = [d0, d1], z: top, run, low, steps }: Flight): Part {
   const part = new Part(),
     m = part.m,
     x = (t: number) => s * (l1 + t * run),
@@ -249,7 +254,11 @@ export function flight({ s, land: [l0, l1], out: [d0, d1], z: top, run, low, ste
   box(m, [c, mid, top - 0.02], l1 - l0 - 0.06, wide - 0.06, 0.02, 0, STEEL)
   box(part.hit, [c, mid, top - 0.21], l1 - l0, wide, 0.21)
   const post = (px: number, py: number, pz: number, h: number) => box(m, [px, py, pz], 0.018, 0.018, h, 0, ZINC)
-  for (const y of [-d0 - 0.05, -d1 + 0.05]) {
+  const narrow = way[0] > d0 + 0.1
+  for (const [y, side] of [
+    [-way[0] - 0.05, !narrow],
+    [-d1 + 0.05, true],
+  ] as const) {
     tube(
       m,
       [
@@ -260,20 +269,10 @@ export function flight({ s, land: [l0, l1], out: [d0, d1], z: top, run, low, ste
       6,
       ZINC,
     )
-    tube(
-      m,
-      [
-        [x(1), y, z(1) + 1],
-        [x(0), y, z(0) + 1],
-        [s * (l0 + 0.03), y, top + 1],
-      ],
-      0.024,
-      8,
-      ZINC,
-      true,
-    )
+    tube(m, [[x(1), y, z(1) + 1], [x(0), y, z(0) + 1], ...(side ? [[s * (l0 + 0.03), y, top + 1] as V3] : [])], 0.024, 8, ZINC, true)
     const n = Math.round(run / 0.14)
     for (let i = 0; i <= n; i++) post(x(i / n), y, z(i / n), 1)
+    if (!side) continue
     const k = Math.round((l1 - l0) / 0.14)
     for (let i = 0; i < k; i++) post(s * (l0 + 0.03 + i * 0.14), y, top, 1)
     tube(
@@ -319,15 +318,39 @@ export function flight({ s, land: [l0, l1], out: [d0, d1], z: top, run, low, ste
     ZINC,
   )
   for (let y = d0 + 0.18; y < d1 - 0.1; y += 0.14) post(s * (l0 + 0.03), -y, top, 1)
+  // beside narrower steps the landing has a railing of its own
+  if (narrow) {
+    tube(
+      m,
+      [
+        [x(0), -d0 - 0.05, top + 1],
+        [x(0), -way[0] - 0.05, top + 1],
+      ],
+      0.024,
+      8,
+      ZINC,
+    )
+    for (let y = d0 + 0.05; y < way[0]; y += 0.14) post(x(0), -y, top, 1)
+    box(part.hit, [x(0), -(d0 + way[0]) / 2, top], 0.06, way[0] - d0, 1)
+  }
   for (let i = 0; i < steps; i++) {
     const t = (i + 0.5) / steps
-    box(m, [x(t), mid, z((i + 1) / (steps + 1)) - 0.04], (run / steps) * 1.02, wide - 0.14, 0.04, 0, STEEL, true)
+    box(
+      m,
+      [x(t), -(way[0] + way[1]) / 2, z((i + 1) / (steps + 1)) - 0.04],
+      (run / steps) * 1.02,
+      way[1] - way[0] - 0.14,
+      0.04,
+      0,
+      STEEL,
+      true,
+    )
   }
   const ramp: V3[] = [
     [x(0), -d1, z(0)],
     [x(1), -d1, z(1)],
-    [x(1), -d0, z(1)],
-    [x(0), -d0, z(0)],
+    [x(1), -way[0], z(1)],
+    [x(0), -way[0], z(0)],
   ]
   part.hit.face(s > 0 ? ramp : ramp.reverse())
   return part
@@ -373,8 +396,8 @@ function corner(out: Part, f: Face, s: number, end: number, fine: boolean) {
     f.block(m, p, z, q, 2.65, 0, 0.012, STONE)
   // the canopy ends before the rain pipe in the corner
   const [c0, c1] = s > 0 ? [Math.max(a, u - 2.1), Math.min(b - 0.5, u + 2.1)] : [Math.max(a + 0.5, u - 2.1), Math.min(b, u + 2.1)]
-  f.block(m, c0, 2.17, c1, 2.22, 0, 0.9, WHITE)
-  m.face([f.at(c0, 2.5, 0), f.at(c0, 2.22, 0.9), f.at(c1, 2.22, 0.9), f.at(c1, 2.5, 0)], ZINC)
+  f.block(m, c0, 2.17, c1, 2.22, -0.05, 0.9, WHITE)
+  m.face([f.at(c0, 2.515, -0.05), f.at(c0, 2.22, 0.9), f.at(c1, 2.22, 0.9), f.at(c1, 2.515, -0.05)], ZINC)
   if (!fine) {
     f.panel(m, l, -0.1, r, 1.97, 0, DARK)
     return
@@ -483,6 +506,8 @@ export function hall(fine: boolean, [west, east, court]: [west: number, east: nu
   ])
     box(out.hit, [(a + b) / 2, DEPTH / 2, -1], b - a, DEPTH, 15)
   if (!fine) return out
+  // The sun stands almost in line with the court front, behind it: the skin has to run on into the east wing to stop it.
+  yard.panel(m, -court - 6, -1.2, -court + 0.9, TOP + 0.3, -0.8, STONE)
   for (const s of [-1, 1] as const) {
     out.put(flight({ s, land: [5.1, 6.98], out: [0.05, 2.05], z: 2.84, run: 4.32, low: -0.14, steps: 16 }), [0, DEPTH, 0], Math.PI)
     // a small globe on a thin pole between the first two windows
