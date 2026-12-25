@@ -54,8 +54,7 @@ export function bridge(fine: boolean, Z: number): Part {
     )
   }
   // The ground falls away beside the southern walk in the west and rises above it in the east. Slabs lead over, on measured ground heights.
-  const ACROSS = [SOUTH, -7, -6, -5, ROAD[0]]
-  const apron = (rows: [number, number[]][]) => {
+  const apron = (rows: [number, number[]][], ACROSS = [SOUTH, -7, -6, -5, ROAD[0]]) => {
     for (let i = 0; i + 1 < rows.length; i++)
       for (let k = 0; k + 1 < ACROSS.length; k++) {
         const [s, z] = rows[i],
@@ -81,6 +80,21 @@ export function bridge(fine: boolean, Z: number): Part {
       [17.5, [55.99, 55.96, 55.91, 55.87, 55.87]],
       [18.2, [55.96, 55.93, 55.88, 55.84, 55.84]],
     ])
+    // North-west, between the setts and the deck.
+    apron(
+      [
+        [-3.9, [55.465, 55.45, 55.455, 55.475, 55.5, 55.53]],
+        [-2.6, [55.485, 55.485, 55.495, 55.515, 55.535, 55.565]],
+        [-2.0, [55.502, 55.502, 55.535, 55.555, 55.575, 55.605]],
+        [-1.5, [55.517, 55.517, 55.517, 55.565, 55.605, 55.645]],
+        [-1.0, [55.531, 55.531, 55.531, 55.535, 55.595, 55.665]],
+        [-0.5, [55.546, 55.546, 55.546, 55.546, 55.595, 55.685]],
+        [0.0, [55.56, 55.56, 55.56, 55.56, 55.605, 55.715]],
+        [0.5, [55.574, 55.574, 55.574, 55.574, 55.635, 55.755]],
+      ],
+      [ROAD[1] + 0.14, 4.5, 5.2, 5.7, NORTH, 6.7],
+    )
+    m.face([at(-3.9, 6.7, 55.3), at(-3.9, ROAD[1] + 0.14, 55.3), at(-3.9, ROAD[1] + 0.14, 55.465), at(-3.9, 6.7, 55.53)], kerb)
     // The same dip in the carriageway: a wedge of asphalt up to the deck.
     const dip = [at(-3.9, ROAD[0], 55.41), at(S0, ROAD[0], road(S0)), at(S0, -1.4, road(S0)), at(-3.9, -1.4, 55.5)]
     m.face(dip, 'asphalt')
