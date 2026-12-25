@@ -49,7 +49,7 @@ export default landmark({
       tip = up(TIP, EAVE + ((RIDGE - EAVE) * far(TIP)) / ((far(RW) + far(RE)) / 2))
     raise(
       {
-        id: 'domplatz-6',
+        id: 'domplatz-6f', // the number the kit draws its shops from; with this one it adds no awnings of its own, the real ones are in strasse.ts
         z: BASE,
         foot: [SW, SE, NE, NW],
         walls: [level(SW, J0, BASE, EAVE), level(J1, SE, BASE, EAVE), level(SE, NE, BASE, EAVE), level(NE, END, BASE, EAVE), level(END, NW, BASE, EAVE), level(NW, SW, BASE, EAVE)], // prettier-ignore

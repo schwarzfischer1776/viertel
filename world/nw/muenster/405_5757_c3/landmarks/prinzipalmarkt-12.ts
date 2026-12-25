@@ -1,0 +1,658 @@
+// Prinzipalmarkt 12: a flat front of yellow sandstone, and in its middle one great cross of thirty leaded lights between bars of
+// stone. The gable climbs in five steps, each on a row of corbels. Below, three round arches stand on square piers.
+import { arc } from '../../../../../kit/arcade.ts'
+import { landmark, Part } from '../../../../../kit/landmark.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { box, Face, lathe, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
+import type { WindowLook } from '../../../../../kit/types.ts'
+import { shine } from './markt-laden.ts'
+import { back, body, edges, F, front, hangBoard, houseNo, lampOf, name, PALE, passage, reveal, site, solid, type Win } from './markt-parts.ts'
+
+const L = 10.11,
+  T = 0.42, // the gable
+  t = 0.5, // the wall over the arcade
+  D = 3.4, // from the front to the shop
+  TOP = 3.9, // ceiling of the passage
+  // ---- colours, measured on an overcast photo against the white plaster of No 13
+  WALL = { mat: 'dressed', tint: '#bbaa8e', uv: 1.7 } as const,
+  FLANK: Paint = { ...WALL, tint: '#92887b' }, // what looks to the sides is grey with age
+  FRAME = { mat: 'stone', tint: '#928470' } as const,
+  CHEEK: Paint = { mat: 'stone', tint: '#948874' },
+  FILLET: Paint = { mat: 'stone', tint: '#b3a995' },
+  ARCH = { mat: 'stone', tint: '#9f8e78' } as const,
+  PIER = { mat: 'plain', tint: '#ad9c82' } as const,
+  HEAD: Paint = { mat: 'plain', tint: '#97896f' },
+  FOOT: Paint = { mat: 'stone', tint: '#6b635a' },
+  CORBEL: Paint = { mat: 'stone', tint: '#75685a' },
+  SOOT: Paint = { mat: 'stone', tint: '#4e463c' }, // between the corbels and on their sides
+  SLAB: Paint = { mat: 'stone', tint: '#585047' },
+  JOINT: Paint = { mat: 'plain', tint: '#5f5344' },
+  WOOD = '#4a2f22',
+  LEAD: Paint = { mat: 'paint', tint: '#45423d' },
+  SHEET: Paint = { mat: 'metal', tint: '#3b3937' },
+  COVER: Paint = { mat: 'metal', tint: '#83888b' },
+  PIPE: Paint = { mat: 'metal', tint: '#38302b' },
+  IRON: Paint = { mat: 'paint', tint: '#26282a' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#8a4c39' }
+
+// ---- the arcade -------------------------------------------------------------------------------------------
+const SPRING = 2.3, // the middle of the half circles
+  MID = [2.03, 5.36, 8.68], // the last arch has its right foot on the first column of No 13
+  RE = 1.43, // edge of the opening in the face of the wall
+  RI = 1.365, // the underside, behind a hollow moulding
+  RO = 1.63, // outer edge of the ring of stones
+  LIP = 0.008, // the ring lies flush; so much keeps it apart from the wall behind it
+  IMPOST = 2.335, // top of the capitals
+  BED = 2.686, // the level joint on which the rings begin
+  PIERS = [[0.157, 0.639], [3.464, 3.932], [6.777, 7.26]] as const
+const polar = (mid: number, r: number, a: number): V2 => [mid + Math.cos(a) * r, SPRING + Math.sin(a) * r],
+  /** Angle at which a circle of radius r reaches the height v. */
+  rise = (r: number, v: number) => Math.asin((v - SPRING) / r),
+  H = 0.055, // radius of the hollow
+  /** The moulding round an opening, from the face of the wall to the back: radius and depth of both ends of every strip, and the way each end looks. */
+  MOULD: [V2, V2, V2, V2][] = [
+    [[RE, LIP], [RE, -0.012], [-1, 0], [-1, 0]],
+    [[RE, -0.012], [RI + H, -0.012], [0, 1], [0, 1]],
+    [[RI + H, -0.012], [RI + H * 0.7, -0.012 - H * 0.72], [-1, 0], [-0.7, 0.72]],
+    [[RI + H * 0.7, -0.012 - H * 0.72], [RI, -0.012 - H], [-0.7, 0.72], [0, 1]],
+    [[RI, -0.012 - H], [RI, -t - 0.01], [-1, 0], [-1, 0]],
+  ]
+/** One arch: few large stones, each with a shade of its own, on two springers that carry the moulding down to the capital. */
+function arch(m: Mesh, mid: number, seed: number) {
+  const r = random(`bogen12${seed}`),
+    low = rise(RE, BED),
+    cuts = [0, low, ...[0.76, 1.31, 1.83, 2.38].map(a => a + r.range(-0.07, 0.07)), Math.PI - low, Math.PI],
+    // what would reach beyond the party wall belongs to No 13
+    outer = (a: number) => (Math.cos(a) > 0 ? Math.min(RO, (L - mid) / Math.cos(a)) : RO)
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const [a0, a1] = [cuts[i], cuts[i + 1]],
+      foot = i === 0 || i === cuts.length - 2,
+      n = foot ? 1 : 3
+    m.paint({ ...ARCH, k: foot ? 1 : r.range(0.93, 1.06) })
+    for (const [p, q, np, nq] of MOULD)
+      m.sheet(2, n + 1, (e, c) => {
+        const a = a0 + ((a1 - a0) * c) / n,
+          [R, d] = e ? q : p,
+          [x, y] = e ? nq : np
+        return { p: F.at(...polar(mid, R, a), d), n: [x * Math.cos(a), -y, x * Math.sin(a)], u: a * RE, v: d }
+      })
+    if (foot) continue
+    for (let c = 0; c < n; c++) {
+      const [b0, b1] = [a0 + ((a1 - a0) * c) / n, a0 + ((a1 - a0) * (c + 1)) / n],
+        // the lowest stones end on a level joint, not on a radius
+        e = (b: number) => (b === low ? rise(RO, BED) : b === Math.PI - low ? Math.PI - rise(RO, BED) : b),
+        q = [polar(mid, RE, b0), polar(mid, outer(e(b0)), e(b0)), polar(mid, outer(e(b1)), e(b1)), polar(mid, RE, b1)]
+      m.face(q.map(p => F.at(...p, LIP)))
+      m.face(q.map((p, j): V3 => F.at(...(j === 0 ? polar(mid, RI - 0.014, b0) : j === 3 ? polar(mid, RI - 0.014, b1) : p), -t - LIP)).reverse())
+    }
+  }
+  // fine joints on the face and on the underside
+  m.paint(JOINT)
+  for (const a of cuts.slice(2, -2)) {
+    const w = 0.0025
+    m.face([polar(mid, RE, a - w), polar(mid, outer(a), a - w), polar(mid, outer(a), a + w), polar(mid, RE, a + w)].map(q => F.at(...q, LIP + 0.002)))
+    m.face([F.at(...polar(mid, RI - 0.002, a - w), -0.07), F.at(...polar(mid, RI - 0.002, a + w), -0.07), F.at(...polar(mid, RI - 0.002, a + w), -t), F.at(...polar(mid, RI - 0.002, a - w), -t)])
+  }
+}
+/** The block on a capital from which the rings rise to both sides. `a` is the arch on its left, `b` the one on its right. */
+function springer(m: Mesh, a: number | null, b: number | null) {
+  const n = [IMPOST, 2.51, BED],
+    right = b === null ? ([[L, IMPOST], [L, BED]] as V2[]) : n.map(v => polar(MID[b], RE, Math.PI - rise(RE, v))),
+    left = a === null ? ([[0, IMPOST], [0, BED]] as V2[]) : n.map(v => polar(MID[a], RE, rise(RE, v))),
+    // the foot of the last arch runs out to nothing on the party wall
+    ring = b === null ? [left[0], right[1], ...left.slice(1).reverse()] : [left[0], ...right, ...left.slice(1).reverse()]
+  m.face(ring.map(q => F.at(...q, LIP)), { ...ARCH, tint: '#a3907a' })
+  m.face([...ring].reverse().map(q => F.at(...q, -t - LIP)))
+}
+/** A square pier: a plain foot, two stones with hollowed corners, and a capital with a row of small teeth under its slab. */
+function post(out: Part, [u0, u1]: readonly [number, number], fine: boolean) {
+  const m = out.m,
+    [y0, y1] = [0.017, 0.495],
+    [cx, cy, w, d] = [(u0 + u1) / 2, (y0 + y1) / 2, u1 - u0, y1 - y0],
+    r = random(`pfeiler12${u0}`)
+  box(out.hit, [cx, cy, -0.25], w, d, IMPOST + 0.25, 0, 'plain')
+  if (!fine) return box(m, [cx, cy, -0.25], w, d, IMPOST + 0.25, 0, PIER)
+  box(m, [cx, cy, -0.25], w + 0.05, d + 0.05, 0.472, 0, FOOT)
+  // corners in the order one walks round the pier, each with the two directions along its sides
+  const c = 0.052,
+    corners: [number, number, number][] = [[u1, y0, Math.PI], [u1, y1, -Math.PI / 2], [u0, y1, 0], [u0, y0, Math.PI / 2]],
+    shaft = (z0: number, z1: number, by: number, p: Paint) => {
+      m.paint(p)
+      corners.forEach(([x, y, a], i) => {
+        const [nx, ny, na] = corners[(i + 1) % 4],
+          at = (X: number, Y: number, A: number): V2 => [X + Math.cos(A) * c, Y + Math.sin(A) * c],
+          [p0, p1] = [at(x, y, a - Math.PI / 2), at(nx, ny, na)],
+          // `by` draws the joint a little back
+          s: V2 = [Math.cos(a) * by, Math.sin(a) * by]
+        m.face([[p0[0] + s[0], p0[1] + s[1], z0], [p1[0] + s[0], p1[1] + s[1], z0], [p1[0] + s[0], p1[1] + s[1], z1], [p0[0] + s[0], p0[1] + s[1], z1]])
+        m.sheet(2, 4, (e, k) => {
+          // the hollow is a quarter of a circle round the corner that is cut away
+          const A = a - (k / 3) * (Math.PI / 2),
+            q = [Math.cos(A), Math.sin(A)]
+          return { p: [x + q[0] * (c + by), y + q[1] * (c + by), e ? z1 : z0], n: [-q[0], -q[1], 0], u: (k / 3) * 0.08, v: e ? z1 : z0 }
+        })
+      })
+    }
+  shaft(0.2, 1.187, 0, { ...PIER, k: r.range(0.92, 0.98) })
+  shaft(1.18, 1.196, 0.006, JOINT)
+  shaft(1.19, 2.1, 0, { ...PIER, k: r.range(0.99, 1.04) })
+  // the capital: a list, a small hollow, the ground of the teeth, the slab
+  sweep(
+    m,
+    [[u0, y0], [u1, y0], [u1, y1], [u0, y1]],
+    [[-0.05, 2.095], [0.045, 2.095], [0.045, 2.125], [0.026, 2.127], [0.032, 2.15], [0.064, 2.172], [0.032, 2.174], [0.032, 2.286], [0.09, 2.286], [0.09, IMPOST], [-0.05, IMPOST]],
+    0,
+    HEAD,
+    true,
+  )
+  for (const [x, y, n, wide] of [[cx, y0, [0, -1, 0], w], [u1, cy, [1, 0, 0], d], [cx, y1, [0, 1, 0], w], [u0, cy, [-1, 0, 0], d]] as const) {
+    const f = new Face([x, y, 0], n),
+      step = (wide + 0.128 - 0.082) / 4
+    for (let i = -2; i <= 2; i++) {
+      const [a, b] = [i * step - 0.041, i * step + 0.041]
+      f.panel(m, a, 2.17, b, 2.262, 0.064)
+      m.face([f.at(a, 2.17, 0.03), f.at(a, 2.17, 0.064), f.at(a, 2.262, 0.064), f.at(a, 2.262, 0.03)])
+      m.face([f.at(b, 2.17, 0.064), f.at(b, 2.17, 0.03), f.at(b, 2.262, 0.03), f.at(b, 2.262, 0.064)])
+    }
+  }
+}
+/** Wall across the passage at a party wall, with an arch to walk through. The street bends at No 11, whose wall comes further in the closer it is to the shops: ours leans with it.
+ *  On the right it is thinner, so that its foot finds room on the first column of No 13. */
+function across(out: Part, end: 0 | 1, lean: number) {
+  const m = out.m,
+    k = end ? 0.09 : 0.17,
+    n: V3 = [D / Math.hypot(D, lean), -lean / Math.hypot(D, lean), 0],
+    f = end ? new Face([L - k - lean, D, 0], [-n[0], n[1], 0]) : new Face([k, 0, 0], n),
+    u = (y: number) => (end ? D - y : y),
+    [y0, y1] = [t + 0.02, D - 0.32],
+    [a, b] = [Math.min(u(y0), u(y1)), Math.max(u(y0), u(y1))],
+    l = arc('round', a, b, SPRING, (b - a) / 2, 16).reverse(),
+    x = end ? L - lean - k / 2 : lean + k / 2
+  m.face([f.at(0, SPRING), ...l.map(q => f.at(q[0], q[1])), f.at(D, SPRING), f.at(D, TOP), f.at(0, TOP)], PALE)
+  for (let i = 0; i + 1 < l.length; i++) m.face([f.at(...l[i], 0), f.at(...l[i], -k), f.at(...l[i + 1], -k), f.at(...l[i + 1], 0)])
+  // its end shows through the last arch
+  if (end) F.panel(m, L - k, SPRING, L, TOP, -t - 0.02)
+  box(m, [x, D - 0.16, -0.25], k, 0.32, SPRING + 0.25, 0, PALE)
+  box(m, [x, D - 0.17, SPRING - 0.09], k + 0.05, 0.4, 0.09, 0, PALE, true)
+  box(out.hit, [x, D - 0.16, -0.25], k, 0.32, SPRING + 0.25, 0, 'plain')
+}
+
+// ---- the field of windows ------------------------------------------------------------------------------------
+const COLS = [2.318, 3.401, 4.481, 5.564, 6.642, 7.709], // middle of every column of lights
+  W = 0.952,
+  HIGH = 1.172, // a light
+  LOW = 0.615, // a panel
+  PROUD = 0.04, // the bars stand before the wall by so much
+  PANE = -0.2,
+  /** Every row: lower edge, height, first and last column. */
+  ROWS: readonly (readonly [number, number, number, number])[] = [
+    [4.995, HIGH, 0, 5],
+    [6.294, HIGH, 0, 5],
+    [7.59, LOW, 0, 5],
+    [8.332, HIGH, 0, 5],
+    [9.628, HIGH, 0, 5],
+    [10.925, LOW, 1, 4],
+    [11.662, HIGH, 1, 4],
+    [12.947, HIGH, 2, 3],
+  ],
+  /** Outline of the frame round all of them, counter-clockwise from the lower left corner. */
+  CROSS: V2[] = [[1.674, 4.85], [8.335, 4.85], [8.335, 10.916], [7.238, 10.916], [7.238, 12.957], [6.172, 12.957], [6.172, 14.238], [3.87, 14.238], [3.87, 12.957], [2.788, 12.957], [2.788, 10.916], [1.674, 10.916]]
+/** One light: a deep reveal with a small step near the glass, a frame of brown wood, panes in lead. */
+function lightOf(rail: boolean, fine: boolean): Win {
+  const part = new Part(),
+    m = part.m,
+    a = W / 2,
+    e = 0.018,
+    ring: V2[] = [[-a, 0], [a, 0], [a, HIGH], [-a, HIGH]],
+    look: WindowLook = { w: W - 2 * e, h: HIGH - e, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: WOOD, fw: 0.07, deep: 0.24, arch: 0, room: 'office' }
+  if (!fine) {
+    part.panes.add(F, -a, 0, a, HIGH, PROUD + 0.015, { ...look, fw: 0.05 }, 0.5)
+    return { part, ring }
+  }
+  reveal(m, ring, 0.11, CHEEK, PROUD)
+  m.paint(FILLET)
+  F.panel(m, -a, 0, -a + e, HIGH, -0.11)
+  F.panel(m, a - e, 0, a, HIGH, -0.11)
+  F.panel(m, -a + e, HIGH - e, a - e, HIGH, -0.11)
+  reveal(m, [[-a + e, 0], [a - e, 0], [a - e, HIGH - e], [-a + e, HIGH - e]], 0.21, CHEEK, -0.11)
+  part.panes.add(F, -a + e, 0, a - e, HIGH - e, PANE, look, random(`licht12${rail}`)())
+  const x = a - e - look.fw,
+    [y0, y1] = [look.fw, HIGH - e - look.fw]
+  if (rail) {
+    // behind the glass of the upper row stands a wooden balustrade
+    m.paint({ mat: 'paint', tint: '#3d2419' })
+    F.panel(m, -x, 0.56, x, 0.62, PANE + 0.003)
+    for (let i = 0; i < 6; i++) F.panel(m, -x + (x * (2 * i + 1)) / 6 - 0.022, y0, -x + (x * (2 * i + 1)) / 6 + 0.022, 0.56, PANE + 0.003)
+  }
+  m.paint(LEAD)
+  for (const i of [1, 2, 3]) F.panel(m, -x + (x * i) / 2 - 0.006, y0, -x + (x * i) / 2 + 0.006, y1, PANE + 0.006)
+  for (const i of [1, 2]) F.panel(m, -x, y0 + ((y1 - y0) * i) / 3 - 0.006, x, y0 + ((y1 - y0) * i) / 3 + 0.006, PANE + 0.007)
+  return { part, ring }
+}
+/** A closed field between two rows of lights: a plate of paler stone, set back, with a gap below it. */
+function panelOf(tint: string, fine: boolean): Win {
+  const part = new Part(),
+    m = part.m,
+    a = W / 2,
+    p: Paint = { mat: 'stone', tint },
+    ring: V2[] = [[-a, 0], [a, 0], [a, LOW], [-a, LOW]]
+  if (!fine) {
+    F.panel(m, -a, 0, a, LOW, PROUD + 0.015, p)
+    return { part, ring }
+  }
+  reveal(m, ring, 0.05, CHEEK, PROUD)
+  F.panel(m, -a, 0, a, LOW, -0.05, p)
+  // it runs on behind the bar above, so that no two faces lie in one plane
+  F.block(m, -a + 0.04, 0.095, a - 0.04, LOW + 0.01, -0.05, -0.022, p)
+  return { part, ring }
+}
+/** The bars of stone between the lights: uprights in lengths from row to row, and level pieces between them. */
+function bars(m: Mesh, fine: boolean) {
+  if (!fine) {
+    m.paint(FRAME)
+    for (const [a, b, v0, v1] of [[CROSS[0][0], CROSS[1][0], 4.85, 10.916], [CROSS[9][0], CROSS[4][0], 10.916, 12.957], [CROSS[7][0], CROSS[6][0], 12.957, 14.238]]) F.panel(m, a, v0, b, v1, PROUD)
+    return
+  }
+  const r = random('stab12'),
+    stone = () => m.paint({ ...FRAME, k: r.range(0.93, 1.07) }),
+    a = W / 2
+  for (let i = 0; i <= 6; i++) {
+    const u0 = i ? COLS[i - 1] + a : CROSS[0][0],
+      u1 = i < 6 ? COLS[i] - a : CROSS[1][0],
+      top = i === 0 || i === 6 ? 10.916 : i === 1 || i === 5 ? 12.957 : 14.238,
+      cuts = [4.85, ...ROWS.slice(1).map(q => q[0]).filter(v => v < top - 0.3), top]
+    for (let k = 0; k + 1 < cuts.length; k++) {
+      stone()
+      F.panel(m, u0, cuts[k], u1, cuts[k + 1], PROUD)
+    }
+  }
+  COLS.forEach((c, i) => {
+    const mine = ROWS.filter(q => q[2] <= i && i <= q[3])
+    stone()
+    F.panel(m, c - a, 4.85, c + a, mine[0][0], PROUD)
+    mine.forEach((q, k) => {
+      stone()
+      F.panel(m, c - a, q[0] + q[1], c + a, k + 1 < mine.length ? mine[k + 1][0] : i === 0 || i === 5 ? 10.916 : i === 1 || i === 4 ? 12.957 : 14.238, PROUD)
+    })
+  })
+  // the narrow side of the frame, and the slanting edge below it that the rain drips from
+  m.paint({ ...FRAME, k: 0.92 })
+  CROSS.forEach((p, i) => {
+    const q = CROSS[(i + 1) % CROSS.length]
+    if (i) m.face([F.at(...p, 0), F.at(...q, 0), F.at(...q, PROUD), F.at(...p, PROUD)])
+    else m.face([F.at(p[0], 4.79, 0), F.at(q[0], 4.79, 0), F.at(...q, PROUD), F.at(...p, PROUD)])
+  })
+}
+
+// ---- the gable -------------------------------------------------------------------------------------------------
+const LEFT = [0, 0.685, 1.463, 2.258, 3.09, 3.8], // upright edges of the steps, from the eaves to the top
+  RIGHT = [L, 9.217, 8.438, 7.64, 6.832, 6.115],
+  TABLE = [12.38, 13.658, 14.936, 16.217, 17.51, 18.979], // where the corbels begin
+  REACH = 0.49, // height of a corbel; the slab lies on it
+  OVER = 0.155,
+  STEPS: V2[] = [...RIGHT.flatMap((u, i): V2[] => (i ? [[u, TABLE[i - 1] + REACH], [u, TABLE[i] + REACH]] : [[u, TABLE[0] + REACH]])), ...LEFT.map((_, i) => 5 - i).flatMap((i): V2[] => (i ? [[LEFT[i], TABLE[i] + REACH], [LEFT[i], TABLE[i - 1] + REACH]] : [[0, TABLE[0] + REACH]]))]
+/** A corbel: a roll at its foot, a hollow body, two fillets under the slab. Origin at the middle of its foot. */
+function corbelOf(): Part {
+  const out = new Part(),
+    m = out.m,
+    w = 0.0675,
+    l: V2[] = [[0, 0], [0.042, 0.008], [0.038, 0.088], [0.022, 0.1], [0.042, 0.235], [0.098, 0.35], [0.102, 0.412], [0.127, 0.42], [0.127, REACH]],
+    side: V2[] = [[0, 0], [0.04, 0.03], [0.024, 0.12], [0.045, 0.24], [0.112, 0.4], [0.127, REACH], [0, REACH]]
+  m.paint(CORBEL)
+  l.slice(1).forEach((b, i) => m.face([F.at(-w, l[i][1], l[i][0]), F.at(w, l[i][1], l[i][0]), F.at(w, b[1], b[0]), F.at(-w, b[1], b[0])]))
+  m.paint(SOOT)
+  m.face(side.map(q => F.at(-w, q[1], q[0])))
+  m.face([...side].reverse().map(q => F.at(w, q[1], q[0])))
+  return out
+}
+/** Three corbels along the side of a step. */
+function flank(out: Part, u: number, s: -1 | 1, v: number, corbel: Part) {
+  const f = new Face([u, 0, 0], [s, 0, 0])
+  for (const y of [0.0675, 0.21, 0.3525]) out.on(f, corbel, s * y, v)
+  f.panel(out.m, s > 0 ? 0 : -T, v, s > 0 ? T : 0, v + REACH, 0.004, SOOT)
+}
+/** Slab with an underside. The ring is seen from above, counter-clockwise. */
+function plate(m: Mesh, ring: V2[], z0: number, z1: number, p: Paint) {
+  prism(m, ring, z0, z1, p)
+  m.face([...ring].reverse().map((q): V3 => [q[0], q[1], z0]))
+}
+/** The table of corbels on step i of the left (s = −1) or the right half. */
+function table(out: Part, i: number, s: -1 | 1, corbel: Part | null) {
+  const m = out.m,
+    [a, b] = s < 0 ? [LEFT[i], LEFT[i + 1]] : [RIGHT[i], RIGHT[i + 1]],
+    v = TABLE[i],
+    end = b - s * 0.1, // it runs on a little before the next step
+    [u0, u1] = [Math.min(a, end), Math.max(a, end)],
+    x = i ? a + s * OVER : a,
+    [y0, y1] = [-OVER, T + 0.04],
+    ring: V2[] = s < 0 ? [[x, y0], [end, y0], [end, 0], [b, 0], [b, y1], [x, y1]] : [[end, y0], [x, y0], [x, y1], [b, y1], [b, 0], [end, 0]]
+  if (!corbel) {
+    F.block(m, u0, v + 0.1, u1, v + REACH + 0.06, 0, 0.12, { ...CORBEL, k: 0.75 })
+    m.face([[Math.min(a, b), 0, v + REACH + 0.06], [Math.max(a, b), 0, v + REACH + 0.06], [Math.max(a, b), y1, v + REACH + 0.06], [Math.min(a, b), y1, v + REACH + 0.06]], SLAB)
+    return
+  }
+  for (let k = 0; k < 5; k++) out.on(F, corbel, u0 + 0.0675 + (k * (u1 - u0 - 0.135)) / 4, v)
+  F.panel(m, u0, v, u1, v + REACH, 0.004, SOOT)
+  if (i) flank(out, a, s, v, corbel)
+  plate(m, ring, v + REACH, v + REACH + 0.06, SLAB)
+  out.stain('ledge', F, u0, v - 0.75, u1, v, 0.5)
+}
+
+// ---- the shop: shoes, belts and bags -------------------------------------------------------------------------------
+const inner = new Face([0, D, 0], [0, -1, 0]),
+  CLAD: Paint = { mat: 'dressed', tint: '#a99b85', uv: 1.36 },
+  STEEL: Paint = { mat: 'metal', tint: '#2f2c29' },
+  // on a photo of 2006 the door ends at 2.72 and the large panes at 3.15; the pier on the right is clad with stone
+  FIELDS = [
+    { u0: 1.0, u1: 2.02, v0: 0.02, v1: 2.72 },
+    { u0: 2.2, u1: 5.15, v0: 0.46, v1: 3.1 },
+    { u0: 5.6, u1: 8.5, v0: 0.46, v1: 3.1 },
+  ],
+  LEATHER = ['#5a3522', '#26221f', '#8b4a2b', '#a9793f', '#6e2a26', '#2c3548', '#c9b595'],
+  paint = (tint: string, k = 1): Paint => ({ mat: 'paint', tint, k })
+/** A laced shoe from five cross sections, its toe towards −y. The plain one stands on the shelves at the back. */
+function shoeOf(tint: string, near: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    // y, height, half width at the sole and at the top
+    all: [number, number, number, number][] = [[0.135, 0.088, 0.031, 0.022], [0.055, 0.098, 0.031, 0.024], [-0.01, 0.074, 0.037, 0.025], [-0.075, 0.05, 0.043, 0.029], [-0.142, 0.03, 0.026, 0.014]],
+    l = near ? all : [all[0], all[1], all[3], all[4]],
+    at = (i: number, k: number, top: boolean): V3 => [k * l[i][top ? 3 : 2], l[i][0], top ? l[i][1] : 0.012]
+  for (let i = 0; i + 1 < l.length; i++) {
+    m.face([at(i + 1, 1, false), at(i, 1, false), at(i, 1, true), at(i + 1, 1, true)], paint(tint))
+    m.face([at(i, -1, false), at(i + 1, -1, false), at(i + 1, -1, true), at(i, -1, true)])
+    m.face([at(i + 1, -1, true), at(i + 1, 1, true), at(i, 1, true), at(i, -1, true)], i ? paint(tint) : paint('#1d1916'))
+  }
+  const n = l.length - 1
+  m.face([at(n, -1, false), at(n, 1, false), at(n, 1, true), at(n, -1, true)], paint(tint))
+  m.face([at(0, 1, false), at(0, -1, false), at(0, -1, true), at(0, 1, true)])
+  if (near) {
+    m.paint(paint('#2a211b'))
+    const sole: V2[] = [[0.03, -0.146], [0.047, -0.075], [0.035, 0.138], [-0.035, 0.138], [-0.047, -0.075], [-0.03, -0.146]]
+    prism(m, sole, 0, 0.013)
+    // laces
+    for (const y of [-0.005, 0.017, 0.039]) m.face([[-0.012, y - 0.004, 0.0905 + (y - 0.017) * 0.37], [0.012, y - 0.004, 0.0905 + (y - 0.017) * 0.37], [0.012, y + 0.004, 0.0935 + (y - 0.017) * 0.37], [-0.012, y + 0.004, 0.0935 + (y - 0.017) * 0.37]], paint('#d8cfbe'))
+  }
+  return shine(out)
+}
+function bagOf(tint: string): Part {
+  const out = new Part(),
+    m = out.m
+  // a satchel: body, flap and buckle, the strap in an arc above it
+  box(m, [0, 0, 0], 0.32, 0.12, 0.23, 0, paint(tint))
+  box(m, [0, -0.062, 0.1], 0.33, 0.012, 0.132, 0, paint(tint, 0.82), true)
+  box(m, [0, -0.07, 0.085], 0.035, 0.008, 0.05, 0, paint('#c9a24a'), true)
+  tube(m, [[-0.13, 0, 0.22], [-0.1, 0, 0.36], [0, 0, 0.42], [0.1, 0, 0.36], [0.13, 0, 0.22]], 0.009, 4, paint(tint, 0.8))
+  return shine(out)
+}
+/** Belts side by side on a rail, seen from the front (−y): straps with buckles. */
+function beltsOf(n: number, seed: string): Part {
+  const out = new Part(),
+    m = out.m,
+    r = random(seed)
+  tube(m, [[-0.06, 0, 0], [n * 0.085, 0, 0]], 0.012, 5, paint('#a4a8aa'))
+  for (let i = 0; i < n; i++) {
+    const x = i * 0.085,
+      h = r.range(0.86, 1.02)
+    m.face([[x - 0.018, -0.014, -h], [x + 0.018, -0.014, -h], [x + 0.018, -0.014, 0.012], [x - 0.018, -0.014, 0.012]], paint(r.pick(LEATHER)))
+    m.face([[x - 0.026, -0.018, -0.085], [x + 0.026, -0.018, -0.085], [x + 0.026, -0.018, -0.03], [x - 0.026, -0.018, -0.03]], paint(i % 3 ? '#b9b6ae' : '#c9a24a'))
+    m.face([[x - 0.015, -0.02, -0.072], [x + 0.015, -0.02, -0.072], [x + 0.015, -0.02, -0.043], [x - 0.015, -0.02, -0.043]], paint('#3a2a20'))
+  }
+  return shine(out)
+}
+/** Frame, glass and reveal of one field, and the door in it. */
+function field(out: Part, b: (typeof FIELDS)[number], door: boolean) {
+  const m = out.m,
+    { u0, u1, v0, v1 } = b,
+    d = -0.12,
+    w = door ? 0.075 : 0.05,
+    bar = (a: number, c: number, e: number, g: number) => inner.block(m, a, c, e, g, d - 0.02, d + 0.05, STEEL)
+  for (const [p, q] of [[[u0, v0], [u1, v0]], [[u1, v0], [u1, v1]], [[u1, v1], [u0, v1]], [[u0, v1], [u0, v0]]] as [V2, V2][]) m.face([inner.at(...p, 0), inner.at(...q, 0), inner.at(...q, d), inner.at(...p, d)], CLAD)
+  bar(u0, v0, u0 + w, v1)
+  bar(u1 - w, v0, u1, v1)
+  bar(u0 + w, v1 - w, u1 - w, v1)
+  bar(u0 + w, v0, u1 - w, v0 + (door ? 0.14 : w))
+  if (door) {
+    bar(u0 + w, 2.16, u1 - w, 2.22)
+    tube(m, [inner.at(u1 - 0.17, 0.85, d + 0.055), inner.at(u1 - 0.17, 0.88, d + 0.1), inner.at(u1 - 0.17, 1.55, d + 0.1), inner.at(u1 - 0.17, 1.58, d + 0.055)], 0.014, 5, { mat: 'metal', tint: '#b9b6ae' })
+  } else bar((u0 + u1) / 2 - 0.02, v0 + w, (u0 + u1) / 2 + 0.02, v1 - w)
+  out.clear.face([inner.at(u0 + w, v0 + 0.03, d + 0.01), inner.at(u1 - w, v0 + 0.03, d + 0.01), inner.at(u1 - w, v1 - w, d + 0.01), inner.at(u0 + w, v1 - w, d + 0.01)], 'plain')
+}
+function shoes(out: Part, fine: boolean) {
+  const m = out.m
+  m.face([[0, -0.25], [L, -0.25], [L, TOP], [0, TOP]].map(q => inner.at(q[0], q[1])), CLAD, fine ? FIELDS.map(b => [inner.at(b.u0, b.v0), inner.at(b.u1, b.v0), inner.at(b.u1, b.v1), inner.at(b.u0, b.v1)]) : [])
+  out.hit.face([[0, -0.25], [L, -0.25], [L, TOP], [0, TOP]].map(q => inner.at(q[0], q[1])))
+  if (!fine) {
+    const look: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#2f2c29', fw: 0.07, deep: 0.1, arch: 0, room: 'shop' }
+    for (const b of FIELDS) out.panes.add(inner, b.u0, b.v0, b.u1, b.v1, 0.02, look, 0.4)
+    return
+  }
+  FIELDS.forEach((b, i) => field(out, b, i === 0))
+  // a dark sill of stone runs under the panes
+  for (const b of FIELDS.slice(1)) inner.block(m, b.u0 - 0.03, b.v0 - 0.05, b.u1 + 0.03, b.v0 + 0.004, 0, 0.05, { mat: 'stone', tint: '#5d564d' })
+  // small plates of the offices upstairs, left blank
+  inner.block(m, 9.0, 0.95, 9.46, 2.05, 0, 0.02, { mat: 'plaster', tint: '#b9b0a0' })
+  for (let i = 0; i < 4; i++) inner.panel(m, 9.05, 1.02 + i * 0.255, 9.41, 1.22 + i * 0.255, 0.024, { mat: 'metal', tint: i % 2 ? '#8d8a82' : '#9a845e' })
+
+  // ---- the rooms, a hand's breadth above the pavement; everything in them shines a little, as no lamp lights it in the game
+  const room = new Part(),
+    i = room.m,
+    r = random('schuhe12'),
+    q = (x: number, y: number, z: number): V3 => [x, y, z],
+    z1 = 3.06,
+    y0 = D + 0.14
+  /** Floor, ceiling and three walls. `slant` is how far the left wall comes in towards the back. */
+  const shell = (x0: number, x1: number, y1: number, wall: string, slant = 0) => {
+    const shade = (p: V3) => 0.7 + 0.3 / (1 + Math.max(0, p[1] - y0) * 0.6)
+    for (let k = 0, n = Math.round((x1 - x0) / 0.6); k < n; k++) {
+      const [a, b] = [x0 + ((x1 - x0) * k) / n, x0 + ((x1 - x0) * (k + 1)) / n]
+      i.face([q(a, y0 - 0.06, 0.01), q(b, y0 - 0.06, 0.01), q(b, y1, 0.01), q(a, y1, 0.01)], paint('#8b8478', r.range(0.92, 1.05)), [], shade)
+    }
+    i.face([q(x0, y1, z1), q(x1, y1, z1), q(x1, y0, z1), q(x0, y0, z1)], { mat: 'plaster', tint: '#dedbd3' }, [], shade)
+    i.face([q(x0, y1, 0), q(x1, y1, 0), q(x1, y1, z1), q(x0, y1, z1)], { mat: 'plaster', tint: wall }, [], shade)
+    i.face([q(x0, y0, 0), q(x0 + slant, y1, 0), q(x0 + slant, y1, z1), q(x0, y0, z1)], undefined, [], shade)
+    i.face([q(x1, y1, 0), q(x1, y0, 0), q(x1, y0, z1), q(x1, y1, z1)], undefined, [], shade)
+  }
+  const pair = (x: number, y: number, z: number, s: Part, turn = 0) => {
+      for (const k of [-0.06, 0.06]) room.put(s, [x + Math.cos(turn) * k, y + Math.sin(turn) * k, z], turn)
+    },
+    good = LEATHER.map(c => shoeOf(c, true)),
+    plain = LEATHER.map(c => shoeOf(c, false)),
+    lamp = (x: number, y: number) => i.face([q(x - 0.07, y + 0.07, z1 - 0.01), q(x + 0.07, y + 0.07, z1 - 0.01), q(x + 0.07, y - 0.07, z1 - 0.01), q(x - 0.07, y - 0.07, z1 - 0.01)], { mat: 'glow', tint: '#ffd79c' }),
+    /** What lies in a window: pairs on low blocks of different heights. */
+    display = (a: number, b: number, n: number) => {
+      box(i, [(a + b) / 2, y0 + 0.4, 0], b - a, 0.8, 0.33, 0, paint('#c9c3b7'))
+      for (let k = 0; k < n; k++) {
+        const x = a + ((b - a) * (k + 0.5)) / n,
+          y = y0 + r.range(0.26, 0.55),
+          h = [0.12, 0.34, 0.2, 0.5][k % 4]
+        box(i, [x, y, 0.33], 0.3, 0.32, h, 0, paint('#dedad0'))
+        pair(x, y - 0.01, 0.33 + h, good[(k * 3 + 1) % good.length], r.range(-0.4, 0.4))
+      }
+    }
+  // left: door and window open into the shop
+  const [xa, xb, ya] = [0.92, 5.25, D + 2.8]
+  shell(xa, xb, ya, '#cfc8ba', 0.24)
+  display(2.25, 5.1, 6)
+  room.put(bagOf('#7a4a2a'), [4.86, y0 + 0.6, 0.33], -0.3)
+  for (const x of [1.5, 2.9, 4.3]) for (const y of [y0 + 0.5, y0 + 1.7]) lamp(x, y)
+  const shelf = ya - 0.16,
+    from = xa + 0.28,
+    wide = (xb - from - 0.04) / 3
+  for (let k = 0; k <= 3; k++) box(i, [from + k * wide, shelf, 0], 0.035, 0.3, 2.3, 0, paint('#dedad0'))
+  for (const [z, kind] of [[0.12, 0], [0.62, 0], [1.12, 1], [1.5, 1], [1.88, 1]]) {
+    box(i, [from + wide * 1.5, shelf, z - 0.03], wide * 3, 0.28, 0.03, 0, paint('#dedad0'), true)
+    for (let k = 0; k < 3; k++) {
+      const a = from + 0.03 + k * wide
+      if (kind) for (let j = 0; j < 3; j++) pair(a + 0.22 + j * 0.42, shelf - 0.02, z, plain[Math.floor(r() * plain.length)])
+      else
+        // cartons, of which one sees the front and the lid
+        for (let j = 0; j < 4; j++)
+          for (let e = 0, n = 1 + Math.floor(r() * 3); e < n; e++) {
+            const [x0, x1, z0, z2] = [a + j * 0.32, a + j * 0.32 + 0.3, z + e * 0.125, z + e * 0.125 + 0.118]
+            i.face([q(x0, shelf - 0.13, z0), q(x1, shelf - 0.13, z0), q(x1, shelf - 0.13, z2), q(x0, shelf - 0.13, z2)], paint(['#b89a6a', '#7d6a55', '#d8d2c2', '#5a4634'][Math.floor(r() * 4)]))
+            i.face([q(x0 + 0.02, shelf - 0.131, z0 + 0.03), q(x0 + 0.1, shelf - 0.131, z0 + 0.03), q(x0 + 0.1, shelf - 0.131, z0 + 0.08), q(x0 + 0.02, shelf - 0.131, z0 + 0.08)], paint('#e6dfcc'))
+            if (e === n - 1) i.face([q(x0, shelf - 0.13, z2), q(x1, shelf - 0.13, z2), q(x1, shelf + 0.13, z2), q(x0, shelf + 0.13, z2)], paint('#a58f6d'))
+          }
+    }
+  }
+  // a bench to try them on, and belts along the left wall
+  box(i, [3.7, D + 1.75, 0.34], 1.5, 0.42, 0.09, 0, paint('#6e4a30'), true)
+  for (const x of [3.05, 4.35]) box(i, [x, D + 1.75, 0], 0.05, 0.36, 0.34, 0, paint('#3a3a40'))
+  room.put(beltsOf(12, 'riemen12'), [xa + 0.17, D + 1.3, 1.72], Math.PI / 2 - 0.09)
+  // right: a window with a closed back, clad with wood, belts and bags before it
+  const [xc, xd, yb] = [5.5, 8.6, D + 1.12]
+  shell(xc, xd, yb, '#7d6650')
+  for (let k = 1; k < 8; k++) i.face([q(xc + (k * (xd - xc)) / 8 - 0.006, yb - 0.004, 0), q(xc + (k * (xd - xc)) / 8 + 0.006, yb - 0.004, 0), q(xc + (k * (xd - xc)) / 8 + 0.006, yb - 0.004, z1), q(xc + (k * (xd - xc)) / 8 - 0.006, yb - 0.004, z1)], paint('#54402f'))
+  display(5.65, 8.45, 5)
+  room.put(beltsOf(9, 'gurt12'), [5.95, yb - 0.1, 2.25])
+  for (const [x, c, turn] of [[7.35, '#8b4a2b', 0.15], [7.95, '#2e2a27', -0.2]] as const) {
+    box(i, [x, yb - 0.14, 1.38], 0.46, 0.24, 0.03, 0, paint('#dedad0'), true)
+    room.put(bagOf(c), [x, yb - 0.14, 1.41], turn)
+  }
+  for (const x of [6.1, 7.05, 8]) lamp(x, y0 + 0.4)
+  out.put(shine(room), [0, 0, 0.1])
+  // hidden skins above and behind the rooms keep the sun from shining through their edges
+  for (const [x0, x1, y1] of [[xa, xb, ya], [xc, xd, yb]])
+    for (const e of [0.2, 0.4]) m.face([[x0 - e, y1 + e, z1 + e], [x1 + e, y1 + e, z1 + e], [x1 + e, D + 0.04, z1 + e], [x0 - e, D + 0.04, z1 + e]], { mat: 'plaster', tint: '#8a857b' })
+}
+
+export function build(fine: boolean): Part {
+  const out = new Part(),
+    m = out.m
+  // ---- ground floor
+  // seen from inside, its wall reaches a finger's breadth over the edge of the arches, so that no light falls through the joint
+  passage(out, { L, arches: MID.map(c => ({ u0: c - RI + 0.012, u1: c + RI - 0.012, spring: SPRING })), t, D, top: TOP, ends: ['open', 'open'] }, fine)
+  shoes(out, fine)
+  for (const p of PIERS) post(out, p, fine)
+  if (fine) {
+    across(out, 0, 0.55)
+    across(out, 1, 0)
+    MID.forEach((c, i) => arch(m, c, i))
+    springer(m, null, 0)
+    springer(m, 0, 1)
+    springer(m, 1, 2)
+    springer(m, 2, null)
+    // No 11 stands at an angle: a dark back closes the slit between its last column and our first pier
+    F.panel(m, -0.12, -0.25, 0.18, IMPOST, -0.3, JOINT)
+  } else
+    for (const c of MID)
+      for (let i = 0; i < 6; i++) {
+        const [a, b] = [(i / 6) * Math.PI, ((i + 1) / 6) * Math.PI],
+          ring = (r: number, e: number): V2 => {
+            const q = polar(c, r, e)
+            return [Math.min(L, q[0]), q[1]]
+          }
+        m.face([ring(RE, a), ring(RO, a), ring(RO, b), ring(RE, b)].map(q => F.at(...q, 0.012)), ARCH)
+        m.face([F.at(...ring(RE, a), 0), F.at(...ring(RE, b), 0), F.at(...ring(RE, b), -t), F.at(...ring(RE, a), -t)])
+      }
+
+  // ---- the front with its field of windows
+  const under = fine ? 1.53 : RE, // the wall ends behind the stones of the arches
+    from = fine ? BED - 0.03 : SPRING,
+    n = fine ? 14 : 6,
+    holes = MID.flatMap(c => {
+      const a0 = Math.max(rise(under, from), (L - c) / under < 1 ? Math.acos((L - c) / under) : 0),
+        a1 = Math.PI - rise(under, from)
+      return Array.from({ length: n + 1 }, (_, i) => polar(c, under, a1 + ((a0 - a1) * i) / n))
+    }),
+    outline: V2[] = [[0, from], ...holes, ...STEPS],
+    light = lightOf(false, fine),
+    railed = lightOf(true, fine),
+    panels = ['#b7a18b', '#b2a690', '#b0a897'].map(c => panelOf(c, fine)),
+    spots = ROWS.flatMap(([v, h, a, b], i) => COLS.slice(a, b + 1).map((u, k) => ({ u, v, win: h === LOW ? panels[[0, 0, 2, 1, 2, 0][k]] : i === 6 ? railed : light })))
+  if (Math.abs(outline[outline.length - STEPS.length - 1][0] - L) > 1e-3) outline.splice(outline.length - STEPS.length, 0, [L, outline[outline.length - STEPS.length - 1][1]])
+  front(out, outline, WALL, spots, fine)
+  bars(m, fine)
+  if (fine) out.stain('ledge', F, 1.6, 3.95, 8.4, 4.79, 0.5)
+
+  // ---- the gable
+  const corbel = fine ? corbelOf() : null
+  for (const s of [-1, 1] as const) {
+    for (let i = 0; i < 5; i++) table(out, i, s, corbel)
+    const u = s < 0 ? LEFT : RIGHT
+    for (let i = 1; i < 6; i++) edges(m, s < 0 ? [[u[i], TABLE[i] + REACH], [u[i], TABLE[i - 1] + REACH]] : [[u[i], TABLE[i - 1] + REACH], [u[i], TABLE[i] + REACH]], T, FLANK)
+  }
+  const [a, b, v] = [LEFT[5], RIGHT[5], TABLE[5]]
+  if (corbel) {
+    for (let k = 0; k < 13; k++) out.on(F, corbel, a + 0.0675 + (k * (b - a - 0.135)) / 12, v)
+    F.panel(m, a, v, b, v + REACH, 0.004, SOOT)
+    flank(out, a, -1, v, corbel)
+    flank(out, b, 1, v, corbel)
+    plate(m, [[a - OVER, -OVER], [b + OVER, -OVER], [b + OVER, T + 0.04], [a - OVER, T + 0.04]], v + REACH, v + REACH + 0.06, SLAB)
+    // a course of stone, a dark joint and a cover of sheet metal
+    solid(m, a - 0.12, v + 0.55, b + 0.12, v + 0.765, -T - 0.02, 0.12, { ...FRAME, tint: '#9a8c76' })
+    solid(m, a - 0.1, v + 0.76, b + 0.1, v + 0.79, -T, 0.1, SHEET)
+    solid(m, a - 0.145, v + 0.785, b + 0.155, v + 0.855, -T - 0.06, 0.155, COVER)
+    // rain has drawn a green-black streak down the gable
+    out.stain('ledge', F, a, v - 1.3, b, v, 0.75)
+    out.stain('ledge', F, 4.25, 16.9, 4.75, 18.6, 0.8)
+  } else {
+    F.block(m, a, v + 0.1, b, v + 0.55, 0, 0.12, { ...CORBEL, k: 0.75 })
+    solid(m, a - 0.12, v + 0.55, b + 0.12, v + 0.85, -T, 0.13, { ...FRAME, tint: '#9a8c76' })
+  }
+  back(m, [[0, 12.4], [L, 12.4], ...STEPS], T, FLANK)
+
+  // ---- roof and body on the planes of the survey; the roof stands higher than the steps and shows behind them
+  const roofs: [V3, V3, V3] = [[0.066, T, 13.776], [5.002, T, 17.68], [10.153, T, 13.484]]
+  m.face([[0, 12.6, T], [L, 12.6, T], [L, 13.6, T], [roofs[1][0], 17.79, T], [0.066, 13.89, T]].map(q => F.at(q[0], q[1], -q[2] - 0.012)), { ...(TILE as object), k: 0.7 } as Paint)
+  body(
+    out,
+    {
+      id: 'prinzipalmarkt-12',
+      foot: [[2.39, 13.21], [4.38, 12.99], [6.53, 12.75], [10.67, 12.28], [10.81, 14.54], [10.11, 3.37], [10.46, 3.38], [10.11, 0], [4.95, 0], [0, 0], [0.51, 3.17]],
+      walls: [
+        [[10.81, 14.54, 14.38], [10.11, 3.4, 13.82], [10.11, 3.4, -0.05], [10.81, 14.54, -0.05]],
+        [[10.11, 3.37, 13.82], [10.46, 3.38, 13.54], [10.46, 3.38, -0.05], [10.11, 3.37, -0.05]],
+        [[10.46, 3.38, 13.54], roofs[2], [10.153, T, 3.6], [10.46, 3.38, 3.6]],
+        [roofs[0], [0.51, 3.17, 13.85], [0.51, 3.17, 3.6], [0.066, T, 3.6]],
+        [[0.55, 3.4, 13.86], [2.39, 13.21, 14.35], [2.39, 13.21, 4.2], [2.39, 13.21, -0.05], [0.55, 3.4, -0.05]],
+        [[0.51, 3.17, 13.85], [0.55, 3.4, 13.86], [0.55, 3.4, 3.6], [0.51, 3.17, 3.6]],
+        [[4.38, 12.99, 4.2], [2.39, 13.21, 4.2], [2.39, 13.21, 14.35], [4.38, 12.99, 15.95]],
+        [[6.53, 12.75, 4.2], [4.38, 12.99, 4.2], [4.38, 12.99, 15.95], [6.53, 12.75, 17.68]],
+        [[10.67, 12.28, 14.28], [10.67, 12.28, 4.2], [6.53, 12.75, 4.2], [6.53, 12.75, 17.68]],
+        [[10.81, 14.54, 4.2], [10.67, 12.28, 4.2], [10.67, 12.28, 14.28], [10.81, 14.54, 14.39]],
+      ],
+      roofs: [
+        [roofs[2], [10.46, 3.38, 13.54], [10.11, 3.37, 13.82], [10.81, 14.54, 14.38], [10.67, 12.28, 14.28], [6.53, 12.75, 17.68], roofs[1]],
+        [[6.53, 12.75, 17.68], [4.38, 12.99, 15.95], [2.39, 13.21, 14.35], [0.51, 3.17, 13.85], roofs[0], roofs[1]],
+      ],
+      near: [
+        { top: 25.1, ring: [[10.1, 0], [11.2, 14.5], [9.6, 14.6], [10.1, 20.5], [10.8, 24.3], [20.4, 24], [20.5, 3.5]] },
+        { top: 5.3, ring: [[4.7, 14.9], [10.8, 14.5], [10.7, 12.3]] },
+        { top: 23.9, ring: [[-12.8, 2.3], [-12.1, 5.4], [0.5, 3.2], [0, 0]] },
+        { top: 23.9, ring: [[3.8, 20.7], [0.5, 3.2], [-12.1, 5.4], [-8.5, 23.1], [-7.2, 35.9], [5.5, 34]] },
+      ],
+      edit: { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc9bc' }, roof: TILE, chimneys: 1, skylights: 2, sides: { s: { rows: [] } } },
+    },
+    fine,
+  )
+
+  // ---- what hangs on the front
+  if (fine) {
+    // the rain pipe steps aside above the arcade, round the capital of the column
+    tube(m, [F.at(10.24, 12.4, -0.02), F.at(10.05, 12.2, 0.07), F.at(10.05, 4.32, 0.07), F.at(10.2, 4.04, 0.16), F.at(10.2, -0.1, 0.16)], 0.054, 8, PIPE)
+    for (const [u, v1, d] of [[10.05, 11.65, 0.07], [10.05, 9.5, 0.07], [10.05, 7.3, 0.07], [10.05, 5.1, 0.07], [10.2, 2.9, 0.16]]) lathe(m, F.at(u, v1, d), [[0.054, 0], [0.068, 0.006], [0.068, 0.044], [0.054, 0.05]], 8, PIPE)
+    // black boxes between the arches, their lamps on long arms light the front
+    for (const u of [3.68, 7.08]) {
+      F.block(m, u - 0.05, 3.17, u + 0.05, 3.43, 0, 0.09, IRON)
+      tube(m, [F.at(u, 3.3, 0.09), F.at(u, 3.31, 0.85)], 0.01, 4, IRON)
+      F.block(m, u - 0.05, 3.25, u + 0.05, 3.36, 0.78, 0.92, IRON)
+    }
+  }
+  out.on(F, lampOf(fine), 0.08, 3.42)
+  name(out, 'Riemen & Schnalle', 4.95, 4.2, 2.6, 0.36, '#2b2a29', 0.05)
+  houseNo(out, '12', 0.17, 2.96, 0.012, 0.15)
+  hangBoard(out, 'Riemen & Schnalle', 5.4, 1.95, TOP, { w: 1.4, h: 0.3, bg: { mat: 'lacquer', tint: '#3d2a1f' } }, fine)
+  return out
+}
+export default landmark({
+  title: 'Prinzipalmarkt 12',
+  sources: [
+    'https://commons.wikimedia.org/wiki/File:Muenster_Prinzipalmarkt_3201.jpg',
+    'https://commons.wikimedia.org/wiki/File:20190531_Giebelh%C3%A4user_Prinzipalmarkt_11-13,_M%C3%BCnster_(03539).jpg',
+    'Geobasis NRW: building models and terrain',
+  ],
+  ...site([217.82, 140.97], [214.65, 131.37], 59.89),
+  build: ({ fine }) => build(fine),
+})
