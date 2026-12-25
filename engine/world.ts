@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import type { Instances } from '../kit/block.ts'
 import type { Columns } from '../kit/columns.ts'
-import { MAP_CELLS } from '../kit/ground.ts'
+import { MAP_CELLS, SURFACE_CODE } from '../kit/ground.ts'
+import type { Level } from '../site/levels.ts'
 import type { Done } from './worker.ts'
 import { surfaceGeometry } from './surface.ts'
 import { stainGeometry } from './wear.ts'
@@ -26,7 +27,7 @@ export type CityIndex = {
   seed: [number, number]
   spawn: { at: [number, number]; bearing: number }
   /** Square kilometres with a map picture. */ tiles: string[]
-  blocks: Record<string, { stage: string; title?: string; by?: string[] }>
+  blocks: Record<string, { stage: string; level: Level; title?: string; by?: string[] }>
 }
 type Shell = { group: THREE.Group; inst: Instances; dispose: () => void }
 export type Block = {
@@ -106,6 +107,13 @@ export class World {
   }
   surfaceAt(e: number, n: number): number {
     return this.groundAt(e, n) & 15
+  }
+  /** What carries somebody whose feet or wheels are at height `z`. Above the ground that is a bridge or stairs, hard as asphalt, whatever lies below.
+   *  Water is level, so a hand above it is dry; land is drawn in flat triangles and may lie a little above its height here. */
+  surfaceUnder(e: number, n: number, z: number): number {
+    const h = this.heightAt(e, n),
+      s = this.surfaceAt(e, n)
+    return h !== null && z > h + (s === SURFACE_CODE.water ? 0.15 : 0.5) ? SURFACE_CODE.asphalt : s
   }
   /** The colour a recipe gives to the lawn here, 0xrrggbb, or 0 if it has the usual one. */
   lawnAt(e: number, n: number): number {
