@@ -714,7 +714,7 @@ export function bar(m: Mesh, f: Face, a: V2, b: V2, e: number, d0: number, d1: n
   m.face([q(a, 1, d1), q(b, 1, d1), q(b, 1, d0), q(a, 1, d0)])
 }
 /** A railing in front of a tall window, its origin in the middle of its foot: upright bars, or bars that go up and down. */
-export function railing(w: number, h: number, kind: 'bars' | 'zigzag', p: Paint, fine: boolean, d = 0.03): Part {
+export function railing(w: number, h: number, kind: 'bars' | 'zigzag', p: Paint, fine: boolean, d = 0.03, pitch = 0.24): Part {
   const out = new Part(),
     f = new Face([-w / 2, 0, 0], [0, -1, 0]),
     m = out.m
@@ -725,7 +725,7 @@ export function railing(w: number, h: number, kind: 'bars' | 'zigzag', p: Paint,
     for (let i = 0, n = Math.round(w / 0.115); i <= n; i++)
       f.block(m, (i * w) / n - 0.008, 0.02, (i * w) / n + 0.008, h, d + 0.008, d + 0.026, p)
   else {
-    const n = 2 * Math.round(w / 0.24)
+    const n = 2 * Math.round(w / pitch)
     for (let i = 0; i < n; i++)
       bar(m, f, [(i * w) / n, i % 2 ? h : 0.02], [((i + 1) * w) / n, i % 2 ? 0.02 : h], 0.028, d + 0.008, d + 0.026, p)
     for (const u of [0.008, w - 0.008]) f.block(m, u - 0.01, 0.02, u + 0.01, h, d, d + 0.03, p)
@@ -812,7 +812,15 @@ export function creeper(
   list.forEach(([u, v, d, r], i) => {
     const q = random(`${u} ${v} ${f.o[0]}`)
     // the middle, where one sees no single leaf any more, stays small: it must not show as a ball
-    lump(m, f.at(u, v, d), r * (fine ? 0.42 : 1), fine ? { mat: 'forest', tint: '#64883f', k: 0.8 } : { mat: 'foliage', tint: tints[0] }, 0.74, i + 3, fine ? 6 : 5)
+    lump(
+      m,
+      f.at(u, v, d),
+      r * (fine ? 0.42 : 1),
+      fine ? { mat: 'forest', tint: '#64883f', k: 0.8 } : { mat: 'foliage', tint: tints[0] },
+      0.74,
+      i + 3,
+      fine ? 6 : 5,
+    )
     if (!fine) return
     for (let k = 0; k < 74; k++) {
       // out from the clump on its open side, then down with its own weight

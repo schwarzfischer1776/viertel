@@ -35,6 +35,8 @@ import {
 import { PLANS } from './plans.ts'
 
 const BRICK: Paint = clinker('#4a2c2e'),
+  // the side on Schlossplatz never sees the morning sun: there the same stones look brown, not purple
+  SHADE: Paint = clinker('#7a4c3c'),
   CREAM: Paint = { mat: 'plaster', tint: '#d9cdb0' },
   FRAME: Paint = { mat: 'concrete', tint: '#bfb299' },
   RED: Paint = { mat: 'paint', tint: '#9c4438' },
@@ -122,12 +124,12 @@ function no28(fine: boolean) {
   rows.forEach(([z0, sill, head, z1], k) => {
     skin(out, w, rect(0.2, head, 15.7, z1), FRAME, [], fine, 0, 0.35)
     wide.forEach(([a, b], i) => {
-      skin(out, w, rect(a, z0, b, sill), BRICK, [], fine, -0.012, 0.35)
+      skin(out, w, rect(a, z0, b, sill), SHADE, [], fine, -0.012, 0.35)
       const o = kinds[i]((a + b) / 2, sill, shut[k][i])
       out.on(w, o.part, o.u, o.v)
     })
     narrow.forEach(([a, b], i) => {
-      if ((i + k) % 2 === 0) return skin(out, w, rect(a, z0, b, head), BRICK, [], fine, -0.012, 0.3)
+      if ((i + k) % 2 === 0) return skin(out, w, rect(a, z0, b, head), SHADE, [], fine, -0.012, 0.3)
       // a loggia: plaster inside, a red sheet for a railing
       const [c, d] = [a + 0.3, b - 0.32]
       skin(out, w, rect(a, z0, c, head), FRAME, [], fine, 0, 0)
@@ -203,7 +205,7 @@ function no28(fine: boolean) {
     B = back.L,
     I = inner.L
   skin(out, back.f, rect(0, 3.2, B, EAVE), CREAM, [], fine, 0, 0)
-  skin(out, inner.f, rect(0, 3.2, I, EAVE), BRICK, [], fine, 0, 0)
+  skin(out, inner.f, rect(0, 3.2, I, EAVE), SHADE, [], fine, 0, 0)
   bump(out, back.f, 0, -0.4, B, EAVE)
   bump(out, inner.f, 0, -0.4, I, EAVE)
   if (fine) {
