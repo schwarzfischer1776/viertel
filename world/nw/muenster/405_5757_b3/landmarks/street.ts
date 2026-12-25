@@ -6,9 +6,11 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 
+import { bridge } from './bridge.ts'
 import { courtFloor, floorAt } from './courtfloor.ts'
 import { courtWall } from './courtwall.ts'
 import { dormers } from './dormers.ts'
+import { gables } from './gables.ts'
 import { wingFronts } from './wingfronts.ts'
 
 const steel: Paint = { mat: 'paint', tint: '#6d7376' },
@@ -541,6 +543,8 @@ export default landmark({
     )
 
     out.put(courtWall(fine, Z), [0, 0, 0])
+    out.put(gables(fine, Z), [0, 0, 0])
+    out.put(bridge(fine, Z), [0, 0, 0])
     // The stop by the poster drums is only a flat steel post with its round sign, the shelter stands across the road.
     box(m, [153.05, 79.7, 56 - Z], 0.36, 0.09, 3.2, 0.33, steel)
     box(m, [153.05, 79.7, 57.3 - Z], 0.3, 0.1, 0.7, 0.33, white)
@@ -565,7 +569,8 @@ export default landmark({
           [90.34, 143.77],
           [78.12, 139.88],
         ],
-        bronze: Paint = { mat: 'metal', tint: '#4b3a34' }
+        cream: Paint = { mat: 'concrete', tint: '#d9d1be' },
+        bronze: Paint = { mat: 'metal', tint: '#5a463d' }
       sweep(
         m,
         ring,
@@ -580,6 +585,23 @@ export default landmark({
         bronze,
         true,
       )
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % ring.length],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          f = new Face([a[0], a[1], -Z], [(b[1] - a[1]) / l, (a[0] - b[0]) / l, 0]),
+          n = Math.max(1, Math.round(l / 2.75))
+        for (let k = 0; k <= n; k++) {
+          const u = Math.min(l - 0.2, Math.max(0.2, (k * l) / n))
+          f.block(m, u - 0.2, 55, u + 0.2, 65.14, -0.05, 0.07, cream)
+        }
+        for (const [z0, z1] of [
+          [54.6, 55.95],
+          [58.42, 58.76],
+          [61.67, 62.01],
+          [64.92, 65.14],
+        ])
+          f.block(m, 0, z0, l, z1, -0.05, 0.05, cream)
+      })
       if (fine)
         ring.forEach((a, i) => {
           const b = ring[(i + 1) % ring.length],

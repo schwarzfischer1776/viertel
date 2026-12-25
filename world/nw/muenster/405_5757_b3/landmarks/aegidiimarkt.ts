@@ -78,6 +78,9 @@ export default landmark({
         { cuts: [terrace(4.8, 3)] },
       ],
       roofing,
+      2,
+      FLOOR,
+      [{ a: [164.3, 57.6], b: [170.4, 67.7], half: 1.1 }],
     )
     // West wing. Its shops are only half as high, so a third ribbon fits under the lowest band.
     wing(
@@ -115,6 +118,9 @@ export default landmark({
         { ground: 0.3, cuts: [slot(6)] },
       ],
       roofing,
+      2,
+      FLOOR,
+      [{ a: [99.7, 73.6], b: [109.8, 67.5], half: 1.15 }],
     )
     // The storey over the passage leaves the way between street and court open.
     const link: V2[] = [
@@ -285,7 +291,7 @@ export default landmark({
       [104.8, 67.9, 1.5, 1.4],
       [160.4, 62.8, 1.3, 4.3],
     ] as const)
-      box(m, [x, y, up(72.7)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#a47a65', uv: 2.4 })
+      box(m, [x, y, up(72.7)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#ab927f', uv: 2.4 })
 
     // Folded glass roofs: each bay rises to a point and drains to its corners.
     const bays: V2[][] = [

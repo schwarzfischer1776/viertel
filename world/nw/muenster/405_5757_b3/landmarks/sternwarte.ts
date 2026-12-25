@@ -15,8 +15,8 @@ const brick: Paint = { mat: 'brick', tint: '#7b5043' },
   pi = Math.PI
 const octagon: V2[] = [
   [-3.85, -0.95],
-  [-1.61, -3.79],
-  [1, -3.94],
+  [-1.61, -4.09],
+  [1, -4.24],
   [3.61, -1.92],
   [3.85, 1.7],
   [1.28, 3.63],
@@ -294,7 +294,7 @@ export default landmark({
         width = Math.hypot(a[0] - b[0], a[1] - b[1]),
         mid = width / 2
       // The two wings screen the east and north faces below the eaves.
-      const hitsWing = i >= 1 && i <= 5
+      const hitsWing = i >= 2 && i <= 5
       wall(out, a, b, -0.45, 3.81, ashlar, !hitsWing && i !== 0 ? [vent(mid, 1.41)] : [], fine)
       const f = wall(
         out,

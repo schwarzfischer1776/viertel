@@ -2,17 +2,17 @@
 // windows between tiled bands, and a closed attic with slots, balconies and terraces cut into it.
 import { lump } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 
 export const DATUM = 56.17,
   up = (z: number) => z - DATUM
-export const tile: Paint = { mat: 'paving', tint: '#96604f', uv: 2.4 }
-export const tileDark: Paint = { mat: 'paving', tint: '#7f5243', uv: 2.4 }
+export const tile: Paint = { mat: 'paving', tint: '#a58575', uv: 2.4 }
+export const tileDark: Paint = { mat: 'paving', tint: '#8c7062', uv: 2.4 }
 export const roofing: Paint = { mat: 'roof-flat', tint: '#a3a698' }
 export const gravel: Paint = { mat: 'roof-flat', tint: '#7e7d78' }
-export const soffit: Paint = { mat: 'metal', tint: '#67443a' }
+export const soffit: Paint = { mat: 'metal', tint: '#6b564c' }
 export const frame: Paint = { mat: 'metal', tint: '#2c2725' }
 export const yellow: Paint = { mat: 'paint', tint: '#d39a18' }
 export const steel: Paint = { mat: 'metal', tint: '#59605f' }
@@ -57,6 +57,9 @@ export type Side = {
   blind?: boolean
   /** Tiles instead of the upper ribbons, with single windows cut in. */ closed?: boolean
 }
+
+/** A public way through the ground floor, along the line from `a` to `b` in the outer walls. */
+export type Way = { a: V2; b: V2; half: number }
 
 /** Moves every side of a closed outline inwards by its own distance. */
 export function inset(ring: V2[], by: (i: number) => number): V2[] {
@@ -121,7 +124,53 @@ export function market(out: Part, fine: boolean, seed: string) {
   )
 
   /** One wing, from the shops to the coping. */
-  function wing(ring: V2[], top: number, sides: Side[], cover: Paint, ribbons: 1 | 2 | 3 = 2, floor = FLOOR) {
+  function wing(ring: V2[], top: number, sides: Side[], cover: Paint, ribbons: 1 | 2 | 3 = 2, floor = FLOOR, ways: Way[] = []) {
+    const lines = ways.map(({ a, b, half }) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+        return { a, l, half, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] as V2, ends: [[], []] as [number[], number[]] }
+      }),
+      REACH = 3.2, // recessed shops lie this far inside the outer wall at most
+      /** What a side keeps between the ways that cross it. */
+      pieces = (p: V2, q: V2, note = false) => {
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]),
+          t: V2 = [(q[0] - p[0]) / l, (q[1] - p[1]) / l],
+          at = (u: number): V2 => [p[0] + t[0] * u, p[1] + t[1] * u]
+        let spans: V2[] = [[0, l]]
+        for (const w of lines) {
+          const c = t[0] * w.d[1] - t[1] * w.d[0]
+          if (Math.abs(c) < 0.5) continue
+          const hit = (k: number) => {
+            const x = w.a[0] - w.d[1] * k - p[0],
+              y = w.a[1] + w.d[0] * k - p[1]
+            return { u: (x * w.d[1] - y * w.d[0]) / c, s: (x * t[1] - y * t[0]) / c }
+          }
+          const mid = hit(0)
+          if (mid.u < 0 || mid.u > l || mid.s < -REACH || mid.s > w.l + REACH) continue
+          const h = w.half / Math.abs(c)
+          spans = spans.flatMap(([a, b]) =>
+            [[a, Math.min(b, mid.u - h)] as V2, [Math.max(a, mid.u + h), b] as V2].filter(([a, b]) => b - a > 0.05),
+          )
+          if (note) [w.half, -w.half].forEach((k, i) => w.ends[i].push(hit(k).s))
+        }
+        return spans.map(([a, b]) => ({ a: at(a), b: at(b), ...sideOf([at(a), at(b)], 0) }))
+      },
+      inWay = (q: V3) =>
+        lines.some(w => {
+          const x = q[0] - w.a[0],
+            y = q[1] - w.a[1],
+            s = x * w.d[0] + y * w.d[1]
+          return s > -REACH && s < w.l + REACH && Math.abs(x * w.d[1] - y * w.d[0]) < w.half + 0.42
+        }),
+      wall = (on: Mesh, a: V2, b: V2, p?: Paint) =>
+        on.face(
+          [
+            [a[0], a[1], up(floor)],
+            [b[0], b[1], up(floor)],
+            [b[0], b[1], up(LEVELS[0][0])],
+            [a[0], a[1], up(LEVELS[0][0])],
+          ],
+          p,
+        )
     const bands = LEVELS.slice(0, ribbons),
       attic = CLOSED[ribbons - 1],
       column = columnOf(floor, attic),
@@ -143,12 +192,25 @@ export function market(out: Part, fine: boolean, seed: string) {
         true,
       )
     m.face(ring.map(q => [q[0], q[1], up(bands[0][0]) + 0.02] as V3).reverse(), soffit)
-    prism(
-      out.hit,
-      inset(ring, i => (S(i).ground ?? 2.3) - 0.05),
-      up(floor),
-      up(bands[0][0]),
-    )
+    if (ways.length) {
+      back.forEach((a, i) => {
+        for (const e of pieces(a, back[(i + 1) % back.length], true)) wall(out.hit, e.a, e.b)
+      })
+      for (const { a, d, half, ends } of lines)
+        ends.forEach((s, i) => {
+          const k = i ? -half : half,
+            at = (s: number): V2 => [a[0] + d[0] * s - d[1] * k, a[1] + d[1] * s + d[0] * k],
+            run: [V2, V2] = i ? [at(Math.max(...s)), at(Math.min(...s))] : [at(Math.min(...s)), at(Math.max(...s))]
+          wall(m, ...run, tile)
+          wall(out.hit, ...run)
+        })
+    } else
+      prism(
+        out.hit,
+        inset(ring, i => (S(i).ground ?? 2.3) - 0.05),
+        up(floor),
+        up(bands[0][0]),
+      )
     prism(out.hit, ring, up(bands[0][0]), up(top))
     // One ceiling under the whole attic: strips along each side would leave a wedge of sky at every inner corner.
     m.face(ring.map(q => [q[0], q[1], up(attic) + 0.01] as V3).reverse(), soffit)
@@ -161,19 +223,19 @@ export function market(out: Part, fine: boolean, seed: string) {
           return e.t[0] * t[0] + e.t[1] * t[1] > 0.5 ? e : null
         }
       // The shops stand well back, behind a dark frame with a light above each door.
-      const g = along(back)
-      if (g && g.l > 0.4 && !s.blind) {
+      const whole = along(back)
+      for (const g of whole && whole.l > 0.4 && !s.blind ? pieces(back[i], back[(i + 1) % back.length]) : []) {
         const n = Math.max(1, Math.round(g.l / 3.1)),
           z0 = up(floor),
           z1 = up(bands[0][0])
         for (let k = 0; k < n; k++)
           out.panes.add(g.f, (k * g.l) / n, z0, ((k + 1) * g.l) / n, z1, 0, look(g.l / n, z1 - z0, 'shop', 2, 0.66), rnd())
         if (fine) g.f.block(m, 0, up(bands[0][0]) - 2.15, g.l, up(bands[0][0]) - 1.9, -0.05, 0.07, frame)
-      } else if (s.blind) f.block(m, 0, up(floor), l, up(bands[0][0]), -0.4, -0.02, tile)
+      }
+      if (s.blind) f.block(m, 0, up(floor), l, up(bands[0][0]), -0.4, -0.02, tile)
       if (s.mid) {
-        f.block(m, 0, up(MID[0]), l, up(MID[1]), -2.4, 0, tile)
-        const w = along(ribbon)
-        if (w) panels(w.f, w.l, up(MID[1]), up(bands[0][0]))
+        for (const e of pieces(ring[i], ring[(i + 1) % ring.length])) e.f.block(m, 0, up(MID[0]), e.l, up(MID[1]), -2.4, 0, tile)
+        if (along(ribbon)) for (const w of pieces(ribbon[i], ribbon[(i + 1) % ribbon.length])) panels(w.f, w.l, up(MID[1]), up(bands[0][0]))
       }
       const w = along(ribbon)
       if (w && w.l > 0.3)
@@ -185,8 +247,11 @@ export function market(out: Part, fine: boolean, seed: string) {
       // Columns at the corners and in the length of a side.
       if (!s.blind) {
         const n = Math.max(1, Math.round(l / 6.4))
-        for (let k = 0; k < n; k++) out.on(f, column, k ? (k * l) / n : Math.min(0.55, l / 2), 0, -0.44)
-        if (l > 3) out.on(f, column, l - 0.55, 0, -0.44)
+        const stand = (u: number) => {
+          if (!inWay(f.at(u, 0, -0.44))) out.on(f, column, u, 0, -0.44)
+        }
+        for (let k = 0; k < n; k++) stand(k ? (k * l) / n : Math.min(0.55, l / 2))
+        if (l > 3) stand(l - 0.55)
       }
       const cuts = fine ? (s.cuts ?? []).filter(c => c.u - c.w / 2 > 0.3 && c.u + c.w / 2 < l - 0.3) : []
       const low = s.closed && ribbons > 1 ? bands[1][1] : attic,
@@ -346,6 +411,7 @@ export function market(out: Part, fine: boolean, seed: string) {
   function tower(ring: V2[], top: number, floor = FLOOR) {
     prism(m, ring, up(floor), up(top) - 0.25, tile, gravel)
     prism(out.hit, ring, up(floor), up(top))
+    if (floor > FLOOR + 3) m.face(ring.map(q => [q[0], q[1], up(floor)] as V3).reverse(), soffit) // stands over a way
     sweep(
       m,
       ring,

@@ -179,6 +179,11 @@ export function wingFronts(fine: boolean, Z: number): Part {
     const e = [f.at(door + s * 0.9, DOOR - 0.02 - Z, 0), f.at(door + s * 0.9, DOOR - 0.02 - Z, 1.1)],
       g = [f.at(door + s * 2.3, 58.97 - Z, 1.1), f.at(door + s * 2.3, 58.97 - Z, 0)]
     out.hit.face(south ? [e[1], e[0], g[1], g[0]] : [e[0], e[1], g[0], g[1]])
+    // and one over the full width of the steps in front
+    const lip = deep - 0.4,
+      wide = [f.at(door - 0.95, DOOR - 0.02 - Z, lip), f.at(door + 0.95, DOOR - 0.02 - Z, lip)],
+      toe = [f.at(door + 0.95, 58.9 - Z, lip + 1.3), f.at(door - 0.95, 58.9 - Z, lip + 1.3)]
+    out.hit.face([toe[1], toe[0], wide[1], wide[0]])
     if (south) ramp(f, door)
   }
   /** From the gate side up to the door, between the wall and a sandstone parapet with a rail. */

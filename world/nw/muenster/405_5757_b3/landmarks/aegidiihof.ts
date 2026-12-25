@@ -6,7 +6,7 @@ import { lump } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
-import { DATUM, glass, gravel, inset, look, market, roofing, sideOf, steel, tile, TOP, up } from './market.ts'
+import { DATUM, FLOOR, glass, gravel, inset, look, market, roofing, sideOf, steel, tile, TOP, up } from './market.ts'
 
 const COURT = 59.45,
   teal: Paint = { mat: 'metal', tint: '#24605f' },
@@ -175,6 +175,7 @@ export default landmark({
       gravel,
       1,
       57,
+      [{ a: [108.3, 28.4], b: [103.6, 20.5], half: 2 }],
     )
     wing(
       [
@@ -205,8 +206,12 @@ export default landmark({
         { ground: 0.4 },
       ],
       gravel,
+      2,
+      FLOOR,
+      [{ a: [94.65, 38.15], b: [105, 32.4], half: 1 }],
     )
-    const towers: [V2[], number][] = [
+    const OVER = 62.3 // the underside of a tower that stands over a way
+    const towers: [V2[], number, number?][] = [
       [
         [
           [173.7, 18.2],
@@ -248,6 +253,7 @@ export default landmark({
           [154.3, 1.1],
         ],
         79.5,
+        OVER,
       ],
       [
         [
@@ -268,6 +274,7 @@ export default landmark({
           [126.2, 3.9],
         ],
         76.4,
+        OVER,
       ],
       [
         [
@@ -305,13 +312,34 @@ export default landmark({
         73.4,
       ],
     ]
-    for (const [ring, top] of towers) tower(ccw(ring), top)
+    for (const [ring, top, floor] of towers) tower(ccw(ring), top, floor)
+    // Under the tower by Aegidiistraße a covered way leads from the street to a door of the education centre.
+    const side: V2[] = [
+      [160.4, -2.5],
+      [162.7, 1.4],
+      [156.5, 4.8],
+      [154.3, 1.1],
+    ]
+    prism(m, side, up(FLOOR), up(OVER), tile)
+    prism(out.hit, side, up(FLOOR), up(OVER))
+    {
+      const { f, l } = sideOf(
+        [
+          [152.6, 7.2],
+          [153.9, 9.6],
+        ],
+        0,
+      )
+      out.panes.add(f, 0, up(59.45), l, up(OVER), 0, look(l, OVER - 59.45, 'office', 2, 0.72), 0.4)
+      f.block(m, 0, up(61.45), l, up(61.6), -0.05, 0.07, dark)
+      out.hit.face([f.at(0, up(FLOOR), 0), f.at(l, up(FLOOR), 0), f.at(l, up(OVER), 0), f.at(0, up(OVER), 0)])
+    }
     for (const [x, y, w, h] of [
       [163, 14.6, 1.6, 2.4],
       [118, 9.6, 1.5, 1.4],
       [92, 29.4, 1.5, 1.3],
     ] as const)
-      box(m, [x, y, up(h > 2 ? 75.8 : 72.8)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#a47a65', uv: 2.4 })
+      box(m, [x, y, up(h > 2 ? 75.8 : 72.8)], w, w * 0.8, h, 0.53, { mat: 'paving', tint: '#ab927f', uv: 2.4 })
 
     // The entrance in the corner: a dark canopy and glass doors under it.
     prism(
