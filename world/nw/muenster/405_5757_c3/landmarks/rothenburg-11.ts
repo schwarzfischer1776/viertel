@@ -106,7 +106,10 @@ function street(out: Part, a: V2, b: V2, c: V2, d: V2, at: number[], step: numbe
     if (g.high && !door) opening(u - 1.3, 1.7, u + 1.3, 3.3, 0.26, look(2.6, 1.6, 2, room), u * 0.07, true)
     else opening(u - 1.35, door ? 0.03 : 0.45, u + 1.35, 3.55, 0.34, look(2.7, 3.1, door ? 3 : 2, room), room === 'office' ? u * 0.13 : 0.62, false, door ? undefined : goods)
     // hidden sheet behind the glass, so that no sun shines through; behind a lit room it lies further back
-    if (fine) f.panel(m, Math.max(0.6, u - step / 2), -0.2, Math.min(L - 0.6, u + step / 2), 5.9, goods && !door ? -1.75 : -0.9, BRONZE)
+    const lit = goods && !door,
+      [s0, s1] = [Math.max(0.6, u - step / 2), Math.min(L - 0.6, u + step / 2)]
+    if (fine && lit) f.panel(m, s0, -0.2, s1, 3.9, -1.75, BRONZE)
+    if (fine) f.panel(m, s0, lit ? 3.65 : -0.2, s1, 5.9, -0.9, BRONZE)
     if (door && fine) entrance(m, f, u)
   })
   m.face([[0, -0.3], [L, -0.3], [L, EAVES], [0, EAVES]].map(q => f.at(q[0], q[1])), STONE, holes.map(h => h.map(q => f.at(...q)))) // prettier-ignore
@@ -138,7 +141,9 @@ function street(out: Part, a: V2, b: V2, c: V2, d: V2, at: number[], step: numbe
   }
   f.block(m, -0.1, EAVES - 0.2, L + 0.1, EAVES + 0.1, -0.05, 0.3, GUTTER)
   f.block(m, 0, EAVES - 0.42, L, EAVES - 0.2, 0, 0.1, CUT)
-  f.panel(m, 0, -0.3, L, 0.42, 0.03, PLINTH)
+  // plinth between the doors
+  const gaps = at.filter((_, i) => g.doors.includes(i))
+  ;[...gaps, L + 1.35].forEach((u, i) => f.panel(m, i ? gaps[i - 1] + 1.35 : 0, -0.3, u - 1.35, 0.42, 0.03, PLINTH))
   out.stain('ledge', f, 0, EAVES - 1.3, L, EAVES - 0.42, 0.45)
   f.panel(m, 0.6, 5.9, L - 0.6, EAVES, -0.9, BRONZE)
   return f

@@ -4,7 +4,7 @@
 import { lump } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, Face, lathe, prism, sweep, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { bracket, cartouche, crossWindow, drop, greatWindow, portal, saintGeorge, tracery, TRIM, turret } from './lwl-museum-carving.ts'
 import {
   along,
@@ -28,10 +28,10 @@ const BASE = 4.3,
   STRING = 10.1,
   CORNICE = 15,
   ATTIC = 15.95,
-  EDGE = 18.05,
+  EDGE = 18.26,
   BAY = 17,
   BAYTOP = 18.6,
-  BAYEDGE = 20.9
+  BAYEDGE = 20.8
 const A0: V2 = [20.8, 211.1],
   A1: V2 = [0.4, 213],
   A2: V2 = [0.5, 213.6],
@@ -481,17 +481,39 @@ export function oldHouse(fine: boolean): Part {
       [19.2, 193.8],
     ],
     bay: V2[] = [B0, B1, B2, AF, B3, [34.35, 202]]
+  const court = (n: number) => Array<null>(n).fill(null)
   hat(
     out,
     flat,
     [-0.75, -0.75, -0.6, -0.6, -0.6, -0.6, -0.6, -0.6, 0, 0],
     [1.05, 0.95, 0.1, 0.4, 0.1, 0.1, 0.4, 0.5, 0, 0],
+    [
+      { at: [0, 2.2, 4.1, 8.35, 12.5, 16.75, 20.7, 24.85, 29, 32], fill: { 0: 'solid', 1: 'curtain', 6: 'curtain' } },
+      { at: [0, 2, 6.1, 10.2, 14.3, 18], fill: { 3: 'curtain' } },
+      ...court(8),
+    ],
     ATTIC,
-    16.9,
+    17.53,
     EDGE,
     fine,
   )
-  hat(out, bay, [-0.8, -0.5, -0.5, -0.5, -0.7, -0.8], [1.1, 0.95, 0.5, 0.5, 0.9, 1], BAYTOP, 19.8, BAYEDGE, fine)
+  hat(
+    out,
+    bay,
+    [-0.8, -0.5, -0.5, -0.5, -0.7, -0.8],
+    [1.1, 1.25, 0.5, 0.5, 0.9, 1],
+    [
+      { at: [0, 1.9, 3.85, 5.8, 7.75, 9.7, 11.65, 14], fill: { 0: 'blind', 1: 'blind', 5: 'blind', 6: 'blind' } },
+      { at: [0, 2.05, 3.4, 6, 8.65, 11, 13.6, 18], fill: { 1: 'blind', 4: 'blind' } },
+      ...court(2),
+      { at: [0, 3.1, 6.2, 9.6], fill: { 1: 'blind' } },
+      { at: [0, 2.8, 5.6, 9], fill: { 0: 'blind', 2: 'blind' } },
+    ],
+    BAYTOP,
+    20.15,
+    BAYEDGE,
+    fine,
+  )
   deck(
     m,
     grow(
@@ -511,6 +533,11 @@ export function oldHouse(fine: boolean): Part {
     GRAVEL,
   )
   roofs(out, fine)
+  if (fine)
+    for (const u of [6.85, 7.75, 9.15, 11.8, 14.2, 16.45, 20.5, 24.5, 28.4, 32.2]) {
+      const q = along(flat[0], flat[1], u, 0.85)
+      tube(m, [[q[0], q[1], EDGE], [q[0], q[1], EDGE + 0.5]], 0.03, 3, { mat: 'paint', tint: '#e8e8e2' })
+    }
 
   // ---- what people bump into
   prism(
@@ -611,52 +638,111 @@ function balcony(w: Wall, fine: boolean, once: (key: string, make: () => Part) =
   )
 }
 
-/** Glass wall set back from the edge, and over it a canopy whose grey underside rises to a thin black edge. */
-function hat(out: Part, ring: V2[], inn: number[], ext: number[], z0: number, z1: number, edge: number, fine: boolean) {
+/** What closes the glass storey between two thick uprights. */
+type Fill = 'glass' | 'solid' | 'curtain' | 'blind'
+/** One side of the glass storey: where the thick uprights stand, in metres from its start, and what is not clear glass between them. */
+type Glazed = { at: readonly number[]; fill?: Readonly<Record<number, Fill>> }
+
+/**
+ * Glass wall set back from the edge, and over it a flat canopy: a pale metal edge in two steps, a dark gap below it, a grey
+ * underside that is nearly level, and black brackets that grow thinner towards the edge. One looks into the rooms behind
+ * the sides that are given in `sides`; the others, towards the courts, have painted panes.
+ */
+function hat(out: Part, ring: V2[], inn: number[], ext: number[], sides: readonly (Glazed | null)[], z0: number, z1: number, edge: number, fine: boolean) {
   const m = out.m,
     glass = grow(ring, inn),
     lip = grow(ring, ext),
+    gap = grow(
+      ring,
+      ext.map(d => d - 0.07),
+    ),
     n = ring.length,
-    SOFFIT: Paint = { mat: 'plain', tint: '#4f524f' },
+    foot = edge - 0.54,
+    r = random(`hat${edge}`),
+    PALE: Paint = { mat: 'paint', tint: '#c6cacb' },
+    SOFFIT: Paint = { mat: 'plaster', tint: '#a3a19e' },
+    POST: Paint = { mat: 'paint', tint: '#34302f' },
+    // the clear glass of the game has no colour of its own, so everything behind it carries the green of these panes
+    ROOM: Paint = { mat: 'plain', tint: '#7f8f80' },
     v = (q: V2, z: number): V3 => [q[0], q[1], z]
   for (let i = 0; i < n; i++) {
-    const [a, b, c, d] = [glass[i], glass[(i + 1) % n], lip[i], lip[(i + 1) % n]],
+    const [a, b, c, d] = [glass[i], glass[(i + 1) % n], gap[i], gap[(i + 1) % n]],
       L = span(a, b),
-      k = Math.max(1, Math.round(L / 1.55))
-    if (ext[i] > 0) {
-      const f = new Face([a[0], a[1], 0], [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0])
-      glaze(out, f, [0, z0, L, z1 + 0.1], 0, { sashes: k, frame: '#46605a', fw: 0.05, room: 'dark' })
+      f = new Face([a[0], a[1], 0], [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0]),
+      side = sides[i]
+    m.face([v(b, z1), v(d, foot), v(c, foot), v(a, z1)], SOFFIT)
+    if (!fine) m.face([v(c, foot), v(d, foot), v(d, edge), v(c, edge)], PALE)
+    if (!fine || !side) {
+      if (ext[i] > 0) glaze(out, f, [0, z0, L, z1], 0, { sashes: Math.max(1, Math.round(L / 2.1)), frame: '#3b4643', fw: 0.05, room: 'dark' })
+      continue
     }
-    m.face([v(a, z1), v(c, edge - 0.2), v(d, edge - 0.2), v(b, z1)].reverse(), SOFFIT)
-    m.face([v(c, edge - 0.2), v(d, edge - 0.2), v(d, edge), v(c, edge)], BLACK)
-    if (!fine || ext[i] < 0.3) continue
-    // black ribs under the panels, one along every corner
-    const r = Math.max(1, Math.round(L / 2.35))
-    for (let j = 0; j <= r; j++) {
-      const t = j / r,
-        p: V3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z1 - 0.02],
-        q: V3 = [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t, edge - 0.21]
-      tube(m, [p, q], 0.045, 4, BLACK)
+    const at = side.at.map(u => Math.min(L, u)),
+      D = ext[i] - inn[i] - 0.07,
+      deep = 2.6
+    // the room: a wall at its back, a ceiling, a few dark things standing about
+    f.panel(m, -0.1, z0 - 0.1, L + 0.1, z1, -deep, ROOM)
+    m.face([f.at(L, z1 - 0.02, 0), f.at(0, z1 - 0.02, 0), f.at(0, z1 - 0.02, -deep), f.at(L, z1 - 0.02, -deep)], { mat: 'plain', tint: '#93a398' })
+    m.paint(POST)
+    f.panel(m, 0, z0, L, z0 + 0.09, 0.012)
+    f.panel(m, 0, z1 - 0.05, L, z1, 0.012)
+    for (let k = 0; k + 1 < at.length; k++) {
+      const [u0, u1] = [at[k], at[k + 1]],
+        fill = side.fill?.[k] ?? 'glass',
+        s = Math.max(1, Math.round((u1 - u0) / 2.1))
+      if (fill === 'solid') {
+        f.panel(m, u0, z0, u1, z1, 0, { mat: 'paint', tint: '#5d534d' })
+        continue
+      }
+      f.panel(out.clear, u0, z0, u1, z1, 0, { mat: 'plain', tint: '#ffffff' })
+      if (fill === 'curtain') f.panel(m, u0 + 0.1, z0 + 0.1, u1 - (u1 - u0) * 0.22, z1 - 0.03, -0.22, { mat: 'plain', tint: '#b9b3a8' })
+      if (fill === 'blind') f.panel(m, u0 + 0.05, z0 + 0.1, u1 - 0.05, z1 - 0.03, -0.16, { mat: 'plain', tint: '#86b3a8' })
+      for (let j = 1; j < s; j++) f.panel(m, u0 + ((u1 - u0) * j) / s - 0.022, z0, u0 + ((u1 - u0) * j) / s + 0.022, z1, 0.012, POST)
+      if (fill === 'glass' && u1 - u0 > 3) {
+        const u = r.range(u0 + 0.4, u1 - 1.8),
+          w = r.range(0.5, 1.3)
+        f.block(m, u, z0, u + w, z0 + r.range(0.7, 1.25), -deep + 0.2, -r.range(0.9, 1.5), { mat: 'plain', tint: r.pick(['#37423b', '#4c4a3f', '#2d3634']) })
+      }
     }
+    // thick uprights with a bracket under the canopy, a thin joint in the underside between two of them
+    const bar = (u: number, w: number, x: number) => {
+      const e = Math.max(-0.3, Math.min(L + 0.3, u + x)),
+        q = (s: number, t: number, low: number): V3 => f.at((t ? e : u) + s * w, (t ? foot : z1) - low, t ? D : 0)
+      m.paint(BLACK)
+      m.face([q(-1, 0, 0.26), q(1, 0, 0.26), q(1, 1, 0.07), q(-1, 1, 0.07)].reverse())
+      m.face([q(-1, 0, 0), q(-1, 0, 0.26), q(-1, 1, 0.07), q(-1, 1, 0)])
+      m.face([q(1, 0, 0.26), q(1, 0, 0), q(1, 1, 0), q(1, 1, 0.07)])
+    }
+    at.forEach((u, k) => {
+      if (k && k + 1 < at.length) {
+        f.block(m, u - 0.06, z0, u + 0.06, z1, 0, 0.09, POST)
+        bar(u, 0.04, 0)
+      }
+      if (k + 1 === at.length || at[k + 1] - u < 3) return
+      const c = (u + at[k + 1]) / 2,
+        q = (x: number, t: number): V3 => f.at(c + x, (t ? foot : z1) - 0.004, t ? D : 0)
+      m.face([q(-0.015, 0), q(0.015, 0), q(0.015, 1), q(-0.015, 1)].reverse(), BLACK)
+    })
   }
-  deck(m, lip, edge, { mat: 'roof-flat', tint: '#746d62' })
-  if (fine)
-    sweep(
-      m,
-      lip,
-      [
-        [0.02, -0.22],
-        [0.05, -0.22],
-        [0.05, 0.05],
-        [-0.25, 0.05],
-        [-0.25, 0],
-      ],
-      edge,
-      BLACK,
-      true,
-    )
-  // white metal on the inner parapet, nearly a metre wide: only seen from above
-  sweep(m, lip, [[-0.26, 0.05], [-0.26, 0.16], [-1.05, 0.16], [-1.05, 0]], edge, { mat: 'paint', tint: '#dddbd4' }, true)
+  if (!fine) return deck(m, lip, edge, { mat: 'roof-flat', tint: '#746d62' })
+  // the corners: an upright, and a bracket that runs out to the corner of the edge
+  for (let i = 0; i < n; i++) {
+    const h = (i + n - 1) % n
+    if (!sides[i] || !sides[h]) continue
+    const [a, c] = [glass[i], gap[i]],
+      L = span(a, c),
+      f = new Face([a[0], a[1], 0], [(c[1] - a[1]) / L, -(c[0] - a[0]) / L, 0]),
+      q = (u: number, z: number, d: number) => f.at(u, z, d)
+    prism(m, ([[-0.07, -0.07], [0.07, -0.07], [0.07, 0.07], [-0.07, 0.07]] as V2[]).map((e): V2 => [a[0] + e[0], a[1] + e[1]]), z0, z1, POST)
+    m.paint(BLACK)
+    m.face([q(0, z1 - 0.26, 0.05), q(L, foot - 0.07, 0.05), q(L, foot, 0.05), q(0, z1, 0.05)])
+    m.face([q(L, foot - 0.07, -0.05), q(0, z1 - 0.26, -0.05), q(0, z1, -0.05), q(L, foot, -0.05)])
+    m.face([q(0, z1 - 0.26, -0.05), q(L, foot - 0.07, -0.05), q(L, foot - 0.07, 0.05), q(0, z1 - 0.26, 0.05)])
+  }
+  deck(m, lip, edge - 0.03, { mat: 'roof-flat', tint: '#746d62' })
+  // the edge: a broad pale strip of metal, a ledge, a narrower strip where moss grows, and the dark gap over the underside
+  sweep(m, lip, [[0.03, -0.25], [0.03, -0.235], [0, -0.23], [0, 0], [-0.25, 0], [-0.25, 0.11], [-1.05, 0.11], [-1.05, -0.05]], edge, PALE, true)
+  sweep(m, lip, [[-0.07, -0.36], [-0.015, -0.36], [-0.015, -0.25], [0.03, -0.25]], edge, { mat: 'paint', tint: '#a4a698' }, true)
+  sweep(m, gap, [[0, -0.54], [0, -0.36]], edge, BLACK, true)
 }
 
 /** Skylights and machines on the canopy, as the aerial picture shows them. */

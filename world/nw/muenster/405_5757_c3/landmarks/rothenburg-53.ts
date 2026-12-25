@@ -17,7 +17,7 @@ const L = 8.45,
   R = 6.03,
   TURN = Math.atan2(0.8, 5.98),
   /** Where the slabs of the ground floor end and the stone wall begins. */ FASCIA = 4.49,
-  TILE: Paint = { mat: 'roof-tile', tint: '#3f302b' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#4a342d' },
   RENDER: Paint = { mat: 'plaster', tint: '#a8a39a' },
   FLAT: Paint = { mat: 'roof-flat', tint: '#8b8c87' }
 /** From the coordinates of the right gable into those of the house. */
@@ -164,7 +164,7 @@ function roofs(out: Part, fine: boolean) {
   m.face([at(bend(0.3), slope(0.3)), at(east(0.3), slope(0.3)), at(east(EDGE), slope(EDGE)), at(bend(EDGE), slope(EDGE))], TILE)
   m.face([at(west(EDGE), slope(EDGE)), at(bend(EDGE), slope(EDGE)), at(bend(RIDGE), HIGH), at(west(RIDGE), HIGH)], { mat: 'roof-slate', tint: '#5c666c' })
   m.face([at(bend(EDGE), slope(EDGE)), at(east(EDGE), slope(EDGE)), at(east(RIDGE), HIGH), at(bend(RIDGE), HIGH)])
-  m.face([at(west(RIDGE), HIGH), at(bend(RIDGE), HIGH), at(east(RIDGE), HIGH), at(east(12.4), HIGH), at(west(STEP), HIGH)], FLAT)
+  m.face([at(west(RIDGE), HIGH), at(bend(RIDGE), HIGH), at(east(RIDGE), HIGH), at(east(12.4), HIGH), [-0.96, STEP, HIGH], at(west(8.61), HIGH)], FLAT)
   // the small saddle behind the curved gable
   const T = 0.3,
     pitch = (18.9 - 13.35) / AX
@@ -235,8 +235,9 @@ function roofs(out: Part, fine: boolean) {
     q = (u: number, d: number): V3 => [u, d - 1.56 * n * 0.07, slope(d) + n * 0.07]
   m.face([q(6.45, 2.55), q(6.95, 2.55), q(6.95, 2.95), q(6.45, 2.95)], { mat: 'paint', tint: '#9aa3a8' })
   // white lantern and glass roof on the flat part, as the aerial picture shows them
-  box(m, [7.9, 11.2, HIGH], 2.5, 2.2, 0.55, 0, { mat: 'paint', tint: '#d6d8d6' })
-  box(m, [10.35, 10.6, HIGH], 2.1, 3.0, 0.32, 0, { mat: 'metal', tint: '#8fa0a8' })
+  box(m, [7.5, 11.35, HIGH], 2.4, 2.4, 0.55, 0, { mat: 'paint', tint: '#d6d8d6' }, true)
+  box(m, [8.4, 8.75, HIGH], 3.0, 2.5, 0.3, 0, { mat: 'paint', tint: '#c9ccca' }, true)
+  for (const [x, y] of [[7.15, 7.7], [7.9, 7.7], [8.65, 7.7], [9.4, 7.7], [7.15, 8.9], [7.9, 8.9], [8.65, 8.9], [9.4, 8.9]]) m.face([[x - 0.2, y - 0.1, HIGH + 0.31], [x + 0.45, y - 0.1, HIGH + 0.31], [x + 0.45, y + 0.95, HIGH + 0.31], [x - 0.2, y + 0.95, HIGH + 0.31]], { mat: 'metal', tint: '#6f8089' }) // prettier-ignore
   out.put(house, [L, 0, 0], TURN)
 }
 

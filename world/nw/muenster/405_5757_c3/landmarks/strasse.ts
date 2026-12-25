@@ -8,7 +8,7 @@ import { box, facing } from '../../../../../kit/shapes.ts'
 import { flowerStall } from './strasse-blumen.ts'
 import { FIELDS } from './strasse-pflaster.ts'
 import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
-import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough } from './strasse-moebel.ts'
+import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough, yewTub } from './strasse-moebel.ts'
 
 const X = 125,
   Y = 125,
@@ -33,6 +33,8 @@ const TWO: Spot[] = [
   SLIM: Spot[] = [
     [135.9, 205.9, 1.1], [166.72, 207.78, 1.248], [166.83, 206.35, 1.248], [167.13, 204.93, 1.246], [167.62, 203.52, 1.236], [168.21, 202.2, 1.217], [168.9, 200.93, 1.193], [169.74, 199.72, 1.156], [170.83, 198.74, 1.135], [172.12, 197.94, 1.108],
   ], // prettier-ignore
+  // before both portals of the Borromaeum (photos A, E and F), thicker ones
+  STOUT: Spot[] = [[38.85, 130.24, 0.314], [37.27, 130.63, 0.32], [35.7, 131.02, 0.306], [34.1, 131.42, 0.295], [32.45, 131.83, 0.277], [30.8, 132.24, 0.278], [28, 153.6, 0.474], [28.55, 155.1, 0.515], [28.6, 156.6, 0.547], [28.25, 158.05, 0.571]], // prettier-ignore
   BINS: [Spot, number][] = [[[204.4, 92.6, -0.33], 230], [[226.14, 92.53, -0.189], 200], [[217.32, 84.92, -0.344], 270], [[190.65, 101.34, -0.402], 320], [[45.25, 212.66, 0.869], 0]], // prettier-ignore
   // place, direction it points, number that picks shape and colour
   BIKES: [Spot, number, number][] = [
@@ -50,7 +52,7 @@ const TWO: Spot[] = [
   DARK: [Spot, number][] = [[[238.3, 185.9, 0.569], 3], [[237.1, 184, 0.529], 3], [[239.2, 184.3, 0.594], 3], [[238, 182.4, 0.554], 2]],
   // Domplatz 6: middle of the back edge on the wall, width, colour
   SHADES: [Spot, number, string][] = [
-    [[51, 205.88, 1.138], 5.25, '#d3cec0'], [[56.8, 205.03, 1.175], 5.3, '#d3cec0'], [[62.65, 204.18, 1.204], 5.2, '#d3cec0'], [[68.4, 203.35, 1.23], 5.1, '#d3cec0'], [[74.2, 202.51, 1.242], 4.9, '#6f3230'], [[79.95, 201.67, 1.263], 4.9, '#6f3230'],
+    [[51, 205.88, 1.138], 5.25, '#d6c4a2'], [[56.8, 205.03, 1.175], 5.3, '#d6c4a2'], [[62.65, 204.18, 1.204], 5.2, '#d6c4a2'], [[68.4, 203.35, 1.23], 5.1, '#d6c4a2'], [[74.2, 202.51, 1.242], 4.9, '#6f3230'], [[79.95, 201.67, 1.263], 4.9, '#6f3230'],
   ], // prettier-ignore
   SQUARE: [Spot, number, number, string][] = [
     [[59.7, 188.3, 1.081], 4, 8, '#d6d2c6'], [[70.7, 185, 1.341], 4, 8, '#d6d2c6'], [[76.2, 184.5, 1.335], 3.6, 8, '#d6d2c6'],
@@ -86,6 +88,7 @@ export default landmark({
     THREE.forEach((s, i) => put(lampThree(fine), s, 95 + i * 40))
     many(ringPost(fine), RINGS)
     many(slimPost(fine), SLIM)
+    many(slimPost(fine, 0.066), STOUT)
     for (const [s, b] of BINS) put(graniteBin(fine), s, b)
     put(litterPress(fine), [155.93, 193.32, 1.054], 8)
     put(lampPair(fine), [210.9, 105.7, -0.345], 262)
@@ -97,11 +100,12 @@ export default landmark({
     put(signPost([{ s: 'closed', z: 3 }, { s: 'board', z: 2.47 }], 3.3, fine), [217.14, 181.23, 0.454], 112)
     put(guidePost([[290, 3.27, '#d5d5cf'], [290, 3.05, '#6b3423'], [23, 2.9, '#6b3423'], [113, 2.72, '#6b3423'], [290, 2.53, '#6b3423']], fine), [219.85, 180.78, 0.361])
     put(signPost([{ s: 'no-stopping', z: 2.45 }], 2.72, fine), [221.21, 181.45, 0.361], 203)
-    for (const s of [[234.4, 180.6, 0.424], [240, 191.7, 0.59]]) put(lampOne(fine), s, 203)
+    for (const s of [[234.4, 180.6, 0.424], [240, 191.7, 0.59]] as Spot[]) put(lampOne(fine), s, 203)
     ROUND.forEach(([s, n], i) => put(tableSet('round', n, i, fine), s, 188))
     WOOD.forEach(([s, n], i) => put(tableSet('wood', n, i + 40, fine), s, 260))
     DARK.forEach(([s, n], i) => put(tableSet('dark', n, i + 80, fine), s, 203 + i * 11))
     put(trough(1, fine), [239.3, 187.6, 0.594], 17)
+    for (const s of [[40.45, 129.84, 0.291], [33.27, 131.62, 0.286]] as Spot[]) put(yewTub(fine), s, 14)
     if (fine) put(foldedTables(3), [236.3, 185.4, 0.487], 14)
     put(flowerStall(fine), [233.16, 218.78, 0.868], 110)
     // the Domplatz: stones in arcs, the toilets under the square, the shelter of the bus stop
@@ -109,7 +113,7 @@ export default landmark({
     put(toiletStair('FRAUEN', 5.7, fine), [96.35, 228.28, 1.39], 278.3)
     put(toiletStair('MÄNNER', 5.6, fine), [95.5, 221.3, 1.453], 278.3)
     put(busShelter(13.2, fine), [118.6, 213.1, 1.328], 189.6)
-    for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.1, c, fine), s, 8.3)
+    for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.52, c, fine), s, 8.3)
     for (const [s, size, b, c] of SQUARE) put(squareParasol(size, c, fine), s, b)
     if (fine) for (const [s, b, n] of BIKES) put(bicycle(n), s, b)
 

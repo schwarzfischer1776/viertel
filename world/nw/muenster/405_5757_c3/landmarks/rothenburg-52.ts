@@ -20,11 +20,11 @@ const UP = 0.2,
   TOP = 8.2,
   ROOF = 8.17,
   AXES = [1.03, 2.76, 4.48, 6.2, 7.92],
-  WALL: Paint = { mat: 'plaster', tint: '#d6d6d0' },
-  SHADE: Paint = { mat: 'plaster', tint: '#bdbdb7' },
+  WALL: Paint = { mat: 'plain', tint: '#e0e0da' },
+  SHADE: Paint = { mat: 'plain', tint: '#cacac4' },
   PLINTH: Paint = { mat: 'plaster', tint: '#6b6a68' },
   SHEET: Paint = { mat: 'paint', tint: '#9a9c9b' },
-  FLAT: Paint = { mat: 'roof-flat', tint: '#808178' },
+  FLAT: Paint = { mat: 'roof-flat', tint: '#93948a' },
   STEEL: Paint = { mat: 'metal', tint: '#b9bcbd' },
   GREY: Paint = { mat: 'paint', tint: '#8d9290' }
 const paint = (tint: string): Paint => ({ mat: 'paint', tint })
@@ -126,16 +126,16 @@ function room(out: Part) {
   const inside = new Part(),
     m = inside.m,
     [u0, u1, y0, y1, z1] = [0.1, 9.5, 0.4, 3.3, 3.74],
-    wall = paint('#a9a9a3'),
+    wall = paint('#4a4b4a'),
     quad = (a: V2, b: V2, v0: number, v1: number, p: Paint) => m.face([[...a, v0], [...b, v0], [...b, v1], [...a, v1]] as V3[], p) // prettier-ignore
-  m.face([[u0, 0.13, 0.14], [u1, 0.13, 0.2], [u1, y1, 0.42], [u0, y1, 0.42]], paint('#77716a')) // prettier-ignore
-  m.face([[u0, 0.13, z1], [u0, y1, z1], [u1, y1, z1], [u1, 0.13, z1]], paint('#8a8a86')) // prettier-ignore
+  m.face([[u0, 0.13, 0.14], [u1, 0.13, 0.2], [u1, y1, 0.42], [u0, y1, 0.42]], paint('#4f4a45')) // prettier-ignore
+  m.face([[u0, 0.13, z1], [u0, y1, z1], [u1, y1, z1], [u1, 0.13, z1]], paint('#353635')) // prettier-ignore
   quad([u0, y1], [u1, y1], 0, z1, wall)
   quad([u0, y0 - 0.2], [u0, y1], 0, z1, wall)
   quad([u1, y1], [u1, y0 - 0.2], 0, z1, wall)
   for (let i = 0; i < 7; i++) {
     const a = 0.75 + i * 1.22
-    quad([a, y1 - 0.08], [a + 1.05, y1 - 0.08], 0.75, 2.55, paint('#dcdcd8'))
+    quad([a, y1 - 0.08], [a + 1.05, y1 - 0.08], 0.75, 2.55, paint('#a9aaa6'))
     quad([a, y1 - 0.1], [a + 1.05, y1 - 0.1], 2.55, 2.62, { mat: 'glow', tint: '#fff4de' })
     for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) quad([a + 0.14 + j * 0.29, y1 - 0.09], [a + 0.34 + j * 0.29, y1 - 0.09], 0.98 + k * 0.32, 1.05 + k * 0.32, paint(['#2b2b2b', '#5a3b28', '#3c4650'][(i + k + j) % 3]))
   }
@@ -148,7 +148,7 @@ function room(out: Part) {
     lathe(m, [u, 1.75, 2.45], [[0.19, 0], [0.12, 0.12], [0.02, 0.16]], 8, paint('#3a3d3f'))
     lathe(m, [u, 1.75, 2.46], [[0.001, 0], [0.17, 0.001]], 8, { mat: 'glow', tint: '#fff1d6' })
   }
-  out.put(shine(inside, 0, 1.9), [0, 0, 0])
+  out.put(shine(inside, 0, 1.7), [0, 0, 0])
   // hidden skins against the sun
   for (const e of [0.05, 0.25]) out.m.face([[u0 - 0.2, 0.1, z1 + e], [u0 - 0.2, y1 + 0.2, z1 + e], [u1 + 0.2, y1 + 0.2, z1 + e], [u1 + 0.2, 0.1, z1 + e]], SHADE) // prettier-ignore
   out.m.face([[u1 + 0.1, y1 + 0.2, 0], [u0 - 0.1, y1 + 0.2, 0], [u0 - 0.1, y1 + 0.2, z1 + 0.3], [u1 + 0.1, y1 + 0.2, z1 + 0.3]], SHADE) // prettier-ignore
@@ -181,9 +181,10 @@ function rest(out: Part, fine: boolean) {
   else ring.forEach((p, i) => side(p, ring[(i + 1) % ring.length], -0.2, 4.6, []))
   m.face(ring.map((p): V3 => [p[0], p[1], 4.53]), FLAT)
   if (!fine) return
-  // glass roofs as in the aerial picture, their exact shape is not known
-  box(m, [4.4, 7.4, ROOF], 3.2, 2.4, 0.5, 0, SHEET, true)
-  m.face([[2.9, 6.3, ROOF + 0.52], [5.9, 6.3, ROOF + 0.52], [5.9, 8.5, ROOF + 0.52], [2.9, 8.5, ROOF + 0.52]], { mat: 'metal', tint: '#7f929a' }) // prettier-ignore
+  // a skylight and the opening of a small light well, as the aerial picture shows them
+  box(m, [1.45, 6.9, ROOF], 1.3, 0.8, 0.35, 0.8, SHEET, true)
+  box(m, [8.1, 8.8, ROOF], 1.9, 3.0, 0.25, 0, { mat: 'plaster', tint: '#b5b3aa' }, true)
+  m.face([[7.3, 7.45, ROOF + 0.255], [8.9, 7.45, ROOF + 0.255], [8.9, 10.15, ROOF + 0.255], [7.3, 10.15, ROOF + 0.255]], paint('#33352f')) // prettier-ignore
 }
 
 export function build(fine: boolean): Part {

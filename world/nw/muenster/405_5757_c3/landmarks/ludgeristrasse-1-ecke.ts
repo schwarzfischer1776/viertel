@@ -1,10 +1,11 @@
 // The glass corner of the department store: a mountain of glass boxes turned upside down. Above the pavement the brick is
 // cut away in steps, the panes step back cell by cell towards the doors, and small warm lamps hang under every step.
-import type { Part } from '../../../../../kit/landmark.ts'
+import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
-import { Face } from '../../../../../kit/shapes.ts'
+import { box, Face, random } from '../../../../../kit/shapes.ts'
 import { sheet } from './rothenburg-plan.ts'
+import { shine } from './markt-laden.ts'
 
 /** The corner of the two brick fronts. It stands 26 cm further north than the survey has it: there the kit still builds the strip of the next block. */
 export const X0 = -5.53
@@ -110,6 +111,41 @@ export function corner(out: Part, fine: boolean) {
 }
 
 /** The doors stand askew across the corner under a white board with the name. */
+/** The hall behind the doors: mat, lamps, two counters, shelves along the walls. Guessed: the photos show only reflections there.
+ *  Its walls run with the building and not with the door, and stop short of the survey piece 8ebbd8d5, which begins at y = 5.65. */
+function hall(): Part {
+  const room = new Part(),
+    m = room.m,
+    r = random('halle'),
+    H = 2.72,
+    // from the left end of the doors round to the right one, as one sees the walls from inside
+    WALLS: V2[] = [[-3.62, 4.95], [-3.2, 5.5], [0.1, 5.5], [0.1, 7.4], [3.6, 7.4], [3.6, 2.6], [1.0, 1.5]], // prettier-ignore
+    p = (tint: string): Paint => ({ mat: 'paint', tint }),
+    GOODS = ['#33425c', '#8f4338', '#c2a878', '#55654f', '#d8cfc0', '#6a5672', '#b98f5d', '#7f98a6'],
+    flat = (z: number) => WALLS.map(q => [q[0], q[1], z] as V3)
+  m.face(flat(0.02).reverse(), p('#aaa294'))
+  m.face(flat(H), p('#a9a59c'))
+  for (const e of [0.15, 0.35]) m.face(flat(H + e), SHEET)
+  WALLS.slice(1).forEach((b, i) => {
+    const { f, L } = sheet(WALLS[i], b, 0)
+    f.panel(m, 0, 0, L, H + 0.05, 0, p(i % 2 ? '#c9c3b7' : '#bdb7ab'))
+    if (L < 3 || i === 5) return
+    for (let u0 = 0.25; u0 + 1.4 < L && u0 < 3; u0 += 1.6) {
+      const u1 = u0 + 1.4
+      f.panel(m, u0, 0.1, u1, 2.15, 0.02, p('#dcd7cc'))
+      for (const v of [0.55, 1.05, 1.55]) {
+        f.block(m, u0, v - 0.04, u1, v, 0.02, 0.32, p('#8a837a'))
+        for (let u = u0 + 0.14; u < u1 - 0.1; u += r.range(0.18, 0.27)) f.panel(m, u - 0.065, v, u + 0.065, v + r.range(0.14, 0.32), 0.2, p(r.pick(GOODS)))
+      }
+    }
+  })
+  for (const [x, y] of [[-1.5, 4.5], [0.3, 3.1], [0.6, 5], [2.4, 4], [2.2, 6.2]]) m.face([[x - 0.6, y, H - 0.02], [x - 0.6, y + 0.16, H - 0.02], [x + 0.6, y + 0.16, H - 0.02], [x + 0.6, y, H - 0.02]] as V3[], { mat: 'glow', tint: '#fff0d2' }) // prettier-ignore
+  for (const [x, y] of [[0.25, 4.3], [2.1, 5.2]]) {
+    box(m, [x, y, 0.02], 1.5, 0.6, 0.92, 0, p('#e4dfd4'))
+    for (let k = 0; k < 5; k++) box(m, [x - 0.52 + k * 0.26, y - 0.05, 0.94], 0.11, 0.11, r.range(0.1, 0.24), 0, p(r.pick(GOODS)))
+  }
+  return shine(room)
+}
 function doors(out: Part) {
   const m = out.m,
     { f, L } = sheet(at(1, 4), at(4, 1), 0),
@@ -118,9 +154,17 @@ function doors(out: Part) {
   for (const [u, w] of [[0, 0.3], [L - 0.3, 0.3]]) f.block(m, u, -0.2, u + w, ZS + 0.02, -0.05, 0.07, WHITE) // prettier-ignore
   const posts = [0.47, 1.36, 3.42, 5.4]
   for (const u of posts) f.block(m, u - 0.05, 0, u + 0.05, 2.42, -0.12, 0.0, WHITE)
-  for (const [a, b, s] of [[0.3, 0.42, 1], [0.52, 1.31, 1], [1.41, 3.37, 2], [3.47, 5.35, 2], [5.45, L - 0.3, 1]]) out.panes.add(f, a, 0.02, b, 2.42, -0.08, { ...look, sashes: s }, 0.3) // prettier-ignore
+  for (const [a, b, s] of [[0.3, 0.42, 1], [0.52, 1.31, 1], [1.41, 3.37, 2], [3.47, 5.35, 2], [5.45, L - 0.3, 1]]) { // prettier-ignore
+    out.clear.face([f.at(a, 0.02, -0.08), f.at(b, 0.02, -0.08), f.at(b, 2.42, -0.08), f.at(a, 2.42, -0.08)], 'plain')
+    if (b - a < 0.2) continue
+    for (const u of [a, b - 0.06]) f.block(m, u, 0.02, u + 0.06, 2.42, -0.11, -0.04, WHITE)
+    if (s > 1) f.block(m, (a + b) / 2 - 0.05, 0.02, (a + b) / 2 + 0.05, 2.42, -0.11, -0.04, WHITE)
+    for (const [v, h] of [[0.02, 0.12], [2.35, 0.07]]) f.block(m, a + 0.06, v, b - 0.06, v + h, -0.11, -0.045, WHITE) // prettier-ignore
+  }
+  out.put(hall(), [0, 0, 0])
+  m.face([f.at(0.75, 0.03, -0.12), f.at(L - 0.45, 0.03, -0.12), f.at(L - 0.45, 0.03, -1.25), f.at(0.75, 0.03, -1.25)], { mat: 'paint', tint: '#4a4642' }) // prettier-ignore
   for (const [a, b] of [[1.41, 3.37], [3.47, 5.35]]) f.panel(m, (a + b) / 2 - 0.5, 1.02, (a + b) / 2 + 0.5, 1.07, -0.04, { mat: 'metal', tint: '#a9aaa8' }) // prettier-ignore
-  f.panel(m, 0, -0.3, L, 2.6, -0.5, SHEET)
+  f.panel(m, 0, 2.76, L, ZS + 0.3, -0.5, SHEET)
   const c = f.at(L / 2, 2.93, 0.05)
   out.signs.push({ text: 'Kaufhaus', at: c, bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI, w: 2.6, h: 0.56, kind: 'letters', fg: '#2d4a5c' })
 

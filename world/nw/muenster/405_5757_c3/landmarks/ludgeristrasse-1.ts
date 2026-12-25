@@ -128,6 +128,7 @@ function crown(m: Mesh, out: Part, o: Side, fine: boolean) {
 }
 
 /** Ground floor: piers of brick with round lamps, shop windows in their shade, and the canopy before them. */
+const BALL: V2[] = [[0.001, 0], [0.09, 0.024], [0.156, 0.09], [0.18, 0.18], [0.156, 0.27], [0.09, 0.336], [0.001, 0.36]] // prettier-ignore
 function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
   const end = o.len,
     c = o.cells[4],
@@ -138,6 +139,8 @@ function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
   block(m, o, from, 3.18, end + 0.4, 3.8, -0.05, 1.35, WHITE)
   const [a, b] = span(o, c, end)
   m.face([o.f.at(a, 3.2, deep), o.f.at(b, 3.2, deep), o.f.at(b, 3.2, 0), o.f.at(a, 3.2, 0)], DARK)
+  // hidden skins over that soffit: without them the sun shines on the first hand's breadth of the piers below it
+  if (fine) for (const z of [3.38, 3.6]) m.face([o.f.at(a, z, deep), o.f.at(b, z, deep), o.f.at(b, z, -0.08), o.f.at(a, z, -0.08)], DARK)
   plate(m, o, c, -0.3, end, 0.3, deep, DARK)
   plate(m, o, c, 3.0, end, 3.25, deep, DARK)
   // sheets that keep the sun from shining through; behind the two windows with real rooms they lie further back
@@ -145,18 +148,19 @@ function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
     [far0, far1] = fine ? [lit, lit + 2 * BAY] : [c, c]
   if (fine) plate(m, o, c, -0.3, lit, 3.3, deep - 0.4, DARK)
   if (fine) plate(m, o, lit, -0.3, far1, 3.3, deep - 1.45, DARK)
+  if (fine) plate(m, o, lit, 3.06, far1, 3.6, deep - 0.4, DARK)
   plate(m, o, far1, -0.3, end, 3.3, deep - 0.4, DARK)
   const look: WindowLook = { w: 4, h: 2.7, sill: 0.3, sashes: 3, transom: 0, bars: [1, 1], frame: '#3a3633', fw: 0.05, deep: 0, arch: 0, room: 'shop' }
   for (let s = BAY * 1.5; s < end + 1; s += BAY) {
     const r = Math.min(s + 0.45, end)
-    if (fine) block(m, o, s - 0.45, -0.3, r, 3.2, deep, -0.12, BRICK)
+    if (fine) block(m, o, s - 0.45, -0.3, r, 3.2, deep, s === lit ? 0 : -0.12, BRICK)
     else plate(m, o, s - 0.45, -0.3, r, 3.2, -0.12, BRICK)
     if (r < end) {
       const [u0, u1] = span(o, r, Math.min(s + BAY - 0.45, end))
       if (s < far1 && s >= far0) out.on(o.f, display(u1 - u0, 2.7, s === lit ? 'clothes' : 'bags', `${o.len.toFixed(1)} ${s}`, 3), u0, 0.3, deep + 0.05)
       else out.panes.add(o.f, u0, 0.3, u1, 3.0, deep + 0.03, look, 0.17 * s)
     }
-    if (fine && s < 26) lathe(m, o.f.at(o.u(s), 2.42, 0.06), [[0.001, 0], [0.13, 0.05], [0.18, 0.18], [0.13, 0.31], [0.001, 0.36]], 7, GLOBE) // prettier-ignore
+    if (fine && s < 26) lathe(m, o.f.at(o.u(s), 2.42, 0.06), s < 18 ? BALL : [[0.001, 0], [0.13, 0.05], [0.18, 0.18], [0.13, 0.31], [0.001, 0.36]], s < 18 ? 10 : 7, GLOBE) // prettier-ignore
   }
   // the pier at the corner reaches to the first window
   block(m, o, c, -0.3, BAY * 1.5 - 0.45, 3.2, deep, 0, BRICK)

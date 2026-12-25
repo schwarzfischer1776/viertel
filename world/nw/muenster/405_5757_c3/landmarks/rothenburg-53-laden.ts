@@ -91,7 +91,7 @@ export function bakery(out: Part) {
     [u0, u1] = [0.6, 7.79]
   pier(out, 0, u0, ['#7f7058', '#8c7c66', '#93826b', '#96866e'])
   pier(out, u1, 8.46, ['#84745b', '#927f66', '#99866c', '#988770'])
-  room(out, u0, u1, 2.9, 0.04, [0.08, 0.13, 0.26, 0.24], '#4a3626', 2.4, p => {
+  room(out, u0, u1, 2.9, 0.04, [0.09, 0.14, 0.31, 0.3], '#4a3626', 2.4, p => {
     const i = p.m,
       r = random('brot'),
       CRUST = ['#8a5527', '#9c6430', '#7a4a22', '#b07a3f']
@@ -158,7 +158,7 @@ export function coffee(out: Part) {
     [u0, u1, show, Z] = [0.4, 5.33, 2.8, 0.13]
   pier(out, 0.0, u0, ['#84745b', '#948168', '#9a886e', '#9a8972'])
   pier(out, u1, 6.03, ['#7a6b56', '#887862', '#907f69', '#94836c'])
-  room(out, u0, u1, 3.1, Z, [0.15, 0.24, 0.35, 0.3], '#3a2d24', 1.7, p => {
+  room(out, u0, u1, 3.1, Z, [0.16, 0.24, 0.42, 0.38], '#3a2d24', 1.7, p => {
     const i = p.m,
       r = random('kaffee')
     // display: rows of white cups before a dark wall

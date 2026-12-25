@@ -9,10 +9,11 @@ import { F } from './markt-parts.ts'
 /** Undersides of the shop windows' head and of the concrete beam above them. */
 export const HEAD = 2.63,
   BEAM = 3.7
-const FRAME: Paint = { mat: 'paint', tint: '#988776' },
-  LEAF: Paint = { mat: 'metal', tint: '#55524d' },
-  SOCLE: Paint = { mat: 'stone', tint: '#827c6f' },
-  STEEL: Paint = { mat: 'metal', tint: '#b9b6ae' },
+type Coat = Exclude<Paint, string>
+const FRAME: Coat = { mat: 'paint', tint: '#988776' },
+  LEAF: Coat = { mat: 'metal', tint: '#55524d' },
+  SOCLE: Coat = { mat: 'stone', tint: '#827c6f' },
+  STEEL: Coat = { mat: 'metal', tint: '#b9b6ae' },
   GLASS = -0.28, // the glass; a real depth, because the photo shows a clear shadow beside the piers
   JAMB = 0.07,
   BACK = 3.55, // the rooms end here with a wall: nobody walks in

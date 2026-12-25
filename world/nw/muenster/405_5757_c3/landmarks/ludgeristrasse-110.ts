@@ -253,7 +253,8 @@ function attic(out: Part, fine: boolean) {
     r.forEach((q, i) => m.face([F.at(...q, 0), F.at(...r[(i + 1) % 4], 0), F.at(...r[(i + 1) % 4], d - 0.02), F.at(...q, d - 0.02)], STUCCO))
     F.block(m, a - 0.06, z0 - 0.07, b + 0.06, z0, -0.05, 0.08, ZINC)
   }
-  const ring: V2[] = [[0, UPPER], [L, UPPER], [L, EAVES], [g1, EAVES], [g1, FOOT], [MID, APEX], [g0, FOOT], [g0, EAVES], [0, EAVES]] // prettier-ignore
+  // beside the gable the wall runs on behind the gutter up to the roof, or one could look into the house there
+  const ring: V2[] = [[0, UPPER], [L, UPPER], [L, 15.95], [g1, 15.95], [g1, FOOT], [MID, APEX], [g0, FOOT], [g0, 15.95], [0, 15.95]] // prettier-ignore
   m.face(ring.map(q => F.at(...q)), STUCCO, holes.map(h => h.map(q => F.at(...q)))) // prettier-ignore
   // the gable: cheeks, a level moulding, two sloping ones under dark metal, a blind disc
   const deep = (v: number) => Math.max(0, (v - 15.9) / 1.212)

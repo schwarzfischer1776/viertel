@@ -116,10 +116,10 @@ export function ringPost(fine: boolean): Part {
 }
 
 /** Thin iron post along a kerb. */
-export function slimPost(fine: boolean): Part {
+export function slimPost(fine: boolean, r = 0.038): Part {
   const out = new Part()
-  box(out.hit, [0, 0, 0], 0.09, 0.09, 0.95, 0, 'plain')
-  if (fine) lathe(out.m, [0, 0, 0], [[0.06, 0], [0.06, 0.012], [0.038, 0.02], [0.038, 0.86], [0.044, 0.865], [0.044, 0.9], [0.032, 0.94], [0, 0.955]], 10, DARK)
+  box(out.hit, [0, 0, 0], r * 2.4, r * 2.4, 0.95, 0, 'plain')
+  if (fine) lathe(out.m, [0, 0, 0], [[r * 1.3, 0], [r * 1.3, 0.012], [r, 0.02], [r, 0.84], [r * 1.15, 0.845], [r * 1.15, 0.885], [r * 0.85, 0.94], [0, 0.96]], 10, DARK)
   return out
 }
 
@@ -287,13 +287,8 @@ export function awning(w: number, d: number, top: number, tint: string, fine: bo
     }
   both([q(-w / 2, -d, low), q(w / 2, -d, low), q(w / 2, -0.08, top), q(-w / 2, -0.08, top)])
   if (!fine) return out
-  const n = Math.max(4, Math.round(w / 0.3))
-  for (let i = 0; i < n; i++) {
-    const a = -w / 2 + (w * i) / n,
-      b = -w / 2 + (w * (i + 1)) / n,
-      c = (a + b) / 2
-    both([q(a, -d, low - 0.17), q(c - (b - a) * 0.22, -d, low - 0.215), q(c + (b - a) * 0.22, -d, low - 0.215), q(b, -d, low - 0.17), q(b, -d, low), q(a, -d, low)])
-  }
+  // a plain strip of cloth hangs from the front bar (photo of 2022)
+  both([q(-w / 2, -d, low - 0.2), q(w / 2, -d, low - 0.2), q(w / 2, -d, low), q(-w / 2, -d, low)], 0.94)
   box(m, [0, -d, low - 0.02], w, 0.05, 0.05, 0, GREY)
   box(m, [0, -0.09, top - 0.02], w + 0.06, 0.14, 0.13, 0, { mat: 'metal', tint: '#b2b3ae' })
   for (const s of [-1, 1]) tube(m, [[s * (w / 2 - 0.3), -0.08, top - 0.12], [s * (w / 2 - 0.75), -d * 0.5, (top + low) / 2 - 0.12], [s * (w / 2 - 0.35), -d + 0.05, low]], 0.02, 5, GREY)
@@ -486,6 +481,28 @@ export function trough(seed: number, fine: boolean): Part {
     m.face([...ring].reverse(), { ...leaf, k: 0.85 })
     if (i % 4 === 1) lathe(m, [x + c * l, y + q * l, 0.79 + h], [[0.012, 0], [0.034, 0.02], [0.03, 0.034], [0, 0.028]], 6, { mat: 'plain', tint: i % 8 === 1 ? '#d3b02e' : '#c98f24' })
   }
+  return out
+}
+
+/** Tub of pale concrete with a clipped yew, beside the main portal of the Borromaeum. */
+export function yewTub(fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    TUB: Paint = { mat: 'concrete', tint: '#b59f7a' }
+  box(out.hit, [0, 0, 0], 1.2, 0.6, 1.4, 0, 'plain')
+  const ring = (w: number, d: number, z: number): V3[] => [[-w, -d, z], [w, -d, z], [w, d, z], [-w, d, z]] // prettier-ignore
+  const [low, top] = [ring(0.52, 0.24, 0), ring(0.6, 0.3, 0.46)]
+  for (let i = 0; i < 4; i++) m.face([low[i], low[(i + 1) % 4], top[(i + 1) % 4], top[i]], TUB)
+  if (fine) {
+    const [rim, inner] = [ring(0.6, 0.3, 0.52), ring(0.52, 0.22, 0.52)]
+    for (let i = 0; i < 4; i++) {
+      const k = (i + 1) % 4
+      m.face([top[i], top[k], rim[k], rim[i]], TUB)
+      m.face([rim[i], rim[k], inner[k], inner[i]], TUB)
+    }
+    m.face(ring(0.52, 0.22, 0.49), 'soil')
+  }
+  lathe(m, [0, 0, 0.47], [[0.12, 0], [0.27, 0.1], [0.3, 0.26], [0.25, 0.5], [0.17, 0.78], [0.08, 0.98], [0, 1.03]], fine ? 11 : 5, { mat: 'foliage', tint: '#2f4226', uv: 1.5 }) // prettier-ignore
   return out
 }
 export { random }

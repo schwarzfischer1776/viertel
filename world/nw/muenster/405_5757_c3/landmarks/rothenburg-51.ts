@@ -18,13 +18,14 @@ const L = 14.65,
   T = 0.42,
   FOOT = 4.93,
   EAVES = 18.69,
-  BRICK: Paint = { mat: 'brick', tint: '#7d5b4f' },
-  SOLDIER: Paint = { mat: 'brick', tint: '#6b4a40' },
+  BRICK: Paint = { mat: 'brick', tint: '#66483d' },
+  SOLDIER: Paint = { mat: 'brick', tint: '#5b3e34' },
   FRAME: Paint = { mat: 'plaster', tint: '#b7a26c' },
-  WHITE: Paint = { mat: 'plaster', tint: '#cfcfc8' },
-  SHADE: Paint = { mat: 'plaster', tint: '#b4b3ad' },
+  WHITE: Paint = { mat: 'plain', tint: '#dcdcd6' },
+  SHADE: Paint = { mat: 'plain', tint: '#c4c3bd' },
   FLANK: Paint = { mat: 'brick', tint: '#94866f' },
-  COPPER: Paint = { mat: 'copper', tint: '#83a593' },
+  /** Weathered stone of the mouldings high up. */ OLD: Paint = { mat: 'plaster', tint: '#8f8160' },
+  COPPER: Paint = { mat: 'metal', tint: '#87978f' },
   TILE: Paint = { mat: 'roof-tile', tint: '#6a463d' },
   FLAT: Paint = { mat: 'roof-flat', tint: '#85867f' },
   STEEL: Paint = { mat: 'metal', tint: '#aeb2b3' },
@@ -59,7 +60,7 @@ function wings(out: Part, fine: boolean) {
     [l, r] = [line(-1), line(1)]
   front(out, [[0, FOOT], [B0, FOOT], ...[...l].reverse()], BRICK, rows(LEFT, fine), fine) // prettier-ignore
   front(out, [[B1, FOOT], [L, FOOT], ...r], BRICK, rows(RIGHT, fine), fine) // prettier-ignore
-  const COPE: V2[] = [[0, -0.09], [0.05, -0.07], [0.06, 0.02], [-T, 0.03]] // prettier-ignore
+  const COPE: V2[] = [[0, -0.06], [0.04, -0.05], [0.045, 0.015], [-T, 0.02]] // prettier-ignore
   mould(m, F, l, fine ? COPE : COPE.slice(2), COPPER)
   mould(m, F, [...r].reverse(), fine ? COPE : COPE.slice(2), COPPER)
   if (!fine) return
@@ -68,7 +69,7 @@ function wings(out: Part, fine: boolean) {
   back(m, [[0, 12.4], [B0, 12.4], ...[...l].reverse()], T, BRICK) // prettier-ignore
   back(m, [[B1, 12.4], [L, 12.4], ...r], T, BRICK) // prettier-ignore
   // moulded blocks where the curves meet the middle
-  for (const [a, b] of [[3.28, B0], [B1, 11.13]]) { solid(m, a + 0.05, 16.98, b - 0.05, 17.12, -T, 0.05, FRAME); solid(m, a, 17.12, b, 17.24, -T - 0.05, 0.12); solid(m, a - 0.03, 17.24, b + 0.03, 17.29, -T - 0.08, 0.16, COPPER) } // prettier-ignore
+  for (const [a, b] of [[3.5, B0], [B1, 10.92]]) { solid(m, a + 0.05, 16.95, b - 0.05, 17.05, -T, 0.05, OLD); solid(m, a, 17.05, b, 17.15, -T - 0.04, 0.1); solid(m, a - 0.02, 17.15, b + 0.02, 17.19, -T - 0.06, 0.13, COPPER) } // prettier-ignore
   m.face([F.at(L, 13.9, -T), F.at(L, 14.0, -T), F.at(L, 14.0, 0), F.at(L, 13.9, 0)], BRICK)
 }
 function bay(fine: boolean): Part {
@@ -89,10 +90,10 @@ function bay(fine: boolean): Part {
   soldiers(m, 6.15, 8.28, [17.82])
   // cornice of yellow stone with a copper edge, running round the corners
   const W = OUT + T
-  solid(m, B0 - 0.03, EAVES, B1 + 0.03, EAVES + 0.09, -W, 0.03, FRAME)
-  solid(m, B0 - 0.08, EAVES + 0.09, B1 + 0.08, EAVES + 0.2, -W, 0.08, FRAME)
-  solid(m, B0 - 0.15, EAVES + 0.2, B1 + 0.15, EAVES + 0.31, -W, 0.15, FRAME)
-  solid(m, B0 - 0.19, EAVES + 0.31, B1 + 0.19, EAVES + 0.36, -W, 0.19, COPPER)
+  solid(m, B0 - 0.03, EAVES, B1 + 0.03, EAVES + 0.09, -W, 0.03, OLD)
+  solid(m, B0 - 0.06, EAVES + 0.09, B1 + 0.06, EAVES + 0.2, -W, 0.06, OLD)
+  solid(m, B0 - 0.12, EAVES + 0.2, B1 + 0.12, EAVES + 0.31, -W, 0.12, OLD)
+  solid(m, B0 - 0.15, EAVES + 0.31, B1 + 0.15, EAVES + 0.345, -W, 0.15, COPPER)
   mould(m, F, [[4.3, 19.0], [AX, 20.45], [10.12, 19.0]], [[-0.03, -0.1], [0.03, -0.08], [0.03, 0.01], [-W - 0.05, 0.02], [-W - 0.05, -0.1]], COPPER) // prettier-ignore
   back(m, [[B0, 16.6], [B1, 16.6], [B1, 19.05], [9.97, 19.05], [AX, 20.42], [4.45, 19.05], [B0, 19.05]], W - 0.02, BRICK) // prettier-ignore
   // ledge under the lowest windows
@@ -134,6 +135,10 @@ function ground(out: Part, fine: boolean) {
     const l: V2[] = [[h.u0, -0.2], ...top(h, n), [h.u1, -0.2]] // prettier-ignore
     for (let i = 0; i + 1 < l.length; i++) m.face([F.at(...l[i], -h.deep - 0.05), F.at(...l[i + 1], -h.deep - 0.05), F.at(...l[i + 1], 0), F.at(...l[i], 0)], i && i < l.length - 2 ? SHADE : WHITE)
   }
+  for (const h of all) {
+    m.face([[h.u0, -0.02, 0.06], [h.u1, -0.02, 0.075], [h.u1, h.deep, 0.13], [h.u0, h.deep, 0.115]], { mat: 'plaster', tint: '#aca79b' }) // prettier-ignore
+    m.face([[h.u0, -0.02, -0.2], [h.u1, -0.02, -0.2], [h.u1, -0.02, 0.075], [h.u0, -0.02, 0.06]]) // prettier-ignore
+  }
   // thin ledge, string under the windows of the wings
   mould(m, F, [[0, 3.76], [14.3, 3.76]], [[0, -0.1], [0.05, -0.08], [0.07, -0.01], [0, 0.02]], WHITE) // prettier-ignore
   F.panel(m, 0, 3.625, 14.3, 3.655, 0.004, paint('#77756f'))
@@ -171,11 +176,11 @@ function room(out: Part, u0: number, u1: number, y0: number, y1: number, z1: num
     m = inside.m,
     r = random(`t${u0}`),
     quad = (a: V2, b: V2, v0: number, v1: number, p: Paint) => m.face([[...a, v0], [...b, v0], [...b, v1], [...a, v1]] as V3[], p) // prettier-ignore
-  m.face([[u0, y0, 0.12], [u1, y0, 0.13], [u1, y1, 0.36], [u0, y1, 0.36]], paint('#6f6459')) // prettier-ignore
-  m.face([[u0, y0, z1], [u0, y1, z1], [u1, y1, z1], [u1, y0, z1]], paint('#8d8b86')) // prettier-ignore
-  quad([u0, y1], [u1, y1], 0, z1, paint('#9c9488'))
-  quad([u0, y0], [u0, y1], 0, z1, paint('#8f887d'))
-  quad([u1, y1], [u1, y0], 0, z1, paint('#8f887d'))
+  m.face([[u0, y0, 0.12], [u1, y0, 0.13], [u1, y1, 0.36], [u0, y1, 0.36]], paint('#5a4f44')) // prettier-ignore
+  m.face([[u0, y0, z1], [u0, y1, z1], [u1, y1, z1], [u1, y0, z1]], paint('#4d4a46')) // prettier-ignore
+  quad([u0, y1], [u1, y1], 0, z1, paint('#5e564c'))
+  quad([u0, y0], [u0, y1], 0, z1, paint('#524b43'))
+  quad([u1, y1], [u1, y0], 0, z1, paint('#524b43'))
   for (const v of [0.75, 1.3, 1.85]) {
     box(m, [(u0 + u1) / 2, y1 - 0.16, v], u1 - u0 - 0.3, 0.3, 0.03, 0, paint('#c4a272'))
     for (let x = u0 + 0.4; x < u1 - 0.3; x += r.range(0.42, 0.62)) bag(m, x, y1 - 0.18, v + 0.03, r.range(0.22, 0.34), r.range(0.18, 0.27), r.pick(LEATHER))
@@ -244,35 +249,46 @@ function passages(out: Part) {
 }
 
 // ---- roof, flank and rear -----------------------------------------------------------------------------------------
+/** The survey's roof stands over the curves of the gable and its eaves rise to the rear. Photos and the aerial picture show another one: a level
+ *  eave 13.05 m up as far as 5.9 m behind the front, with a long dormer; behind that the yellow flank goes on up to 15.6 m. On the left, too, the house ends at 6.3 m, a court lies behind. */
 function rest(out: Part, fine: boolean) {
   const m = out.m,
     Y = 0.4,
-    // the survey's right slope would stand over the curve of the gable; the photos show sky there, so both slopes lie as low as the left one
-    ridge: V3 = [7.33, Y, 19.85],
-    end: V3 = [7.27, 11.82, 20.0],
-    eaveL = (y: number): V3 => [0.104 * y, y, 12.78 + 0.11 * y],
-    eaveR = (y: number): V3 => [L - 0.1125 * y, y, 12.8 + 0.11 * y],
-    yard: Paint = { mat: 'plaster', tint: '#beb6a6' }
-  m.face([eaveL(Y), ridge, end, [1.23, 11.92, 14.08]], TILE) // prettier-ignore
-  m.face([ridge, eaveR(Y), eaveR(11.82), end]) // prettier-ignore
-  // flank of pale yellow brick over No 52, the other one towards No 50
-  m.face([[L, 0, 5], [13.32, 11.82, 4], [13.32, 11.82, 14.05], [L, 0.4, 12.8], [L, 0.4, 14], [L, 0, 14]], FLANK) // prettier-ignore
-  m.face([[1.09, 10.44, 0], [0, 0, 0], [0, 0, 13.9], [0.04, 0.4, 13.9], [0.04, 0.4, 12.75], [1.09, 10.44, 13.9]], BRICK) // prettier-ignore
-  const side = (p: V2, q: V2, z0: number, z1: number, rowsAt: readonly number[], paintOf = yard) => {
+    EAVE = 13.05,
+    HIGH = 15.6,
+    STEP = 5.9,
+    COURT = 6.3,
+    right = (y: number) => L - 0.1125 * y,
+    left = (y: number) => 0.104 * y,
+    top = (y: number): V3 => [7.33 - 0.005 * y, y, 19.85],
+    yard: Paint = { mat: 'plaster', tint: '#b9b1a2' },
+    DARK: Paint = { mat: 'paint', tint: '#44423f' }
+  m.face([[left(Y), Y, 12.8], top(Y), top(COURT), [left(COURT), COURT, 12.8]], TILE) // prettier-ignore
+  m.face([top(Y), [right(Y), Y, EAVE], [right(STEP), STEP, EAVE], top(STEP)]) // prettier-ignore
+  m.face([top(STEP), [right(STEP), STEP, HIGH], [13.32, 11.82, HIGH], top(11.82)]) // prettier-ignore
+  m.face([[5, COURT, 17.7], top(COURT), top(11.82), [5, 11.85, 17.7]]) // prettier-ignore
+  // flanks
+  m.face([[L, 0, 5], [right(STEP), STEP, 5], [right(STEP), STEP, EAVE], [L - 0.045, Y, EAVE], [L - 0.045, Y, 14], [L, 0, 14]], FLANK) // prettier-ignore
+  m.face([[right(STEP), STEP, 5], [13.32, 11.82, 4], [13.32, 11.82, HIGH], [right(STEP), STEP, HIGH]]) // prettier-ignore
+  m.face([top(STEP), [right(STEP), STEP, EAVE], [right(STEP), STEP, HIGH]], FLANK) // prettier-ignore
+  m.face([[left(COURT), COURT, 0], [0, 0, 0], [0, 0, 13.9], [left(Y), Y, 13.9], [left(Y), Y, 12.8], [left(COURT), COURT, 12.8]], BRICK) // prettier-ignore
+  const side = (p: V2, q: V2, z0: number, z1: number, rowsAt: readonly number[]) => {
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]),
       t: V3 = [(q[0] - p[0]) / l, (q[1] - p[1]) / l, 0],
       f = new Face([p[0], p[1], 0], [t[1], -t[0], 0], t),
       k = l > 1.5 ? Math.max(1, Math.floor(l / 1.9)) : 0
-    f.panel(m, 0, z0, l, z1, 0, paintOf)
+    f.panel(m, 0, z0, l, z1, 0, yard)
     f.panel(out.hit, 0, -0.3, l, Math.min(4, z1), 0, 'plain')
     if (fine) for (const v of rowsAt) for (let i = 0; i < k; i++) out.panes.add(f, (l * (i + 0.5)) / k - 0.5, v, (l * (i + 0.5)) / k + 0.5, v + 1.5, 0.03, { w: 1, h: 1.5, sill: 0, sashes: 2, transom: 0.7, bars: [1, 1], frame: '#dcdcd6', fw: 0.06, deep: 0.1, arch: 0, room: 'office' }, ((i * 7 + v) * 0.137) % 1)
   }
-  side([13.32, 11.82], [7.57, 11.83], -0.2, 14, [1, 5.4, 8.3, 11.3])
-  m.face([[13.32, 11.82, 14], [7.57, 11.83, 14], [7.57, 11.83, 19.7]], yard) // prettier-ignore
-  side([7.57, 11.83], [6.39, 11.83], -0.2, 19.3, [])
-  side([6.4, 11.88], [1.23, 11.92], 4.7, 14.0, [5.4, 8.3, 11.3])
-  m.face([[6.4, 11.88, 14], [1.23, 11.92, 14], [6.4, 11.88, 19.1]], yard) // prettier-ignore
-  side([1.23, 11.92], [1.09, 10.44], 0, 13.9, [])
+  side([13.32, 11.82], [5, 11.85], -0.2, HIGH, [1, 5.4, 8.3, 11.3])
+  m.face([[13.32, 11.82, HIGH], [5, 11.85, HIGH], [5, 11.85, 17.7], top(11.82)], yard) // prettier-ignore
+  side([5, 11.85], [5, COURT], 4.8, 17.7, [5.4, 8.3, 11.3])
+  side([5, COURT], [left(COURT), COURT], 4.8, 12.8, [5.4, 8.3])
+  m.face([[5, COURT, 12.8], [left(COURT), COURT, 12.8], [5, COURT, 17.4]], yard) // prettier-ignore
+  m.face([[left(COURT), COURT, 4.8], [5, COURT, 4.8], [5, 11.9, 4.8], [1.23, 11.92, 4.8], [1.09, 10.44, 4.8]], FLAT) // prettier-ignore
+  side([1.23, 11.92], [1.09, 10.44], -0.2, 5.4, [])
+  side([1.09, 10.44], [left(COURT), COURT], -0.2, 5.4, [])
   for (const k of ['67eda385', 'ced351f6'] as const) {
     const low = HOUSES[k].foot,
       turn = low.reduce((s, p, i) => s + p[0] * low[(i + 1) % low.length][1] - p[1] * low[(i + 1) % low.length][0], 0) > 0,
@@ -280,20 +296,28 @@ function rest(out: Part, fine: boolean) {
     ring.forEach((p, i) => side(p, ring[(i + 1) % ring.length], -0.2, 4.88, [1]))
     m.face(ring.map((p): V3 => [p[0], p[1], 4.8]), FLAT) // prettier-ignore
   }
+  // long dormer over the flank, clad in red-brown sheet, with a dark flat roof
+  const [x0, x1, y0, y1, z] = [12.7, 13.78, 2.2, STEP, 14.82]
+  box(m, [(x0 + x1) / 2, (y0 + y1) / 2, 13.2], x1 - x0, y1 - y0, z - 13.2, 0, { mat: 'paint', tint: '#6b3a30' })
+  box(m, [(x0 + x1) / 2 + 0.05, (y0 + y1) / 2 - 0.05, z], x1 - x0 + 0.3, y1 - y0 + 0.1, 0.14, 0, DARK, true)
   if (!fine) return
-  // zinc gutters and the pipe at the corner, thickness of the tiles along the flank
-  const [a, b] = [eaveR(Y), eaveR(11.82)]
-  for (const [d0, z0, d1, z1] of [[0, -0.12, 0.14, -0.08], [0.14, -0.08, 0.15, 0.04]]) m.face([[a[0] + d0, a[1], a[2] + z0], [b[0] + d0, b[1], b[2] + z0], [b[0] + d1, b[1], b[2] + z1], [a[0] + d1, a[1], a[2] + z1]], paint('#8f979a')) // prettier-ignore
-  m.face([[a[0] + 0.15, a[1], a[2] - 0.12], [a[0], a[1], a[2] - 0.12], [a[0], a[1], a[2] + 0.04], [a[0] + 0.15, a[1], a[2] + 0.04]].reverse() as V3[]) // prettier-ignore
+  const d = new Face([x1, y0, 0], [1, 0, 0])
+  for (const y of [0.35, 1.75]) {
+    out.panes.add(d, y, 13.86, y + 1, 14.56, 0.03, { w: 1, h: 0.7, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#e2e2dc', fw: 0.07, deep: 0.05, arch: 0, room: 'office' }, 0.3 + y / 4)
+  }
+  // pale vent pipe on the slope, dark sheet along the eave, gutter pipes
+  tube(m, [[12.85, 2.7, 14.6], [12.85, 2.7, 17.2]], 0.09, 8, paint('#c9cbc8'))
+  const [a, b]: V3[] = [[right(Y), Y, EAVE], [right(STEP), STEP, EAVE]] // prettier-ignore
+  m.face([[a[0] + 0.1, a[1], a[2] - 0.1], [b[0] + 0.1, b[1], b[2] - 0.1], [b[0] + 0.12, b[1], b[2] + 0.05], [a[0] + 0.12, a[1], a[2] + 0.05]], paint('#6f7678')) // prettier-ignore
+  m.face([[a[0] + 0.12, a[1], a[2] + 0.05], [b[0] + 0.12, b[1], b[2] + 0.05], [b[0] - 0.1, b[1], b[2] + 0.06], [a[0] - 0.1, a[1], a[2] + 0.06]]) // prettier-ignore
+  box(m, [right(5.8) + 0.05, 5.8, EAVE], 0.09, 0.09, HIGH - EAVE, 0, paint('#8d9698'))
+  mould(m, new Face([right(STEP), STEP, 0], [0.9937, 0.1118, 0], [-0.1118, 0.9937, 0]), [[0, HIGH], [5.95, HIGH]], [[0, -0.12], [0.06, -0.1], [0.06, 0.03], [-0.25, 0.04]], paint('#7d8382')) // prettier-ignore
   const q = new Part()
-  pipe(q, 0.55, 8.4, 12.75, { p: { mat: 'metal', tint: '#7d8688' }, d: 0.08 }, fine)
+  pipe(q, 0.4, 8.4, 12.95, { p: { mat: 'metal', tint: '#7d8688' }, d: 0.08 }, fine)
   out.put(q, [L, 0, 0], Math.atan2(11.82, -1.33))
-  // a window in the flank, as the photo of No 53 shows at its edge
-  const f = new Face([L, 0, 0], [0.9937, 0.1118, 0], [-0.1118, 0.9937, 0])
-  for (const y of [4.3, 7.6]) out.panes.add(f, y, 9.6, y + 1.1, 11.1, 0.02, { w: 1.1, h: 1.5, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: '#dcdcd6', fw: 0.07, deep: 0.1, arch: 0, room: 'office' }, y / 9)
   // under the slopes and behind the front the sun is shut out
-  m.face([[0.4, 0.8, 12.8], [7.33, 0.8, 19.3], [7.3, 11.5, 19.3], [1.4, 11.5, 13.6]].reverse() as V3[], SHADE) // prettier-ignore
-  m.face([[7.33, 0.8, 19.3], [14.3, 0.8, 12.7], [13.2, 11.5, 13.5], [7.3, 11.5, 19.3]].reverse() as V3[]) // prettier-ignore
+  m.face([[0.4, 0.8, 12.6], [7.33, 0.8, 19.3], [7.3, 11.5, 19.3], [5.2, 11.5, 17.3], [5.2, 6.2, 17.3], [0.8, 6.2, 12.6]].reverse() as V3[], SHADE) // prettier-ignore
+  m.face([[7.33, 0.8, 19.3], [14.3, 0.8, 12.6], [13.2, 11.5, 12.8], [7.3, 11.5, 19.3]].reverse() as V3[]) // prettier-ignore
   m.face([[0.2, 0.55, 4], [14.4, 0.55, 4], [14.4, 0.55, 12.5], [AX, 0.55, 19.0], [0.2, 0.55, 12.5]].reverse() as V3[]) // prettier-ignore
 }
 

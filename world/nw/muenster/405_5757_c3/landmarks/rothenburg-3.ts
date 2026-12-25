@@ -220,9 +220,9 @@ function floors(out: Part, fine: boolean) {
   for (const [u, s] of [[2.19, 0.35], [4.43, 0.353]])
     for (let i = 0; i < 5; i++) {
       const c = u + (i + 0.5) * s,
-        arc = (r: number): V2[] => Array.from({ length: 7 }, (_, k): V2 => [c + Math.cos((k / 6) * Math.PI) * r, 9.262 + Math.sin((k / 6) * Math.PI) * r]),
+        arc = (r: number): V2[] => Array.from({ length: 6 }, (_, k): V2 => [c + Math.cos((k / 5) * Math.PI) * r, 9.262 + Math.sin((k / 5) * Math.PI) * r]),
         [o, n] = [arc(s / 2), arc(s / 2 - 0.045)]
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < 5; k++) {
         m.face([P(...n[k], 0.03), P(...o[k], 0.03), P(...o[k + 1], 0.03), P(...n[k + 1], 0.03)], TRIM)
         m.face([P(...n[k], 0), P(...n[k], 0.03), P(...n[k + 1], 0.03), P(...n[k + 1], 0)], { ...TRIM, k: 0.72 })
         m.face([P(...o[k], 0.03), P(...o[k], 0), P(...o[k + 1], 0), P(...o[k + 1], 0.03)], { ...TRIM, k: 0.95 })
@@ -358,7 +358,7 @@ function crown(out: Part, fine: boolean) {
   plate(m, oval(0.27, 0.27), 0, -0.05, TRIM)
   plate(m, oval(0.215, 0.215), 0.016, 0, { ...TRIM, k: 1.05 })
   out.on(F, shellOf({ r: 0.13, p: TRIM, n: 5, d: 0.07 }, true), c[0], 13.29, -0.03)
-  relief(m, new Face([0, 0.05, 0], [0, -1, 0]), c[0], 13.05, 1.0, 0.9, { depth: 0.075, seed: 9, lumps: 46, cols: 11, rows: 11, p: TRIM, mask: (x, y) => Math.max(0, Math.min((1 - Math.hypot(x, y)) * 3.5, (Math.hypot(x, y) - 0.42) * 5)) })
+  relief(m, new Face([0, 0.05, 0], [0, -1, 0]), c[0], 13.05, 1.0, 0.9, { depth: 0.075, seed: 9, lumps: 40, cols: 9, rows: 9, p: TRIM, mask: (x, y) => Math.max(0, Math.min((1 - Math.hypot(x, y)) * 3.5, (Math.hypot(x, y) - 0.42) * 5)) })
   F.block(m, c[0] - 0.13, 12.67, c[0] + 0.13, 12.76, -0.05, 0.03, TRIM)
 }
 /** The plain gable wall behind the ornamental one, with tiles laid as steps on its slopes, and the roofs. */
@@ -390,9 +390,9 @@ function behind(out: Part, fine: boolean) {
   }
   const h = HOUSES['00009Oxh'],
     plain = { gutter: false, course: 'none', cornice: 'none', surround: 'none', quoins: false, dormers: 'none', chimneys: 0, skylights: 0, gable: 'none', verge: 0, eave: 0, door: 'none', shop: [] } as unknown as House['edit'], // prettier-ignore
-    lay = (id: string, foot: V2[], walls: V3[][], roofs: V3[][], edit: House['edit']) => {
+    lay = (id: string, foot: V2[], walls: V3[][], roofs: V3[][], edit: House['edit'], near = fine) => {
       const part = new Part()
-      raise({ id: h.id + id, z: h.z, foot, walls, roofs, edit: { ...plain, ...edit } }, PLACE, part, fine)
+      raise({ id: h.id + id, z: h.z, foot, walls, roofs, edit: { ...plain, ...edit } }, PLACE, part, near)
       out.put(part, [0, 0, 0])
     },
     low = (r: V3[]) => r.map((q): V3 => [q[0], q[1], q[2] - 0.13]),
@@ -419,9 +419,10 @@ function behind(out: Part, fine: boolean) {
     [wall(w[1], w[2], 8.7), wall(w[2], w[3], 8.7), wall(w[3], w[4], 8.7), wall(w[4], w[5], 8.7)].map(r => r.reverse()).map(r => [r[3], r[2], r[1], r[0]]),
     [w.map((q): V3 => [...q, 8.7])],
     { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc8ba' }, roof: { mat: 'roof-flat', tint: '#565c54' } },
+    false,
   )
   const s: V2[] = [[5.84, 11.6], [8.7, 11.6], [8.4, 15.4], [8, 19.95], [7.84, 21.84], [7.45, 21.94], [7.57, 20.05], [7.02, 16.64]] // prettier-ignore
-  if (fine) lay('c', s, [wall(s[4], s[5], 4.6), wall(s[5], s[6], 4.6)], [s.map((q): V3 => [...q, 4.6])], { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc8ba' }, roof: { mat: 'roof-flat', tint: '#4c5150' } }) // prettier-ignore
+  if (fine) lay('c', s, [wall(s[4], s[5], 4.6), wall(s[5], s[6], 4.6)], [s.map((q): V3 => [...q, 4.6])], { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc8ba' }, roof: { mat: 'roof-flat', tint: '#4c5150' } }, false) // prettier-ignore
   if (fine) {
     const GLASS = { mat: 'paint', tint: '#dfe3e2' } as const
     for (const [x, q, a, b, p] of [[4.53, 12.83, 0.6, 1.0, 0], [4.79, 13.97, 0.6, 1.0, 0], [5.08, 15.27, 0.6, 1.3, 0], [5.95, 17.6, 1.2, 1.1, 0], [6.35, 19, 1.4, 1.2, 1]]) // prettier-ignore

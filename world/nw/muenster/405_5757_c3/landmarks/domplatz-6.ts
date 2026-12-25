@@ -13,6 +13,8 @@ import { box, Face, lathe, random, sweep, tube } from '../../../../../kit/shapes
 import { type Bay, BEAM, glazing, room } from './domplatz-6-laden.ts'
 import { F, name, site } from './markt-parts.ts'
 
+/** A material with its colour, never the bare name: only this can be spread. */
+type Coat = Exclude<Paint, string>
 const NE: V2 = [96.59, 199.26],
   NW: V2 = [43.8, 206.92],
   L = 53.34,
@@ -22,22 +24,22 @@ const NE: V2 = [96.59, 199.26],
   J1 = 0.6,
   TIP: V2 = [7.29, 8.76]
 // ---- colours: photos of the front in the shade, compared in linear light -------------------------------
-const BRICK: Paint = { mat: 'brick', tint: '#8c573f' },
-  UPRIGHT: Paint = { ...BRICK, turn: true },
-  DARK: Paint = { ...BRICK, k: 0.42 }, // brick in the narrow shadows below bands and eaves
-  LATER: Paint = { mat: 'brick', tint: '#92705c' }, // the bricked-up opening in the east field
-  CONCRETE: Paint = { mat: 'stone', tint: '#b09b82' },
-  PIER: Paint = { mat: 'stone', tint: '#978270' },
-  CAP: Paint = { mat: 'stone', tint: '#c4b9a8' },
-  PLINTH: Paint = { mat: 'stone', tint: '#7d786c' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#453d3a' },
-  MOSS: Paint = { mat: 'roof-tile', tint: '#46443a' },
-  RIDGE: Paint = { mat: 'roof-tile', tint: '#6a5b54' },
-  COPPER: Paint = { mat: 'copper', tint: '#6d7d75' },
-  GUTTER: Paint = { mat: 'metal', tint: '#7a938e' },
-  METAL: Paint = { mat: 'metal', tint: '#474c4b' },
-  ZINC: Paint = { mat: 'metal', tint: '#b9bfc2' },
-  BRONZE: Paint = { mat: 'metal', tint: '#46504e' },
+const BRICK: Coat = { mat: 'brick', tint: '#8c573f' },
+  UPRIGHT: Coat = { ...BRICK, turn: true },
+  DARK: Coat = { ...BRICK, k: 0.42 }, // brick in the narrow shadows below bands and eaves
+  LATER: Coat = { mat: 'brick', tint: '#92705c' }, // the bricked-up opening in the east field
+  CONCRETE: Coat = { mat: 'plaster', tint: '#c3a486' },
+  PIER: Coat = { mat: 'plaster', tint: '#a48b73' },
+  CAP: Coat = { mat: 'plaster', tint: '#c4b9a8' },
+  PLINTH: Coat = { mat: 'stone', tint: '#7d786c' },
+  TILE: Coat = { mat: 'roof-tile', tint: '#453d3a' },
+  MOSS: Coat = { mat: 'roof-tile', tint: '#46443a' },
+  RIDGE: Coat = { mat: 'roof-tile', tint: '#6a5b54' },
+  COPPER: Coat = { mat: 'copper', tint: '#6d7d75' },
+  GUTTER: Coat = { mat: 'metal', tint: '#7a938e' },
+  METAL: Coat = { mat: 'metal', tint: '#474c4b' },
+  ZINC: Coat = { mat: 'metal', tint: '#b9bfc2' },
+  BRONZE: Coat = { mat: 'metal', tint: '#6b6555' },
   WHITE = '#e8e8e6'
 // ---- measures --------------------------------------------------------------------------------------------
 const S = (i: number) => 8.19 + 5.849 * i, // axes of the wide strips
@@ -94,7 +96,7 @@ function windowOf(h: number, transom: number, kind: number): Part {
     w = WIN / 2,
     d = -0.035,
     look = { w: WIN, h, sill: 0, sashes: 1, transom, bars: [1, 1] as [number, number], frame: WHITE, fw: 0.185, deep: 0.05, arch: 0, room: 'office' as const }
-  m.paint({ ...BRICK, k: 0.7 })
+  m.paint(BRICK)
   for (const [a, b] of [[[w, 0], [w, h]], [[w, h], [-w, h]], [[-w, h], [-w, 0]]] as [V2, V2][]) m.face([F.at(...a, 0), F.at(...b, 0), F.at(...b, d), F.at(...a, d)])
   out.panes.add(new Face([-w, 0, 0], [0, -1, 0]), 0, 0, WIN, h, d, look, (kind * 0.37 + 0.11) % 1)
   F.block(m, -w - 0.03, -0.03, w + 0.03, 0.035, d, 0.04, { mat: 'metal', tint: '#d3d5d4' })
@@ -157,7 +159,7 @@ function north(fine: boolean): Part {
     const p = tone(CONCRETE)
     F.panel(m, S(i) - (i ? 0 : END), FASCIA[0], S(i + 1) + (i < 6 ? 0 : END), FASCIA[1], 0.03, p)
     m.face([F.at(S(i), FASCIA[0], -0.33), F.at(S(i + 1), FASCIA[0], -0.33), F.at(S(i + 1), FASCIA[0], 0.03), F.at(S(i), FASCIA[0], 0.03)])
-    if (i) F.panel(m, S(i) - 0.004, FASCIA[0], S(i) + 0.004, FASCIA[1], 0.034, { ...CONCRETE, k: 0.45 })
+    for (const u of i ? [S(i), at[1], at[2]] : [at[1], at[2]]) F.panel(m, u - 0.004, FASCIA[0], u + 0.004, FASCIA[1], 0.034, { ...CONCRETE, k: 0.45 })
   }
   for (const [u, e] of [[a, -1], [b, 1]] as const) m.face(e < 0 ? [F.at(u, FASCIA[0], 0), F.at(u, FASCIA[0], 0.03), F.at(u, FASCIA[1], 0.03), F.at(u, FASCIA[1], 0)] : [F.at(u, FASCIA[0], 0.03), F.at(u, FASCIA[0], 0), F.at(u, FASCIA[1], 0), F.at(u, FASCIA[1], 0.03)], CONCRETE)
   m.face([F.at(a, FASCIA[1], 0.03), F.at(b, FASCIA[1], 0.03), F.at(b, FASCIA[1], 0), F.at(a, FASCIA[1], 0)], CONCRETE)
@@ -191,7 +193,7 @@ function westDoor(out: Part, b: number) {
   wall(m, F, d0, h, d1, lintel, UPRIGHT)
   wall(m, F, b, lintel, L, SOLDIERS[0][0], BRICK)
   F.block(m, d1 + 0.04, FOOT, L, 0.3, 0, 0.018, PLINTH)
-  m.paint({ ...BRICK, k: 0.7 })
+  m.paint(BRICK)
   for (const [p, q] of [[[d1, FOOT], [d1, h]], [[d1, h], [d0, h]], [[d0, h], [d0, FOOT]]] as [V2, V2][]) m.face([F.at(...p, 0), F.at(...q, 0), F.at(...q, deep), F.at(...p, deep)])
   F.block(m, d0, FOOT, d1, -0.02, deep, 0.03, PLINTH)
   const white: Paint = { mat: 'lacquer', tint: WHITE }
@@ -335,7 +337,7 @@ function mast(fine: boolean): Part {
     tube(m, [[0, 0, -0.15], [0, 0, 5.48]], 0.065, 8, METAL, true)
     tube(m, [[0.05, 0.03, -0.1], [0.05, 0.03, z0 + 0.3]], 0.13, 6, { mat: 'paint', tint: '#3b3b3f' }) // the bundle of cables
   } else box(m, [0, 0, 0], 0.22, 0.22, 5.4, 0, METAL)
-  for (const f of [0, 1, 2].map(i => (i * Math.PI * 2) / 3)) {
+  for (const f of [0, 1, 2].map(i => (i * Math.PI * 2) / 3 - 0.37)) {
     const at = (r: number, z: number): V3 => [r * Math.cos(f), r * Math.sin(f), z]
     box(m, at(0.36, z0), 0.15, 0.4, z1 - z0, f, { mat: 'paint', tint: '#cdd3cf' }, true)
     if (!fine) continue

@@ -63,11 +63,11 @@ export function obelisk(h: number, fine: boolean): Part {
     return o
   }
   stack(o.m, [0, 0, 0], r([[0, 0.17], [0.16, 0.15], [0.2, 0.17], [0.32, 0.23], [0.36, 0.23]]), TRIM) // prettier-ignore
-  stack(o.m, [0, 0, 0.36 * k], r([[0, 0.17], [0.1, 0.15], [0.12, 0.17], [0.15, 0.17]]), TRIM) // prettier-ignore
+  stack(o.m, [0, 0, 0.36 * k], r([[0, 0.17], [0.1, 0.15], [0.15, 0.17]]), TRIM) // prettier-ignore
   stack(o.m, [0, 0, 0.51 * k], r([[0, 0.125], [0.46, 0.055], [0.465, 0.085], [0.5, 0.085]]), TRIM) // prettier-ignore
   // a boss on the face of the shaft and the flat ball on top
   o.m.face([P(-0.05, 0.62 * k, 0.12), P(0, 0.56 * k, 0.12), P(0.05, 0.62 * k, 0.12), P(0, 0.74 * k, 0.1)], { ...TRIM, k: 1.05 })
-  lathe(o.m, [0, 0, 1.01 * k], [[0.025, 0], [0.03, 0.05], [0.075, 0.1], [0.05, 0.15], [0, 0.18]], 6, TRIM)
+  lathe(o.m, [0, 0, 1.01 * k], [[0.03, 0], [0.03, 0.05], [0.075, 0.1], [0, 0.18]], 6, TRIM)
   return o
 }
 /** Fluted urn with a lid, 0.95 m high; origin in the middle of its foot. */
@@ -259,7 +259,12 @@ function rail(w: number, seed: number): Part {
     r = random(seed)
   for (const s of [-1, 1]) box(o.m, [(s * w) / 2, 0, 0], 0.025, 0.025, 1.45, 0, { mat: 'metal', tint: '#6a6660' })
   box(o.m, [0, 0, 1.45], w + 0.03, 0.025, 0.025, 0)
-  for (let x = -w / 2 + 0.07; x < w / 2 - 0.05; x += 0.1) box(o.m, [x, r.range(-0.02, 0.02), r.range(0.42, 0.7)], 0.07, 0.42, 1.38 - 0.6 + r.range(-0.08, 0.1), 0, { mat: 'paint', tint: r.pick(CLOTH), k: r.range(0.85, 1.1) }) // prettier-ignore
+  for (let x = -w / 2 + 0.07; x < w / 2 - 0.05; x += 0.1) {
+    const [y, z] = [-0.21 + r.range(-0.02, 0.02), r.range(0.42, 0.7)]
+    o.m.paint({ mat: 'paint', tint: r.pick(CLOTH), k: r.range(0.85, 1.1) })
+    o.m.face([[x - 0.035, y, z], [x + 0.035, y, z], [x + 0.035, y, 1.42], [x - 0.035, y, 1.42]])
+    o.m.face([[x - 0.035, y + 0.42, z], [x - 0.035, y, z], [x - 0.035, y, 1.42], [x - 0.035, y + 0.42, 1.42]])
+  }
   return shine(o, 0, 0.7)
 }
 /** The room behind the three openings: 1.6 m deep, with a wall of cloth at its back. */
@@ -279,7 +284,12 @@ export function room(out: Part, u0: number, u1: number, z0: number, z1: number) 
   q([u1, y1, z0], [u1, y0, z0], [u1, y0, z1], [u1, y1, z1])
   // shelves with bales of cloth; a door-high gap behind the entrance leads on into the house
   for (const [a, b] of [[u0 + 0.12, 3.35], [5.02, u1 - 0.12]]) { // prettier-ignore
-    for (let i = 0; i < 5; i++) F.block(m, a, z0 + 0.42 + i * 0.44, b, z0 + 0.45 + i * 0.44, -y1, -y1 + 0.34, { mat: 'wood', tint: '#a98a63' })
+    for (let i = 0; i < 5; i++) {
+      const [v, d] = [z0 + 0.42 + i * 0.44, -y1 + 0.34]
+      F.panel(m, a, v, b, v + 0.03, d, { mat: 'wood', tint: '#a98a63' })
+      if (i < 3) m.face([P(a, v + 0.03, d), P(b, v + 0.03, d), P(b, v + 0.03, -y1), P(a, v + 0.03, -y1)])
+      else m.face([P(a, v, -y1), P(b, v, -y1), P(b, v, d), P(a, v, d)])
+    }
     for (let i = 0; i < 4; i++)
       for (let x = a + 0.04; x < b - 0.2; ) {
         const s = r.range(0.2, 0.34),

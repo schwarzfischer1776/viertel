@@ -67,9 +67,11 @@ export function display(w: number, h: number, goods: 'clothes' | 'bags', name: s
   // the room: raised floor, back wall with a coloured field, sides, ceiling with three lamps
   m.face([[0, 0, 0.05], [w, 0, 0.05], [w, deep, 0.05], [0, deep, 0.05]], WOOD) // prettier-ignore
   back.panel(m, 0, 0, w, h, 0, wall)
-  m.face([[0, deep, 0], [0, 0, 0], [0, 0, h], [0, deep, h]].reverse() as V3[], { ...wall, k: 0.8 })
-  m.face([[w, deep, 0], [w, 0, 0], [w, 0, h], [w, deep, h]] as V3[], { ...wall, k: 0.8 })
-  m.face([[0, 0, h], [0, deep, h], [w, deep, h], [w, 0, h]] as V3[], paint('#a8a49b'))
+  m.face([[0, deep, 0], [0, 0, 0], [0, 0, h], [0, 0.06, h + 0.05], [0, deep, h + 0.05]].reverse() as V3[], { ...wall, k: 0.8 })
+  m.face([[w, deep, 0], [w, 0, 0], [w, 0, h], [w, 0.06, h + 0.05], [w, deep, h + 0.05]] as V3[], { ...wall, k: 0.8 })
+  m.face([[0, 0, h], [-0.05, 0.06, h], [-0.05, deep + 0.05, h], [w + 0.05, deep + 0.05, h], [w + 0.05, 0.06, h], [w, 0, h]] as V3[], paint('#a8a49b'))
+  // hidden skins over the ceiling: the sun would otherwise shine on the first hand's breadth of the walls below it
+  for (const e of [0.15, 0.35]) m.face([[-0.1, 0.07, h + e], [-0.1, deep + 0.1, h + e], [w + 0.1, deep + 0.1, h + e], [w + 0.1, 0.07, h + e]] as V3[], FRAME)
   for (const t of [0.18, 0.5, 0.82]) m.face([[w * t - 0.16, 0.5, h - 0.02], [w * t - 0.16, 0.82, h - 0.02], [w * t + 0.16, 0.82, h - 0.02], [w * t + 0.16, 0.5, h - 0.02]] as V3[], { mat: 'glow', tint: '#ffe9c4' }) // prettier-ignore
   if (goods === 'bags') {
     for (const v of [0.55, 1.12, 1.69]) {
