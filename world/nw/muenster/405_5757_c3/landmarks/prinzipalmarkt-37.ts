@@ -33,10 +33,10 @@ const L = 5.49, // the joint to No 38 as the photos show it; the survey has it 2
   LOW: Paint = { mat: 'dressed', tint: '#8f7d65', uv: 1.22 },
   WALL: Paint = { mat: 'dressed', tint: '#a89479', uv: 1.22 },
   GABLE: Paint = { mat: 'dressed', tint: '#a69680', uv: 1.35 },
-  STONE: Paint = { mat: 'stone', tint: '#a6947b' },
+  STONE = { mat: 'stone', tint: '#a6947b' } satisfies Paint,
   SOFT = '#8f7c63', // arches and slabs of the ground floor
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint of the drums instead of running down the shaft.
-  DRUM: Paint = { mat: 'stone', tint: '#8a785e', uv: 0.63, turn: true },
+  DRUM = { mat: 'stone', tint: '#8a785e', uv: 0.63, turn: true } satisfies Paint,
   JOINT: Paint = { mat: 'plain', tint: '#4f4234' },
   SHEET: Paint = { mat: 'plain', tint: '#33302d' }, // old copper on the string courses, nearly black
   GREEN: Paint = { mat: 'copper', tint: '#7f9a92' },

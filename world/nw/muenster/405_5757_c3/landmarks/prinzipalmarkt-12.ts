@@ -26,7 +26,7 @@ const L = 10.11,
   // slab and foot of the piers have gone twice as dark as the shafts
   ABACUS: Paint = { mat: 'plain', tint: '#72695a' },
   FOOT: Paint = { mat: 'plain', tint: '#645b51' },
-  CORBEL: Paint = { mat: 'plain', tint: '#857a69' },
+  CORBEL = { mat: 'plain', tint: '#857a69' } satisfies Paint,
   SOOT: Paint = { mat: 'plain', tint: '#3d362e' }, // the wall between the corbels, their grooves, the undersides of small things
   SLAB: Paint = { mat: 'stone', tint: '#5f574d' },
   JOINT: Paint = { mat: 'plain', tint: '#5f5344' },
@@ -411,7 +411,7 @@ function basketOf(up: number): Part {
         put = (x: number, y: number, z: number) => {
           const n = [0, 1, 2].map(j => (s[j] * x + w[j] * y) * (tip ? 0.8 : 0) + o[j] * 0.6),
             l = Math.hypot(...n)
-          return m.vert(...([0, 1, 2].map(j => c[j] + (s[j] * x + w[j] * y) * size + o[j] * z) as V3), n[0] / l, n[1] / l, n[2] / l, x * size, y * size, k)
+          return m.vert(...([0, 1, 2].map(j => c[j] + (s[j] * x + w[j] * y) * size + o[j] * z) as readonly number[] as V3), n[0] / l, n[1] / l, n[2] / l, x * size, y * size, k)
         },
         ring = [0, 1, 2, 3].map(i => put(Math.cos(i * 1.5708 + t), Math.sin(i * 1.5708 + t), 0))
       if (tip) for (const i of [0, 1, 2, 3]) m.tri(ring[i], ring[(i + 1) % 4], put(0, 0, tip))

@@ -175,7 +175,7 @@ function stair(x0: number, x1: number, y0: number): Part {
     m.face([[x0, y, h], [side, y, h], [side, y + (i === n - 1 ? y2 - y : run), h], [x0, y + (i === n - 1 ? y2 - y : run), h]], paint('#8a6244'))
   }
   // side of the stair, a post and the handrail
-  m.face([[side, first, z], [side, y1, z], [side, y1, z + ((y1 - first) / run + 1) * rise], [side, first, z + rise]].reverse() as V3[], paint('#6b4731'))
+  m.face(([[side, first, z], [side, y1, z], [side, y1, z + ((y1 - first) / run + 1) * rise], [side, first, z + rise]] as V3[]).reverse(), paint('#6b4731'))
   m.paint(paint('#a8743f'))
   box(m, [side - 0.03, first - 0.05, z], 0.08, 0.08, 1.15, 0)
   tube(m, [[side - 0.03, first, z + 1.08], [side - 0.03, y2, z + 1.08 + ((y2 - first) / run) * rise]], 0.035, 4)

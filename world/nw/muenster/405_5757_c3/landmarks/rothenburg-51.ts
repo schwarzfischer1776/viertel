@@ -166,7 +166,7 @@ function bag(m: Mesh, x: number, y: number, z: number, w: number, h: number, tin
   for (let i = 0; i < 4; i++) {
     const [a, b] = [l[i], l[i + 1]],
       k = 0.8
-    m.face([[x + a[0] * k, y - 0.02, z + h + a[1] * k], [x + b[0] * k, y - 0.02, z + h + b[1] * k], [x + b[0], y - 0.02, z + h + b[1]], [x + a[0], y - 0.02, z + h + a[1]]].reverse() as V3[], paint(tint)) // prettier-ignore
+    m.face(([[x + a[0] * k, y - 0.02, z + h + a[1] * k], [x + b[0] * k, y - 0.02, z + h + b[1] * k], [x + b[0], y - 0.02, z + h + b[1]], [x + a[0], y - 0.02, z + h + a[1]]] as V3[]).reverse(), paint(tint)) // prettier-ignore
   }
 }
 const LEATHER = ['#7b4a2c', '#2c2b2d', '#a5713f', '#5b2f28', '#36465a', '#8d8a80', '#a63f2e', '#4c5a43']
@@ -316,9 +316,9 @@ function rest(out: Part, fine: boolean) {
   pipe(q, 0.4, 8.4, 12.95, { p: { mat: 'metal', tint: '#7d8688' }, d: 0.08 }, fine)
   out.put(q, [L, 0, 0], Math.atan2(11.82, -1.33))
   // under the slopes and behind the front the sun is shut out
-  m.face([[0.4, 0.8, 12.6], [7.33, 0.8, 19.3], [7.3, 11.5, 19.3], [5.2, 11.5, 17.3], [5.2, 6.2, 17.3], [0.8, 6.2, 12.6]].reverse() as V3[], SHADE) // prettier-ignore
-  m.face([[7.33, 0.8, 19.3], [14.3, 0.8, 12.6], [13.2, 11.5, 12.8], [7.3, 11.5, 19.3]].reverse() as V3[]) // prettier-ignore
-  m.face([[0.2, 0.55, 4], [14.4, 0.55, 4], [14.4, 0.55, 12.5], [AX, 0.55, 19.0], [0.2, 0.55, 12.5]].reverse() as V3[]) // prettier-ignore
+  m.face(([[0.4, 0.8, 12.6], [7.33, 0.8, 19.3], [7.3, 11.5, 19.3], [5.2, 11.5, 17.3], [5.2, 6.2, 17.3], [0.8, 6.2, 12.6]] as V3[]).reverse(), SHADE) // prettier-ignore
+  m.face(([[7.33, 0.8, 19.3], [14.3, 0.8, 12.6], [13.2, 11.5, 12.8], [7.3, 11.5, 19.3]] as V3[]).reverse()) // prettier-ignore
+  m.face(([[0.2, 0.55, 4], [14.4, 0.55, 4], [14.4, 0.55, 12.5], [AX, 0.55, 19.0], [0.2, 0.55, 12.5]] as V3[]).reverse()) // prettier-ignore
 }
 
 export function build(fine: boolean): Part {

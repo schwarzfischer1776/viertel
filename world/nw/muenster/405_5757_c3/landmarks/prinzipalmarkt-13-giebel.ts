@@ -217,7 +217,7 @@ export function gable(out: Part, fine: boolean) {
   }
   for (const [u, v, a] of [[AXIS - 0.34, 22.78, 0], [AXIS + 0.34, 22.78, 2], [AXIS, 22.5, 1], [AXIS, 23.08, 3]]) {
     // little arrow heads at the ends of the cross
-    const w = [[-0.05, 0], [0.03, -0.045], [0.03, 0.045]].map(([x, y]): V2 => [[u + x, v + y], [u - y, v + x], [u - x, v - y], [u + y, v - x]][a] as V2)
+    const w = [[-0.05, 0], [0.03, -0.045], [0.03, 0.045]].map(([x, y]): V2 => [[u + x, v + y], [u - y, v + x], [u - x, v - y], [u + y, v - x]][a] as readonly number[] as V2)
     plate(w)
   }
   plate([[5.17, 23.33], [5.3, 23.3], [5.42, 23.31], [5.5, 23.38], [5.55, 23.5], [5.6, 23.52], [5.55, 23.58], [5.49, 23.6], [5.45, 23.5], [5.33, 23.44], [5.24, 23.55], [5.13, 23.55]])

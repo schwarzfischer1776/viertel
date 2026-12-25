@@ -182,7 +182,7 @@ function floors(out: Part, fine: boolean) {
   }
   // the string at the sills, in four pieces, each with a small post at the windows
   for (const [u0, u1, l, r] of [[0, 1.43, 0, 1], [2.45, 3.67, 1, 1], [4.7, 5.94, 1, 1], [6.97, 8.2, 1, 0]]) { // prettier-ignore
-    const line: V2[] = [...(l ? [[u0, 0.03], [u0 + 0.28, 0.03], [u0 + 0.28, 0]] : [[u0, 0]]), ...(r ? [[u1 - 0.28, 0], [u1 - 0.28, 0.03], [u1, 0.03]] : [[u1, 0]])] as V2[] // prettier-ignore
+    const line: V2[] = [...(l ? [[u0, 0.03], [u0 + 0.28, 0.03], [u0 + 0.28, 0]] : [[u0, 0]]), ...(r ? [[u1 - 0.28, 0], [u1 - 0.28, 0.03], [u1, 0.03]] : [[u1, 0]])] as readonly (readonly number[])[] as V2[] // prettier-ignore
     ledge(m, line, 4.79, [[0, -0.14], [0.02, -0.13], [0.03, -0.09], [0.06, -0.06], [0.075, -0.05], [0.08, -0.008]], TRIM) // prettier-ignore
     ledge(m, line, 4.79, cover(0.08, 0.035), SHEET)
     for (const [on, c] of [[l, u0 + 0.13], [r, u1 - 0.13]]) { // prettier-ignore
@@ -396,7 +396,7 @@ function behind(out: Part, fine: boolean) {
       out.put(part, [0, 0, 0])
     },
     low = (r: V3[]) => r.map((q): V3 => [q[0], q[1], q[2] - 0.13]),
-    wall = (a: V2, b: V2, z1: number, z2 = z1): V3[] => [[...a, z1], [...b, z2], [...b, -0.07], [...a, -0.07]].map(q => q as V3).reverse(),
+    wall = (a: V2, b: V2, z1: number, z2 = z1): V3[] => ([[...a, z1], [...b, z2], [...b, -0.07], [...a, -0.07]] as V3[]).reverse(),
     [A, B, C]: V3[] = [[4.112, 0.32, 12.92], [4.58, 3.36, 12.94], [5.39, 11.6, 12]] // prettier-ignore
   // the front house under its saddle roof
   lay(

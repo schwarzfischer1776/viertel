@@ -104,7 +104,7 @@ const bottle = (tint: string, h: number) =>
 const hanging = (tint: string, r: number, h: number, cord: number) =>
   lit(m => {
     lathe(m, [0, 0, 0], [[r, 0], [r * 0.25, h]], 10, paint(tint)) // prettier-ignore
-    lathe(m, [0, 0, 0], [[r * 0.24, h - 0.01], [r * 0.97, 0.002]].reverse() as V2[], 10, glow('#ffe2ad', 0.9)) // prettier-ignore
+    lathe(m, [0, 0, 0], ([[r * 0.24, h - 0.01], [r * 0.97, 0.002]] as V2[]).reverse(), 10, glow('#ffe2ad', 0.9)) // prettier-ignore
     lathe(m, [0, 0, 0], [[0.001, 0.03], [0.05, 0.05]], 6, glow('#fff3d6')) // prettier-ignore
     tube(m, [[0, 0, h], [0, 0, h + cord]], 0.007, 3, INK)
   })
@@ -112,7 +112,7 @@ const standing = (tint: string, foot: string, h: number, r: number) =>
   lit(m => {
     lathe(m, [0, 0, 0], [[r * 0.75, 0], [r * 0.7, 0.02], [0.016, 0.035], [0.016, h]], 7, paint(foot)) // prettier-ignore
     lathe(m, [0, 0, h], [[r, 0], [r * 0.68, r * 1.25]], 10, glow(tint, 0.62)) // prettier-ignore
-    lathe(m, [0, 0, h], [[0.001, 0.01], [r * 0.96, 0.01]].reverse() as V2[], 10, glow('#fff0cf', 0.95)) // prettier-ignore
+    lathe(m, [0, 0, h], ([[0.001, 0.01], [r * 0.96, 0.01]] as V2[]).reverse(), 10, glow('#fff0cf', 0.95)) // prettier-ignore
   })
 const table = () =>
   lit(m => {

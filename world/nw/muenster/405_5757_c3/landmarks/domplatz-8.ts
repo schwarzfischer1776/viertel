@@ -158,7 +158,7 @@ function annexes(out: Part, fine: boolean) {
       [0, 1, 2].map(i => {
         const [a, b] = [at(hall[3], 7.3), at(hall[2], 7.3)]
         return (a[i] + (b[i] - a[i]) * s) * (1 - t) + (g[i] + (h[i] - g[i]) * s) * t + (i ? lift : 0)
-      }) as V3,
+      }) as readonly number[] as V3,
     field = (s0: number, s1: number, t0: number, t1: number, p: Paint, lift?: number) =>
       m.face([on(s1, t0, lift), on(s0, t0, lift), on(s0, t1, lift), on(s1, t1, lift)], p)
   field(0.13, 0.46, 0.05, 0.97, PANEL)

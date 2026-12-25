@@ -8,15 +8,15 @@ import { shine } from './markt-laden.ts'
 import { circle, F } from './markt-parts.ts'
 
 /** Cream paint of the walls, measured against the white window frames, and the paler one of the ornaments. */
-export const WALL: Paint = { mat: 'plaster', tint: '#dacfbb' },
-  TRIM: Paint = { mat: 'plaster', tint: '#ddd3c1' },
+export const WALL = { mat: 'plaster', tint: '#dacfbb' } satisfies Paint,
+  TRIM = { mat: 'plaster', tint: '#ddd3c1' } satisfies Paint,
   /** The same paint in the bottom of grooves and under ledges, where no light gets in. */ GROOVE: Paint = { ...WALL, k: 0.5 },
-  SHEET: Paint = { mat: 'metal', tint: '#3f4345' },
+  SHEET = { mat: 'metal', tint: '#3f4345' } satisfies Paint,
   BLUE: Paint = { mat: 'metal', tint: '#4d5b69' },
-  WHITE: Paint = { mat: 'paint', tint: '#e4e2da' },
-  BLACK: Paint = { mat: 'paint', tint: '#282828' },
+  WHITE = { mat: 'paint', tint: '#e4e2da' } satisfies Paint,
+  BLACK = { mat: 'paint', tint: '#282828' } satisfies Paint,
   GOLD: Paint = { mat: 'paint', tint: '#a8752e' },
-  STEP: Paint = { mat: 'stone', tint: '#8f8b84' }
+  STEP = { mat: 'stone', tint: '#8f8b84' } satisfies Paint
 export const P = (u: number, v: number, d = 0): V3 => F.at(u, v, d)
 
 /** Body on a rectangular plan: rings of [height, half width, half depth] around `at`, closed on top. */

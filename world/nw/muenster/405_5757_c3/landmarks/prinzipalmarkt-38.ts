@@ -42,7 +42,7 @@ const L = 5.68, // the joint to No 39
   GLASS = 0.19, // and the glass
   // ---- colours. They were read on a photo in full sun and corrected until the same places gave the same values in the game
   // Render as coarse as this one is not among the materials. Gravel has what makes it: small dark scratches all over a pale ground.
-  ROUGH: Paint = { mat: 'gravel', tint: '#b0a490', uv: 0.8 },
+  ROUGH = { mat: 'gravel', tint: '#b0a490', uv: 0.8 } satisfies Paint,
   LOW: Paint = { mat: 'gravel', tint: '#a08c6f', uv: 0.8 }, // the same over the arches, browner with rain and smoke
   STONE = '#b1a58c',
   PIER = '#b1a387',
@@ -53,12 +53,12 @@ const L = 5.68, // the joint to No 39
   SOFT = '#988768',
   JOINT: Paint = { mat: 'plain', tint: '#85775f' },
   MOSS = { mat: 'stone' as const, tint: '#6d6955' }, // upper plates of the string courses
-  SHEET: Paint = { mat: 'plain', tint: '#6b747d' }, // grey sheet metal on the gable
+  SHEET = { mat: 'plain', tint: '#6b747d' } satisfies Paint, // grey sheet metal on the gable
   DARK: Paint = { mat: 'plain', tint: '#34322f' }, // the same in the slots, black with rain
-  SPOUT: Paint = { mat: 'metal', tint: '#37302d' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#8a553f' },
+  SPOUT = { mat: 'metal', tint: '#37302d' } satisfies Paint,
+  TILE = { mat: 'roof-tile', tint: '#8a553f' } satisfies Paint,
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint of the drums instead of running down the shaft.
-  DRUM: Paint = { mat: 'stone', tint: SOFT, uv: 0.63, turn: true }
+  DRUM = { mat: 'stone', tint: SOFT, uv: 0.63, turn: true } satisfies Paint
 
 // the fine lines in the picture of this material are drawn so far apart that they do not pass for joints
 const stone = (tint: string, k = 1): Paint => ({ mat: 'stone', tint, k, uv: 0.62, turn: true })

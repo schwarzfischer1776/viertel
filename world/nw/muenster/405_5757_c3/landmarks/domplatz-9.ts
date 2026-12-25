@@ -6,8 +6,8 @@
 // slivers at the front are the middle pilasters; the rounded corner to the north-west is missing in it. The south side of the head
 // hides behind a tall oak and the north side and back are on no free photo from near: their windows are guessed.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
-import type { Face, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { prism, sweep, tube } from '../../../../../kit/shapes.ts'
+import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { prism, sweep, tube, type Face } from '../../../../../kit/shapes.ts'
 import { portal } from './domplatz-9-portal.ts'
 import { at, bend, BRICK, BROWN, course, cut, DARK, dormerOf, FLAT, FOOTZ, giant, GREEN, headFront, HEADAXES, LEAD, LOW, lunetteOf, plain, RIDGE, ribbon, ringOf, rounded, runs, slope, STRING, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
 import { site } from './markt-parts.ts'
@@ -53,7 +53,7 @@ function tall(fine: boolean): Part {
 /** Brick wall of the head's ground floor from u0 to u1 with tall windows; the bays between them lie a little behind the piers. */
 function groundWall(out: Part, f: Face, u0: number, u1: number, windows: readonly number[], fine: boolean, relief = true) {
   const part = tall(fine)
-  f.panel(out.hit, u0, LOW, u1, 4.1)
+  f.panel(out.hit, u0, LOW, u1, 4.1, 0)
   for (const u of windows) out.on(f, part, u, 0)
   if (!fine) return
   out.m.face([[u0, LOW], [u1, LOW], [u1, 4.1], [u0, 4.1]].map(q => f.at(q[0], q[1])), BRICK, windows.map(u => ringOf(u, 0.73, 0.96, 2.21).map(q => f.at(...q)))) // prettier-ignore
@@ -170,7 +170,7 @@ function garden(out: Part, fine: boolean) {
   for (const [a, b, back] of [[from, to, 0], [[to[0] + 0.24, to[1]], [from[0] + 0.24, from[1]], 1]] as [V2, V2, number][]) {
     const { f, L } = sheet(a, b, 0),
       hole = back ? gate.map((q): V2 => [L - q[0], q[1]]).reverse() : gate
-    f.panel(out.hit, 0, LOW, L, 2.45)
+    f.panel(out.hit, 0, LOW, L, 2.45, 0)
     m.face([[0, LOW], [L, LOW], [L, 2.45], [0, 2.45]].map(q => f.at(q[0], q[1])), skin, [hole.map(q => f.at(...q))])
     if (!fine) continue
     if (!back) cut(m, f, gate, 0, -0.24, skin)

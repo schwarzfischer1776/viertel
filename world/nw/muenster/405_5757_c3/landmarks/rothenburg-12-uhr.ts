@@ -10,13 +10,13 @@ import { circle, F } from './markt-parts.ts'
 import { ledge, P } from './rothenburg-3-teile.ts'
 
 /** Tints measured against the white flower boxes next door. */
-export const SAND: Paint = { mat: 'plaster', tint: '#d8c8ae' },
-  /** Weathered copper of the spire, and the dark copper that rain does not reach. */ GREEN: Paint = { mat: 'copper', tint: '#a3b9aa' },
-  DARK: Paint = { mat: 'metal', tint: '#4b5a53' },
-  PANEL: Paint = { mat: 'metal', tint: '#41574d' },
-  BELL: Paint = { mat: 'metal', tint: '#57554e' },
-  GILT: Paint = { mat: 'paint', tint: '#bf9348' },
-  IVORY: Paint = { mat: 'paint', tint: '#d9d6cb' },
+export const SAND = { mat: 'plaster', tint: '#d8c8ae' } satisfies Paint,
+  /** Weathered copper of the spire, and the dark copper that rain does not reach. */ GREEN = { mat: 'copper', tint: '#a3b9aa' } satisfies Paint,
+  DARK = { mat: 'metal', tint: '#4b5a53' } satisfies Paint,
+  PANEL = { mat: 'metal', tint: '#41574d' } satisfies Paint,
+  BELL = { mat: 'metal', tint: '#57554e' } satisfies Paint,
+  GILT = { mat: 'paint', tint: '#bf9348' } satisfies Paint,
+  IVORY = { mat: 'paint', tint: '#d9d6cb' } satisfies Paint,
   /** Middle of clock, case and oriel. */ AXIS = 2.6125,
   /** Wall of the niche behind the bells. */ NICHE = -0.18
 const TURN = Math.PI * 2
@@ -236,7 +236,7 @@ function arcade(m: Mesh, r: number, z0: number, z1: number, top: number, p: Pain
 /** Hoop of flat metal, seen from both sides; x and y span its plane. */
 function hoop(m: Mesh, c: V3, r: number, w: number, x: V3, y: V3, p: Paint) {
   const n: V3 = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]],
-    q = (i: number, s: number): V3 => [0, 1, 2].map(k => c[k] + (x[k] * Math.cos((i / 9) * TURN) + y[k] * Math.sin((i / 9) * TURN)) * r + n[k] * s * w) as V3
+    q = (i: number, s: number): V3 => [0, 1, 2].map(k => c[k] + (x[k] * Math.cos((i / 9) * TURN) + y[k] * Math.sin((i / 9) * TURN)) * r + n[k] * s * w) as readonly number[] as V3
   m.paint(p)
   for (let i = 0; i < 9; i++) {
     const f = [q(i, -0.5), q(i + 1, -0.5), q(i + 1, 0.5), q(i, 0.5)]

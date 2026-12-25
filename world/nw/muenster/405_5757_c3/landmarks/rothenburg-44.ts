@@ -247,7 +247,7 @@ export function build(fine: boolean): Part {
   for (const [f, v, u0, u1] of [[F, 5.04, 0, L], [F1, 8.6, 0, L], [F2, 11.42, 0, L], [F2, 13.88, 0.05, 10.54], [F2, 16.5, 2.2, 8.2], [F2, 19, 4.1, 6.3]] as [Face, number, number, number][]) out.stain('ledge', f, u0, v - 0.8, u1, v, 0.5) // prettier-ignore
   // ---- hidden sheets inside the hollow house: they look away from the sun, as only such faces throw a shadow
   m.face([[L - 0.1, 0.7, 4.6], [0.1, 0.7, 4.6], [0.1, 0.7, 11.8], [L - 0.1, 0.7, 11.8]], SHEET)
-  m.face([[L - 0.35, 0.6, 4.6], [L - 0.35, 0.6, 11.8], [10.1, 3.4, 11.8], [10.1, 3.4, 4.6]].reverse() as V3[], SHEET)
+  m.face(([[L - 0.35, 0.6, 4.6], [L - 0.35, 0.6, 11.8], [10.1, 3.4, 11.8], [10.1, 3.4, 4.6]] as V3[]).reverse(), SHEET)
   return out
 }
 

@@ -406,7 +406,7 @@ export function tableSet(kind: Seats, seats: number, seed: number, fine: boolean
   box(out.hit, [0, 0, 0], 0.7, 0.7, 0.75, 0, 'plain')
   if (!fine) return out
   if (kind === 'round') lathe(m, [0, 0, 0.71], [[0.02, 0], [0.4, 0.005], [0.4, 0.03], [0, 0.031]], 14, K.top)
-  else if (kind === 'wood') for (let i = 0; i < 5; i++) box(m, [-0.32 + i * 0.16, 0, 0.71], 0.148, 0.8, 0.028, 0, { ...K.top, k: 0.94 + r() * 0.12 }, true)
+  else if (kind === 'wood') for (let i = 0; i < 5; i++) box(m, [-0.32 + i * 0.16, 0, 0.71], 0.148, 0.8, 0.028, 0, { mat: 'wood', tint: '#8a6547', k: 0.94 + r() * 0.12 }, true)
   else box(m, [0, 0, 0.71], 0.7, 0.7, 0.025, 0, K.top, true)
   box(m, [0, 0, 0.02], 0.05, 0.05, 0.69, 0, K.foot)
   for (const a of [0.785, -0.785]) box(m, [0, 0, 0], 0.56, 0.05, 0.03, a, K.foot)

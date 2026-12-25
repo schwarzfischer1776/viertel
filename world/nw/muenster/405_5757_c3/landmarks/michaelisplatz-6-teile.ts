@@ -5,7 +5,7 @@ import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, tube, type Face } from '../../../../../kit/shapes.ts'
 import { F, type Spot } from './markt-parts.ts'
 
-export const STONE: Paint = { mat: 'plain', tint: '#c9b088' },
+export const STONE = { mat: 'plain', tint: '#c9b088' } satisfies Paint,
   /** Banded sandstone of No 6, paler and pinker. */ PALE: Paint = { mat: 'plain', tint: '#c8b99f' },
   BRICK: Paint = { mat: 'brick', tint: '#875a50' },
   IRON: Paint = { mat: 'paint', tint: '#26272a' },

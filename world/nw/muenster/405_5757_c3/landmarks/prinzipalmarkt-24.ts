@@ -395,7 +395,7 @@ function stage(out: Part, fine: boolean) {
     m.face([inner.at(b, SILL), inner.at(b, HEAD), inner.at(b, HEAD, g), inner.at(b, SILL, g)])
     m.face([inner.at(b, HEAD), inner.at(a, HEAD), inner.at(a, HEAD, g), inner.at(b, HEAD, g)])
     m.face([inner.at(a, HEAD), inner.at(a, SILL), inner.at(a, SILL, g), inner.at(a, HEAD, g)])
-    for (const q of [[a, SILL, b, SILL + 0.05], [a, HEAD - 0.05, b, HEAD], [a, SILL + 0.05, a + 0.05, HEAD - 0.05], [b - 0.05, SILL + 0.05, b, HEAD - 0.05]] as const) inner.block(m, ...q, g - 0.02, g + 0.05, GILT)
+    for (const [u0, v0, u1, v1] of [[a, SILL, b, SILL + 0.05], [a, HEAD - 0.05, b, HEAD], [a, SILL + 0.05, a + 0.05, HEAD - 0.05], [b - 0.05, SILL + 0.05, b, HEAD - 0.05]] as const) inner.block(m, u0, v0, u1, v1, g - 0.02, g + 0.05, GILT)
     out.clear.face([inner.at(a + 0.05, SILL + 0.03, g + 0.01), inner.at(b - 0.05, SILL + 0.03, g + 0.01), inner.at(b - 0.05, HEAD - 0.05, g + 0.01), inner.at(a + 0.05, HEAD - 0.05, g + 0.01)], 'plain')
     inner.panel(m, a - 0.05, -0.25, b + 0.05, SILL - 0.03, 0.012, CREAM)
   }

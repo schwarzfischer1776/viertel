@@ -415,7 +415,7 @@ function ringOf(m: Mesh, a: Arch, seed: string) {
       m.face([F.at(...s0, lip), F.at(...s0, -UNDER), F.at(...s1, -UNDER), F.at(...s1, lip)])
       m.face([F.at(...b0, lip), F.at(...b1, lip), F.at(...b1, -0.01), F.at(...b0, -0.01)])
       // a narrow rim on the inner side hides that the plaster there follows the arch in other steps
-      const w: [V2, V2] = [s0, s1].map(q => (q[1] < a.spring ? [q[0] + Math.sign(q[0] - c) * 0.02, q[1]] : [c + (q[0] - c) * (1 + 0.02 / r), a.spring + (q[1] - a.spring) * (1 + 0.02 / r)])) as [V2, V2]
+      const w: [V2, V2] = [s0, s1].map(q => (q[1] < a.spring ? [q[0] + Math.sign(q[0] - c) * 0.02, q[1]] : [c + (q[0] - c) * (1 + 0.02 / r), a.spring + (q[1] - a.spring) * (1 + 0.02 / r)])) as readonly V2[] as [V2, V2]
       m.face([F.at(...s1, -UNDER), F.at(...s0, -UNDER), F.at(...w[0], -UNDER - 0.004), F.at(...w[1], -UNDER - 0.004)])
     }
   }

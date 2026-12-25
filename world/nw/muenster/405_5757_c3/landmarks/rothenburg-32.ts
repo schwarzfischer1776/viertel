@@ -14,7 +14,7 @@ import { raise } from './rothenburg-plan.ts'
 // ---- colours -------------------------------------------------------------------------------------------
 const BRICK: Paint = { mat: 'brick', tint: '#775a53' },
   SAND = '#c6b99d', // slabs of the ground floor, each a little different
-  STONE: Paint = { mat: 'plaster', tint: SAND },
+  STONE = { mat: 'plaster', tint: SAND } satisfies Paint,
   FRAME: Paint = { mat: 'plaster', tint: '#cabd9e' }, // round the windows of the first floor
   BLOCKS: Paint = { mat: 'ashlar', tint: '#c0b08f' },
   JOINT: Paint = { mat: 'plaster', tint: '#7d6d52' },

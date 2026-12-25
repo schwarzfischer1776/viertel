@@ -187,7 +187,7 @@ function roofs(out: Part, fine: boolean) {
   // hidden sheets inside: they look away from the sun, as only such faces throw a shadow
   const S: Paint = { mat: 'plaster', tint: '#8a857b' }
   m.face([[W, 3.45, 4.15], [-6, 3.45, 4.15], [-6, 3.45, 12.1], [W, 3.45, 12.1]], S)
-  m.face([[10.2, BACK - 0.2, 0], [10.2, 3.8, 0], [10.2, 3.8, 11.7], [10.2, BACK - 0.2, 11.7]].reverse() as V3[], S)
+  m.face(([[10.2, BACK - 0.2, 0], [10.2, 3.8, 0], [10.2, 3.8, 11.7], [10.2, BACK - 0.2, 11.7]] as V3[]).reverse(), S)
   m.face(slopes[0].map((q): V3 => [q[0], q[1], q[2] - 0.25]).reverse(), S)
   m.face(slopes[3].map((q): V3 => [q[0], q[1], q[2] - 0.25]).reverse(), S)
 }

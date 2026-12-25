@@ -1,5 +1,6 @@
 // The town house of about 1910 at Ludgeristraße 110: a low arcade and a row of white windows in dark render, above them two
 // storeys of pale stucco between fluted pilasters, with two shallow bays, and a gable over four small windows.
+import type { BuildingEdit } from '../../../../../kit/types.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
@@ -24,7 +25,7 @@ const RENDER: Paint = { mat: 'plaster', tint: '#857b70' },
   SMOOTH: Paint = { mat: 'plaster', tint: '#7e756b' },
   STUCCO: Paint = { mat: 'plaster', tint: '#b3ab9d' },
   TRIM: Paint = { mat: 'plaster', tint: '#bab2a5' },
-  GROOVE: Paint = { mat: 'plaster', tint: '#978f83' },
+  GROOVE = { mat: 'plaster', tint: '#978f83' } satisfies Paint,
   WHITE: Paint = { mat: 'paint', tint: '#e4e2da' },
   ZINC: Paint = { mat: 'metal', tint: '#3b3a3a' },
   TILE: Paint = { mat: 'roof-tile', tint: '#925c40' },
@@ -323,7 +324,7 @@ export function build(fine: boolean): Part {
   arcade(out, fine)
   storeys(out, fine)
   attic(out, fine)
-  const rest = { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc9bd' }, trim: { mat: 'plaster', tint: '#cac3b6' }, base: null, course: 'none', cornice: 'none', surround: 'none', dormers: 'none', gable: 'none', verge: 0, shop: [], door: 'none', roof: TILE } as const
+  const rest = { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc9bd' }, trim: { mat: 'plaster', tint: '#cac3b6' }, base: null, course: 'none', cornice: 'none', surround: 'none', dormers: 'none', gable: 'none', verge: 0, shop: [], door: 'none', roof: TILE } satisfies BuildingEdit
   raise({ ...HOUSES['784c8203'], shops: [], walls: without('784c8203', '784c8203/3', '784c8203/0'), roofs: HOUSES['784c8203'].roofs.slice(2) as V3[][], edit: { ...rest, chimneys: 1 } }, PLACE, out, fine)
   raise({ ...HOUSES['6814e3f0'], shops: [], walls: without('6814e3f0', '6814e3f0/4'), edit: { ...rest, chimneys: 0, roof: { mat: 'roof-flat', tint: '#8a857c' } } }, PLACE, out, fine)
   if (fine) {

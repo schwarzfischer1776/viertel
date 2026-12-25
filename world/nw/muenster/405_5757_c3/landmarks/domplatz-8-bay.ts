@@ -237,7 +237,7 @@ export function body(out: Part, fine: boolean) {
   for (const [i, c] of AXES.entries()) {
     const f = faceAt(c, -0.02),
       hw = 1.56
-    f.panel(out.hit, -hw - 0.6, LOW, hw + 0.6, TOP + 4)
+    f.panel(out.hit, -hw - 0.6, LOW, hw + 0.6, TOP + 4, 0)
     if (fine) {
       const low = i === 1 ? [ringOf(0, 0, 1.92, 3.08)] : [-0.575, 0.575].map(u => ringOf(u, 0.8, 0.77, 2.13))
       m.face(ringOf(0, LOW, 2 * hw, 4.05 - LOW).map(q => f.at(...q)), i === 1 ? PALE : BRICK, low.map(r => r.map(q => f.at(...q)))) // prettier-ignore
@@ -268,7 +268,7 @@ export function body(out: Part, fine: boolean) {
         at = [{ v: 0.95, h: 1.95, rows: [3, 1] }, { v: 4.5, h: 1.9, rows: [3, 2] }, { v: 8.12, h: 1.9, rows: [3, 2] }, { v: 11.6, h: 1.5, rows: [3, 1] }] as { v: number; h: number; rows: [number, number] }[], // prettier-ignore
         r = at.map(q => ringOf(L / 2, q.v, 0.36, q.h))
       m.face(ringOf(L / 2, LOW, L, TOP - LOW).map(q => f.at(...q)), BRICK, slit ? r.map(q => q.map(c => f.at(...c))) : []) // prettier-ignore
-      f.panel(out.hit, 0, LOW, L, TOP)
+      f.panel(out.hit, 0, LOW, L, TOP, 0)
       if (!slit) continue
       at.forEach((q, k) => {
         cut(m, f, r[k], 0, -0.16, BRICK)

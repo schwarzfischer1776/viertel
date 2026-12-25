@@ -24,7 +24,7 @@ const L = 6.93,
   STONE: Paint = { mat: 'stone', tint: '#b5a88f' },
   ARCH = '#a8957d', // the stones of the arches are redder than the wall, the columns darker
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint between the two drums instead of running down the shaft.
-  DRUM: Paint = { mat: 'stone', tint: '#a18b72', uv: 0.592, turn: true },
+  DRUM = { mat: 'stone', tint: '#a18b72', uv: 0.592, turn: true } satisfies Paint,
   GREEN: Paint = { mat: 'copper', tint: '#77a497' },
   TILE: Paint = { mat: 'roof-tile', tint: '#6a4d41' }, // as the kit builds the house behind
   NORTH: Paint = { mat: 'roof-tile', tint: '#403936' }, // the side that never dries is nearly black with lichen

@@ -27,7 +27,7 @@ export const C = 0.319,
   DARK: Paint = { mat: 'metal', tint: '#2d3134' },
   /** Coping and sills, and the broad edges of the roofs, nearly white from above. */ CAP: Paint = { mat: 'metal', tint: '#c3c5c2' },
   GREEN: Paint = { mat: 'roof-flat', tint: '#6f7567' },
-  GRAVEL: Paint = { mat: 'gravel', tint: '#7d766d' },
+  GRAVEL = { mat: 'gravel', tint: '#7d766d' } satisfies Paint,
   /** The lower third of every window: a dark sheet of metal. */ SPANDREL: Paint = { mat: 'paint', tint: '#2d3033' },
   /** Panes that mirror the houses across the street instead of the sky, so they are nearly black by day. */ GLOOM: Paint = { mat: 'lacquer', tint: '#282b29', k: 0.6 }
 

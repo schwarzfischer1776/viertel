@@ -390,7 +390,7 @@ function rest(out: Part, fine: boolean) {
     pts: V2[] = [[16.14, 0.2], [16.02, 13.8], [-6.94, 13.75], [-7.22, 10.32], [-7.46, 10.35], [-8.59, 0.52], [-8.19, 0.5]]
   for (let i = 0; i + 1 < pts.length; i++) wall(pts[i], pts[i + 1], i === 1 ? BRICK : plain)
   // wall and roof meet behind the cornice
-  m.face([[-8.6, -0.02, 10.8], [16.4, -0.02, 10.8], [16.4, 0.4, 10.8], [-8.6, 0.4, 10.8]].map(q => q as V3), SEAM)
+  m.face([[-8.6, -0.02, 10.8], [16.4, -0.02, 10.8], [16.4, 0.4, 10.8], [-8.6, 0.4, 10.8]], SEAM)
   for (let i = 0; i < 7; i++)
     for (const v of [2.4, 6.9]) {
       const x = -4.7 + i * 2.95,

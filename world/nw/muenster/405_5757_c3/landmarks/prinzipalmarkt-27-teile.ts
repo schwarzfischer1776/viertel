@@ -494,7 +494,7 @@ export function clockShop(out: Part, o: { at: number; from: number; to: number; 
   for (const [i, q] of lightsAbove.entries()) out.panes.add(g, ...q[0], ...q[2], s1, look(q[1][0] - q[0][0]), 0.25 + i * 0.2)
   // both leaves of the door
   const c = (door[0] + door[1]) / 2
-  for (const q of [[c - 0.05, 0.03, c + 0.05, 2.3], [door[0], 2.3, door[1], 2.36], [door[0], 0.03, c - 0.05, 0.13], [c + 0.05, 0.03, door[1], 0.13]] as const) g.block(m, ...q, s1 - 0.01, s1 + 0.04, metal)
+  for (const [u0, v0, u1, v1] of [[c - 0.05, 0.03, c + 0.05, 2.3], [door[0], 2.3, door[1], 2.36], [door[0], 0.03, c - 0.05, 0.13], [c + 0.05, 0.03, door[1], 0.13]] as const) g.block(m, u0, v0, u1, v1, s1 - 0.01, s1 + 0.04, metal)
   for (const s of [-1, 1]) {
     const l = Array.from({ length: 11 }, (_, i): V3 => g.at(c + s * (0.15 + 0.1 * Math.cos((i / 10) * Math.PI * 2)), 1.08 + 0.13 * Math.sin((i / 10) * Math.PI * 2), 0.03))
     tube(m, l, 0.013, 4, { mat: 'metal', tint: '#c4c0b6' })

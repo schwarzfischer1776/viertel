@@ -59,7 +59,7 @@ function slope(m: Mesh, a: V3, b: V3, c: V3, d: V3, top: V2, green0: boolean) {
 function star(m: Mesh, c: V3, n: V3, r: number, turn: number, tint: string) {
   const s: V3 = Math.abs(n[2]) > 0.95 ? [1, 0, 0] : [-n[1] / Math.hypot(n[0], n[1]), n[0] / Math.hypot(n[0], n[1]), 0],
     t: V3 = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]],
-    at = (a: number, k: number, h: number): V3 => [0, 1, 2].map(i => c[i] + (s[i] * Math.cos(a) + t[i] * Math.sin(a)) * k + n[i] * h) as V3
+    at = (a: number, k: number, h: number): V3 => [0, 1, 2].map(i => c[i] + (s[i] * Math.cos(a) + t[i] * Math.sin(a)) * k + n[i] * h) as readonly number[] as V3
   m.paint({ mat: 'plain', tint })
   for (let i = 0; i < 4; i++) m.face([at(turn + i * 1.5708, r, 0.4 * r), at(turn + (i + 1) * 1.5708, r, 0.4 * r), c])
 }

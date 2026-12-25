@@ -10,7 +10,7 @@ import { sheet, up } from './rothenburg-plan.ts'
 
 const GRANITE: Paint = { mat: 'plaster', tint: '#99958d' },
   CAP: Paint = { mat: 'plaster', tint: '#a8a49c' },
-  STEEL: Paint = { mat: 'paint', tint: '#34373e' },
+  STEEL = { mat: 'paint', tint: '#34373e' } satisfies Paint,
   BRONZE: Paint = { mat: 'metal', tint: '#443d35' },
   BASIN: Paint = { mat: 'plaster', tint: '#a99c86' },
   EARTH: Paint = { mat: 'forest', tint: '#4a4433' }

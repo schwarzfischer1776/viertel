@@ -123,7 +123,10 @@ export function eastWing(out: Part, fine: boolean) {
     N.block(m, l + 0.13, 2.4, end - 0.25, 2.52, -SET - 0.03, -0.03, DARK)
     tube(m, [N.at(l + 0.07, 0.74, -0.03), N.at(l + 0.07, 0.75, 0.05), N.at(l + 0.07, 1.11, 0.05), N.at(l + 0.07, 1.12, -0.03)], 0.013, 6, CAP)
     N.panel(out.clear, stop, 0, end, v1, -SET - 0.005, 'plain')
-    for (const u of [stop, end]) (u === stop ? west(u) : east(u)).panel(m, ...(u === stop ? ([-2.22, -0.6, -2.22 + SET, v0] as const) : ([2.22 - SET, -0.6, 2.22, v1] as const)), 0, JAMB)
+    {
+        west(stop).panel(m, -2.22, -0.6, -2.22 + SET, v0, 0, JAMB)
+        east(end).panel(m, 2.22 - SET, -0.6, 2.22, v1, 0, JAMB)
+      }
     // a blank plate of grey metal on the pier, two courses high
     N.block(m, end + 0.03, zOf(2) + 0.008, -29.05, zOf(4) - 0.008, 0, 0.012, { mat: 'paint', tint: '#827f83' })
     banquet(out, stop, end)

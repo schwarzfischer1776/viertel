@@ -48,7 +48,7 @@ const L = 8.72,
   WHITE: Paint = { mat: 'plain', tint: '#e4e2dc' },
   /** White paint of the windows. */ FRAME = '#e6e4dc',
   /** Red-brown paint of the shop front. */ RED = '#612e23',
-  GREY: Paint = { mat: 'paint', tint: '#a8a196' },
+  GREY = { mat: 'paint', tint: '#a8a196' } satisfies Paint,
   STEP: Paint = { mat: 'stone', tint: '#a79d8b' },
   STEEL: Paint = { mat: 'metal', tint: '#b4b2ab' },
   // ---- measures

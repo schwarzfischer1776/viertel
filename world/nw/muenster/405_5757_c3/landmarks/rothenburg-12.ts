@@ -261,7 +261,7 @@ function above(out: Part, fine: boolean) {
   // No 12: a short slope behind the edge, then the flat roof
   lay(
     'UUID_7366484d-2e3a-421f-b244-14300188bfc0',
-    [[[0.25, 3.56, 16.2], [-4.89, 3.95, 16.2], [-4.89, 3.95, 18.2], [0.25, 3.56, 18.2]].map(q => q as V3).reverse()], // prettier-ignore
+    [([[0.25, 3.56, 16.2], [-4.89, 3.95, 16.2], [-4.89, 3.95, 18.2], [0.25, 3.56, 18.2]] as V3[]).reverse()], // prettier-ignore
     [[[-4.9, 2.1, 16.33], [0.27, 2.1, 16.33], [0.25, 3.56, 18.3], [-4.89, 3.95, 18.4]]], // prettier-ignore
     [[-4.86, 1.5], [0.27, 1.3], [0.2, 3.53], [-4.89, 3.95]], // prettier-ignore
     { style: 'town-brick', wall: { mat: 'plaster', tint: '#b9b1a3' }, roof: { mat: 'roof-tile', tint: '#6f564a' } },

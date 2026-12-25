@@ -80,7 +80,7 @@ export const grow = (ring: readonly V2[], by: readonly number[]): V2[] =>
 export type Bond = {
   row: readonly number[]
   len: readonly [number, number]
-  mat: 'stone' | 'dressed' | 'rustic' | 'ashlar'
+  mat: 'stone' | 'dressed' | 'rustic' | 'ashlar' | 'plaster'
   tints: readonly (readonly [string, number])[]
   joint: Paint
   out: readonly [number, number]

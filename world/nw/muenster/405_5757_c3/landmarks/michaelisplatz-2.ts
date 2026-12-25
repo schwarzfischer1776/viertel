@@ -22,7 +22,7 @@ const ASHLAR: Paint = { mat: 'dressed', tint: '#aca384' },
   SOLDIER: Paint = { mat: 'brick', tint: '#736159', turn: true },
   TILE: Paint = { mat: 'roof-tile', tint: '#8c5b48' },
   SLATE: Paint = { mat: 'metal', tint: '#5f616a' },
-  WOOD: Paint = { mat: 'paint', tint: '#d8d1c1' },
+  WOOD = { mat: 'paint', tint: '#d8d1c1' } satisfies Paint,
   CHEEK: Paint = { mat: 'paint', tint: '#6b4f46' },
   SHEET: Paint = { mat: 'metal', tint: '#4a4b4b' },
   BRASS: Paint = { mat: 'metal', tint: '#8a7650' },
@@ -121,8 +121,8 @@ function oriel(fine: boolean): Part {
   tray(0.11, CAP + 0.08, CAP + 0.17, STONE, false)
   // low hipped roof of sheet
   const [z, o] = [CAP + 0.17, 0.14],
-    a: V3[] = [[-o, 0, z], [-o, -D - o, z], [W + o, -D - o, z], [W + o, 0, z]], // prettier-ignore
-    [b, c]: V3[] = [[0.3, 0, z + 0.26], [W - 0.3, 0, z + 0.26]] // prettier-ignore
+    a: [number, number, number][] = [[-o, 0, z], [-o, -D - o, z], [W + o, -D - o, z], [W + o, 0, z]], // prettier-ignore
+    [b, c]: [number, number, number][] = [[0.3, 0, z + 0.26], [W - 0.3, 0, z + 0.26]] // prettier-ignore
   tray(o, z, z + 0.03, SHEET, false)
   for (const q of [...a, b, c]) q[2] += 0.03
   m.face([a[1], a[2], c, b], SHEET)

@@ -12,8 +12,8 @@ import type { WindowLook } from '../../../../../kit/types.ts'
 import { sheet } from './rothenburg-plan.ts'
 
 export const BRICK: Paint = { mat: 'brick', tint: '#754e46' },
-  /** Upright courses, bands and everything that catches the dirt. */ DARK: Paint = { mat: 'brick', tint: '#5d403a' },
-  STONE: Paint = { mat: 'stone', tint: '#baa88a' },
+  /** Upright courses, bands and everything that catches the dirt. */ DARK = { mat: 'brick', tint: '#5d403a' } satisfies Paint,
+  STONE = { mat: 'stone', tint: '#baa88a' } satisfies Paint,
   /** Lighter sandstone near the street. */ PALE: Paint = { mat: 'dressed', tint: '#bfb298' },
   FOOT: Paint = { mat: 'stone', tint: '#aca389' },
   SLATE: Paint = { mat: 'roof-slate', tint: '#596066' },
@@ -183,7 +183,7 @@ export function dormerOf(p: Paint, fine: boolean): Part {
     arc = ringOf(0, foot, 2 * W + 0.14, crown + 0.05 - foot, crown - spring, 4).slice(2)
   m.paint(p)
   if (!fine) {
-    out.panes.add(F, -W, foot, W, crown, D, { w: 2 * W, h: crown - foot, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: p.tint ?? '#86a99a', fw: 0.22, deep: 0.1, arch: 0.2, room: 'home' }, 0.4) // prettier-ignore
+    out.panes.add(F, -W, foot, W, crown, D, { w: 2 * W, h: crown - foot, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: typeof p === 'object' && typeof p.tint === 'string' ? p.tint : '#86a99a', fw: 0.22, deep: 0.1, arch: 0.2, room: 'home' }, 0.4) // prettier-ignore
     return out
   }
   const hole = ringOf(0, v0, w, h)
@@ -357,7 +357,7 @@ export function wing(out: Part, a: V2, b: V2, axes: readonly number[], fine: boo
     m = out.m,
     low = o.ground ?? axes,
     put = (p: Part, u: number) => out.on(f, p, u, 0)
-  f.panel(out.hit, 0, LOW, L, EAVE)
+  f.panel(out.hit, 0, LOW, L, EAVE, 0)
   if (!fine) f.panel(m, 0, LOW, L, TOP, 0, BRICK)
   else {
     m.face(ringOf(L / 2, LOW, L, 4.1 - LOW).map(q => f.at(...q)), BRICK, low.map(u => ringOf(u, GROUND.v, GROUND.w, GROUND.h).map(q => f.at(...q)))) // prettier-ignore
@@ -389,7 +389,7 @@ export function plain(out: Part, a: V2, b: V2, top: number, o: { n: number; rows
     at = Array.from({ length: n }, (_, i) => (n > 1 ? e + ((L - 2 * e) * i) / (n - 1) : L / 2)),
     list = at.flatMap(u => o.rows.map(([v, w, h]) => ({ u, v, w, h })))
   const from = o.from ?? LOW
-  f.panel(out.hit, 0, from, L, top)
+  f.panel(out.hit, 0, from, L, top, 0)
   out.m.face(ringOf(L / 2, from, L, top - from).map(q => f.at(...q)), o.p ?? BRICK, fine ? list.map(q => ringOf(q.u, q.v, q.w, q.h).map(c => f.at(...c))) : []) // prettier-ignore
   list.forEach((q, i) => {
     glass(out, f, q.u, q.v, { w: q.w, h: q.h, d: fine ? -0.16 : 0.03, cols: [2, 2], rows: [3, 1], split: 0.68, seed: 20 + i }, near)
@@ -428,7 +428,7 @@ export function giant(o: { w: number; foot: number; top: number; /** height of t
   const stone = o.p ?? STONE
   lay([[-x, thin], [-x, d], flutes[0][0]], foot + 0.36, neck) // prettier-ignore
   flutes.forEach((l, i) => {
-    m.paint({ ...stone, k: 0.74 })
+    m.paint({ ...(typeof stone === 'object' ? stone : { mat: stone }), k: 0.74 })
     lay(l, foot + 0.36, neck)
     m.paint(stone)
     lay([l[3], flutes[i + 1]?.[0] ?? [x, d]], foot + 0.36, neck)
@@ -521,7 +521,7 @@ export const HEADAXES = [-3.17, 0, 3.17],
 export function headFront(out: Part, f: Face, c: number, half: number, fine: boolean, o: { low?: readonly number[]; bare?: boolean; piers?: readonly (readonly [number, Part])[]; notch?: readonly V2[] } = {}) {
   const m = out.m,
     [axis, ground, pier] = [headAxis(fine), groundOf(fine), giant({ w: 0.98, foot: STRING, top: 13.57, cap: 1.26, bare: o.bare }, fine)]
-  f.panel(out.hit, c - half, LOW, c + half, EAVE)
+  f.panel(out.hit, c - half, LOW, c + half, EAVE, 0)
   if (!fine) f.panel(m, c - half, LOW, c + half, TOP, 0, BRICK)
   else {
     if (o.low) m.face(ringOf(c, LOW, 2 * half, 4.1 - LOW).map(q => f.at(...q)), BRICK, o.low.map(u => ringOf(c + u, GROUND.v, GROUND.w, GROUND.h).map(q => f.at(...q)))) // prettier-ignore
@@ -571,7 +571,7 @@ export function bend(out: Part, line: readonly V2[], fine: boolean, plinth = 0) 
   for (let i = 0; i + 1 < line.length; i++) {
     const { f, L } = sheet(line[i], line[i + 1], 0)
     f.panel(out.m, 0, LOW, L, TOP + 0.03, 0, BRICK)
-    f.panel(out.hit, 0, LOW, L, EAVE)
+    f.panel(out.hit, 0, LOW, L, EAVE, 0)
   }
   if (plinth && fine) sweep(out.m, line, [[0.07, LOW], [0.07, plinth], [0, plinth + 0.03]], 0, FOOT, false, false) // prettier-ignore
 }
