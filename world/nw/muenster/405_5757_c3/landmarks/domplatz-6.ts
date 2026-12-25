@@ -32,7 +32,7 @@ const BRICK: Coat = { mat: 'brick', tint: '#8c573f' },
   PIER: Coat = { mat: 'plaster', tint: '#a48b73' },
   CAP: Coat = { mat: 'plaster', tint: '#c4b9a8' },
   PLINTH: Coat = { mat: 'stone', tint: '#7d786c' },
-  TILE: Coat = { mat: 'roof-tile', tint: '#453d3a' },
+  TILE: Coat = { mat: 'roof-tile', tint: '#3b3331' },
   MOSS: Coat = { mat: 'roof-tile', tint: '#46443a' },
   RIDGE: Coat = { mat: 'roof-tile', tint: '#6a5b54' },
   COPPER: Coat = { mat: 'copper', tint: '#6d7d75' },
@@ -117,8 +117,8 @@ function north(fine: boolean): Part {
     m = out.m,
     [a, b] = [S(0) - END, S(7) + END]
   out.hit.face(rect(F, 0, FOOT, L, EAVES))
-  const signs: [string, number, number, string][] = [['Bistro Sieben Linden', S(2), 3.6, '#7c2f2b'], ['Eisdiele Lindenblatt', S(3) + 2.92, 3.3, '#b08a3c'], ['Wirtshaus am Dom', S(5), 3.2, '#b08a3c'], ['Café Kreuzgang', S(6) + 2.92, 2.8, '#b08a3c']] // prettier-ignore
-  for (const [text, u, w, fg] of signs) name(out, text, u, (FASCIA[0] + FASCIA[1]) / 2, w, 0.3, fg, 0.046)
+  const signs: [string, number, number, string][] = [['Bistro Sieben Linden', S(2), 3.6, '#7c2f2b'], ['Eisdiele Lindenblatt', S(3) + 2.92, 3.3, '#4a3420'], ['Wirtshaus am Dom', S(5), 3.2, '#4a3420'], ['Café Kreuzgang', S(6) + 2.92, 2.8, '#4a3420']] // prettier-ignore
+  for (const [text, u, w, fg] of signs) name(out, text, u, FASCIA[1] - 0.15, w * 0.74, 0.22, fg, 0.046)
   if (!fine) {
     F.panel(m, 0, FOOT, L, EAVES, 0, BRICK)
     F.panel(m, a, FOOT, b, FASCIA[1], 0.03, PIER)
@@ -335,7 +335,7 @@ function mast(fine: boolean): Part {
     [z0, z1] = [2.82, 4.77]
   if (fine) {
     tube(m, [[0, 0, -0.15], [0, 0, 5.48]], 0.065, 8, METAL, true)
-    tube(m, [[0.05, 0.03, -0.1], [0.05, 0.03, z0 + 0.3]], 0.13, 6, { mat: 'paint', tint: '#3b3b3f' }) // the bundle of cables
+    tube(m, [[0.05, 0.03, -0.1], [0.05, 0.03, z0 + 0.3]], 0.05, 6, { mat: 'paint', tint: '#3b3b3f' }) // the bundle of cables
   } else box(m, [0, 0, 0], 0.22, 0.22, 5.4, 0, METAL)
   for (const f of [0, 1, 2].map(i => (i * Math.PI * 2) / 3 - 0.37)) {
     const at = (r: number, z: number): V3 => [r * Math.cos(f), r * Math.sin(f), z]

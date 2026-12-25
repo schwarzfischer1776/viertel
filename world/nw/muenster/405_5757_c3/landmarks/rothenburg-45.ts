@@ -283,6 +283,8 @@ export function build(fine: boolean): Part {
   const yard = sheet(...EDGES['00009OwW/7'], 0),
     look: WindowLook = { w: 1.1, h: 1.7, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: '#e0ddd4', fw: 0.07, deep: 0.05, arch: 0, room: 'home' }
   for (const v of [5.9, 9.2, 12.3]) for (const u of [0.7, 2.4, 4.1]) out.panes.add(yard.f, u, v, u + 1.1, v + 1.7, 0.015, look, u * 0.2 + v * 0.1)
+  // the yard wall goes on up to the half hip
+  m.face([[9.12, 13.0, 13.8], [3.36, 12.86, 13.8], [3.36, 12.86, 14.76], [9.12, 13.0, 14.76]], YARD)
   // ---- hidden sheets inside: they look away from the sun, as only such faces throw a shadow
   const S: Paint = { mat: 'plaster', tint: '#8a857b' }
   m.face([[L - 0.1, 0.5, 3.4], [0.2, 0.5, 3.4], [0.2, 0.5, 11], [2.6, 0.5, 14.4], [9.6, 0.5, 14.4], [L - 0.1, 0.5, 11]], S)

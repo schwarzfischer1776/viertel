@@ -8,6 +8,7 @@ import { box, facing } from '../../../../../kit/shapes.ts'
 import { flowerStall } from './strasse-blumen.ts'
 import { FIELDS } from './strasse-pflaster.ts'
 import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
+import { CLOSED } from './sperren.ts'
 import { lampOf } from './markt-parts.ts'
 import { awning, benchSet, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough, yewTub } from './strasse-moebel.ts'
 
@@ -39,8 +40,8 @@ const TWO: Spot[] = [
   BINS: [Spot, number][] = [[[204.4, 92.6, -0.33], 230], [[226.14, 92.53, -0.189], 200], [[217.32, 84.92, -0.344], 270], [[190.65, 101.34, -0.402], 320], [[45.25, 212.66, 0.869], 0]], // prettier-ignore
   // place, direction it points, number that picks shape and colour
   BIKES: [Spot, number, number][] = [
-    [[231.15, 206.3, 0.538], 21, 4], [[233.0, 216.75, 0.844], 200, 11], [[233.75, 219.0, 0.891], 18, 23], [[234.2, 214.0, 0.613], 205, 31], [[234.75, 213.7, 0.616], 24, 2], [[240.55, 237.0, 0.977], 22, 17], [[242.5, 236.35, 0.883], 196, 8],
-    [[242.95, 236.9, 0.763], 20, 40], [[224.35, 192.2, 0.522], 24, 13], [[209.6, 156.4, 0.141], 199, 29], [[200.9, 134.6, -0.143], 24, 6], [[195.2, 123.6, -0.313], 30, 37], [[212.2, 127.2, -0.192], 200, 19], [[216.4, 137.5, -0.087], 205, 5],
+    [[231.15, 206.3, 0.538], 21, 4], [[233.0, 216.75, 0.844], 200, 11], [[233.75, 219.0, 0.891], 18, 23], [[234.2, 214.0, 0.613], 205, 31], [[235.05, 215.1, 0.64], 24, 2], [[240.55, 237.0, 0.977], 22, 17], [[242.5, 236.35, 0.883], 196, 8],
+    [[243.75, 238.6, 0.78], 20, 40], [[224.35, 192.2, 0.522], 24, 13], [[209.6, 156.4, 0.141], 199, 29], [[200.9, 134.6, -0.143], 24, 6], [[195.2, 123.6, -0.313], 30, 37], [[212.2, 127.2, -0.192], 200, 19], [[216.4, 137.5, -0.087], 205, 5],
     [[213.2, 116.4, -0.2], 8, 26], [[213.5, 114.9, -0.193], 12, 9], [[213.1, 113.3, -0.212], 190, 15],
     [[220.35, 180.35, 0.335], 215, 10], [[216.75, 181.75, 0.496], 292, 28], [[216.2, 181.95, 0.523], 110, 3],
     [[178.6, 194.75, 1.074], 111, 33], [[176.7, 195.45, 1.13], 292, 12], [[170.4, 185.3, 1.042], 285, 21], [[172.9, 184.6, 1.014], 104, 7], [[168.2, 185.9, 1.107], 286, 35],
@@ -121,12 +122,20 @@ export default landmark({
     put(toiletStair('FRAUEN', 5.7, fine), [96.35, 228.28, 1.39], 278.3)
     put(toiletStair('MÄNNER', 5.6, fine), [95.5, 221.3, 1.453], 278.3)
     put(busShelter(13.2, fine), [118.6, 213.1, 1.328], 189.6)
-    for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.52, c, fine), s, 8.3)
+    for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.4, c, fine), s, 8.3)
     for (const [s, size, b, c] of SQUARE) put(squareParasol(size, c, fine), s, b)
     if (fine) for (const [s, b, n] of BIKES) put(bicycle(n), s, b)
 
+    for (const l of CLOSED)
+      for (let i = 0; i + 1 < l.length; i++) {
+        const [[a, b], [c, d]] = [l[i], l[i + 1]]
+        out.hit.face([at([a, b, -2]), at([c, d, -2]), at([c, d, 7]), at([a, b, 7])], 'plain')
+      }
     // Ludgeristraße: a step in the wall of 5 cm let a thin line of sun through between two houses; a strip of the same stone covers it
     out.m.face([at([215.944, 23.66, -0.2]), at([215.93, 23.27, -0.2]), at([215.93, 23.27, 16.5]), at([215.944, 23.66, 16.5])], { mat: 'dressed', tint: '#bab4a8' })
+
+    // the back of the government building's front between its wing and the glazed joint, seen from the yard
+    out.m.face([at([176.8, 176.95, 0]), at([182.6, 175.35, 0]), at([182.6, 175.35, 14.95]), at([176.8, 176.95, 14.95])], { mat: 'dressed', tint: '#cac4bd' })
 
     // the pergola over the bed, a small one south of it, and the glass roof with its white bars
     const g = [111, 158, 0.92][2],

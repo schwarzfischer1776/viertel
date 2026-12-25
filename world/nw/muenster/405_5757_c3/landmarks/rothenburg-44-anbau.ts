@@ -157,7 +157,7 @@ function roofs(out: Part, fine: boolean) {
     box: V2[] = [[1.6, BACK], [10.34, BACK], [10.32, 18.74], [10.19, 20.14], [8.98, 20.04], [8.96, 20.6], [1.6, 20.6]], // prettier-ignore
     rear: V2[] = [[1.6, 20.6], [8.96, 20.6], [8.88, 29.18], [1.6, 29.27]] // prettier-ignore
   prism(m, flat, LOW, 11.9, YARD, FLAT)
-  prism(m, box, LOW, 14.3, { mat: 'metal', tint: '#c3c6c4' }, { mat: 'copper', tint: '#b4bfc5' }) // white sheets with ribs
+  prism(m, box, LOW, 14.3, { mat: 'metal', tint: '#a9adab' }, { mat: 'copper', tint: '#b4bfc5' }) // white sheets with ribs
   prism(m, rear, LOW, 8.6, YARD, { mat: 'roof-flat', tint: '#4d4e50' })
   for (const r of [flat, box, rear]) prism(out.hit, r, LOW, 8.6)
   if (!fine) return
@@ -166,6 +166,13 @@ function roofs(out: Part, fine: boolean) {
     const { f, L } = sheet(a, b, 0)
     f.block(m, 0, 11.7, L, 12.15, -0.25, 0.04, { mat: 'plaster', tint: '#d8d6cf' })
     for (const v of [2.2, 5.6, 8.9]) for (let u = 0.9; u < L - 1.2; u += 2.3) out.panes.add(f, u, v, u + 1.2, v + 1.5, 0.015, { ...PANE, w: 1.2, h: 1.5, sashes: 2, frame: '#d9d7d0', fw: 0.06, room: 'home' }, u * 0.13 + v * 0.07) // prettier-ignore
+  }
+  // the walls on the lane behind: a zinc coping, few windows and a rain pipe; no photo shows them
+  for (const [a, b, h] of [[flat[3], flat[4], 11.9], [rear[2], rear[3], 8.6]] as [V2, V2, number][]) {
+    const { f, L } = sheet(a, b, 0)
+    f.block(m, 0, h - 0.06, L, h + 0.12, -0.25, 0.05, ZINC)
+    for (const v of [2.4, 5.7, 9]) if (v + 1.6 < h) for (const u of [L * 0.2, L * 0.56]) out.panes.add(f, u, v, u + 1.1, v + 1.4, 0.015, { ...PANE, w: 1.1, h: 1.4, sashes: 2, frame: '#d9d7d0', fw: 0.06, room: 'home' }, u * 0.17 + v * 0.05) // prettier-ignore
+    tube(m, [f.at(L - 0.3, 0, 0.09), f.at(L - 0.3, h - 0.06, 0.09)], 0.05, 6, ZINC)
   }
   for (const [x, y] of [[-3.1, 24.8], [-1.6, 22.2], [0.2, 26]]) prism(m, [[x - 0.6, y - 0.8], [x + 0.6, y - 0.8], [x + 0.6, y + 0.8], [x - 0.6, y + 0.8]], 11.9, 12.2, ZINC, { mat: 'paint', tint: '#9fb0b8' }) // prettier-ignore
   // ridges and valleys, the verge at the west end, windows in the eastern slope
