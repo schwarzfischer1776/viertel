@@ -150,6 +150,22 @@ const KERBS: readonly (readonly V2[])[] = [
     [240.05, 136.18],
     [250, 140.44],
   ],
+  // Schlossplatz, its east side
+  [
+    [48.3, 134.3],
+    [48.05, 137],
+    [47.85, 140],
+    [47.75, 146],
+    [47.72, 152],
+    [47.7, 158],
+    [47.6, 166],
+    [47.4, 174],
+    [47.15, 184],
+    [46.9, 194],
+    [46.7, 204],
+    [46.55, 210],
+    [46.92, 213.4],
+  ],
 ]
 /** Where the survey says that the kerb is lowered: middle and size, as the kit reads them. */
 const LOWERED: readonly V3[] = [
@@ -398,6 +414,45 @@ function lamp(out: Part, x: number, y: number, h: number, to: number, fine: bool
   out.hit.solid = true
   box(out.hit, [x, y, z - 0.1], 0.2, 0.2, 2.6, 0, 'plain')
 }
+/** The newer lamps of Schlossplatz: a straight pole on a black foot with a flat head on its tip. */
+function led(out: Part, x: number, y: number, h: number, to: number, fine: boolean) {
+  const z = walk(x, y),
+    m = out.m
+  lathe(
+    m,
+    [x, y, z - 0.05],
+    [
+      [0.084, 0],
+      [0.08, h * 0.4],
+      [0.05, h],
+    ],
+    fine ? 12 : 5,
+    { mat: 'paint', tint: '#bab7ac' },
+  )
+  const g = looks(x, y, z + h, to)
+  box(m, g.at(0, 0.02, 0.25), 0.25, 0.64, 0.07, facing(to), { mat: 'paint', tint: '#43484b' }, true)
+  if (!fine) return
+  g.block(m, -0.06, -0.12, 0.06, 0.03, -0.06, 0.07, { mat: 'paint', tint: '#5b6063' })
+  m.face([g.at(-0.09, 0.012, 0.05), g.at(-0.09, 0.012, 0.5), g.at(0.09, 0.012, 0.5), g.at(0.09, 0.012, 0.05)], {
+    mat: 'lacquer',
+    tint: '#d5d8d3',
+  })
+  lathe(
+    m,
+    [x, y, z - 0.05],
+    [
+      [0.098, 0],
+      [0.098, 0.25],
+      [0.083, 0.27],
+    ],
+    12,
+    BLACK,
+  )
+  // the door to the fuses
+  looks(x, y, z, to).block(m, -0.05, 0.6, 0.05, 1, 0.05, 0.088, { mat: 'paint', tint: '#a9a69c' })
+  out.hit.solid = true
+  box(out.hit, [x, y, z - 0.1], 0.18, 0.18, 2.6, 0, 'plain')
+}
 /** A signal mast whose pole bends over the road: from its foot to the end of the arm. */
 function mast(out: Part, [x, y]: V2, [X, Y]: V2, top: number, bend: number, fine: boolean) {
   const z = walk(x, y),
@@ -434,6 +489,75 @@ function mast(out: Part, [x, y]: V2, [X, Y]: V2, top: number, bend: number, fine
   )
   out.hit.solid = true
   box(out.hit, [x, y, z - 0.1], 0.18, 0.18, 2.6, 0, 'plain')
+}
+
+/** Three boards on one post that lead cars to the car parks, for whoever comes from the south. */
+function parking(out: Part, x: number, y: number, fine: boolean) {
+  const m = out.m,
+    z = walk(x, y),
+    f = looks(x, y, z, 180),
+    [a, b] = [-0.82, 1.06],
+    d = 0.13,
+    ink: Paint = { mat: 'plain', tint: '#2a2b2b' },
+    white: Paint = { mat: 'paint', tint: '#dedcd2' }
+  post(out, x, y, z, 0.056, 4.02, { mat: 'paint', tint: '#aeaba1' }, fine ? 10 : 5)
+  for (const [v0, v1] of [
+    [3.57, 4],
+    [2.95, 3.47],
+    [2.67, 2.9],
+  ]) {
+    f.block(m, a, v0, b, v1, 0.06, d, white)
+    metal(m, f, oblong((a + b) / 2, (v0 + v1) / 2, b - a, v1 - v0), 0.066)
+    if (!fine) continue
+    // a thin black line runs around every board
+    for (const [u0, w0, u1, w1] of [
+      [a + 0.02, v0 + 0.02, b - 0.02, v0 + 0.035],
+      [a + 0.02, v1 - 0.035, b - 0.02, v1 - 0.02],
+      [a + 0.02, v0 + 0.035, a + 0.035, v1 - 0.035],
+      [b - 0.035, v0 + 0.035, b - 0.02, v1 - 0.035],
+    ])
+      f.panel(m, u0, w0, u1, w1, d + 0.008, ink)
+  }
+  if (!fine) return
+  const text = (words: string, u: number, v: number, w: number, h: number, fg = '#262626') =>
+      out.signs.push({ text: words, at: f.at(u, v, d + 0.017), bearing: 180, w, h, kind: 'letters', fg }),
+    field = (u0: number, v0: number, u1: number, v1: number, tint: string) => f.panel(m, u0, v0, u1, v1, d + 0.008, { mat: 'paint', tint }),
+    arrow = (u: number, v: number, s: number, up: boolean) => {
+      const q = (p: number, r: number): V2 => (up ? [u + r * s, v + p * s] : [u - p * s, v + r * s])
+      for (const [g, h] of [
+        [q(-1, 0), q(0.9, 0)],
+        [q(1, 0), q(0.2, 0.7)],
+        [q(1, 0), q(0.2, -0.7)],
+      ])
+        stroke(m, f, g, h, 0.03, d + 0.008, ink)
+    },
+    square = (v: number, s: number) => {
+      field(-0.44, v - s / 2, -0.44 + s, v + s / 2, '#2063ab')
+      text('P', -0.44 + s / 2, v, s * 0.7, s * 0.86, '#f0f0ea')
+    }
+  arrow(-0.62, 3.785, 0.09, true)
+  square(3.785, 0.2)
+  field(-0.16, 3.79, 1, 3.955, '#4d9c82')
+  text('Altstadt/Theater', 0.42, 3.872, 1.08, 0.13)
+  field(-0.16, 3.61, 0.24, 3.765, '#2d2b26')
+  text('282', 0.04, 3.687, 0.32, 0.12, '#a89a4c')
+  text('freie Plätze', 0.63, 3.687, 0.6, 0.1)
+  arrow(-0.62, 3.21, 0.09, false)
+  square(3.21, 0.2)
+  field(-0.16, 3.22, 1, 3.42, '#5f82c0')
+  text('Schlossplatz - Nord', 0.42, 3.32, 1.1, 0.13)
+  field(-0.16, 3, 0.24, 3.17, '#353430')
+  text('freie Plätze', 0.63, 3.085, 0.6, 0.1)
+  arrow(-0.62, 2.785, 0.055, false)
+  square(2.785, 0.13)
+  // what is left of the third line
+  for (const [u0, u1, tint] of [
+    [-0.1, 0.06, '#8d8b84'],
+    [0.32, 0.5, '#77756f'],
+    [0.53, 0.78, '#4a4947'],
+  ] as const)
+    field(u0, 2.745, u1, 2.825, tint)
+  stickers(m, [x, y, z], 0.056, 0.7, 2.4, 22, 'parking')
 }
 
 // ---- things that stand around
@@ -1001,12 +1125,15 @@ function build({ fine }: Context): Part {
   head(m, looks(45.5, 114.61, walk(49.4, 114.5), 180), 0, 6.05, RED3, true)
   mast(all, [34.3, 133.9], [38.8, 134.15], 6.05, 4.3, fine)
   head(m, looks(38.2, 134.12, walk(34.3, 133.9), 8), 0, 5.98, RED3, true)
-  // tall lamps with a pale pole along Schlossplatz, thinner ones along the street
+  // tall lamps along Schlossplatz, thinner ones along the street
+  lamp(all, 50.4, 116.2, 11.6, 272, fine, 0.095, 1.05, PALE)
   for (const [x, y] of [
-    [50.4, 116.2],
-    [50.5, 147.2],
+    [50.75, 147.05],
+    [50.2, 176.6],
+    [49.25, 209.1],
   ])
-    lamp(all, x, y, 11.6, 272, fine, 0.095, 1.05, PALE)
+    led(all, x, y, 9.7, 268, fine)
+  parking(all, 50.2, 175, fine)
   for (const [x, y, to] of [
     [95.5, 119.4, 0],
     [125.9, 120.95, 8],
@@ -1069,6 +1196,51 @@ function build({ fine }: Context): Part {
   all.signs.push({ text: 'Fahrradstraße', at: kind.at(0, 2.405, 0.07), bearing: 272, w: 0.54, h: 0.1, kind: 'letters', fg: '#1d1d1c' })
   plate(m, kind, 0, 2.17, 0.42, 0.23, WHITE)
   all.signs.push({ text: 'Anlieger\nfrei', at: kind.at(0, 2.17, 0.07), bearing: 272, w: 0.38, h: 0.2, kind: 'letters', fg: '#1d1d1c' })
+
+  // Schlossplatz: a path for bicycles beside one for people, no stopping, and where the water is for the fire brigade
+  const shared = looks(50.75, 147.05, walk(50.75, 147.05), 180)
+  flat(m, shared, circle(0, 2.94, 0.3), 0.1, WHITE, circle(0, 2.94, 0.287))
+  disc(m, shared, 0, 2.94, 0.287, 0.1, BLUE, 26)
+  metal(m, shared, circle(0, 2.94, 0.3), 0.1)
+  velo(m, shared, -0.135, 2.95, 0.22, 0.108, WHITE)
+  stroke(m, shared, [0, 2.7], [0, 3.18], 0.014, 0.108, WHITE)
+  for (const [u, v, s] of [
+    [0.1, 2.93, 1],
+    [0.195, 2.9, 0.72],
+  ]) {
+    disc(m, shared, u, v + 0.115 * s, 0.024 * s, 0.108, WHITE, 10)
+    for (const [a, b, w] of [
+      [[u, v + 0.08 * s], [u, v - 0.01 * s], 0.05],
+      [[u - 0.005, v], [u - 0.03 * s, v - 0.12 * s], 0.02],
+      [[u + 0.005, v], [u + 0.03 * s, v - 0.12 * s], 0.02],
+    ] as [V2, V2, number][])
+      stroke(m, shared, a, b, w * s, 0.108, WHITE)
+  }
+  flat(m, shared, circle(0, 2.42, 0.21), 0.1, RED, circle(0, 2.42, 0.165))
+  disc(m, shared, 0, 2.42, 0.165, 0.1, BLUE, 24)
+  metal(m, shared, circle(0, 2.42, 0.21), 0.1)
+  for (const e of [-1, 1]) stroke(m, shared, [-0.12, 2.42 - e * 0.12], [0.12, 2.42 + e * 0.12], 0.04, 0.108, RED)
+  plate(m, shared, 0, 2.1, 0.2, 0.15, RED, 0.1, oblong(0, 2.1, 0.176, 0.126))
+  flat(m, shared, oblong(0, 2.1, 0.176, 0.126), 0.1, WHITE)
+  for (const [x, y, n] of [
+    [50.75, 147.05, 12],
+    [50.2, 176.6, 7],
+    [49.25, 209.1, 9],
+  ])
+    stickers(m, at(x, y), 0.084, 0.9, 1.95, n, `led ${y}`)
+  // two lids of concrete in the slabs
+  for (const [x, y, w, l] of [
+    [50.65, 171.45, 0.62, 0.86],
+    [50.05, 212.2, 0.7, 0.9],
+  ]) {
+    const [a, b, c, e] = [x - w / 2, x + w / 2, y - l / 2, y + l / 2],
+      on = (p: number, q: number, h: number): V3 => [p, q, walk(p, q) + h]
+    m.face([on(a, c, 0.006), on(b, c, 0.006), on(b, e, 0.006), on(a, e, 0.006)], { mat: 'metal', tint: '#5d5a55' })
+    m.face([on(a + 0.03, c + 0.03, 0.013), on(b - 0.03, c + 0.03, 0.013), on(b - 0.03, e - 0.03, 0.013), on(a + 0.03, e - 0.03, 0.013)], {
+      mat: 'concrete',
+      tint: '#8d8981',
+    })
+  }
 
   // lamps: paper up to where an arm reaches
   for (const [x, y, n] of [
@@ -1260,6 +1432,7 @@ function build({ fine }: Context): Part {
     [47.65, 119.3, 1],
     [48.45, 127.9, 1],
     [52.8, 121.9, 0],
+    [46, 170.3, 0],
     [116.9, 125, 2],
     [146, 120.2, 2],
     [175.6, 118.4, 2],
@@ -1357,6 +1530,16 @@ function build({ fine }: Context): Part {
     [217.4, 131.05, 252, 'holland', '#1b1d1e', false, 0.08],
     [232.05, 140.2, 66, 'holland', '#b9727c', false, 0.1],
     [231.1, 142.55, 66, 'trekking', '#3c4043', false, 0.07],
+    // at the white stairs of the Vom-Stein-Haus and along Schlossplatz 38
+    [53.78, 173.35, 350, 'trekking', '#26292c', true, 0.09],
+    [53.62, 171.95, 8, 'diamond', '#9a978b', false, 0.08],
+    [53.66, 170.9, 186, 'holland', '#a8a496', true, -0.1],
+    [53.42, 169.75, 14, 'trekking', '#7fb0ad', false, 0.1],
+    [53.2, 161.55, 356, 'diamond', '#3a3532', false, 0.08],
+    [53.36, 157.05, 184, 'holland', '#8c8f8b', false, -0.08],
+    [53.42, 155, 172, 'trekking', '#4b3b30', true, -0.09],
+    [53.55, 151.75, 4, 'trekking', '#6e7577', false, 0.08],
+    [53.62, 149.85, 350, 'holland', '#1c1e1f', true, 0.09],
   ]
   for (const [x, y, b, k, tint, basket, lean] of BIKES) all.put(cycle(k, tint, basket, lean, fine), at(x, y), facing(b))
 

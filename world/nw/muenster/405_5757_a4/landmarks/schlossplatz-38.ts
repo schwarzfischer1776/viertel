@@ -8,7 +8,7 @@
 import type { Opening } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { Face, sweep, tube } from '../../../../../kit/shapes.ts'
+import { Face, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 import {
   bond,
   bump,
@@ -306,7 +306,9 @@ function no38(fine: boolean) {
   // ---- the way in: a step, brick on both sides, boards that slope down to the door
   const g = recess(out, f, 8.87, -0.5, 11.35, 2.95, 0.82, BRICK, LEDGE, BLACK)
   g.block(m, 0, 0, 2.48, 0.64, 0, 0.8, { mat: 'concrete', tint: '#a39a8c' })
-  g.panel(m, 0, 0.6, 2.48, 3.45, 0, BLACK) // no light from the yard through the crack above the door
+  // walls are thin sheets: a dark core keeps the morning sun from shining through them into the doorway
+  const core = [f.at(0.4, 0, -0.95), f.at(L - 0.4, 0, -0.95), f.at(L - 0.4, 0, -11.4), f.at(0.4, 0, -11.4)].map((q): V2 => [q[0], q[1]])
+  prism(m, core, Z - 0.6, Z + SOFFIT - 0.4, BLACK, BLACK)
   if (fine) {
     const n = 11
     for (let i = 0; i < n; i++) {

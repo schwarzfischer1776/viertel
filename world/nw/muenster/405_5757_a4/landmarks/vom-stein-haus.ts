@@ -21,13 +21,16 @@ const Z = 57.32,
   REACH = 0.95,
   BACK = -0.45, // the base stands back so far
   IN = -1, // and the white stairs so far
-  BRICK: Paint = clinker('#895447'),
-  UPRIGHT: Paint = clinker('#7f4b3f', true),
+  BRICK: Paint = clinker('#7a523f'),
+  LOW: Paint = clinker('#865a4a'),
+  UPRIGHT: Paint = clinker('#754839', true),
+  /** Looks south past its neighbour: what the sky gives there is little, in the game even less. */
+  RETURN: Paint = { ...clinker('#7a523f'), k: 1.4 },
   GABLE: Paint = clinker('#74483e'),
   CONCRETE: Paint = { mat: 'concrete', tint: '#a8aaa6' },
   FIN: Paint = { mat: 'concrete', tint: '#9c9a90' },
   FOOT: Paint = { mat: 'concrete', tint: '#8f8f89' },
-  LIME: Paint = { mat: 'plaster', tint: '#e3e6e7' },
+  LIME: Paint = { mat: 'plaster', tint: '#f1efea' },
   FRAME: Paint = { mat: 'paint', tint: '#e6e9ea' },
   CREAM: Paint = { mat: 'paint', tint: '#d9ccb0' },
   BOARDS: Paint = { mat: 'paint', tint: '#57524f' },
@@ -71,7 +74,7 @@ function ribbon(w: number, seed: number, fine: boolean) {
             e: 0.085,
             deep: 0,
             side: FRAME,
-            room: 'office',
+            room: seed % 4 === 1 ? 'office' : 'dark',
             seed: seed * 3 + k,
           },
           fine,
@@ -120,10 +123,23 @@ function street(fine: boolean) {
     f.block(m, a, 4.52, b, 4.6, -0.1, 0.035, FRAME)
     f.panel(m, a, 7.56, b, 7.7, -0.06, BLACK)
     // the base behind the fins: brick, and a low window under the ceiling
-    skin(out, f, rect(a, 1.1, b, 2.8), BRICK, [], fine, BACK, 0)
+    skin(out, f, rect(a, 1.1, b, 2.8), LOW, [], fine, BACK, 0)
     out.on(
       f,
-      grid({ w, h: 0.84, cols: [[0, [[0, 'glass']]]], frame: FRAME, e: 0.1, deep: 0, side: FRAME, room: 'home', seed: i + 40 }, fine),
+      grid(
+        {
+          w,
+          h: 0.84,
+          cols: [[0, [[0, 'glass']]]],
+          frame: FRAME,
+          e: 0.1,
+          deep: 0,
+          side: FRAME,
+          room: i % 3 === 1 ? 'home' : 'dark',
+          seed: i + 40,
+        },
+        fine,
+      ),
       a,
       2.82,
       BACK + 0.02,
@@ -138,7 +154,7 @@ function street(fine: boolean) {
     const [l, h, low, top, deep] = [1.15, 3.8, -0.12, 0.1, BACK - 0.05]
     m.paint(FIN)
     m.face([f.at(a, l, low), f.at(b, l, low), f.at(b, h, top), f.at(a, h, top)], CONCRETE)
-    m.face([f.at(b, l, low), f.at(b, l, deep), f.at(b, h, deep), f.at(b, h, top)], FIN)
+    m.face([f.at(b, l, low), f.at(b, l, deep), f.at(b, h, deep), f.at(b, h, top)], { mat: 'concrete', tint: '#c9bc9e', k: 1.1 }) // its south side
     m.face([f.at(a, l, deep), f.at(a, l, low), f.at(a, h, top), f.at(a, h, deep)], FIN)
   }
   f.block(m, first, 3.78, last, 4.1, BACK - 0.05, 0.11, CONCRETE)
@@ -176,7 +192,7 @@ function street(fine: boolean) {
       },
       fine,
     )
-  skin(out, side.f, rect(0, -0.3, side.L, SOFFIT), BRICK, [], fine, 0, 0)
+  skin(out, side.f, rect(0, -0.3, side.L, SOFFIT), RETURN, [], fine, 0, 0)
   skin(
     out,
     white.f,
