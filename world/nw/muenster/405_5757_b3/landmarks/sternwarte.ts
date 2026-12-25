@@ -5,7 +5,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 
-const brick: Paint = { mat: 'brick', tint: '#784234' },
+const brick: Paint = { mat: 'brick', tint: '#7b5043' },
   sandstone: Paint = { mat: 'stone', tint: '#cbb492' },
   ashlar: Paint = { mat: 'ashlar', tint: '#b39d7d' },
   iron: Paint = { mat: 'metal', tint: '#4c5151' },
