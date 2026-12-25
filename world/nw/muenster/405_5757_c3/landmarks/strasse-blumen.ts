@@ -209,13 +209,13 @@ export function flowerStall(fine: boolean, drop = 0.12): Part {
     for (let i = 0; i < n; i++) {
       const q = [i / n, (i + 1) / n].map((t, k) => [t * w, (i + k) % 2 ? 0.035 : -0.02] as const),
         ring: V3[] = [p(q[0][0], q[0][1]), p(q[1][0], q[1][1]), p(q[1][0], q[1][1]), p(q[0][0], q[0][1])].map((v, k): V3 => [v[0], v[1], k < 2 ? 0.16 + ((i * 7) % 5) * 0.018 : EAVE - 0.09])
-      m.paint({ mat: 'plain', tint: '#1f4a37', k: i % 2 ? 1.1 : 0.86 })
+      m.paint({ mat: 'plain', tint: '#234436', k: i % 2 ? 1.1 : 0.86 })
       m.face(ring)
       m.face([...ring].reverse())
     }
   }
-  folds((t, o) => [u1 - 0.16 - t, -FRONT + 0.1 - o, 0], 0.95)
-  folds((t, o) => [u1 - 0.08 + o, -FRONT + 0.16 + t, 0], 0.7)
+  folds((t, o) => [u1 - 0.16 - t, -FRONT + 0.1 - o, 0], 0.6)
+  folds((t, o) => [u1 - 0.08 + o, -FRONT + 0.16 + t, 0], 0.55)
 
   // south end: clear plastic held by green straps against the wind
   const x = u0 + 0.05,

@@ -35,15 +35,18 @@ const L = 5.175,
   SIDE = 0.08, // the side pieces stand this far behind the block, and are thinner
   THIN = 0.25,
   // The courses are lower than the picture of the material has them; with these numbers its joints fall on the real ones.
-  LOW: Paint = { mat: 'dressed', tint: '#9f9686', uv: 1.735 },
-  LOW2: Paint = { mat: 'dressed', tint: '#9f9686', uv: 1.084 },
-  VOUSSOIR = '#a19888',
-  PLASTER: Paint = { mat: 'plaster', tint: '#b0a99d' },
-  ROUGH: Paint = { mat: 'plaster', tint: '#b6afa4' }, // the block of the gable has been cleaner than the rest in every photo
-  STONE: Paint = { mat: 'stone', tint: '#a19888' },
+  LOW: Paint = { mat: 'dressed', tint: '#928a7b', uv: 1.735 },
+  LOW2: Paint = { mat: 'dressed', tint: '#928a7b', uv: 1.084 },
+  VOUSSOIR = '#948c7d',
+  // In full sun the game shows a wall of the measured tint, #b9b1a5, as pure white, and the stones on it as well. A sixth darker the house is grey
+  // between its yellow neighbours again, and the stones are a little farther from the plaster than in the photos, as white swallows half of that.
+  PLASTER: Paint = { mat: 'plaster', tint: '#a39d93' },
+  ROUGH: Paint = { mat: 'plaster', tint: '#a5a198' }, // the block of the gable is a little cleaner than the rest in every photo
+  STONE: Paint = { mat: 'stone', tint: '#928a7c' },
   // Where the sun only grazes a wall, the grain of `stone` and `plaster` looks like bark. `plain` stays as smooth as the cut stone is here.
-  CUTSTONE: Paint = { mat: 'plain', tint: '#a19888' },
-  SIDES: Paint = { mat: 'plain', tint: '#a59c8d' },
+  // The reveals never get the full sun, so they keep the tint that was measured.
+  CUTSTONE: Paint = { mat: 'plain', tint: '#b0a798' },
+  SIDES: Paint = { mat: 'plain', tint: '#9a9285' },
   SHAFT: Paint = { mat: 'plain', tint: '#a59b8b' },
   PIER: Paint = { mat: 'plain', tint: '#a09686' },
   JOINT: Paint = { mat: 'plain', tint: '#7d7567' },
@@ -390,7 +393,8 @@ function pane(o: Look, fine: boolean): Win {
     c = (bar[0] + bar[1]) / 2,
     ring = opening(-w, 0, w, h, rise),
     look = { w: WIDE, h, sill: 0, sashes: 1, transom: 0, frame: '#e4e2dc', fw: 0.095, deep: DEEP, room: 'office' as const },
-    s = random(`w36${seed}`)()
+    s = random(`w36${seed}`)(),
+    dusk = h - 0.235 // down to here the lintel shades the window
   if (!fine) {
     part.panes.add(F, -w, 0, w, h, 0.02, { ...look, bars: [3, rows[0]], transom: c / h, arch: rise, fw: 0.11 }, s)
     return { part, ring }
@@ -403,11 +407,16 @@ function pane(o: Look, fine: boolean): Win {
   const f = 0.095,
     e = -DEEP + 0.024,
     q = (u: number, v: number, d: number) => F.at(u, v, d)
+  // The game overlooks shadows that fall less than a foot deep, and the window would shine out from under its lintel. So what lies in this shadow is
+  // told to look down, away from the sun, although it stands upright.
+  const shaded = (l: V3[]) => m.face(l, WHITE, [], undefined, [0, -0.55, -0.835]),
+    strip = (u0: number, v0: number, u1: number, v1: number, d: number) => shaded([F.at(u0, v0, d), F.at(u1, v0, d), F.at(u1, v1, d), F.at(u0, v1, d)])
   m.paint(WHITE)
   for (const [v0, v1, k] of [[f, bar[0], rows[0]], [bar[1], h - f - rise * 0.6, rows[1]]] as const) {
     for (const x of [-1, 1].map(i => (i * (w - f)) / 3)) {
       const [a, b] = [x - 0.019, x + 0.019]
-      F.panel(m, a, v0, b, v1, e)
+      F.panel(m, a, v0, b, Math.min(v1, dusk), e)
+      if (v1 > dusk) strip(a, dusk, b, v1, e)
       m.face([q(a, v0, -DEEP), q(a, v0, e), q(a, v1, e), q(a, v1, -DEEP)])
       m.face([q(b, v0, e), q(b, v0, -DEEP), q(b, v1, -DEEP), q(b, v1, e)])
     }
@@ -417,8 +426,12 @@ function pane(o: Look, fine: boolean): Win {
       m.face([q(-w + f, v - 0.018, -DEEP), q(w - f, v - 0.018, -DEEP), q(w - f, v - 0.018, e), q(-w + f, v - 0.018, e)])
     }
   }
+  const rail = h - f - rise * 0.6
+  shaded(opening(-w, rail, w, h, rise).map(p => q(p[0], p[1], e - 0.003)))
+  for (const x of [-w, w - f]) strip(x, dusk, x + f, rail, e - 0.003)
+  // the transom ends on the posts of the frame, a little before the stone
   const g = (d: number, v: number): V2 => [-DEEP + d, v - c]
-  mould(m, F, [[-w, c], [w, c]], [g(0, bar[0]), g(0.055, bar[0] + 0.004), g(0.055, bar[0] + 0.05), g(0.036, bar[0] + 0.062), g(0.036, bar[1] - 0.06), g(0.07, bar[1] - 0.04), g(0.075, bar[1] - 0.004), g(0, bar[1] + 0.004)])
+  mould(m, F, [[-w + 0.045, c], [w - 0.045, c]], [g(0, bar[0]), g(0.055, bar[0] + 0.004), g(0.055, bar[0] + 0.05), g(0.036, bar[0] + 0.062), g(0.036, bar[1] - 0.06), g(0.07, bar[1] - 0.04), g(0.075, bar[1] - 0.004), g(0, bar[1] + 0.004)])
   // small clips for lights on the sill
   m.paint(IRON)
   for (const u of [-0.33, -0.11, 0.11, 0.33]) F.panel(m, u - 0.012, 0, u + 0.012, 0.05, -0.2)
@@ -452,7 +465,7 @@ function belt(out: Part, v: number, fine: boolean) {
   const m = out.m,
     n = 100,
     w = (L - 0.02) / n
-  m.paint({ mat: 'stone', tint: '#a89f8f' })
+  m.paint({ mat: 'stone', tint: '#9a9283' })
   for (let i = 0; i < n; i++) {
     const [a, b] = [0.01 + (i + 0.26) * w, 0.01 + (i + 0.74) * w],
       q = (u: number, z: number, d: number) => F.at(u, v + z, d)
@@ -476,7 +489,7 @@ function storey(out: Part, v0: number, v1: number, sill: V2, ties: readonly V2[]
   const gaps: V2[] = [[0, M - ROW - w], [M - ROW + w, M - w], [M + w, M + ROW - w], [M + ROW + w, L]]
   for (const [a, b] of ties)
     for (const [u0, u1] of gaps) {
-      m.paint({ mat: 'stone', tint: '#a19888', k: r.range(0.95, 1.04) })
+      m.paint({ mat: 'stone', tint: '#928a7c', k: r.range(0.94, 1.05) })
       F.panel(m, u0 - 0.004, a, u1 + 0.004, b, -0.001)
       m.face([F.at(u0, b, -0.001), F.at(u1, b, -0.001), F.at(u1, b, -IN), F.at(u0, b, -IN)])
       // dirt has gathered in the edge below them
@@ -511,11 +524,11 @@ function block(out: Part, spot: Spot, fine: boolean) {
       const [v0, w] = TEETH[i],
         v1 = TEETH[i + 1][0],
         [u0, u1] = s < 0 ? [u, M - w] : [M + w, u]
-      F.block(m, u0, v0 + 0.003, u1, v1 - 0.003, -IN, 0, { mat: 'stone', tint: '#a8a194', k: r.range(0.95, 1.05) })
+      F.block(m, u0, v0 + 0.003, u1, v1 - 0.003, -IN, 0, { mat: 'stone', tint: '#9b9488', k: r.range(0.93, 1.05) })
     }
   }
   m.face([F.at(b, FOOT - 0.02, -T), F.at(a, FOOT - 0.02, -T), F.at(a, CAP, -T), F.at(b, CAP, -T)], ROUGH)
-  F.block(m, a, 16.355, b, CAP, -IN, 0.001, { mat: 'stone', tint: '#a8a194' })
+  F.block(m, a, 16.355, b, CAP, -IN, 0.001, { mat: 'stone', tint: '#9b9488' })
   cover(
     m,
     [[a, 0], [b, 0], [b, T], [a, T]],
@@ -567,7 +580,7 @@ function wing(out: Part, s: -1 | 1, fine: boolean) {
   const lift = front0 + 0.018,
     head = ring.slice(2).reverse(),
     upper: V2[] = s < 0 ? [[l, STEP], [h0, STEP], ...head, [r, head[head.length - 1][1]], [r, LOWCAP + 0.01], [l, LOWCAP + 0.01]] : [[l, head[0][1]], ...head, [h1, STEP], [r, STEP], [r, LOWCAP + 0.01], [l, LOWCAP + 0.01]]
-  m.face(upper.map(at(lift)), { mat: 'stone', tint: '#a79f8f' })
+  m.face(upper.map(at(lift)), { mat: 'stone', tint: '#9b9385' })
   m.paint(SIDES)
   upper.forEach((a, i) => {
     const c = upper[(i + 1) % upper.length]
@@ -612,6 +625,16 @@ function roofs(out: Part, fine: boolean) {
   m.face([a[0], a[4], a[3], a[2], a[1]], GREY)
   m.face([[0, 0.05, 12], [L, 0.05, 12], [L, y, 12], [0, y, 12]], GREY)
   if (fine) tube(m, [[2.6, y - 0.02, 16.445], [2.5, 3.64, 16.425]], 0.1, 6, { mat: 'roof-tile', tint: '#91593d', k: 0.88 })
+}
+
+/** The game works out reflected light in cells of 2.5 m and asks the middle of each whether a house hangs over it (kit/columns.ts). At the right end of
+ *  this front that middle lies in the open, 0.83 m before the wall, and the next one inside the hollow wall of No 37. Both cells were taken for the crown
+ *  of a tree and threw green light on the passage, the reveals and the cornices. Two specks of a few millimetres high up at each of the two places,
+ *  one that looks up and one that looks down, say that this is masonry. */
+function masonry(m: Mesh) {
+  const r = 0.003
+  for (const [x, y] of [[4.803, -0.834], [7.562, 0.343]])
+    for (const [z, down] of [[16.3, true], [16.7, false]] as const) m.face(turned([[x - r, y - r, z], [x + r, y - r, z], [x, y + 1.5 * r, z]], down), PLASTER)
 }
 
 // ---- the house -----------------------------------------------------------------------------------------------------
@@ -676,10 +699,12 @@ export function build(fine: boolean): Part {
 
   out.on(F, lampOf(fine), -0.15, 3.44) // in front of the joint, a little on the side of No 35
   if (fine) {
+    masonry(m)
+    board(out)
     spout(out)
     spotlight(out)
   }
-  name(out, 'Teekontor Abendrot', M, 4.4, 2.5, 0.3, '#a37a35', 0.04)
+  name(out, 'Teekontor Abendrot', M, 4.4, 2.5, 0.3, '#7c5a26', 0.04)
   out.signs.push({ text: '36', at: F.at(5.075, 2.55, 0.012), bearing: 180, w: 0.12, h: 0.13, kind: 'number' })
   return out
 }
@@ -708,6 +733,15 @@ function spout(out: Part) {
   lathe(m, F.at(u, 1.7, far), [[0.07, 0], [0.086, 0.008], [0.086, 0.06], [0.06, 0.07]], 8, PIPES)
 }
 const PIPES: Paint = { mat: 'metal', tint: '#2f2d2c' }
+/** Flat box with the name that hangs across the passage right behind the column, lower than the boards of the neighbours. Place and size are read off the photo of 2017. */
+function board(out: Part) {
+  const [x, y, z, w, h] = [M + 0.03, 1.9, 2.45, 1.15, 0.44]
+  box(out.m, [x, y, z], 0.11, w, h, 0, { mat: 'lacquer', tint: '#8b7b57' }, true)
+  for (const s of [-1, 1]) {
+    tube(out.m, [[x, y + s * 0.3, z + h], [x, y + s * 0.3, TOP]], 0.008, 4, BLACK)
+    out.signs.push({ text: 'Teekontor', at: [x + s * 0.058, y, z + h / 2], bearing: s > 0 ? 90 : 270, w: 0.92, h: 0.24, kind: 'letters', fg: '#4b1a15' })
+  }
+}
 /** Black spotlight on a long arm between the arches: a box on the wall and a small lamp far out before it. */
 function spotlight(out: Part) {
   const m = out.m

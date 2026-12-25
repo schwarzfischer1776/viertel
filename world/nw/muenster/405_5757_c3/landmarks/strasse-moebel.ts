@@ -142,7 +142,7 @@ export function graniteBin(fine: boolean): Part {
 }
 
 /** Signs on a galvanised post. `s`: what it shows, `z`: its middle, all facing −y. */
-export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop'; z: number }
+export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop' | 'closed' | 'board'; z: number }
 export function signPost(list: Sign[], h: number, fine: boolean): Part {
   const out = new Part(),
     m = out.m
@@ -162,6 +162,19 @@ export function signPost(list: Sign[], h: number, fine: boolean): Part {
       back(p, z)
       bar(0.24, 0.02, z + 0.03, '#2b2b2b')
       bar(0.16, 0.02, z - 0.03, '#2b2b2b')
+    } else if (s === 'board') {
+      // larger plate with three lines
+      const p: [number, number][] = [[-0.3, -0.225], [0.3, -0.225], [0.3, 0.225], [-0.3, 0.225]]
+      flat(p, z, '#2b2b2b', Y + 0.001)
+      back(p, z)
+      flat(p.map(([x, v]): [number, number] => [x * 0.955, v * 0.94]), z, '#d5d5cf', Y - 0.002)
+      for (const [w, dx, v] of [[0.24, -0.08, 0.11], [0.18, -0.06, 0], [0.2, 0, -0.12]]) bar(w, 0.035, z + v, '#2b2b2b', dx, Y - 0.005)
+      bar(0.13, 0.05, z + 0.115, '#2b2b2b', 0.17, Y - 0.005)
+    } else if (s === 'closed') {
+      // white disc in a red ring: no vehicles
+      flat(disc(0.3), z, '#a8242a')
+      back(disc(0.3), z)
+      flat(disc(0.235), z, '#d8d7d0', Y - 0.003)
     } else if (s === 'stop') {
       // bus stop: the round sign with an H, seen from both sides along the street, a board with the times below it
       const both = (ring: [number, number][], tint: string, lift: number) => {
@@ -314,5 +327,144 @@ export function frameRoof(m: Mesh, hit: Mesh, corners: [V3, V3, V3, V3], n: numb
       box(hit, [e[0], e[1], ground], size, size, e[2] - ground, 0, 'plain')
     }
   }
+}
+/** Old lantern of the Prinzipalmarkt on its own post, as before the arches of the town hall (photo of April 2026: 4.7 m high). */
+export function lampOne(fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    IRON: Paint = { mat: 'paint', tint: '#26292b' }
+  pole(out, 0.08, 4.6)
+  if (!fine) {
+    box(m, [0, 0, 0], 0.1, 0.1, 3.95, 0, IRON)
+    box(m, [0, 0, 3.95], 0.32, 0.32, 0.66, 0, { mat: 'plain', tint: '#c9c7bb' })
+    return out
+  }
+  lathe(m, [0, 0, 0], [[0.1, 0], [0.1, 0.72], [0.085, 0.74], [0.055, 0.8], [0.048, 3.66], [0.075, 3.68], [0.075, 3.74], [0.05, 3.78], [0.105, 3.94], [0.115, 3.97]], 12, IRON)
+  for (const s of [-1, 1]) box(m, [s * 0.13, 0, 3.12], 0.2, 0.03, 0.03, 0, IRON, true)
+  lathe(m, [0, 0, 3.96], [[0.115, 0], [0.19, 0.56]], 14, { mat: 'glow', tint: '#d9d6c8', k: 0.62 })
+  lathe(m, [0, 0, 4.52], [[0.19, 0], [0.222, 0.006], [0.222, 0.05], [0.12, 0.12], [0.04, 0.135], [0.025, 0.2], [0, 0.21]], 14, IRON)
+  return out
+}
+
+/** Post with brown arrows to the sights at the corner of the Michaelisplatz. `arms`: compass direction, height, colour of the plate; the post itself stands for bearing 180. */
+export function guidePost(arms: [number, number, string][], fine: boolean): Part {
+  const out = new Part(),
+    m = out.m
+  pole(out, 0.05, 3.5)
+  if (!fine) return out
+  lathe(m, [0, 0, 0], [[0.036, 0], [0.036, 3.5], [0, 3.515]], 9, GREY)
+  for (const [b, z, tint] of arms) {
+    const a = ((90 - b) * Math.PI) / 180,
+      [c, s] = [Math.cos(a), Math.sin(a)],
+      P = (u: number, v: number, d: number): V3 => [c * u - s * d, s * u + c * d, z + v],
+      two = (ring: [number, number][], t: string, d: number) => {
+        m.face(ring.map(([u, v]) => P(u, v, -d)), { mat: 'paint', tint: t })
+        m.face([...ring].reverse().map(([u, v]) => P(u, v, d)), { mat: 'paint', tint: t })
+      },
+      white = tint === '#d5d5cf'
+    two([[0.03, -0.075], [0.72, -0.075], [0.72, 0.075], [0.03, 0.075]], white ? '#4a4e50' : '#d5d5cf', 0.012)
+    two([[0.042, -0.063], [0.708, -0.063], [0.708, 0.063], [0.042, 0.063]], tint, 0.015)
+    // a line for the name and the arrow at its end
+    const ink = white ? '#2b2e30' : '#d5d5cf'
+    two([[0.1, -0.018], [0.5, -0.018], [0.5, 0.018], [0.1, 0.018]], ink, 0.018)
+    if (!white) {
+      two([[0.56, -0.009], [0.64, -0.009], [0.64, 0.009], [0.56, 0.009]], ink, 0.018)
+      two([[0.63, -0.04], [0.68, 0], [0.63, 0.04]], ink, 0.018)
+    }
+  }
+  return out
+}
+
+/** A table with chairs around it. `round`: white top, brown weave (beer garden of Domplatz 6); `wood`: slats of brown wood; `dark`: black tops, chairs on bent steel (town hall). */
+export type Seats = 'round' | 'wood' | 'dark'
+const SEATS: Record<Seats, { top: Paint; foot: Paint; seat: Paint; leg: Paint; back: number }> = {
+  round: { top: { mat: 'paint', tint: '#c9c6be' }, foot: { mat: 'metal', tint: '#6b6d6c' }, seat: { mat: 'plain', tint: '#7d6a5a' }, leg: { mat: 'metal', tint: '#8d8f8d' }, back: 0.4 },
+  wood: { top: { mat: 'wood', tint: '#8a6547' }, foot: { mat: 'metal', tint: '#3f4141' }, seat: { mat: 'wood', tint: '#93704f' }, leg: { mat: 'metal', tint: '#3f4141' }, back: 0.4 },
+  dark: { top: { mat: 'paint', tint: '#2d2e30' }, foot: { mat: 'metal', tint: '#46484a' }, seat: { mat: 'plain', tint: '#2f3032' }, leg: { mat: 'metal', tint: '#9b9d9c' }, back: 0.36 },
+}
+export function tableSet(kind: Seats, seats: number, seed: number, fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    K = SEATS[kind],
+    r = random(seed * 77 + 5)
+  box(out.hit, [0, 0, 0], 0.7, 0.7, 0.75, 0, 'plain')
+  if (!fine) return out
+  if (kind === 'round') lathe(m, [0, 0, 0.71], [[0.02, 0], [0.4, 0.005], [0.4, 0.03], [0, 0.031]], 14, K.top)
+  else if (kind === 'wood') for (let i = 0; i < 5; i++) box(m, [-0.32 + i * 0.16, 0, 0.71], 0.148, 0.8, 0.028, 0, { ...K.top, k: 0.94 + r() * 0.12 }, true)
+  else box(m, [0, 0, 0.71], 0.7, 0.7, 0.025, 0, K.top, true)
+  box(m, [0, 0, 0.02], 0.05, 0.05, 0.69, 0, K.foot)
+  for (const a of [0.785, -0.785]) box(m, [0, 0, 0], 0.56, 0.05, 0.03, a, K.foot)
+  const first = r() * 6.28
+  for (let i = 0; i < seats; i++) {
+    const a = (kind === 'round' ? first : 0) + (i * 6.28319) / Math.max(seats, 2) + (r() - 0.5) * 0.3,
+      d = 0.62 + r() * 0.12,
+      turn = a - Math.PI / 2 + (r() - 0.5) * 0.25,
+      cx = Math.cos(a) * d,
+      cy = Math.sin(a) * d,
+      [c, s] = [Math.cos(turn), Math.sin(turn)],
+      P = (x: number, y: number, z: number): V3 => [cx + x * c - y * s, cy + x * s + y * c, z]
+    // the chair looks at the table: its back stands on the far side (+y of its own axes)
+    box(m, P(0, 0, 0.43), 0.44, 0.42, 0.035, turn, K.seat, true)
+    box(m, P(0, 0.2, 0.52), 0.42, 0.03, K.back, turn, K.seat, true)
+    for (const x of [-0.21, 0.21]) {
+      box(m, P(x, -0.19, 0), 0.026, 0.026, 0.62, turn, K.leg)
+      box(m, P(x, 0.2, 0), 0.026, 0.026, 0.88, turn, K.leg)
+      box(m, P(x, 0, 0.62), 0.03, 0.42, 0.022, turn, K.leg, true)
+    }
+  }
+  return out
+}
+
+/** Black table tops tipped up and stood together, their crossed feet showing (April 2026). */
+export function foldedTables(n: number): Part {
+  const out = new Part(),
+    m = out.m
+  box(out.hit, [0, 0, 0], 0.75, 0.2 + n * 0.16, 1, 0, 'plain')
+  for (let i = 0; i < n; i++) {
+    const y = i * 0.17
+    box(m, [0.03 * (i % 2), y, 0.32], 0.7, 0.025, 0.7, 0, { mat: 'paint', tint: '#2d2e30' }, true)
+    box(m, [0.03 * (i % 2), y - 0.03, 0.02], 0.045, 0.045, 0.66, 0, { mat: 'metal', tint: '#7d7f7f' })
+    for (const a of [0.785, -0.785]) box(m, [0.03 * (i % 2), y - 0.05, 0], 0.5, 0.04, 0.03, a, { mat: 'metal', tint: '#46484a' })
+    if (!i)
+      for (const e of [-1, 1]) {
+        const q: V3[] = [[-0.17, y - 0.05, 0.67 - e * 0.17 - 0.02], [0.17, y - 0.05, 0.67 + e * 0.17 - 0.02], [0.17, y - 0.05, 0.67 + e * 0.17 + 0.02], [-0.17, y - 0.05, 0.67 - e * 0.17 + 0.02]]
+        m.face(q, { mat: 'metal', tint: '#8f9190' })
+      }
+  }
+  return out
+}
+
+/** Flower trough on a frame of white tubes that closes the terrace of the town hall. */
+export function trough(seed: number, fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    r = random(seed * 31 + 3),
+    WHITE: Paint = { mat: 'paint', tint: '#d8d7d1' }
+  box(out.hit, [0, 0, 0], 1.2, 0.42, 0.9, 0, 'plain')
+  if (!fine) {
+    box(m, [0, 0, 0.62], 1.16, 0.38, 0.2, 0, { mat: 'paint', tint: '#b5aa9d' })
+    return out
+  }
+  box(m, [0, 0, 0.64], 1.12, 0.36, 0.16, 0, { mat: 'paint', tint: '#b5aa9d' }, true)
+  box(m, [0, 0, 0.8], 1.08, 0.32, 0.012, 0, 'soil')
+  for (const x of [-0.58, 0.58]) for (const y of [-0.19, 0.19]) box(m, [x, y, 0], 0.03, 0.03, 0.83, 0, WHITE)
+  for (const y of [-0.19, 0.19]) for (const z of [0.36, 0.81]) box(m, [0, y, z], 1.19, 0.028, 0.028, 0, WHITE, true)
+  for (const x of [-0.58, 0.58]) for (const z of [0.36, 0.81]) box(m, [x, 0, z], 0.028, 0.38, 0.028, 0, WHITE, true)
+  // blades and leaves standing out of the soil, yellow blossoms between them
+  for (let i = 0; i < 44; i++) {
+    const x = -0.5 + (i / 43) * 1 + (r() - 0.5) * 0.05,
+      y = (r() - 0.5) * 0.24,
+      a = r() * 6.28,
+      [c, q] = [Math.cos(a), Math.sin(a)],
+      w = 0.022 + r() * 0.02,
+      h = 0.07 + r() * 0.1,
+      l = 0.03 + r() * 0.07,
+      ring: V3[] = [[x - q * w, y + c * w, 0.8], [x + q * w, y - c * w, 0.8], [x + c * l + q * w * 0.8, y + q * l - c * w * 0.8, 0.8 + h * 0.75], [x + c * l * 1.5, y + q * l * 1.5, 0.8 + h], [x + c * l - q * w * 0.8, y + q * l + c * w * 0.8, 0.8 + h * 0.75]],
+      leaf: Paint = { mat: 'plain', tint: ['#4c6a35', '#5b7a3c', '#40602f'][i % 3] }
+    m.face(ring, leaf)
+    m.face([...ring].reverse(), { ...leaf, k: 0.85 })
+    if (i % 4 === 1) lathe(m, [x + c * l, y + q * l, 0.79 + h], [[0.012, 0], [0.034, 0.02], [0.03, 0.034], [0, 0.028]], 6, { mat: 'plain', tint: i % 8 === 1 ? '#d3b02e' : '#c98f24' })
+  }
+  return out
 }
 export { random }

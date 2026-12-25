@@ -212,6 +212,6 @@ function pavilion(out: Part, fine: boolean) {
     north(y1).panel(m, -2, 13.9, 12.15, TOP, 0, CAP)
   }
   for (const [x0, x1, y0, y1] of [[12, 14.9, 80.7, 81.3], [12, 14.9, 87.75, 88.3], [-3.4, 0.4, 87.75, 88.3]]) crate(m, x0, x1, y0, y1, ROOF, TOP, CAP)
-  crate(m, 2.7, 8.8, 80.7, 88.35, ROOF, 17.8, { mat: 'dressed', tint: '#b9b2a8' }, CAP)
+  crate(m, 2.7, 8.8, 80.7, 88.35, ROOF, 17.8, { mat: 'dressed', tint: '#c2bab0' }, CAP)
   m.face([[3.2, 81.2, 17.815], [8.2, 81.2, 17.815], [8.2, 87.7, 17.815], [3.2, 87.7, 17.815]] as V3[], GREEN)
 }
