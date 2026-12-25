@@ -6,6 +6,12 @@
     "dirty": false
   },
   {
+    "sha": "1bddddc704dee4e0bc27d312b98955df10b256cf",
+    "date": "2026-12-25T02:01:01.000Z",
+    "title": "Count polishing passes after Ultra instead of ending at Polished (#68)",
+    "dirty": false
+  },
+  {
     "sha": "e1993817da2a0a0477a063607301292e64a2ddee",
     "date": "2026-12-25T01:19:47.000Z",
     "title": "survey:406_5757: Open one square kilometre around Münster Hauptbahnhof at Low (#60)",
