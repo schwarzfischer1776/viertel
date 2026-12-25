@@ -9,6 +9,7 @@
     { "src": "philosophikum", "replaces": ["UUID_d3b88447-536b-4d66-89a4-9fba05ee4c21", "UUID_3d65871b-22a3-4880-9b71-c7325ae3352c", "UUID_387a5616-884f-4234-a422-91fcf44f6f01", "UUID_3b554e99-b31f-4222-9ab1-5b925feef904", "UUID_614922bf-37da-438c-83cf-6a7b263ffb91"] },
     { "src": "dioezesanbibliothek", "replaces": ["UUID_e5e03838-e93e-415d-9ec1-bb6f373eca57", "UUID_0f5afd76-5ab5-4d26-9deb-218b49a26b67"] }
   ],
+  "hide": ["UUID_2d3cfbae-9f9d-4851-8195-eb8b0ba06bd2"],
   "buildings": {
     "DENW49AL00009MQd": { "style": "town-brick", "wall": { "mat": "brick-fine", "tint": "#884f42" }, "floors": 4, "roof": { "mat": "roof-tile", "tint": "#a7644d" }, "bay": 2.55, "win": { "w": 1.28, "h": 1.66, "frame": "#f1e9d8" }, "dormers": "shed" },
     "DENW49AL00009MQf": { "style": "town-plaster", "wall": { "mat": "plaster", "tint": "#e3d3b8" }, "floors": 4, "roof": { "mat": "roof-tile", "tint": "#aa6542" }, "bay": 2.46, "doorPaint": "wood", "dormers": "gable", "surround": "frame", "shop": [{ "name": "Zum Bogen" }] },
