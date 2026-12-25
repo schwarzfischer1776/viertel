@@ -1189,7 +1189,7 @@ function build({ fine }: Context): Part {
     all.put(stone, [x, y, land(x, y) + 0.05], q.range(-0.12, 0.12))
 
   // bins of no. 15, the grey box beside no. 24, a lid of rusty steel in the pavement
-  for (const [i, lid] of ['#33373a', '#33373a', '#27466f', '#33373a'].entries())
+  for (const [i, lid] of ['#33373a', '#c3a02a', '#27466f', '#33373a'].entries())
     all.put(bin(lid), at(186.1 + i * 0.66, 115.42 + i * 0.05), Math.PI + 0.1 + q.range(-0.06, 0.06))
   box(m, [102.3, 114.75, ground(102.3, 114.75) - 0.05], 1.85, 0.55, 1.28, 0.02, { mat: 'paint', tint: '#a8aca9' })
   for (const x of [101.7, 102.32, 102.93])

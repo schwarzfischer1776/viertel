@@ -42,7 +42,7 @@ import {
 import { flat, sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
 
-const LIME: Paint = { mat: 'plaster', tint: '#e3e1d8' },
+const LIME: Paint = { mat: 'plaster', tint: '#e3e6e7' },
   GREY: Paint = { mat: 'concrete', tint: '#6b6a67' },
   SLATE: Paint = { mat: 'roof-slate', tint: '#3f454a' },
   GRAVEL: Paint = { mat: 'roof-flat', tint: '#8b8c7c' },

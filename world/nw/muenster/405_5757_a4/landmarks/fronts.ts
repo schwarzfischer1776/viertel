@@ -811,28 +811,30 @@ export function creeper(
   const m = out.m
   list.forEach(([u, v, d, r], i) => {
     const q = random(`${u} ${v} ${f.o[0]}`)
-    lump(m, f.at(u, v, d), r * (fine ? 0.7 : 1), { mat: 'foliage', tint: fine ? '#4b6a36' : tints[0] }, 0.74, i + 3, fine ? 8 : 5)
+    // the middle, where one sees no single leaf any more, stays small: it must not show as a ball
+    lump(m, f.at(u, v, d), r * (fine ? 0.42 : 1), fine ? { mat: 'forest', tint: '#64883f', k: 0.8 } : { mat: 'foliage', tint: tints[0] }, 0.74, i + 3, fine ? 6 : 5)
     if (!fine) return
-    for (let k = 0; k < 64; k++) {
+    for (let k = 0; k < 74; k++) {
       // out from the clump on its open side, then down with its own weight
       const a = q.range(-0.25, 3.4),
         h = q.range(-0.7, 0.95),
         c = Math.sqrt(1 - h * h),
-        o = f.at(u + Math.cos(a) * c * r * 0.72, v + h * r * 0.66, Math.max(0.03, d + Math.sin(a) * c * r * 0.72)),
+        e = r * q.range(0.25, 0.78),
+        o = f.at(u + Math.cos(a) * c * e, v + h * e * 0.9, Math.max(0.03, d + Math.sin(a) * c * e)),
         g = f.at(u + Math.cos(a), v, d + Math.sin(a)),
         b = f.at(u, v, d),
         [x, y, z] = [(g[0] - b[0]) * 0.75, (g[1] - b[1]) * 0.75, 0.66 + h * 0.3],
         s = Math.hypot(x, y, z),
-        l = q.range(0.2, 0.36)
+        l = q.range(0.22, 0.4)
       frond(
         m,
         o,
         Math.atan2(g[1] - b[1], g[0] - b[0]) + q.range(-0.4, 0.4),
         l,
         l * q.range(0.35, 1.1),
-        { mat: 'forest', tint: q.pick(tints), k: q.range(0.8, 1.25) },
+        { mat: 'forest', tint: q.pick(tints), k: q.range(0.85, 1.3) },
         4,
-        0.2,
+        0.27,
         [x / s, y / s, z / s],
       )
     }
