@@ -431,6 +431,22 @@ export function tableSet(kind: Seats, seats: number, seed: number, fine: boolean
   return out
 }
 
+/** A low table of pale boards with a bench along both sides, all on box legs. The long side runs along x. */
+export function benchSet(fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    top = (k: number): Paint => ({ mat: 'wood', tint: '#b3aea2', k }),
+    LEG: Paint = { mat: 'wood', tint: '#9c978b' }
+  box(out.hit, [0, 0, 0], 1.6, 1.5, 0.72, 0, 'plain')
+  if (!fine) return out
+  for (const [y, w, z] of [[0, 0.62, 0.7], [-0.62, 0.28, 0.42], [0.62, 0.28, 0.42]]) {
+    const n = w > 0.5 ? 3 : 1
+    for (let i = 0; i < n; i++) box(m, [0, y + (i - (n - 1) / 2) * (w / n), z - 0.05], 1.6, w / n - 0.012, 0.05, 0, top(0.95 + i * 0.04), true)
+    for (const x of [-0.66, 0.66]) box(m, [x, y, 0], 0.09, w * 0.86, z - 0.05, 0, LEG)
+  }
+  return out
+}
+
 /** Black table tops tipped up and stood together, their crossed feet showing (April 2026). */
 export function foldedTables(n: number): Part {
   const out = new Part(),

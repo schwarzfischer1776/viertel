@@ -8,7 +8,8 @@ import { box, facing } from '../../../../../kit/shapes.ts'
 import { flowerStall } from './strasse-blumen.ts'
 import { FIELDS } from './strasse-pflaster.ts'
 import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
-import { awning, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough, yewTub } from './strasse-moebel.ts'
+import { lampOf } from './markt-parts.ts'
+import { awning, benchSet, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough, yewTub } from './strasse-moebel.ts'
 
 const X = 125,
   Y = 125,
@@ -47,7 +48,9 @@ const TWO: Spot[] = [
   ], // prettier-ignore
   // tables and how many chairs stand round them, read from the aerial picture: the beer garden behind Domplatz 6, the terrace beside the Geisbergweg, the lane to the Lütke Gasse
   ROUND: [Spot, number][] = [[[46.6, 190.5, 1.073], 3], [[45.1, 188.8, 0.999], 2], [[52.1, 189.1, 1.079], 3], [[53.4, 189.05, 1.087], 4], [[55.2, 188.8, 1.097], 3], [[52.6, 187.4, 1.028], 3], [[54.5, 186.9, 1.034], 3], [[56.0, 186.65, 1.009], 3], [[57.8, 186.6, 1.011], 2], [[58.6, 189.2, 1.119], 3], [[60.6, 188.9, 1.108], 3], [[59.4, 187.4, 1.033], 3], [[62.2, 189.85, 1.138], 2], [[62.5, 187.7, 1.078], 3], [[65.6, 189.3, 1.134], 3], [[66.9, 189.25, 1.123], 2], [[68.1, 189.0, 1.109], 3], [[65.9, 187.25, 1.089], 4], [[67.6, 186.9, 1.092], 3], [[60.5, 186.05, 0.956], 3], [[62.1, 185.8, 0.985], 3], [[63.5, 185.6, 0.999], 4], [[65.0, 185.4, 1.009], 3], [[66.6, 185.15, 1.041], 3], [[69.7, 185.9, 1.32], 3], [[71.6, 185.5, 1.365], 3], [[70.2, 184.0, 1.298], 2]], // prettier-ignore
-  WOOD: [Spot, number][] = [[[90.55, 145.1, 0.778], 2], [[92.0, 145.4, 0.845], 2], [[91.2, 147.2, 0.875], 3], [[92.3, 147.5, 0.903], 2], [[91.7, 143.4, 0.784], 3], [[90.3, 143.3, 0.744], 2], [[91.35, 141.5, 0.726], 3], [[89.85, 141.6, 0.705], 2], [[91.3, 139.3, 0.672], 2], [[89.6, 139.6, 0.679], 3], [[89.45, 137.7, 0.627], 3], [[91.2, 137.8, 0.63], 2], [[89.0, 135.8, 0.59], 2], [[88.85, 133.9, 0.583], 3], [[90.0, 134.0, 0.59], 2], [[88.4, 131.6, 0.553], 2], [[88.2, 129.7, 0.519], 3], [[29.55, 30.6, -0.97], 3], [[28.35, 29.8, -0.949], 2], [[29.5, 28.6, -0.931], 2], [[29.35, 25.5, -0.863], 3], [[29.25, 23.1, -0.81], 3], [[29.35, 21.6, -0.769], 2], [[29.1, 19.8, -0.72], 3]], // prettier-ignore
+  WOOD: [Spot, number][] = [[[29.55, 30.6, -0.97], 3], [[28.35, 29.8, -0.949], 2], [[29.5, 28.6, -0.931], 2], [[29.35, 25.5, -0.863], 3], [[29.25, 23.1, -0.81], 3], [[29.35, 21.6, -0.769], 2], [[29.1, 19.8, -0.72], 3]], // prettier-ignore
+  // before the brick house on the Geisbergweg: pale tables with benches across the pavement (photo of 2016), as many as the aerial picture shows
+  BENCHES: Spot[] = [[88.2, 123.9, 0.56], [88.75, 126.5, 0.535], [89.6, 131.2, 0.55], [90.2, 134, 0.59], [90.7, 136.4, 0.61], [91.2, 138.8, 0.658], [91.7, 141.2, 0.723], [92.2, 143.6, 0.799]], // prettier-ignore
   // before the arches of the town hall (photo of April 2026)
   DARK: [Spot, number][] = [[[238.3, 185.9, 0.569], 3], [[237.1, 184, 0.529], 3], [[239.2, 184.3, 0.594], 3], [[238, 182.4, 0.554], 2]],
   // Domplatz 6: middle of the back edge on the wall, width, colour
@@ -57,6 +60,8 @@ const TWO: Spot[] = [
   SQUARE: [Spot, number, number, string][] = [
     [[59.7, 188.3, 1.081], 4, 8, '#d6d2c6'], [[70.7, 185, 1.341], 4, 8, '#d6d2c6'], [[76.2, 184.5, 1.335], 3.6, 8, '#d6d2c6'],
     // the bakery in the lane Michaelisplatz: two dark squares and a paler strip between them in the aerial picture, their height is a guess
+    // Geisbergweg: a pale pair in the aerial picture of 2024, dark ones in the photo of 2016
+    [[87.75, 123.95, 0.56], 2.9, 12, '#cfcdc4'], [[88.4, 127, 0.535], 2.9, 12, '#cfcdc4'], [[90.1, 134, 0.59], 2.9, 12, '#3a3d40'], [[91.45, 140, 0.69], 2.9, 12, '#3a3d40'],
     [[193.45, 187.85, 0.722], 2.45, 21.4, '#3a4148'], [[196.7, 186.6, 0.667], 2.45, 21.4, '#3a4148'],
   ] // prettier-ignore
 
@@ -103,6 +108,9 @@ export default landmark({
     for (const s of [[234.4, 180.6, 0.424], [240, 191.7, 0.59]] as Spot[]) put(lampOne(fine), s, 203)
     ROUND.forEach(([s, n], i) => put(tableSet('round', n, i, fine), s, 188))
     WOOD.forEach(([s, n], i) => put(tableSet('wood', n, i + 40, fine), s, 260))
+    many(benchSet(fine), BENCHES, 192)
+    // its two wall lanterns
+    for (const [x, y] of [[86.62, 129.6], [89.4, 142.7]]) put(lampOf(fine), [x, y, 4.05], 102)
     DARK.forEach(([s, n], i) => put(tableSet('dark', n, i + 80, fine), s, 203 + i * 11))
     put(trough(1, fine), [239.3, 187.6, 0.594], 17)
     for (const s of [[40.45, 129.84, 0.291], [33.27, 131.62, 0.286]] as Spot[]) put(yewTub(fine), s, 14)
@@ -116,6 +124,9 @@ export default landmark({
     for (const [s, w, c] of SHADES) put(awning(w, 1.75, 3.52, c, fine), s, 8.3)
     for (const [s, size, b, c] of SQUARE) put(squareParasol(size, c, fine), s, b)
     if (fine) for (const [s, b, n] of BIKES) put(bicycle(n), s, b)
+
+    // Ludgeristraße: a step in the wall of 5 cm let a thin line of sun through between two houses; a strip of the same stone covers it
+    out.m.face([at([215.944, 23.66, -0.2]), at([215.93, 23.27, -0.2]), at([215.93, 23.27, 16.5]), at([215.944, 23.66, 16.5])], { mat: 'dressed', tint: '#bab4a8' })
 
     // the pergola over the bed, a small one south of it, and the glass roof with its white bars
     const g = [111, 158, 0.92][2],
