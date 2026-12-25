@@ -5,9 +5,10 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V3 } from '../../../../../kit/mesh.ts'
 import { box, tube } from '../../../../../kit/shapes.ts'
 import { body, F, lampOf, PALE, roof, site } from './markt-parts.ts'
+import { toward } from './prinzipalmarkt-25-zier.ts'
 import { laube } from './prinzipalmarkt-25-laube.ts'
-import { BOWS as LEFT, DEEP, L25, links } from './prinzipalmarkt-25-links.ts'
-import { BOWS as RIGHT, L26, rechts } from './prinzipalmarkt-25-rechts.ts'
+import { ARCS as ARCS_LEFT, BOWS as LEFT, DEEP, L25, links } from './prinzipalmarkt-25-links.ts'
+import { ARCS as ARCS_RIGHT, BOWS as RIGHT, L26, rechts } from './prinzipalmarkt-25-rechts.ts'
 
 const L = L25 + L26,
   TILE: Paint = { mat: 'roof-tile', tint: '#8c4431' },
@@ -39,7 +40,7 @@ export function build(fine: boolean): Part {
     m = out.m
   out.put(links(fine), [0, 0, 0])
   out.put(rechts(fine), [L25, 0, 0])
-  out.put(laube({ left: LEFT, right: RIGHT, L, mid: L25, t: DEEP }, fine), [0, 0, 0])
+  out.put(laube({ left: LEFT, right: RIGHT, L, mid: L25, t: DEEP, arcs: [ARCS_LEFT * 2, ARCS_RIGHT * 2] }, fine), [0, 0, 0])
 
   // ---- roofs: a short piece behind the gables, then the body of the house as the kit builds it
   const front = (q: V3): [V3, V3] => [[q[0], 0.42, q[2]], [q[0], Y, q[2]]]
@@ -71,6 +72,8 @@ export function build(fine: boolean): Part {
   )
   if (!fine) return out
 
+  // ---- thin iron stays from the stones on top back to the ridges
+  for (const [from, to] of [[[3.89, 0.5, 20.25], [3.93, 4.6, 19.55]], [[10.12, 0.45, 18.85], [10.95, 3.4, 18.42]]] as [V3, V3][]) tube(m, [from, to], 0.013, 3, DARK)
   // ---- what hangs on the walls: the lamps at the left wall of each house, the pipes at the right one
   const lamp = lampOf(true)
   out.on(F, lamp, -0.2, 3.42)
@@ -84,6 +87,7 @@ export function build(fine: boolean): Part {
   m.paint(DARK)
   for (let i = 0; i + 1 < funnel.length; i++) for (const k of [0, 1, 3]) m.face([funnel[i][k], funnel[i][(k + 1) % 4], funnel[i + 1][(k + 1) % 4], funnel[i + 1][k]])
   m.face(funnel[3])
+  toward(m, funnel[0], [0, 0, -1])
   rainPipe(out, [F.at(u, 11.7, 0.1), F.at(u, 2.5, 0.1), F.at(u + 0.09, 2.1, 0.17), F.at(u + 0.09, 0.05, 0.17)], DARK, [1.2, 4.6, 7.2, 9.6].map(z => F.at(z < 2.3 ? u + 0.09 : u, z, z < 2.3 ? 0.17 : 0.1)))
   return out
 }

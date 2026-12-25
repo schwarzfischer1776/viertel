@@ -29,6 +29,17 @@ export function bar(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: nu
     m.face([f.at(u0, v1, d1), f.at(u1, v1, d1), f.at(u1, v1, d0), f.at(u0, v1, d0)])
   }
 }
+/** Pane with lead bars, across and down. The window shader draws every bar 2.6 cm wide; told that the pane is `k` times as large as it is, it draws them as thin as lead. */
+export function leaded(out: Part, u0: number, v0: number, u1: number, v1: number, d: number, bars: readonly [number, number], seed: number, k = 2.2) {
+  const { uv, dim } = out.panes,
+    [a, b] = [uv.length, dim.length]
+  out.panes.add(F, u0, v0, u1, v1, d, { w: u1 - u0, h: v1 - v0, sill: 0, sashes: 1, transom: 0, bars: [bars[0], bars[1]], frame: '#2e2e2c', fw: 0.012, deep: 0.2, arch: 0, room: 'office' }, seed)
+  for (let i = a; i < uv.length; i++) uv[i] *= k
+  for (let i = b; i < dim.length; i += 4) {
+    dim[i] *= k
+    dim[i + 1] *= k
+  }
+}
 /** Part of a circle, from angle a0 to a1 in degrees. */
 export const bow = (u: number, v: number, r: number, a0: number, a1: number, n: number): V2[] =>
   Array.from({ length: n + 1 }, (_, i): V2 => {
@@ -117,7 +128,7 @@ export function stepped(out: Part, o: Cornice, p: Paint, cover: Paint | null, fi
     return
   }
   const path = strips.flatMap(([a, b], i): V2[] => [[a, i ? 0 : deep], [a, -step], [b, -step], [b, i < strips.length - 1 ? 0 : deep]])
-  sweep(out.m, path, cover ? profile : [...profile, [-step - 0.01, end[1] + 0.01]], v, p, false, false)
+  sweep(out.m, path, profile, v, p, false, false) // open on top where no sheet lies: nobody sees it from above
   if (cover) {
     const [e, z, y] = [step + end[0] + 0.014, v + end[1] + 0.026, Math.max(0, deep - 0.05)]
     sweep(out.m, path, [[end[0] - 0.004, end[1] - 0.004], [end[0] + 0.014, end[1] + 0.026]], v, cover, false, false)
@@ -174,10 +185,10 @@ export function bracketOf(p: Paint, w = 0.33, h = 0.29): Part {
   for (const s of [-1, 1]) {
     // the scroll is a short roll that shows its end
     const c: V2 = [s * (x - r), -r - 0.005],
-      e = Array.from({ length: 8 }, (_, i): V2 => [c[0] + Math.cos((i / 8) * Math.PI * 2) * r, c[1] + Math.sin((i / 8) * Math.PI * 2) * r])
+      e = bow(c[0], c[1], r, 0, 360, 7).slice(1)
     flat(m, e, 0.125, tone(p, 0.95))
     e.forEach((q, i) => {
-      const k = e[(i + 1) % 8]
+      const k = e[(i + 1) % 7]
       // only what one sees from below and from the outer side
       const x = -s * (q[0] + k[0] - 2 * c[0]) + (q[1] + k[1] - 2 * c[1])
       if (x < 0.05) m.face([F.at(...q, 0.125), F.at(...q, 0), F.at(...k, 0), F.at(...k, 0.125)])
@@ -261,16 +272,17 @@ export function scales(m: Mesh, outer: readonly V2[], inner: readonly V2[], h: n
     for (const [x, y] of [[e, mid], [mid, c]]) toward(m, [F.at(...x, h * 0.9), F.at(...y, h * 0.9), F.at(...y, 0), F.at(...x, 0)], [way[0], 0, way[1]])
   }
 }
-/** Flower with five round petals. */
+/** Flower with five petals. */
 export function flower(m: Mesh, u: number, v: number, r: number, p: Paint, d = 0) {
+  const at = (i: number, k: number, e: number) => F.at(u + Math.cos((i / 10) * Math.PI * 2 + 0.3) * r * k, v + Math.sin((i / 10) * Math.PI * 2 + 0.3) * r * k, d + e)
   m.paint(p)
-  for (let i = 0; i < 5; i++) {
-    const a = ((i + 0.25) / 5) * Math.PI * 2
-    knob(m, u + Math.cos(a) * r * 0.6, v + Math.sin(a) * r * 0.6, r * 0.42, d, r * 0.45, 5, true)
+  for (let i = 0; i < 10; i += 2) {
+    m.face([at(i - 1, 0.45, 0), at(i, 1, 0.008), at(i, 0.45, r * 0.4)])
+    m.face([at(i, 1, 0.008), at(i + 1, 0.45, 0), at(i, 0.45, r * 0.4)])
   }
 }
 /** Half-round top stone with a stepped rim, pierced by drops through which the sky shows. Origin: middle of its lower edge on the front; it is `T` deep. */
-export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** Angle, inner and outer end, half width of every hole. */ drops: readonly (readonly [number, number, number, number])[]; hub?: number }, fine: boolean): Part {
+export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** Angle, inner and outer end, half width of every hole. */ drops: readonly (readonly [number, number, number, number])[]; hub?: number; /** Sheet on its round back. */ cover?: Paint }, fine: boolean): Part {
   const out = new Part(),
     m = out.m,
     { r, T, p, field, drops } = o,
@@ -288,7 +300,7 @@ export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** An
   for (let i = 0; i < n; i++) {
     m.face([F.at(...b[i], e), F.at(...a[i], e), F.at(...a[i + 1], e), F.at(...b[i + 1], e)], p)
     m.face([F.at(...c[i], -0.03), F.at(...b[i], e), F.at(...b[i + 1], e), F.at(...c[i + 1], -0.03)], tone(p, 0.86))
-    m.face([F.at(...a[i], e), F.at(...a[i], -T), F.at(...a[i + 1], -T), F.at(...a[i + 1], e)], p)
+    m.face([F.at(...a[i], e), F.at(...a[i], -T), F.at(...a[i + 1], -T), F.at(...a[i + 1], e)], o.cover ?? p)
   }
   const holes = drops.map(([w, r0, r1, h]): V2[] => {
     const [x, y] = [Math.cos((w * Math.PI) / 180), Math.sin((w * Math.PI) / 180)],
@@ -305,9 +317,7 @@ export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** An
       if (k[0] - q[0] < 0.75 * Math.hypot(k[0] - q[0], k[1] - q[1])) m.face([F.at(...q, -0.03), F.at(...k, -0.03), F.at(...k, -T), F.at(...q, -T)])
     })
   if (o.hub) {
-    const k = bow(0, 0, o.hub, 0, 180, 5)
-    flat(m, k, 0.01, p)
-    for (let i = 0; i < 5; i++) m.face([F.at(...k[i], 0.01), F.at(...k[i], -0.03), F.at(...k[i + 1], -0.03), F.at(...k[i + 1], 0.01)])
+    flat(m, bow(0, 0, o.hub, 0, 180, 5), -0.02, tone(p, 1.05))
   }
   return out
 }

@@ -4,25 +4,26 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, sweep } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
-import { arcade, bar as rail, type Bow, bow, eightSided, fanOf, flat, leafColumnOf, tone, upright, voussoirs } from './prinzipalmarkt-25-zier.ts'
+import { arcade, bar as rail, type Bow, bow, eightSided, fanOf, flat, leaded, leafColumnOf, tone, upright, voussoirs } from './prinzipalmarkt-25-zier.ts'
 import { back, circle, edges, F, houseNo, name, solid, spotOf } from './markt-parts.ts'
 
 export const L26 = 6.41
 const DEEP = 0.62,
   T = 0.36,
-  BRICK: Paint = { mat: 'brick', tint: '#76524a', uv: 0.95 },
+  BRICK: Paint = { mat: 'brick-fine', tint: '#6e463d', uv: 1.2 }, // 13 courses to the metre
   STONE: Paint = { mat: 'stone', tint: '#b5a786' },
   WALL: Paint = { mat: 'dressed', tint: '#b3a585', uv: 0.9 },
   JOINT: Paint = { mat: 'stone', tint: '#c4b89b' },
-  GREY: Paint = { mat: 'stone', tint: '#7d7a73' }, // the stone on top has weathered to grey
+  GREY: Paint = { mat: 'stone', tint: '#6c6963' }, // the stone on top has weathered to grey
   PLINTH: Paint = { mat: 'stone', tint: '#3a3837' },
-  LEAD: Paint = { mat: 'metal', tint: '#3b3d3e' },
-  WOOD: Paint = { mat: 'paint', tint: '#e2dfd6' },
-  BARS = '#4b4a46'
+  LEAD: Paint = { mat: 'metal', tint: '#384341' },
+  WOOD: Paint = { mat: 'paint', tint: '#e2dfd6' }
 export const BOWS: Bow[] = [
   { c: 1.495, r: 1.228, v: 2.451, foot: 2.14 },
   { c: 4.63, r: 1.268, v: 2.423, foot: 2.14 },
 ]
+/** Stones in every arch. */
+export const ARCS = 9
 /** Brick hoods over the arches, struck from a point a little higher: from where to where they run, in degrees, below and above; both are 25 cm high. `cubes`: where the cut edge of the stones below carries its tiny cubes. */
 const HOOD = [
     { c: 1.54, r: 1.49, lo: [29, 138], hi: [26, 138], cubes: [29, 144] },
@@ -63,7 +64,7 @@ function window(out: Part, g: Cross, i: number, fine: boolean) {
   const half = w / 2 - 0.038
   for (const s of [0, 1]) {
     const a = s ? c + 0.038 : u[0]
-    out.panes.add(F, a + 0.056, bar[1] + 0.03, a + half - 0.056, v[1] - 0.056, D + 0.004, look(half - 0.112, v[1] - bar[1] - 0.086, { sashes: 1, bars: g.lead, frame: BARS, fw: 0.008 }), seed)
+    leaded(out, a + 0.056, bar[1] + 0.03, a + half - 0.056, v[1] - 0.056, D + 0.004, g.lead, seed)
   }
   // the cross stands before the glass
   rail(m, F, c - 0.055, v[0] + 0.08, c + 0.055, v[1], D, D + 0.035, WOOD)
@@ -79,7 +80,7 @@ function relief(out: Part, u: number, v: number, half: number) {
       const t = (i / n) * 2 - 1
       return [u + t * (half + h * 0.18), v + 0.055 * (1 - t * t) + h]
     }
-  flat(out.m, [...Array.from({ length: n + 1 }, (_, i) => at(i, 0)), ...Array.from({ length: n + 1 }, (_, i) => at(n - i, 0.155))], 0.004, { ...(BRICK as object), mat: 'brick', turn: true, k: 0.97 })
+  flat(out.m, [...Array.from({ length: n + 1 }, (_, i) => at(i, 0)), ...Array.from({ length: n + 1 }, (_, i) => at(n - i, 0.155))], 0.004, { ...(BRICK as object), mat: 'brick-fine', turn: true, k: 0.97 })
 }
 
 // ---- gable -------------------------------------------------------------------------------------------------
@@ -117,7 +118,7 @@ export function rechts(fine: boolean): Part {
   out.hit.face([...arcade(L26, BOWS, 6), ...OUTLINE].map(q => F.at(q[0], q[1])))
   WINDOWS.forEach((g, i) => window(out, g, i, fine))
   back(m, OUTLINE, T, BRICK)
-  edges(m, OUTLINE, T, BRICK)
+  edges(m, OUTLINE, T, WALL) // the narrow sides are of stone from front to back
 
   // ---- corner stones: long and short in turn
   const stone = (a: number, b: number, v0: number, v1: number, k: number) => {
@@ -149,7 +150,7 @@ export function rechts(fine: boolean): Part {
   if (fine) {
     BOWS.forEach((b, i) => {
       const h = HOOD[i]
-      voussoirs(m, b, { w: 0.275, t: DEEP, n: 9, cut: 0.055, span: [h.cubes[0] - 4, h.cubes[1] + 4], vary: 0.06, p: STONE, edge: tone(STONE, 0.5), joint: JOINT, lo: i ? 3.04 : 0, hi: i ? L26 : 3.04, seed: 26 + i })
+      voussoirs(m, b, { w: 0.275, t: DEEP, n: ARCS, cut: 0.055, span: [h.cubes[0] - 4, h.cubes[1] + 4], vary: 0.06, p: STONE, edge: tone(STONE, 0.5), joint: JOINT, lo: i ? 3.04 : 0, hi: i ? L26 : 3.04, seed: 26 + i })
       const [a0, a1] = h.cubes,
         k = Math.round((((a1 - a0) * Math.PI) / 180) * b.r / 0.05),
         q = (a: number, r: number, d: number) => F.at(b.c + Math.cos(a) * r, b.v + Math.sin(a) * r, d)
@@ -167,7 +168,7 @@ export function rechts(fine: boolean): Part {
           return [h.c + Math.cos(a) * r, MID + Math.sin(a) * r]
         }
         const g = 0.09
-        m.face([at(h.lo, h.r + 0.006, j + g), at(h.hi, HIGH - 0.006, j + g), at(h.hi, HIGH - 0.006, j + 1 - g), at(h.lo, h.r + 0.006, j + 1 - g)].map(q => F.at(q[0], q[1], 0.006)), { mat: 'paint', tint: ['#7b4a40', '#6f4038', '#80513f', '#62403b', '#754439'][(j * 7 + i * 3) % 5] })
+        m.face([at(h.lo, h.r + 0.006, j + g), at(h.hi, HIGH - 0.006, j + g), at(h.hi, HIGH - 0.006, j + 1 - g), at(h.lo, h.r + 0.006, j + 1 - g)].map(q => F.at(q[0], q[1], 0.006)), { mat: 'paint', tint: ['#74463b', '#693d35', '#7a4c3e', '#5d3d38', '#6f4137'][(j * 7 + i * 3) % 5] })
       }
     })
     out.on(F, spotOf(true), 3.01, 3.4)
@@ -178,8 +179,6 @@ export function rechts(fine: boolean): Part {
   } else for (const [a, b] of [[0, 0.33], [2.74, 3.38], [5.95, L26]]) box(m, [(a + b) / 2, DEEP / 2, -0.25], b - a, DEEP, 2.4, 0, STONE)
   for (const [a, b] of [[0, 0.36], [2.68, 3.44], [5.9, L26]]) box(out.hit, [(a + b) / 2, DEEP / 2, -0.25], b - a, DEEP + 0.1, 2.4, 0, 'plain')
 
-  const T1: Paint[] = [{ mat: 'brick', tint: '#76524a', uv: 0.95 }, { mat: 'brick', tint: '#76524a', uv: 1.3 }, { mat: 'brick-fine', tint: '#76524a', uv: 1 }, { mat: 'brick-fine', tint: '#6a3f36', uv: 1 }]
-  T1.forEach((q, i) => { F.panel(m, 0.5 + i * 1.36, 12.12, 0.5 + (i + 1) * 1.36 - 0.02, 12.85, 0.013, q); F.panel(m, 0.5 + i * 1.36, 4.35, 0.5 + (i + 1) * 1.36 - 0.02, 5.1, 0.013, q) })
   // ---- cornices and the half-round stones on them
   const fan = fanOf({ r: 0.7, T: 0.5, p: GREY, field: 0.53, hub: 0.13, drops: [16, 53, 90, 127, 164].map(a => [a, 0.17, 0.5, 0.068] as const) }, fine),
     [low, high] = [15.2, 17.92]
@@ -206,7 +205,7 @@ export function rechts(fine: boolean): Part {
     m.face([F.at(...glass[i], -0.145), F.at(...q, -0.145), F.at(...k, -0.145), F.at(...glass[(i + 1) % round.length], -0.145)], WOOD)
   })
   out.panes.add(F, eye[0] - 0.3, eye[1] - 0.3, eye[0] + 0.3, eye[1] + 0.3, -0.16, look(0.6, 0.6, { sashes: 1, bars: [2, 2], fw: 0.02, room: 'dark' }), 0.31)
-  name(out, 'Haus Morgenrot', 3.04, 4.87, 2.3, 0.34, '#c9a452')
+  name(out, 'Haus Morgenrot', 3.04, 4.87, 1.75, 0.27, '#c9a452')
   houseNo(out, '26', 0.17, 2.75, 0.014, 0.22)
   return out
 }

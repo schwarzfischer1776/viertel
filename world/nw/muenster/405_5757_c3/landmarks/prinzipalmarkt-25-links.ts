@@ -5,7 +5,7 @@ import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, sweep } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import {
-  arcade, type Bow, bracketOf, columnOf, eggs, fanOf, flat, flower, fluted, HEAD, knob, leaves, mirrored, ridge, scales, slab, stepped, strapped, tone, toward, voussoirs,
+  arcade, type Bow, bracketOf, columnOf, eggs, fanOf, flat, flower, fluted, HEAD, knob, leaded, leaves, mirrored, ridge, scales, slab, stepped, strapped, tone, toward, voussoirs,
 } from './prinzipalmarkt-25-zier.ts'
 import { back, edges, F, houseNo, name, solid, spotOf } from './markt-parts.ts'
 
@@ -17,14 +17,16 @@ const T = 0.45,
   STONE: Paint = { mat: 'stone', tint: '#978b77' },
   JOINT: Paint = { mat: 'stone', tint: '#b9ad95' },
   PLINTH: Paint = { mat: 'stone', tint: '#3a3837' },
-  LEAD: Paint = { mat: 'metal', tint: '#3b3d3e' }, // sheet on every cornice
-  WHITE = '#e4e1d8',
-  BARS = '#4b4a46' // leading; the glass shader draws bars twice as wide as they are, so their colour is lighter
+  LEAD: Paint = { mat: 'metal', tint: '#384341' }, // sheet on every cornice
+  COPPER: Paint = { mat: 'copper', tint: '#74a596' }, // on the round edges of the scrolls; one sees it when one comes along the street
+  WHITE = '#e4e1d8'
 export const BOWS: Bow[] = [
   { c: 1.252, r: 1.012, v: 3.31, foot: HEAD.top },
   { c: 3.832, r: 1.01, v: 3.31, foot: HEAD.top },
   { c: 6.41, r: 1.005, v: 3.31, foot: HEAD.top },
 ]
+/** Stones in every arch. */
+export const ARCS = 11
 /** Axes of the two free columns, and of the half one at the right party wall. */
 const POSTS = [2.55, 5.14, 7.69]
 
@@ -75,7 +77,7 @@ function lights(out: Part, g: Lights, i: number, fine: boolean) {
     const [y0, y1] = [bar[1] - 0.05, v1 - 0.07]
     out.panes.add(F, a, y0, b, y1, D, look(w, y1 - y0), seed(k + 7))
     if (n === 3 && k === 1) for (const y of [7.28, 7.66]) F.panel(m, a + 0.05, y - 0.035, b - 0.05, y + 0.035, D + 0.02, { mat: 'paint', tint: WHITE })
-    if (g.lead) out.panes.add(F, a + 0.066, y0 + 0.066, b - 0.066, y1 - 0.066, D + 0.004, look(w - 0.132, y1 - y0 - 0.132, { bars: [g.lead[0], g.lead[1]], frame: BARS, fw: 0.008 }), seed(k + 7))
+    if (g.lead) leaded(out, a + 0.066, y0 + 0.066, b - 0.066, y1 - 0.066, D + 0.004, g.lead, seed(k + 7))
   }
 }
 const hole = (g: Lights): V2[] => [[g.u0, g.v0], [g.u1, g.v0], [g.u1, g.v1], [g.u0, g.v1]]
@@ -124,7 +126,6 @@ function lowScroll(): Part {
   ridge(m, [[0.9, 14.12], [1.03, 14.13], [1.16, 14.08], [1.222, 13.965], [1.205, 13.85], [1.11, 13.785], [1.01, 13.815], [0.985, 13.9]], 0.045, 0.04, STONE)
   knob(m, 1.085, 13.93, 0.062, 0, 0.05, 7)
   m.paint(STONE)
-  knob(m, 0.955, 14.05, 0.042, 0, 0.03, 6, true)
   knob(m, 1.165, 14.17, 0.06, 0, 0.03, 6, true)
   flower(m, 0.82, 14.045, 0.075, STONE)
   flower(m, 1.135, 13.505, 0.075, STONE)
@@ -244,14 +245,17 @@ export function links(fine: boolean): Part {
   out.hit.face(ring.map(q => F.at(q[0], q[1])))
   LIGHTS.forEach((g, i) => lights(out, g, i, fine))
   back(m, gable(FAR), T, WALL)
-  edges(m, top, T, STONE)
+  for (let i = 0; i + 1 < top.length; i++) {
+    const [a, b] = [top[i], top[i + 1]]
+    edges(m, [a, b], T, Math.abs(a[0] - b[0]) > 0.015 && Math.abs(a[1] - b[1]) > 0.015 ? COPPER : STONE)
+  }
 
   // ---- arches and columns
   const pin = { p: STONE, joint: JOINT, plinth: PLINTH }
   if (fine) {
     const mid = [0, (BOWS[0].c + BOWS[1].c) / 2, (BOWS[1].c + BOWS[2].c) / 2, L25]
     BOWS.forEach((b, i) => {
-      voussoirs(m, b, { w: 0.3, t: DEEP, n: 11, cut: 0.05, span: [7, 173], p: STONE, joint: JOINT, lo: mid[i], hi: mid[i + 1], seed: 25 + i })
+      voussoirs(m, b, { w: 0.3, t: DEEP, n: ARCS, cut: 0.05, span: [7, 173], p: STONE, joint: JOINT, lo: mid[i], hi: mid[i + 1], seed: 25 + i })
       // keystone; the head it carries is left out, its maker is not known
       const [y0, y1, a, c] = [4.3, 4.63, 0.135, 0.17],
         key = (k: number, d: number) => [[-a * k, y0 + (1 - k) * 0.16], [a * k, y0 + (1 - k) * 0.16], [c * k, y1 - (1 - k) * 0.16], [-c * k, y1 - (1 - k) * 0.16]].map(q => F.at(b.c + q[0], q[1], d)),
@@ -338,8 +342,8 @@ export function links(fine: boolean): Part {
   // its back
   m.face([F.at(t1, 19.3, -T - 0.1), F.at(t0, 19.3, -T - 0.1), F.at(t0, 19.9, -T - 0.1), F.at(t1, 19.9, -T - 0.1)], STONE)
   F.block(m, 3.37, 19.88, 4.406, round, -T - 0.05, 0.05, STONE)
-  out.on(F, fanOf({ r: 0.52, T: 0.55, p: STONE, field: 0.34, drops: [[146, 0.14, 0.31, 0.045], [90, 0.06, 0.275, 0.047], [34, 0.14, 0.31, 0.045]] }, true), 3.888, round)
-  name(out, 'Buchhandlung Federkiel', 3.83, 4.93, 3.5, 0.34, '#b8964a')
+  out.on(F, fanOf({ r: 0.52, T: 0.55, p: STONE, cover: COPPER, field: 0.34, drops: [[146, 0.14, 0.31, 0.045], [90, 0.06, 0.275, 0.047], [34, 0.14, 0.31, 0.045]] }, true), 3.888, round)
+  name(out, 'Buchhandlung Federkiel', 3.83, 4.93, 2.7, 0.27, '#c29f50')
   houseNo(out, '25', 0.17, 2.55, -0.002, 0.22)
   return out
 }
