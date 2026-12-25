@@ -35,7 +35,7 @@
 ## For the kit
 
 - `paving` is 3.3 times as bright as `asphalt` (linear). In the photo of the Aegidiitor the footway is 0.9 times as bright as the road, in sunlit places of the aerial picture 1.1 to 1.4 times. This block lays the surveyed footways again with the tint #6f6a61; a darker default would do it for the whole city and take the step in tone away at the block edges.
-- A recipe cannot take away single road marks of the survey: one dash runs over the red cycle field at 132, 64.
+- A recipe cannot take away single road marks of the survey: one dash runs over the red cycle field at 132, 64, dashes lie beside each other at both crossings of the Aegidiitor and run over the small refuge.
 - A thin light crack runs along the block edge at x 250 across road, footway and lawn, at y 66 and 212 for example.
 - Duckweed grows on every lake. The Aasee has open water here in the photos.
 - `brick-fine` is coarser than hard-fired facing brick; Am Kanonengraben 4 suffers most.
@@ -43,11 +43,11 @@
 ## Detail check
 - Level: Ultra
 - Buildings: 31 of the 42 have a look of their own, the other eleven are garages, sheds and small extensions; eight of them are raised by hand in `roofs`, `handwerkskammer`, `kanonengraben-4`, `spatzl` and `aegidiistrasse-42` because the surveyed roof is wrong or missing. Storeys and window axes follow photos where one exists, see Doubts.
-- Ground: lake terrace with level sett strips, eight steps and three stone rings, asphalt paths of the park, red cycle lanes flush with the road at both junctions, red paths, planted median and refuge of Aegidiistraße, traffic island of Weseler Straße, paving up to its shops, lane at the new tower, forecourt of the Handwerkskammer, yards, playground, curved walls.
+- Ground: lake terrace with level sett strips, eight steps and four stone rings down to a ledge at the water, asphalt paths of the park, red cycle lanes flush with the road at both junctions, red paths, planted median and refuge of Aegidiistraße, traffic island of Weseler Straße, paving up to its shops, lane at the new tower, forecourt of the Handwerkskammer, yards, playground, curved walls.
 - Green: surveyed trees without 64 doubles and mistakes, yew at the Aegidiitor, nineteen slim young yews round the Nepomuk, hedges, shrubs in the front gardens of Am Kanonengraben 4.
 - Street: signals, lamps, signs, lane marks and islands from the survey; benches and bins along the terrace; three flagpoles, bicycle stands, information board, tables at the inn.
 - Materials: footway, road, yards and terrace matched as brightness ratios to one photo and ten spots of the aerial picture (see For the kit); facing brick, yellow and red brick, ashlar at the lake, copper on the inn compared with photos in shade and sun.
-- Movement: walked with the game's own player on about 40 routes: the steps to the sunken lawn down and up in the middle and beside both walls, the level promenade, the park path, the corner of the Aegidiitor, the pavement along the shops of Weseler Straße, the traffic island, the lane at the tower, forecourt and steps of the Handwerkskammer and its yard are free; house walls, front door of Am Kanonengraben 4, turret, tower and its piers, annexes of the inn, statue, memorial and lake wall stop you. The low garden wall can be stepped over.
+- Movement: walked with the game's own player on about 60 routes: the steps to the sunken lawn down and up in the middle and beside both walls, the level promenade, the park path, the corner of the Aegidiitor, the pavement along the shops of Weseler Straße, the traffic island, the lane at the tower, forecourt and steps of the Handwerkskammer and its yard, both red paths, median and crossing of Aegidiistraße, the stone rings along the water and up to the lawn, playground and its path, the way round the bank wall are free; house walls, front door of Am Kanonengraben 4, turret, tower and its piers, annexes of the inn, statue, memorial, bank wall, slide tower, climbing arches and lake wall stop you. Not driven by car. The low garden wall can be stepped over.
 - Views: 99,130,298 | 116,122,294 | 213,49,114 | 159,196,13
 - Cost: @COST@
 - Remaining: see `problems` in the recipe: protected works, coarse statue, guessed fronts of Aegidiistraße, playground and bank wall without a photo, steps that bend up beside the walls, tone of the paving at the block edges, kit bricks and duckweed.
