@@ -1,6 +1,6 @@
-// Prinzipalmarkt 13: the corner house at Ludgeristraße, built in 1898 and rebuilt after the war. Two fronts count the same:
+// Prinzipalmarkt 13: the corner house at Klemensstraße, built in 1898 and rebuilt after the war. Two fronts count the same:
 // to the market three pointed arches, a floor of ashlar with half columns, white plaster and a gable of scrolls in three
-// storeys; to Ludgeristraße one more arch, a sandstone oriel, a slated turret with a spire and behind it a plain wing.
+// storeys; to Klemensstraße one more arch, a sandstone oriel, a slated turret with a spire and behind it a plain wing.
 //
 // Measured in five photos with solved cameras (Commons, see `sources`): 3201 and 2226 for the front, 0229 and 2226 for the
 // side. Both agree within about 3 to 5 cm. This file holds the lower part of the front; the gable, the side and the roofs have
@@ -9,13 +9,14 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, random } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
-import { type Arch, F, frontRing, houseNo, lampOf, PALE, passage, reveal, site, spotOf } from './markt-parts.ts'
+import { type Arch, F, frontRing, hangBoard, houseNo, lampOf, name, PALE, passage, reveal, site, spotOf } from './markt-parts.ts'
 import { roofs } from './prinzipalmarkt-13-dach.ts'
 import { gable } from './prinzipalmarkt-13-giebel.ts'
 import { bakery } from './prinzipalmarkt-13-laden.ts'
+import { cornerSign } from './prinzipalmarkt-13-schild.ts'
 import { side } from './prinzipalmarkt-13-seite.ts'
 import {
-  ASHLAR, BAND, bar, bowStones, type Bow, FIRST, flat, FOOT, frameOf, gaps, knob, L, LEAD, LINTEL, LOW, onBow, ORIEL_AT, plan, RING, run, SASH, SECOND, SHADE, SHAFT, STONE, teeth,
+  ASHLAR, BAND, bar, bowStones, type Bow, FIRST, flat, FOOT, frameOf, fresh, gaps, knob, L, LEAD, LINTEL, LOW, onBow, ORIEL_AT, plan, RING, run, SASH, SECOND, SHADE, SHAFT, STONE, teeth,
   THIRD, tone, toward, WHITE,
 } from './prinzipalmarkt-13-zier.ts'
 
@@ -24,7 +25,8 @@ const T = 0.62, // wall over the arcade: the columns stand under its middle
   CEIL = 4.5,
   SPRING = 2.42,
   WIDE = 10.7, // right edge of the gable
-  DEEP = 0.3 // how far things reach below the pavement, which falls 12 cm from No 12 to the corner
+  DEEP = 0.3, // how far things reach below the pavement, which falls 12 cm from No 12 to the corner
+  EDGE = L + 0.012 // the corner stones of both fronts stand 12 mm out and meet here
 /** Three pointed arches, the left one a little wider. */
 export const ARCHES: Arch[] = [[0.48, 3.45], [4.03, 6.71], [7.2, 9.93]].map(([u0, u1]) => ({ u0, u1, spring: SPRING, rise: 1.94, kind: 'pointed' }))
 const bowOf = (a: Arch): Bow => ({ u0: a.u0, u1: a.u1, spring: a.spring, apex: a.spring + (a.rise ?? 0) }),
@@ -45,8 +47,7 @@ export function columnOf(fine: boolean): Part {
     [r0, r1] = [0.305, 0.285]
   box(out.hit, [0, 0, -DEEP], 0.6, 0.6, SPRING + DEEP, 0, 'plain')
   if (!fine) {
-    lathe(m, [0, 0, 0], [[r0, -DEEP], [r1, 2.2]], 6, SHAFT)
-    box(m, [0, 0, 2.24], 0.69, 0.69, SPRING - 2.24, 0, SHAFT)
+    lathe(m, [0, 0, 0], [[r0, -DEEP], [r1 * 1.08, SPRING]], 5, SHAFT)
     return out
   }
   const n = 6,
@@ -96,14 +97,14 @@ export function columnOf(fine: boolean): Part {
 function arcade(out: Part, fine: boolean) {
   const m = out.m,
     r = random('stones13')
-  m.face(frontRing(L, ARCHES, [[L, LOW], [0, LOW]], fine).map(q => F.at(q[0], q[1])), WHITE)
+  fresh(m, () => m.face(frontRing(L, ARCHES, [[L, LOW], [0, LOW]], fine).map(q => F.at(q[0], q[1])), WHITE))
   out.hit.face(frontRing(L, ARCHES, [[L, THIRD], [0, THIRD]], false).map(q => F.at(q[0], q[1])))
   const col = columnOf(fine)
   for (const u of COLUMNS) out.put(col, F.at(u, 0, -0.31))
   out.put(col, F.at(L - 0.3, 0, -0.3))
   ARCHES.forEach((a, i) =>
     bowStones(m, bowOf(a), {
-      w: RINGS, t: T, lip: 0.012, n: fine ? 16 : 6, steps: 1, p: RING, under: tone(RING, 0.93), tones: () => (fine ? r.range(0.96, 1.03) : 1), lo: i ? (ARCHES[i - 1].u1 + a.u0) / 2 : 0.19,
+      w: RINGS, t: T, lip: fine ? 0.012 : 0.01, n: fine ? 16 : 4, steps: 1, p: RING, under: tone(RING, 0.93), tones: () => (fine ? r.range(0.96, 1.03) : 1), lo: i ? (ARCHES[i - 1].u1 + a.u0) / 2 : 0.19,
       hi: i < 2 ? (a.u1 + ARCHES[i + 1].u0) / 2 : a.u1 + RINGS,
     }),
   )
@@ -112,8 +113,8 @@ function arcade(out: Part, fine: boolean) {
   // at the left a strip of stones, long and short ones, between a white edge and the first arch
   flat(m, [[0, SPRING], ...outer(ARCHES[0], 0, 0.3, fine ? 5 : 2).filter(q => q[0] < 0.68), [0.68, 3.84], [0.68, 4.35], [0.5, 4.35], [0.5, LOW], [0.2, LOW], [0.2, 2.75], [0, 2.75]], d, STONE)
   // at the right the stones of the corner
-  flat(m, [[L, SPRING], [L, 3.41], [10.0, 3.41], ...outer(ARCHES[2], 0.79, 1, fine ? 4 : 1).slice(fine ? 1 : 1)], d, tone(STONE, 0.86))
-  if (!fine) return void F.panel(m, 10.13, 3.41, L, LOW, d, STONE)
+  flat(m, [[EDGE, SPRING], [EDGE, 3.41], [10.0, 3.41], ...outer(ARCHES[2], 0.79, 1, fine ? 4 : 1).slice(fine ? 1 : 1)], d, tone(STONE, 0.86))
+  if (!fine) return void F.panel(m, 10.13, 3.41, EDGE, LOW, d, STONE)
   corner(m, [[3.41, 3.715, 1], [3.715, 4.02, 0], [4.02, 4.35, 1], [4.35, LOW, 0]], r)
   // one block carries both rings between the arches
   for (const i of [0, 1]) {
@@ -126,7 +127,7 @@ function arcade(out: Part, fine: boolean) {
 }
 /** Corner stones of the front: long ones (1) reach 47 cm from the corner, short ones 32. Heights are read off the photo. */
 function corner(m: Mesh, rows: [v0: number, v1: number, long: number][], r: ReturnType<typeof random>) {
-  for (const [v0, v1, long] of rows) F.panel(m, L - (long ? 0.47 : 0.32), v0, L, v1, 0.012, tone(STONE, r.range(0.94, 1.05)))
+  for (const [v0, v1, long] of rows) F.panel(m, L - (long ? 0.47 : 0.32), v0, EDGE, v1, 0.012, tone(STONE, r.range(0.94, 1.05)))
 }
 
 // ---- strings that run round the corner ----------------------------------------------------------------------------
@@ -144,7 +145,7 @@ function strings(out: Part, fine: boolean) {
     low = (p: V2[]): V2[] => (fine ? p : [p[0], [Math.max(...p.map(q => q[0])), (p[0][1] + p[p.length - 1][1]) / 2 + 0.05], p[p.length - 1]])
   run(m, way(0), low(STRING1), 0, STONE, [fine, false])
   run(m, way(0), low(STRING2), 0, STONE, [fine, false])
-  run(m, way(0.17), fine ? ARCHITRAVE : [[0, 8.56], [0.06, 8.7], [0.02, 8.97]], 0, STONE, [fine, false])
+  if (fine) run(m, way(0.17), ARCHITRAVE, 0, STONE, [true, false])
   run(m, way(0), fine ? CORNICE : [[0.02, 8.97], [0.29, 9.27]], 0, STONE, [false, false])
   run(m, way(0), COVER, 0, LEAD, [false, false])
   // the third string runs round the foot of the gable, which is 18 cm wider than the house; on the side wall it goes on a hand lower
@@ -156,8 +157,9 @@ function strings(out: Part, fine: boolean) {
   gaps(m, way(0), { step: 0.088, w: 0.03, d: 0.051, v0: 4.818, v1: 4.872 }, SHADE)
   gaps(m, way(0), { step: 0.076, w: 0.028, d: 0.058, v0: 5.682, v1: 5.718 }, SHADE)
   teeth(m, way(0), { step: 0.104, w: 0.06, d0: 0.07, d1: 0.125, v0: 9.075, v1: 9.172 }, STONE)
-  for (const [v, k] of [[4.65, 0.5], [5.62, 0.35], [12.565, 0.35]]) out.stain('ledge', F, 0.1, v - (v > 5 ? 0.5 : 0.7), L - 0.1, v, k)
-  out.stain('ledge', F, 0.2, 8.57 - 0.6, L - 0.1, 8.56, 0.3)
+  // the plaster was painted not long before every photo: only a little streaking under the strings
+  for (const [v, k] of [[4.65, 0.22], [5.62, 0.12], [12.565, 0.22]]) out.stain('ledge', F, 0.1, v - (v > 5 ? 0.35 : 0.5), L - 0.1, v, k)
+  out.stain('ledge', F, 0.2, 8.57 - 0.6, L - 0.1, 8.56, 0.25)
 }
 
 // ---- the two floors ---------------------------------------------------------------------------------------------------
@@ -208,7 +210,7 @@ function firstFloor(out: Part, fine: boolean) {
     back = -0.37,
     piers: V2[] = [[0.2, BAYS[0][0]], [BAYS[0][1], BAYS[1][0]], [BAYS[1][1], BAYS[2][0]], [BAYS[2][1], L]],
     look = { ...LOOK, w: 1.1, h: LINTEL - 5.82, sashes: 2, transom: 0.494, fw: 0.085 }
-  F.panel(m, 0, BAND - 0.02, L, 5.65, 0, WHITE)
+  fresh(m, () => F.panel(m, 0, BAND - 0.02, L, 5.65, 0, WHITE))
   if (!fine) {
     F.panel(m, 0.2, FIRST, L, LINTEL, 0, ASHLAR)
     F.panel(m, 0, FIRST, 0.2, SECOND, 0, WHITE)
@@ -216,7 +218,7 @@ function firstFloor(out: Part, fine: boolean) {
     return
   }
   // the white edge at the left lies a little behind the ashlar
-  F.panel(m, 0, FIRST, 0.2, SECOND, -0.03, WHITE)
+  fresh(m, () => F.panel(m, 0, FIRST, 0.2, SECOND, -0.03, WHITE))
   m.face([F.at(0.2, FIRST, -0.03), F.at(0.2, FIRST, 0), F.at(0.2, 8.97, 0), F.at(0.2, 8.97, -0.03)], STONE)
   const from = m.verts
   for (const [a, b] of piers) F.panel(m, a, FIRST, b, LINTEL + 0.02, 0, ASHLAR)
@@ -254,7 +256,7 @@ function secondFloor(out: Part, fine: boolean) {
     for (const [a, b] of holes) out.panes.add(F, a, v0, b, v1, 0.03, look, 0.6)
     return
   }
-  m.face([[0, SECOND], [L, SECOND], [L, THIRD - 0.22], [0, THIRD - 0.22]].map(q => F.at(q[0], q[1])), WHITE, holes.map(h => ring(...h).map(q => F.at(...q))))
+  fresh(m, () => m.face([[0, SECOND], [L, SECOND], [L, THIRD - 0.22], [0, THIRD - 0.22]].map(q => F.at(q[0], q[1])), WHITE, holes.map(h => ring(...h).map(q => F.at(...q)))))
   PAIRS.forEach(([a, b], i) => {
     // frame of stone with "ears" where its long blocks reach into the plaster
     const half = (e: number, s: 1 | -1): V2[] => [[e, 9.82], [e, 10.0], [e + s * 0.11, 10.0], [e + s * 0.11, 10.21], [e, 10.21], [e, 11.8], [e + s * 0.11, 11.8], [e + s * 0.11, 12.0], [e, 12.0], [e, 12.17]]
@@ -263,7 +265,7 @@ function secondFloor(out: Part, fine: boolean) {
       reveal(m, ring(...h), 0.25, tone(STONE, 0.97), 0.014)
       out.panes.add(F, h[0], v0, h[1], v1, -0.24, look, (h[0] * 0.37) % 1)
     }
-    out.stain('sill', F, a, 9.35, b, 9.82, 0.5)
+    out.stain('sill', F, a, 9.45, b, 9.82, 0.25)
   })
   const r = random('second13')
   corner(m, [[SECOND, 9.56, 0], [9.56, 9.9, 1], [9.9, 10.37, 0], [10.37, 10.85, 1], [10.85, 11.32, 0], [11.32, 11.66, 1], [11.66, 12.05, 0], [12.05, 12.57, 1]], r)
@@ -284,6 +286,16 @@ function build(fine: boolean): Part {
   roofs(out, fine)
   out.on(F, lampOf(fine), 10.16, 3.42)
   houseNo(out, '13', 0.34, 2.96, 0.016, 0.16)
+  cornerSign(out, fine)
+  // big dark letters on the white band; all photos from 2006 to 2019 show some there, the words are made up
+  name(out, 'Backhaus am Turm', 5.3, 5.29, 5.6, 0.53, '#1e1c1b', 0.035)
+  // a board across the south end of the arcade, seen through the side arch
+  hangBoard(out, 'Backhaus am Turm', 9.62, 2.05, CEIL, { w: 2.3, h: 0.44 }, fine)
+  if (fine) {
+    // hidden sheet behind the front, up to the crown of the gable: the hollow house would let the sun shine on the insides of the
+    // window openings. Only faces turned away from the sun throw a shadow, and those that look to the street are.
+    out.m.face([[0.1, 0.75, 4.6], [L - 0.12, 0.75, 4.6], [L - 0.12, 0.75, 13.4], [5.36, 0.75, 21.4], [0.1, 0.75, 13.4]], PALE)
+  }
   return out
 }
 /** For counting triangles while modelling. */

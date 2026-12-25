@@ -12,7 +12,7 @@ import { sheet } from './rothenburg-plan.ts'
 /** Pale natural stone, tint measured against the plaster of Rothenburg 3 in the same sun. Thirteen courses of 30.1 cm reach
  *  the first lintel and eighteen the first sill: with this scale the joints of the texture fall on both. */
 export const STONE: Paint = { mat: 'dressed', tint: '#c7c1b6', uv: 1.4954 },
-  /** The piers of the ground floor are clad with slabs as tall as a door, without courses; the small pits of `concrete` are those of travertine. */ PIER: Paint = { mat: 'concrete', tint: '#c7c1b6', uv: 1.3 },
+  /** The piers of the ground floor are clad with slabs as tall as a door, without courses. */ PIER: Paint = { mat: 'stone', tint: '#c7c1b6' },
   JOINT: Paint = { mat: 'plaster', tint: '#7b766d' },
   /** Hidden faces inside the house that look away from the sun: only such faces throw a shadow, and without them the sun shines in at every edge. */ SHEET: Paint = { mat: 'plaster', tint: '#8a857b' },
   /** The smooth slabs inside the recesses and under the lintels. */ SLAB: Paint = { mat: 'stone', tint: '#c4beb2' },
@@ -27,6 +27,15 @@ export const STONE: Paint = { mat: 'dressed', tint: '#c7c1b6', uv: 1.4954 },
 export function hidden(m: Mesh, ring: V2[], z: number) {
   m.face(flat(ring, z).reverse(), SHEET)
   m.face(flat(ring, z + 0.05), SHEET)
+}
+/** The game takes the light of the sky from a point 1.3 m along the normal. For the narrow sides of a flat recess that point lies in the
+ *  wall, and they come out nearly black. So the normals of the upright faces since `from` turn half towards the street (-y). */
+function outward(m: Mesh, from: number) {
+  for (let i = from; i < m.verts; i++)
+    if (Math.abs(m.nor[i * 4]) > 100) {
+      m.nor[i * 4] = Math.sign(m.nor[i * 4]) * 64
+      m.nor[i * 4 + 1] = -110
+    }
 }
 /** How far everything reaches below the pavement, which slopes. */
 export const LOW = -0.35
@@ -46,7 +55,9 @@ export function windowPart(o: { w: number; h: number; /** Width of the bronze bo
     part.panes.add(F, a, 0, b, h, 0.03, { ...LOOK, fw: 0.11 }, o.seed)
     return { part, w, h }
   }
+  const from = m.verts
   reveal(m, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], D, SLAB) // prettier-ignore
+  outward(m, from)
   F.panel(m, -w / 2, 0, a, h, -D, SLAB)
   F.panel(m, b, 0, w / 2, h, -D, SLAB)
   // the frame: outer sides, front edge, inner sides

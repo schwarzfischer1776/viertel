@@ -1,165 +1,223 @@
-// The bakery in the arcade of Prinzipalmarkt 13: a pale wall with two shop windows and a glass door, and behind them one real
-// room, because one walks past it at arm's length. Counter and shelves full of loaves stand opposite the door, two small
-// tables at the left window. Name and goods are made up; what is sold there in the photos is left out.
+// The shop in the arcade of Prinzipalmarkt 13. Its front is the one the photos of 2006 and 2014 show in the shade of the
+// arches: pale slabs up to a dark ledge that carries large letters, a long window of five panes, an entrance set back into the
+// wall. The room behind the glass is real, because one walks past it at arm's length. The name and the bakery are made up.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, random, tube } from '../../../../../kit/shapes.ts'
 import { shine } from './markt-laden.ts'
+import { LEAD, SLAB, tone } from './prinzipalmarkt-13-zier.ts'
 
-const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
+const paint = (tint: string, k = 1): Paint => ({ mat: 'paint', tint, k }),
   OAK = paint('#a07d55'),
+  BROWN = paint('#7a5c40'),
   DARK = paint('#3a322b'),
   CREAM = paint('#d9d2c2'),
-  FRAME: Paint = { mat: 'metal', tint: '#3b3129' },
-  CRUST = ['#a8713a', '#8f5a2c', '#b98549', '#7d4b26', '#c4975a'] as const
-type Hole = { u0: number; u1: number; v0: number; v1: number; posts?: number[]; beam?: number; door?: boolean }
-const HOLES: Hole[] = [
-  { u0: 0.62, u1: 3.3, v0: 0.52, v1: 2.78, posts: [1.96], beam: 2.3 },
-  { u0: 4.12, u1: 6.62, v0: 0.02, v1: 2.78, posts: [4.62, 6.12], beam: 2.3, door: true },
-  { u0: 7.25, u1: 9.55, v0: 0.52, v1: 2.78, posts: [8.4], beam: 2.3 },
-]
-/** Loaf of bread, `a` long and `b` wide: a flat-bottomed lens with soft light. */
-function loaf(a: number, b: number, h: number, tint: string): Part {
+  FRAME: Paint = { mat: 'metal', tint: '#4a4540' },
+  GLOW: Paint = { mat: 'glow', tint: '#ffd79c' },
+  CRUST = ['#b57a3e', '#9c6431', '#c08c4e', '#8c5629', '#c99a5e'] as const,
+  /** The ledge: heights, how far it stands before the wall, and its ends. */ LEDGE = { v0: 2.24, v1: 2.47, out: 0.5, u0: 0.17, u1: 9.88 },
+  /** The long window: five panes of 83 cm. */ PANE = 0.832,
+  WIN = { u0: 5.42, u1: 5.42 + 5 * PANE + 0.06, v0: 0.92, v1: 2.2 },
+  /** The entrance, and how far its door lies back. */ DOOR = { u0: 1.5, u1: 3.4, back: 1.05 },
+  /** The pavement rises to 7 cm at the shop: floors lie above it. */ LIFT = 0.1
+
+/** Loaf of bread, `a` long and `b` wide, darker below, with one pale cut along its back. */
+function loaf(a: number, b: number, h: number, tint: string, n: number, cut = false): Part {
   const out = new Part(),
-    n = 7
-  out.m.paint(paint(tint)).sheet(3, n + 1, (r, c) => {
-    const t = (c / n) * Math.PI * 2,
-      [k, z] = [[1, 0.25], [0.8, 0.75], [0, 1]][r],
-      [x, y] = [Math.cos(t), Math.sin(t)],
-      up = [0.15, 0.6, 1][r],
-      s = Math.sqrt(1 - up * up)
-    return { p: [x * a * k, y * b * k, z * h], n: [x * s, y * s, up], u: x, v: y }
-  })
-  return out
+    m = out.m,
+    ring = (k: number, z: number, up: number, p: Paint) => {
+      const first = m.verts,
+        s = Math.sqrt(1 - up * up)
+      m.paint(p)
+      for (let i = 0; i < n; i++) {
+        const [x, y] = [Math.cos((i / n) * Math.PI * 2), Math.sin((i / n) * Math.PI * 2)]
+        m.vert(x * a * k, y * b * k, z * h, x * s, y * s, up, x, y)
+      }
+      return first
+    },
+    [low, high] = [ring(1, 0.02, 0.05, paint(tint, 0.72)), ring(0.84, 0.72, 0.6, paint(tint))]
+  m.paint(paint(tint, 1.12))
+  const top = m.vert(0, 0, h, 0, 0, 1, 0, 0)
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    m.tri(low + i, low + j, high + j)
+    m.tri(low + i, high + j, high + i)
+    m.tri(high + i, high + j, top)
+  }
+  if (cut) {
+    // the cut follows the crown of the loaf: four faces that rise to its middle
+    const q: V3[] = [[-0.62 * a, 0, h * 0.89], [0, -0.13 * b, h * 0.985], [0.62 * a, 0, h * 0.89], [0, 0.13 * b, h * 0.985]]
+    m.paint(paint('#e3c794'))
+    for (let i = 0; i < 4; i++) m.face([q[i], q[(i + 1) % 4], [0, 0, h * 1.01]])
+  }
+  return shine(out)
 }
 /** Small round table with two chairs. */
 function table(): Part {
   const out = new Part(),
     m = out.m
-  lathe(m, [0, 0, 0], [[0.2, 0], [0.03, 0.03], [0.03, 0.72]], 7, DARK)
+  lathe(m, [0, 0, 0], [[0.2, 0], [0.03, 0.03], [0.03, 0.72]], 6, DARK)
   lathe(m, [0, 0, 0.72], [[0.34, 0], [0.34, 0.03], [0.001, 0.032]], 12, OAK)
   for (const s of [-1, 1]) {
     box(m, [s * 0.6, 0.05, 0.43], 0.38, 0.4, 0.035, 0, OAK, true)
     box(m, [s * 0.78, 0.05, 0.62], 0.025, 0.4, 0.26, 0, OAK, true)
-    for (const [x, y] of [[-0.16, -0.12], [0.16, -0.12], [-0.16, 0.22], [0.16, 0.22]]) tube(m, [[s * (0.6 + x), y, 0], [s * (0.6 + x), y, s * x > 0 ? 0.64 : 0.43]], 0.014, 4, DARK)
-    lathe(m, [s * 0.14, -0.08, 0.752], [[0.06, 0], [0.025, 0.006], [0.036, 0.06]], 7, CREAM)
+    for (const [x, y] of [[-0.16, -0.12], [0.16, -0.12], [-0.16, 0.22], [0.16, 0.22]]) tube(m, [[s * (0.6 + x), y, 0], [s * (0.6 + x), y, s * x > 0 ? 0.64 : 0.43]], 0.014, 3, DARK)
   }
-  return out
+  return shine(out)
 }
 /** Cake on a stand. */
 function cake(tint: string, h: number): Part {
   const out = new Part()
-  lathe(out.m, [0, 0, 0], [[0.075, 0], [0.018, 0.02], [0.018, h], [0.15, h + 0.01], [0.15, h + 0.022]], 9, CREAM)
-  lathe(out.m, [0, 0, h + 0.022], [[0.12, 0], [0.12, 0.075], [0.001, 0.085]], 10, paint(tint))
-  return out
+  lathe(out.m, [0, 0, 0], [[0.075, 0], [0.018, 0.02], [0.018, h], [0.15, h + 0.01], [0.15, h + 0.022], [0.12, h + 0.022]], 9, CREAM)
+  lathe(out.m, [0, 0, h + 0.022], [[0.12, 0], [0.12, 0.075], [0.001, 0.085]], 9, paint(tint))
+  return shine(out)
 }
 export function bakery(out: Part, o: { L: number; D: number; top: number; wall: Paint }, fine: boolean) {
   const { L, D, top } = o,
     f = new Face([0, D, 0], [0, -1, 0]),
     m = out.m,
-    rect = (h: Hole): V3[] => [f.at(h.u0, h.v0), f.at(h.u1, h.v0), f.at(h.u1, h.v1), f.at(h.u0, h.v1)],
-    whole = [f.at(0, -0.3), f.at(L, -0.3), f.at(L, top), f.at(0, top)]
-  m.face(whole, o.wall, fine ? HOLES.map(rect) : [])
-  out.hit.face(whole)
+    rect = (u0: number, v0: number, u1: number, v1: number): V3[] => [f.at(u0, v0), f.at(u1, v0), f.at(u1, v1), f.at(u0, v1)],
+    { v0, v1, out: far, u0, u1 } = LEDGE,
+    // the photos show large standing letters along the ledge, from the middle of the shop to its right end; the words are made up
+    sign = (d: number, fg: string) => out.signs.push({ text: 'Bäckerei · Konditorei · Café', at: f.at(6.95, v1 + 0.25, d), bearing: 180, w: 6.2, h: 0.46, kind: 'letters', fg })
+  // plaster above the ledge, slabs below it
+  m.face(rect(0, v1 - 0.1, L, top), o.wall)
+  out.hit.face(rect(0, -0.3, DOOR.u0, top))
+  out.hit.face(rect(DOOR.u0, -0.3, DOOR.u1, top).map(q => [q[0], q[1] + DOOR.back, q[2]]))
+  out.hit.face(rect(DOOR.u1, -0.3, L, top))
   if (!fine) {
-    for (const h of HOLES) out.panes.add(f, h.u0, h.v0, h.u1, h.v1, 0.02, { w: 1, h: 1, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#3b3129', fw: 0.06, deep: 0.1, arch: 0, room: 'shop' }, 0.4)
+    m.face(rect(0, -0.3, L, v1 - 0.1), SLAB)
+    f.panel(m, u0, v0, u1, v1, 0.06, FRAME)
+    const look = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1] as [number, number], frame: '#4a4540', fw: 0.05, deep: 0.1, arch: 0, room: 'shop' as const }
+    out.panes.add(f, WIN.u0, WIN.v0, WIN.u1, WIN.v1, 0.02, { ...look, sashes: 5 }, 0.4)
+    out.panes.add(f, DOOR.u0, 0.05, DOOR.u1, v0, 0.02, { ...look, sashes: 2 }, 0.7)
     return
   }
-  for (const h of HOLES) glazing(out, f, h, o.wall)
-  // a plinth of dark stone, and one low step before the door
-  for (const [a, b] of [[0.17, 4.02], [6.72, L]] as V2[]) f.panel(m, a, -0.3, b, 0.36, 0.014, { mat: 'stone', tint: '#6d665c' })
-  // name on the wall, two small lamps above it
-  out.signs.push({ text: 'Backhaus am Turm', at: f.at(5.37, 3.1, 0.02), bearing: 180, w: 2.5, h: 0.24, kind: 'letters', fg: '#5b4630' })
-
-  // ---- the room
+  m.face([f.at(0, -0.3), f.at(DOOR.u0, -0.3), f.at(DOOR.u0, v1 - 0.1), f.at(0, v1 - 0.1)], SLAB)
+  m.face(rect(DOOR.u1, -0.3, L, v1 - 0.1), undefined, [rect(WIN.u0, WIN.v0, WIN.u1, WIN.v1)])
+  // the slabs: one course below the sill, one above it, a third where nothing interrupts them; thin joints
+  const joint = (a: number, c: number, e: number, k: number) => f.panel(m, a, c, e, k, 0.002, tone(SLAB, 0.55))
+  for (const [a, b] of [[0, DOOR.u0], [DOOR.u1, L]]) joint(a, 0.455, b, 0.465)
+  for (const [a, b] of [[0, DOOR.u0], [DOOR.u1, WIN.u0], [WIN.u1, L]]) joint(a, 1.345, b, 1.355)
+  for (const [u, a, b] of [[0.75, -0.3, 0.46], [4.45, -0.3, 0.46], [6.25, -0.3, 0.46], [8.05, -0.3, 0.46], [5.3, 0.46, 0.87], [7.15, 0.46, 0.87], [8.95, 0.46, 0.87], [4.6, 1.35, v0]]) joint(u - 0.005, a, u + 0.005, b)
+  // the ledge: a box of dark metal with zinc on top; the letters stand on its edge
+  box(m, [(u0 + u1) / 2, D - far / 2, v0], u1 - u0, far, v1 - v0, 0, FRAME, true)
+  f.panel(m, u0, v1 - 0.02, u1, v1 + 0.004, far + 0.006, LEAD)
+  m.face([f.at(u0, v1 + 0.004, far + 0.006), f.at(u1, v1 + 0.004, far + 0.006), f.at(u1, v1 + 0.004, 0), f.at(u0, v1 + 0.004, 0)])
+  sign(far - 0.02, '#231f1b')
+  window(out, f)
+  entrance(out, f)
+  room(out, D)
+}
+/** The long window: posts and rims of dark metal, clear glass, a sill of stone. */
+function window(out: Part, f: Face) {
+  const m: Mesh = out.m,
+    { u0, u1, v0, v1 } = WIN,
+    e = -0.12,
+    B = (a: number, c: number, g: number, k: number, front = e + 0.045) => f.block(m, a, c, g, k, e - 0.02, front, FRAME)
+  for (const [p, q] of [[[u0, v0], [u1, v0]], [[u1, v0], [u1, v1]], [[u1, v1], [u0, v1]], [[u0, v1], [u0, v0]]] as [V2, V2][]) m.face([f.at(...p, 0), f.at(...q, 0), f.at(...q, e), f.at(...p, e)], tone(SLAB, 0.9))
+  B(u0, v0, u1, v0 + 0.05)
+  B(u0, v1 - 0.05, u1, v1)
+  for (let i = 0; i <= 5; i++) B(u0 + i * PANE, v0 + 0.05, u0 + i * PANE + 0.06, v1 - 0.05, e + 0.04)
+  f.block(m, u0 - 0.04, v0 - 0.05, u1 + 0.04, v0 + 0.012, -0.1, 0.035, tone(SLAB, 0.8))
+  out.clear.face([f.at(u0, v0, e + 0.01), f.at(u1, v0, e + 0.01), f.at(u1, v1, e + 0.01), f.at(u0, v1, e + 0.01)], 'plain')
+}
+/** The way in: walls of the same slabs, a low ceiling with two lights, the door between two narrow panes. */
+function entrance(out: Part, f: Face) {
+  const m = out.m,
+    { u0, u1, back } = DOOR,
+    { v0: h } = LEDGE,
+    g = new Face([0, f.o[1] + back, 0], [0, -1, 0]),
+    B = (a: number, c: number, e: number, k: number, front = 0.03) => g.block(m, a, c, e, k, -0.02, front, FRAME)
+  m.face([f.at(u0, -0.3), f.at(u0, -0.3, -back), f.at(u0, h, -back), f.at(u0, h)], tone(SLAB, 0.92))
+  m.face([f.at(u1, -0.3, -back), f.at(u1, -0.3), f.at(u1, h), f.at(u1, h, -back)])
+  m.face([f.at(u1, h), f.at(u0, h), f.at(u0, h, -back), f.at(u1, h, -back)], { mat: 'plaster', tint: '#9a958a' })
+  // the floor lies a hand above the falling pavement, with a grating before the door
+  f.block(m, u0, -0.3, u1, LIFT, -back, 0.02, { mat: 'stone', tint: '#77716a' })
+  m.face([f.at(u0 + 0.45, LIFT + 0.004, -0.5), f.at(u1 - 0.45, LIFT + 0.004, -0.5), f.at(u1 - 0.45, LIFT + 0.004, -0.95), f.at(u0 + 0.45, LIFT + 0.004, -0.95)], { mat: 'metal', tint: '#3a3835' })
+  for (const u of [u0 + 0.5, u1 - 0.5]) lathe(m, f.at(u, h - 0.008, -0.5), [[0.001, 0], [0.055, 0]], 7, GLOW)
+  // posts at both sides and beside the door, a beam over it
+  const [a, b] = [u0 + 0.42, u1 - 0.42]
+  for (const u of [u0, u1 - 0.05]) B(u, LIFT, u + 0.05, h)
+  for (const u of [a, b - 0.07]) B(u, LIFT, u + 0.07, h, 0.045)
+  B(u0 + 0.05, h - 0.06, u1 - 0.05, h)
+  B(u0 + 0.05, LIFT, u1 - 0.05, LIFT + 0.09)
+  tube(m, [g.at(b - 0.14, 0.95, 0.03), g.at(b - 0.14, 0.97, 0.08), g.at(b - 0.14, 1.55, 0.08), g.at(b - 0.14, 1.57, 0.03)], 0.014, 5, { mat: 'metal', tint: '#b9a27a' })
+  out.clear.face([g.at(u0, LIFT, 0.005), g.at(u1, LIFT, 0.005), g.at(u1, h, 0.005), g.at(u0, h, 0.005)], 'plain')
+}
+/** What one sees through the glass. Everything here shines a little itself, as lamps light nothing in the game. */
+function room(out: Part, D: number) {
   const inside = new Part(),
     i = inside.m,
     r = random('bakery13'),
-    [x0, x1, y0, y1, z1] = [0.66, 9.7, D + 0.14, D + 3.7, 2.98],
-    shade = (q: V3) => 0.7 + 0.3 / (1 + Math.max(0, q[1] - y0) * 0.5)
-  for (let k = 0; k < 14; k++) {
-    const [a, b] = [x0 + ((x1 - x0) * k) / 14, x0 + ((x1 - x0) * (k + 1)) / 14]
-    i.face([[a, y0 - 0.1, 0.01], [b, y0 - 0.1, 0.01], [b, y1, 0.01], [a, y1, 0.01]], { mat: 'paint', tint: '#8b6a49', k: r.range(0.88, 1.06) }, [], shade)
-  }
+    [x0, x1, y0, yd, y1, z1] = [1.2, 9.78, D + 0.14, D + DOOR.back + 0.02, D + 3.9, 2.85],
+    mid = DOOR.u1 + 0.1, // left of it the room begins behind the entrance
+    shade = (q: V3) => 0.7 + 0.3 / (1 + Math.max(0, q[1] - y0) * 0.5),
+    wall: Paint = { mat: 'plaster', tint: '#cbb48f' }
+  // floor of broad boards, ceiling, walls
+  // left of the door's right jamb the boards begin behind the door, right of it at the window
+  for (const [u0, u1, y, n] of [[x0, mid, yd + 0.05, 3], [mid, x1, y0, 6]] as const) // the first ones end inside the door frame
+    for (let k = 0; k < n; k++) {
+      const [p, q] = [u0 + ((u1 - u0) * k) / n, u0 + ((u1 - u0) * (k + 1)) / n]
+      i.face([[p, y - 0.08, 0.01], [q, y - 0.08, 0.01], [q, y1, 0.01], [p, y1, 0.01]], { mat: 'paint', tint: '#8b6a49', k: r.range(0.88, 1.06) }, [], shade)
+    }
   i.face([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]], { mat: 'plaster', tint: '#dedbd3' }, [], shade)
-  i.paint({ mat: 'plaster', tint: '#c7b08c' })
+  i.paint(wall)
   i.face([[x0, y1, 0], [x1, y1, 0], [x1, y1, z1], [x0, y1, z1]], undefined, [], shade)
   i.face([[x0, y0, 0], [x0, y1, 0], [x0, y1, z1], [x0, y0, z1]], undefined, [], shade)
   i.face([[x1, y1, 0], [x1, y0, 0], [x1, y0, z1], [x1, y1, z1]], undefined, [], shade)
-  // wainscot and a rail over it, a board without writing
-  box(i, [2.35, y1 - 0.02, 0], 3.7, 0.04, 1.05, 0, paint('#7a5c40'))
-  box(i, [2.35, y1 - 0.04, 1.05], 3.7, 0.08, 0.035, 0, OAK)
-  box(i, [2.3, y1 - 0.02, 1.5], 1.5, 0.03, 0.85, 0, paint('#2f3533'), true)
-  box(i, [2.3, y1 - 0.015, 1.46], 1.6, 0.03, 0.93, 0, OAK, true)
-  // shelves with bread
-  const loaves = CRUST.map((t, k) => loaf([0.15, 0.13, 0.2, 0.12, 0.17][k], [0.1, 0.12, 0.075, 0.11, 0.09][k], [0.1, 0.11, 0.08, 0.1, 0.09][k], t)),
-    [sx0, sx1] = [4.7, 9.3]
-  for (let k = 0; k <= 3; k++) box(i, [sx0 + ((sx1 - sx0) * k) / 3, y1 - 0.18, 0.4], 0.04, 0.34, 2.0, 0, OAK)
-  for (const z of [0.95, 1.3, 1.65, 2.0]) {
+  i.face([[mid, y0, 0], [mid, yd, 0], [mid, yd, z1], [mid, y0, z1]], undefined, [], shade)
+  // opposite the door: wainscot with a rail, a board without writing, a table
+  box(i, [2.9, y1 - 0.02, 0], 3.3, 0.04, 1.05, 0, BROWN)
+  box(i, [2.9, y1 - 0.04, 1.05], 3.3, 0.08, 0.035, 0, OAK)
+  box(i, [2.7, y1 - 0.02, 1.35], 1.5, 0.03, 0.8, 0, paint('#2f3533'), true)
+  box(i, [2.7, y1 - 0.015, 1.31], 1.6, 0.03, 0.88, 0, OAK, true)
+  inside.put(table(), [2.5, y1 - 0.85, 0], 0.15)
+  // shelves with bread behind the long window
+  const loaves = CRUST.map((t, k) => loaf([0.16, 0.14, 0.21, 0.125, 0.18][k], [0.11, 0.125, 0.08, 0.115, 0.095][k], [0.12, 0.13, 0.09, 0.12, 0.1][k], t, 6)),
+    [sx0, sx1] = [4.9, 9.7]
+  for (let k = 0; k <= 3; k++) box(i, [sx0 + ((sx1 - sx0) * k) / 3, y1 - 0.18, 0.4], 0.04, 0.34, 1.95, 0, OAK)
+  for (const z of [1.12, 1.5, 1.88]) {
     box(i, [(sx0 + sx1) / 2, y1 - 0.18, z - 0.03], sx1 - sx0, 0.34, 0.03, 0, OAK, true)
-    let x = sx0 + 0.2
-    while (x < sx1 - 0.15) {
+    let x = sx0 + 0.24
+    while (x < sx1 - 0.18) {
       const k = Math.floor(r() * 5)
-      if (r() < 0.9) inside.put(loaves[k], [x, y1 - 0.2 + r.range(-0.03, 0.03), z], r.range(-0.25, 0.25))
-      x += [0.36, 0.33, 0.44, 0.3, 0.4][k]
+      if (r() < 0.92) inside.put(loaves[k], [x, y1 - 0.2 + r.range(-0.03, 0.03), z], r.range(-0.25, 0.25))
+      x += [0.42, 0.38, 0.5, 0.36, 0.46][k]
     }
   }
-  // the counter: wood below, a pale top, trays of rolls
-  box(i, [7.1, y1 - 1.35, 0], 4.4, 0.62, 0.92, 0, paint('#7a5c40'))
-  box(i, [7.1, y1 - 1.35, 0.92], 4.5, 0.7, 0.045, 0, CREAM)
-  for (let k = 0; k < 5; k++) i.face([[5.05 + k * 0.86, y1 - 1.675, 0.12], [5.75 + k * 0.86, y1 - 1.675, 0.12], [5.75 + k * 0.86, y1 - 1.675, 0.8], [5.05 + k * 0.86, y1 - 1.675, 0.8]], paint('#8b6b4b'))
-  const roll = loaf(0.055, 0.045, 0.05, '#c1925a')
-  for (const x of [5.5, 6.5, 8.2]) {
-    box(i, [x, y1 - 1.45, 0.965], 0.62, 0.36, 0.02, 0, paint('#b7b2a6'))
-    for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) inside.put(roll, [x - 0.22 + a * 0.145, y1 - 1.55 + b * 0.18, 0.98])
+  // the counter with its till, lamps over it
+  box(i, [7.1, y1 - 1.4, 0], 4.3, 0.62, 0.95, 0, BROWN)
+  box(i, [7.1, y1 - 1.4, 0.95], 4.4, 0.7, 0.045, 0, CREAM)
+  box(i, [6.0, y1 - 1.35, 0.995], 0.34, 0.3, 0.12, 0, DARK)
+  box(i, [6.0, y1 - 1.28, 1.11], 0.3, 0.03, 0.24, 0, DARK)
+  for (const [x, y] of [[5.7, y1 - 1.4], [7.2, y1 - 1.4], [8.7, y1 - 1.4], [2.5, y1 - 0.85]] as V2[]) {
+    tube(i, [[x, y, 2.05], [x, y, z1]], 0.007, 3, DARK)
+    lathe(i, [x, y, 1.86], [[0.15, 0], [0.05, 0.16], [0.02, 0.2]], 8, paint('#6d5637'))
+    lathe(i, [x, y, 1.87], [[0.001, 0], [0.12, 0.01]], 8, GLOW)
   }
-  // till
-  box(i, [7.4, y1 - 1.35, 0.965], 0.34, 0.3, 0.12, 0, paint('#2c2d30'))
-  box(i, [7.4, y1 - 1.28, 1.08], 0.3, 0.03, 0.24, 0, paint('#2c2d30'))
-  // tables at the left window, cakes and baskets in the windows
-  const t = table()
-  inside.put(t, [1.55, y0 + 1.75, 0], 0.15)
-  inside.put(t, [3.1, y0 + 2.1, 0], -0.2)
-  for (const h of [HOLES[0], HOLES[2]]) box(i, [(h.u0 + h.u1) / 2, y0 + 0.24, 0], h.u1 - h.u0 + 0.1, 0.56, 0.45, 0, OAK)
-  const cakes = ['#8a5230', '#d8b06a', '#6b3a30'].map((c, k) => cake(c, [0.16, 0.26, 0.1][k]))
-  for (const [k, x] of [7.6, 8.05, 8.75, 9.2].entries()) inside.put(cakes[k % 3], [x, y0 + 0.24 + (k % 2) * 0.08, 0.45])
-  for (const x of [1.05, 1.7, 2.3, 2.9]) {
-    box(i, [x, y0 + 0.24, 0.45], 0.48, 0.34, 0.12, 0, paint('#94703f'))
-    for (const [dx, dy, k] of [[-0.12, 0.05, 0], [0.12, 0.06, 4], [0, -0.08, 2]]) inside.put(loaves[k], [x + dx, y0 + 0.24 + dy, 0.54], dx * 3)
+  // the display: a broad board at the sill, crates of bread, long loaves, cakes, a tube of light over every pane
+  const sill = WIN.v0 - LIFT + 0.03,
+    y = y0 + 0.3,
+    fresh = CRUST.map((t, k) => loaf([0.19, 0.15, 0.17, 0.155, 0.2][k], [0.125, 0.135, 0.11, 0.13, 0.115][k], [0.13, 0.14, 0.12, 0.135, 0.12][k], t, 9, true)),
+    long = loaf(0.3, 0.045, 0.06, '#bd8547', 8, true),
+    cakes = [cake('#8a5230', 0.12), cake('#d8b06a', 0.2)]
+  box(i, [(WIN.u0 + WIN.u1) / 2, y, sill - 0.05], WIN.u1 - WIN.u0 + 0.1, 0.62, 0.05, 0, OAK, true)
+  i.face([[WIN.u0 - 0.05, y - 0.29, 0], [WIN.u1 + 0.05, y - 0.29, 0], [WIN.u1 + 0.05, y - 0.29, sill - 0.05], [WIN.u0 - 0.05, y - 0.29, sill - 0.05]], BROWN)
+  for (let k = 0; k < 5; k++) {
+    const x = WIN.u0 + 0.03 + (k + 0.5) * PANE
+    i.face([[x - 0.3, y - 0.2, 2.0], [x + 0.3, y - 0.2, 2.0], [x + 0.3, y - 0.23, 2.03], [x - 0.3, y - 0.23, 2.03]], GLOW)
+    if (k === 1) for (const [d, e, c] of [[-0.19, 0.03, 0], [0.17, -0.04, 1]]) inside.put(cakes[c], [x + d, y + e, sill])
+    else if (k === 3) for (let j = 0; j < 4; j++) inside.put(long, [x + (j % 2) * 0.03, y - 0.15 + j * 0.105, sill], r.range(-0.08, 0.08))
+    else {
+      box(i, [x, y, sill], 0.66, 0.42, 0.07, 0, paint('#94703f'))
+      for (const [dx, dy, c] of [[-0.17, 0.09, k], [0.17, 0.1, (k + 1) % 5], [-0.14, -0.1, (k + 3) % 5], [0.18, -0.09, (k + 2) % 5]]) inside.put(fresh[c], [x + dx, y + dy, sill + 0.05], dx * 2 + dy)
+    }
   }
-  // lamps: three over the counter, two over the tables, and small ones in the ceiling
-  for (const [x, y] of [[5.6, y1 - 1.35], [7.1, y1 - 1.35], [8.6, y1 - 1.35], [1.55, y0 + 1.75], [3.1, y0 + 2.1]] as V2[]) {
-    tube(i, [[x, y, 2.05], [x, y, z1]], 0.006, 3, DARK)
-    lathe(i, [x, y, 1.84], [[0.16, 0], [0.06, 0.16], [0.02, 0.21]], 8, paint('#6d5637'))
-    lathe(i, [x, y, 1.855], [[0.001, 0], [0.12, 0.01]], 8, { mat: 'glow', tint: '#ffd79c' })
-  }
-  for (const y of [y0 + 0.7, y0 + 1.9]) for (let x = 1.2; x < x1; x += 1.6) lathe(i, [x, y, z1 - 0.012], [[0.001, 0], [0.06, 0]], 6, { mat: 'glow', tint: '#ffd79c' })
-  out.put(shine(inside), [0, 0, 0.1])
+  out.put(shine(inside), [0, 0, LIFT])
   // hidden skins behind and above the room keep the sun out of its corners
-  const skin = (q: V3[]) => m.face(q, { mat: 'plaster', tint: '#8a857b' })
-  const [a, b] = [0.42, x1 + 0.3]
-  for (const e of [0.2, 0.4]) skin([[a, y1 + e, z1 + e], [b, y1 + e, z1 + e], [b, y0 - 0.1, z1 + e], [a, y0 - 0.1, z1 + e]])
-  skin([[a, y1 + 0.2, 0], [a, y1 + 0.2, z1 + 0.4], [b, y1 + 0.2, z1 + 0.4], [b, y1 + 0.2, 0]])
-}
-/** One opening: reveal, metal frame, posts, a beam under the fanlight, clear glass; the door with its handles. */
-function glazing(out: Part, f: Face, h: Hole, wall: Paint) {
-  const m: Mesh = out.m,
-    { u0, u1, v0, v1 } = h,
-    e = -0.12,
-    w = 0.055,
-    B = (a: number, c: number, g: number, k: number, front = e + 0.05) => f.block(m, a, c, g, k, e - 0.02, front, FRAME)
-  for (const [p, q] of [[[u0, v0], [u1, v0]], [[u1, v0], [u1, v1]], [[u1, v1], [u0, v1]], [[u0, v1], [u0, v0]]] as [V2, V2][]) m.face([f.at(...p, 0), f.at(...q, 0), f.at(...q, e), f.at(...p, e)], wall)
-  B(u0, v0, u0 + w, v1)
-  B(u1 - w, v0, u1, v1)
-  B(u0 + w, v1 - w, u1 - w, v1)
-  B(u0 + w, v0, u1 - w, v0 + (h.door ? 0.1 : w))
-  for (const u of h.posts ?? []) B(u - w / 2, v0 + w, u + w / 2, v1 - w, e + 0.045)
-  if (h.beam) B(u0 + w, h.beam - w / 2, u1 - w, h.beam + w / 2, e + 0.04)
-  if (!h.door) f.block(m, u0 - 0.05, v0 - 0.05, u1 + 0.05, v0 + 0.012, -0.08, 0.05, { mat: 'stone', tint: '#8f8779' })
-  else {
-    const c = (u0 + u1) / 2
-    B(c - 0.05, v0 + 0.1, c + 0.05, h.beam ?? v1, e + 0.045)
-    for (const s of [-1, 1]) tube(m, [f.at(c + s * 0.11, 0.85, e + 0.05), f.at(c + s * 0.11, 0.88, e + 0.095), f.at(c + s * 0.11, 1.5, e + 0.095), f.at(c + s * 0.11, 1.53, e + 0.05)], 0.014, 5, { mat: 'metal', tint: '#b9a27a' })
-  }
-  out.clear.face([f.at(u0 + w, v0 + w, e + 0.01), f.at(u1 - w, v0 + w, e + 0.01), f.at(u1 - w, v1 - w, e + 0.01), f.at(u0 + w, v1 - w, e + 0.01)], 'plain')
+  const m = out.m,
+    skin = (q: V3[]) => m.face(q, { mat: 'plaster', tint: '#8a857b' })
+  for (const e of [0.2, 0.4]) skin([[0.5, y1 + e, z1 + e], [x1 + 0.3, y1 + e, z1 + e], [x1 + 0.3, D + 0.04, z1 + e], [0.5, D + 0.04, z1 + e]])
+  skin([[0.5, y1 + 0.2, -0.3], [x1 + 0.3, y1 + 0.2, -0.3], [x1 + 0.3, y1 + 0.2, z1 + 0.4], [0.5, y1 + 0.2, z1 + 0.4]])
 }

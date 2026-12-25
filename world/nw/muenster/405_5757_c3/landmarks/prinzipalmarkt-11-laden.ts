@@ -7,17 +7,17 @@ import { type Bay, shine, shop, type Shop } from './markt-laden.ts'
 
 const DEEP = 1.04, // from the front of the shop to the back of a show window
   LIFT = 0.1, // height of the shop floor
-  WOOD: Paint = { mat: 'paint', tint: '#8a6b4c' }
+  WOOD: Paint = { mat: 'paint', tint: '#5c4634' }
 type Hole = Bay & { v0: number; v1: number }
 
-/** Could anybody in the passage see the front of this triangle through one of the openings? Eyes are between 0.6 and 2.3 m high, and nobody looks along the glass. */
+/** Could anybody in the passage see the front of this triangle through one of the openings? Eyes are between 0.9 and 2.5 m high, and nobody looks along the glass. */
 function seen(q: V3[], holes: Hole[], D: number): boolean {
   const n = cross(sub(q[1], q[0]), sub(q[2], q[0])),
     c = [0, 1, 2].map(i => (q[0][i] + q[1][i] + q[2][i]) / 3) as V3
   for (const h of holes) {
-    const wide = (c[1] - D) * 3.2,
+    const wide = (c[1] - D) * 2.4,
       [x0, x1] = [Math.max(h.u0, c[0] - wide), Math.min(h.u1, c[0] + wide)],
-      [z0, z1] = [Math.max(h.v0, Math.min(c[2], 0.6)), Math.min(h.v1, Math.max(c[2], 2.3))]
+      [z0, z1] = [Math.max(h.v0, Math.min(c[2], 0.9)), Math.min(h.v1, Math.max(c[2], 2.5))]
     if (x0 >= x1 || z0 >= z1) continue
     for (const x of [x0, x1]) for (const z of [z0, z1]) if (dot(n, sub([x, D, z], c)) > 1e-7) return true
   }
@@ -77,12 +77,12 @@ export function showroom(out: Part, o: Shop & { bays: Hole[] }, closed: number[]
       const [l, r] = [a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n]
       m.face([[l + 0.006, y, LIFT], [r - 0.006, y, LIFT], [r - 0.006, y, top], [l + 0.006, y, top]], { ...(WOOD as object), k: [1, 0.94, 1.05, 0.98][i % 4] } as Paint)
     }
-    m.face([[a, y + 0.01, LIFT], [b, y + 0.01, LIFT], [b, y + 0.01, top], [a, y + 0.01, top]], { mat: 'paint', tint: '#33271d' })
+    m.face([[a, y + 0.01, LIFT], [b, y + 0.01, LIFT], [b, y + 0.01, top], [a, y + 0.01, top]], { mat: 'paint', tint: '#2c2119' })
     m.face([[a, D + 0.16, LIFT], [a, y, LIFT], [a, y, top], [a, D + 0.16, top]], WOOD)
     m.face([[b, y, LIFT], [b, D + 0.16, LIFT], [b, D + 0.16, top], [b, y, top]])
     // the same walls seen from the room behind the door
-    if (a > bays[0].u0) m.face([[a, deep, LIFT], [a, D + 0.16, LIFT], [a, D + 0.16, top], [a, deep, top]], { mat: 'plaster', tint: '#d9d3c6' }, [], dark)
-    if (b < bays[bays.length - 1].u1) m.face([[b, D + 0.16, LIFT], [b, deep, LIFT], [b, deep, top], [b, D + 0.16, top]], { mat: 'plaster', tint: '#d9d3c6' }, [], dark)
+    if (a > bays[0].u0) m.face([[a, deep, LIFT], [a, D + 0.16, LIFT], [a, D + 0.16, top], [a, deep, top]], { mat: 'plaster', tint: '#b3a48f' }, [], dark)
+    if (b < bays[bays.length - 1].u1) m.face([[b, D + 0.16, LIFT], [b, deep, LIFT], [b, deep, top], [b, D + 0.16, top]], { mat: 'plaster', tint: '#b3a48f' }, [], dark)
   }
   out.put(shine(back), [0, 0, 0])
 }

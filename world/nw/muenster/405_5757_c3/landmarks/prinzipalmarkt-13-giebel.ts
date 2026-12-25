@@ -6,7 +6,7 @@ import { Mesh, type V2 } from '../../../../../kit/mesh.ts'
 import { lathe, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { F, reveal } from './markt-parts.ts'
-import { ball, bar, bow, flat, gaps, GOLD, IRON, knob, LEAD, mirrored, pyramid, ridge, run, SASH, SHADE, spiral, STONE, THIRD, tone, WHITE } from './prinzipalmarkt-13-zier.ts'
+import { ball, bar, bow, BRONZE, flat, fresh, gaps, IRON, knob, LEAD, mirrored, pyramid, ridge, run, SASH, SHADE, spiral, STONE, THIRD, tone, WHITE } from './prinzipalmarkt-13-zier.ts'
 
 /** Axis of the gable and thickness of its wall. */
 export const AXIS = 5.35,
@@ -69,29 +69,29 @@ function half(m: Mesh) {
     eye = (u: number, v: number, r: number) => knob(m, u, v, r, OUT, 0.045, tone(STONE, 1.05), 7),
     line = (l: V2[], w: number | ((k: number) => number) = 0.09, h = 0.04) => ridge(m, l, w, h, strap, OUT)
   // first storey: a scroll that lies on the block, a slab, a scroll that carries the next string
-  line([[0.93, 14.62], [0.88, 14.45], [0.75, 14.28], [0.56, 14.17], [0.36, 14.13], ...spiral(0.21, 13.98, 0.17, 60, 430, 9)], 0.075)
+  line([[0.93, 14.62], [0.88, 14.45], [0.75, 14.28], [0.56, 14.17], [0.36, 14.13], ...spiral(0.21, 13.98, 0.17, 60, 430, 7)], 0.075)
   line([[0.8, 14.66], [0.76, 14.5], [0.62, 14.36], [0.42, 14.26], [0.22, 14.21], [0.06, 14.13], [0.01, 13.98], [0.06, 13.84]], 0.05, 0.025)
   eye(0.21, 13.98, 0.06)
   bar(m, F, 0.66, 14.86, 1.5, 14.92, OUT, OUT + 0.045, strap)
   bar(m, F, 0.72, 14.62, 1.5, 14.67, OUT, OUT + 0.03, strap)
-  line([[1.05, 14.93], [1.24, 15.08], [1.35, 15.28], [1.38, 15.48], [1.35, 15.68], ...spiral(1.18, 15.65, 0.15, 65, 400, 8)], 0.075)
+  line([[1.05, 14.93], [1.24, 15.08], [1.35, 15.28], [1.38, 15.48], [1.35, 15.68], ...spiral(1.18, 15.65, 0.15, 65, 400, 6)], 0.075)
   eye(1.18, 15.65, 0.055)
   // second storey
-  line([[1.95, 16.1], [1.78, 16.09], ...spiral(1.47, 16.28, 0.2, -55, -480, 10)], 0.07)
-  line([[1.66, 16.2], [1.8, 16.35], [1.92, 16.58], [2.06, 16.76], [2.22, 16.87], ...spiral(2.31, 16.74, 0.14, 70, -430, 9)], 0.075)
+  line([[1.95, 16.1], [1.78, 16.09], ...spiral(1.47, 16.28, 0.2, -55, -480, 7)], 0.07)
+  line([[1.66, 16.2], [1.8, 16.35], [1.92, 16.58], [2.06, 16.76], [2.22, 16.87], ...spiral(2.31, 16.74, 0.14, 70, -430, 7)], 0.075)
   eye(1.47, 16.28, 0.06)
   eye(2.31, 16.74, 0.05)
   bar(m, F, 2.2, 17.08, 2.63, 17.14, OUT, OUT + 0.04, strap)
-  line([[2.56, 17.3], [2.56, 17.9], [2.5, 18.07], [2.36, 18.13], ...spiral(2.32, 17.97, 0.14, 95, 400, 8)], 0.07)
+  line([[2.56, 17.3], [2.56, 17.9], [2.5, 18.07], [2.36, 18.13], ...spiral(2.32, 17.97, 0.14, 95, 400, 6)], 0.07)
   eye(2.32, 17.97, 0.05)
   // third storey
-  line([[4.08, 19.22], [3.95, 18.98], [3.74, 18.74], [3.46, 18.58], [3.14, 18.52], [2.86, 18.54], ...spiral(2.78, 18.72, 0.17, 255, -420, 9)], 0.085)
+  line([[4.08, 19.22], [3.95, 18.98], [3.74, 18.74], [3.46, 18.58], [3.14, 18.52], [2.86, 18.54], ...spiral(2.78, 18.72, 0.17, 255, -420, 7)], 0.085)
   line([[3.78, 19.18], [3.6, 18.93], [3.38, 18.79], [3.2, 18.76]], 0.05, 0.025)
   eye(2.78, 18.72, 0.055)
   bar(m, F, 3.66, 19.44, 4.3, 19.5, OUT, OUT + 0.045, strap)
-  line([[4.3, 19.29], [3.8, 19.29], ...spiral(3.58, 19.4, 0.13, -40, -400, 8)], 0.06)
+  line([[4.3, 19.29], [3.8, 19.29], ...spiral(3.58, 19.4, 0.13, -40, -400, 6)], 0.06)
   eye(3.58, 19.4, 0.045)
-  line([[4.2, 19.95], [4.2, 20.4], [4.14, 20.57], [4.0, 20.62], ...spiral(3.97, 20.48, 0.13, 95, 400, 8)], 0.07)
+  line([[4.2, 19.95], [4.2, 20.4], [4.14, 20.57], [4.0, 20.62], ...spiral(3.97, 20.48, 0.13, 95, 400, 6)], 0.07)
   eye(3.97, 20.48, 0.045)
 
   // the block at the foot: a plinth, two cut stones and strapwork between them
@@ -125,7 +125,7 @@ function half(m: Mesh) {
   for (let i = 0; i + 1 < top.length; i++) m.face([F.at(...top[i + 1], -THICK), F.at(...top[i], -THICK), F.at(...top[i], OUT), F.at(...top[i + 1], OUT)])
   bar(m, F, 4.3, 20.95, AXIS, 21.06, OUT, OUT + 0.035, STONE)
   line([[4.86, 21.08], [4.82, 21.35], ...bow(5.35, 21.32, 0.5, 168, 90, 6)], 0.09, 0.045)
-  line([[4.68, 21.2], ...spiral(4.5, 21.25, 0.13, -20, 400, 8)], 0.055)
+  line([[4.68, 21.2], ...spiral(4.5, 21.25, 0.13, -20, 400, 6)], 0.055)
   eye(4.5, 21.25, 0.045)
 }
 
@@ -150,7 +150,7 @@ export function gable(out: Part, fine: boolean) {
     flat(m, box4(9.2, THIRD, 10.7, 13.63), 0.012, STONE)
     m.face([F.at(10.7, THIRD, 0.012), F.at(10.7, THIRD, -THICK), F.at(10.7, 13.63, -THICK), F.at(10.7, 13.63, 0.012)])
     flat(m, [[4.35, 20.95], [6.35, 20.95], [6.3, 21.4], [5.9, 21.75], [5.35, 21.97], [4.8, 21.75], [4.4, 21.4]], 0, STONE)
-    for (const [v0, v1, p, u] of STRINGS.slice(1)) run(m, [[u, THICK], [u, 0], [2 * AXIS - u, 0], [2 * AXIS - u, THICK]], [[0, v0], [p, v1 - 0.03], [0, v1]], 0, tone(STONE, 0.8), [false, false])
+    for (const [v0, v1, p, u] of STRINGS.slice(1)) run(m, [[u, 0], [2 * AXIS - u, 0]], [[0, v0], [p, v1 - 0.03], [0, v1]], 0, tone(STONE, 0.8), [false, false])
     for (const w of WINDOWS) {
       F.panel(m, ...w.frame, 0.024, STONE)
       for (const h of w.holes) out.panes.add(F, ...h, 0.04, LOOK, 0.4)
@@ -161,18 +161,18 @@ export function gable(out: Part, fine: boolean) {
   // plaster with holes for the windows
   fields.forEach((f, i) => {
     const w = WINDOWS.filter(e => e.frame[1] > f[1] && e.frame[3] <= f[3] + 0.02 && e.frame[1] < f[3])
-    m.face(at(box4(...f)), WHITE, w.flatMap(e => e.holes.map(h => at(box4(...h)))))
+    fresh(m, () => m.face(at(box4(...f)), WHITE, w.flatMap(e => e.holes.map(h => at(box4(...h))))))
     for (const e of w) {
       flat(m, box4(...e.frame), 0.014, STONE, e.holes.map(h => box4(...h)))
       for (const h of e.holes) {
         reveal(m, box4(...h), 0.25, tone(STONE, 0.97), 0.014)
         out.panes.add(F, ...h, -0.24, { ...LOOK, w: h[2] - h[0], h: h[3] - h[1], sashes: e.sashes, fw: i === 0 ? 0.1 : 0.085 }, (h[0] * 0.37 + h[1]) % 1)
         if (!e.rail) continue
-        // two thin iron rails keep the flower boxes from falling
-        for (const v of [0.03, 0.2, e.rail]) F.block(m, h[0], h[1] + v - 0.009, h[2], h[1] + v + 0.009, -0.05, -0.032, IRON)
+        // thin iron rails keep the flower boxes from falling
+        for (const v of [0.03, e.rail]) F.block(m, h[0], h[1] + v - 0.009, h[2], h[1] + v + 0.009, -0.05, -0.032, IRON)
         for (let k = 1; k < 5; k++) F.panel(m, h[0] + ((h[2] - h[0]) * k) / 5 - 0.006, h[1] + 0.03, h[0] + ((h[2] - h[0]) * k) / 5 + 0.006, h[1] + e.rail, -0.034, IRON)
       }
-      if (i === 0) out.stain('sill', F, e.frame[0], e.frame[1] - 0.5, e.frame[2], e.frame[1], 0.4)
+      if (i === 0) out.stain('sill', F, e.frame[0], e.frame[1] - 0.4, e.frame[2], e.frame[1], 0.2)
     }
   })
   // stone work, left and mirrored right
@@ -195,15 +195,15 @@ export function gable(out: Part, fine: boolean) {
     }
     for (const w of ways) {
       run(m, w, PROFILE(v0, v1, p), 0, tone(STONE, 0.96))
-      gaps(m, w, { step: 0.08, w: 0.03, d: p * 0.45 + 0.003, v0: v0 + h * 0.33, v1: v0 + h * 0.56 }, SHADE)
+      if (i < 2) gaps(m, w, { step: 0.1, w: 0.036, d: p * 0.45 + 0.003, v0: v0 + h * 0.33, v1: v0 + h * 0.56 }, SHADE)
     }
   }
-  for (const [a, b, v] of [[1.5, 9.2, 15.86], [2.63, 8.07, 18.2], [4.3, 6.4, 20.73]]) out.stain('ledge', F, a, v - 0.45, b, v, 0.4)
+  for (const [a, b, v] of [[1.5, 9.2, 15.86], [2.63, 8.07, 18.2], [4.3, 6.4, 20.73]]) out.stain('ledge', F, a, v - 0.4, b, v, 0.2)
 
   // ball, cross and weathercock
   const c = F.at(AXIS, 0, -THICK / 2)
   lathe(m, c, [[0.05, 21.94], [0.05, 22.1]], 7, STONE)
-  ball(m, [c[0], c[1], 22.22], 0.14, GOLD, 10)
+  ball(m, [c[0], c[1], 22.22], 0.14, BRONZE, 10)
   const iron = (a: V2, b: V2, r = 0.014) => tube(m, [F.at(a[0], a[1], -THICK / 2), F.at(b[0], b[1], -THICK / 2)], r, 4, IRON)
   iron([AXIS, 22.3], [AXIS, 23.35], 0.016)
   iron([AXIS - 0.34, 22.78], [AXIS + 0.34, 22.78])

@@ -56,7 +56,7 @@ const L = 5.68, // the joint to No 39
   SHEET: Paint = { mat: 'plain', tint: '#6b747d' }, // grey sheet metal on the gable
   DARK: Paint = { mat: 'plain', tint: '#34322f' }, // the same in the slots, black with rain
   SPOUT: Paint = { mat: 'metal', tint: '#37302d' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#a4543b' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#8a553f' },
   // The picture of the material has a fine line every 60 cm. Turned and stretched it falls on the joint of the drums instead of running down the shaft.
   DRUM: Paint = { mat: 'stone', tint: SOFT, uv: 0.63, turn: true }
 

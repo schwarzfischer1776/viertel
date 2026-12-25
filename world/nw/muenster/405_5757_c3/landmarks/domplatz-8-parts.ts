@@ -13,7 +13,7 @@ import { sheet } from './rothenburg-plan.ts'
 
 export const BRICK: Paint = { mat: 'brick', tint: '#754e46' },
   /** Upright courses, bands and everything that catches the dirt. */ DARK: Paint = { mat: 'brick', tint: '#5d403a' },
-  STONE: Paint = { mat: 'stone', tint: '#b7a98d' },
+  STONE: Paint = { mat: 'stone', tint: '#baa88a' },
   /** Lighter sandstone near the street. */ PALE: Paint = { mat: 'dressed', tint: '#bfb298' },
   FOOT: Paint = { mat: 'stone', tint: '#aca389' },
   SLATE: Paint = { mat: 'roof-slate', tint: '#596066' },
@@ -21,6 +21,7 @@ export const BRICK: Paint = { mat: 'brick', tint: '#754e46' },
   GREEN: Paint = { mat: 'copper', tint: '#86a99a' },
   BROWN: Paint = { mat: 'copper', tint: '#5f574d' },
   LEAD: Paint = { mat: 'metal', tint: '#434a47' },
+  /** Weathered metal edge between the two roof slopes. */ RIM: Paint = { mat: 'copper', tint: '#6b6a55' },
   FLAT: Paint = { mat: 'roof-flat', tint: '#8b8983' }
 const FRAME = '#e6e5df'
 
@@ -171,11 +172,7 @@ export function dormerOf(p: Paint, fine: boolean): Part {
     arc = ringOf(0, foot, 2 * W + 0.14, crown + 0.05 - foot, crown - spring, 4).slice(2)
   m.paint(p)
   if (!fine) {
-    F.panel(m, -W, foot, W, crown, D)
-    m.face([F.at(-W, crown, D), F.at(W, crown, D), F.at(W, crown + 0.05, -0.4), F.at(-W, crown + 0.05, -0.4)])
-    m.face([F.at(W, foot, D), F.at(W, crown, -0.3), F.at(W, crown, D)])
-    m.face([F.at(-W, foot, D), F.at(-W, crown, D), F.at(-W, crown, -0.3)])
-    glass(out, F, 0, v0, { ...look, d: D + 0.03 }, false)
+    out.panes.add(F, -W, foot, W, crown, D, { w: 2 * W, h: crown - foot, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: p.tint ?? '#86a99a', fw: 0.22, deep: 0.1, arch: 0.2, room: 'home' }, 0.4) // prettier-ignore
     return out
   }
   const hole = ringOf(0, v0, w, h)
@@ -201,47 +198,65 @@ export function dormerOf(p: Paint, fine: boolean): Part {
   solidOf(m, F, -W - 0.02, W + 0.02, [[0.36, foot - 0.06], [D + 0.08, foot - 0.05], [D + 0.08, foot + 0.05], [0.36, foot + 0.07]]) // prettier-ignore
   return out
 }
-/** Low arched window on the upper roof, its copper hood running out into the slates. `d` and `v` as in dormerOf. */
+/** Eyebrow window on the upper roof: its metal cover runs back into the slates in a point. Origin: middle of its foot, front in y = 0. */
 export function lunetteOf(fine: boolean): Part {
   const out = new Part(),
     m = out.m,
-    arc = (w: number, h: number, n: number) => ringOf(0, 0, w, h, h * 0.98, n).slice(2),
-    n = fine ? 8 : 4,
-    [a, b] = [arc(2.3, 0.78, n), arc(1.9, 0.6, n)]
-  out.panes.add(F, -0.92, 0.02, 0.92, 0.6, -0.12, { w: 1.84, h: 0.58, sill: 0, sashes: 4, transom: 0, bars: [1, 1], frame: FRAME, fw: 0.05, deep: 0.1, arch: 0.55, room: 'dark' }, 0.4) // prettier-ignore
+    // the cover swings out flat on both sides
+    brow: V2[] = fine ? [[1.45, 0], [1.08, 0.13], [0.8, 0.42], [0.45, 0.67], [0, 0.76], [-0.45, 0.67], [-0.8, 0.42], [-1.08, 0.13], [-1.45, 0]] : [[1.45, 0], [0.6, 0.6], [-0.6, 0.6], [-1.45, 0]], // prettier-ignore
+    tip = F.at(0, 1.75, -1.55)
   m.paint(GREEN)
-  for (let i = 0; i < n; i++) {
-    m.face([F.at(...b[i], 0), F.at(...a[i], 0), F.at(...a[i + 1], 0), F.at(...b[i + 1], 0)])
-    m.face([F.at(a[i][0], a[i][1], -2), F.at(a[i + 1][0], a[i + 1][1], -2), F.at(...a[i + 1], 0), F.at(...a[i], 0)])
-    if (fine) m.face([F.at(...b[i], 0), F.at(...b[i + 1], 0), F.at(...b[i + 1], -0.14), F.at(...b[i], -0.14)])
-  }
-  F.panel(m, -1.15, -0.1, 1.15, 0.03, 0.01)
+  brow.slice(1).forEach((b, i) => m.face([F.at(...b, 0.06), F.at(...brow[i], 0.06), tip]))
+  out.panes.add(F, -0.78, -0.02, 0.78, 0.5, fine ? -0.08 : 0.02, { w: 1.56, h: 0.52, sill: 0, sashes: 4, transom: 0, bars: [1, 1], frame: FRAME, fw: 0.05, deep: 0.1, arch: 0.5, room: 'dark' }, 0.4) // prettier-ignore
+  if (!fine) return out
+  const glassy = ringOf(0, -0.02, 1.56, 0.52, 0.5, 6)
+  m.face([...brow].map(q => F.at(...q, 0.06)).concat([F.at(-1.45, -0.08, 0.06), F.at(1.45, -0.08, 0.06)]), GREEN, [glassy.map(q => F.at(...q, 0.06))])
+  cut(m, F, glassy, 0.06, -0.08)
   return out
 }
 
 /** String course with the dark band below it, along the foot line of the walls (outside on the right). */
 export function course(out: Part, path: readonly V2[], fine: boolean) {
   const lay = (l: V2[], p: Paint) => sweep(out.m, path, l, 0, p, false, false)
-  if (!fine) return lay([[0, 3.97], [0.16, 4.05], [0.16, 4.14], [0, 4.25]], STONE) // prettier-ignore
+  if (!fine) return lay([[0, 3.95], [0.17, 4.2]], STONE) // prettier-ignore
   lay([[0, 3.52], [0.035, 3.525], [0.035, 3.6], [0, 3.605]], DARK) // prettier-ignore
   lay([[0, 3.96], [0.06, 3.98], [0.1, 4.02], [0.16, 4.05], [0.16, 4.14]], STONE) // prettier-ignore
   lay([[0.16, 4.14], [0.175, 4.15], [0, 4.27]], LEAD) // prettier-ignore
 }
-/** Cornice, gutter, steep slate and the copper edge above it along the foot line of the walls. */
-export function runs(out: Part, path: readonly V2[], fine: boolean) {
-  const lay = (l: V2[], p: Paint) => sweep(out.m, path, l, 0, p, false, false)
-  lay(fine ? [[0.05, TOP], [0.07, 13.83], [0.07, 14.28], [0.11, 14.31], [0.16, 14.41], [0.3, 14.49], [0.46, 14.53], [0.56, 14.55]] : [[0, TOP], [0.07, 14.3], [0.56, 14.55]], STONE) // prettier-ignore
-  lay(fine ? [[0.56, 14.54], [0.68, 14.54], [0.72, 14.62], [0.72, EAVE], [0.5, EAVE]] : [[0.56, 14.55], [0.72, 14.58], [0.72, EAVE], [0.5, EAVE]], LEAD) // prettier-ignore
-  lay(fine ? STEEP : [STEEP[0], STEEP[3]], SLATE)
-  lay(fine ? [[-0.55, BREAK - 0.05], [-0.42, BREAK - 0.04], [-0.4, BREAK + 0.05], [-0.66, BREAK + 0.1]] : [[-0.5, BREAK], [-0.66, BREAK + 0.1]], GREEN) // prettier-ignore
+/** Cornice, gutter, steep slate and the metal edge above it along the foot line of the walls. The cornice of the heads stands out
+ *  further, and a low slope lies behind its gutter. */
+export function runs(out: Part, path: readonly V2[], fine: boolean, head = false) {
+  const lay = (l: V2[], p: Paint) => sweep(out.m, path, l, 0, p, false, false),
+    g = head ? 0.22 : 0,
+    back = head ? 0.2 : 0 // the slates of the heads stand steeper
+  if (!fine) {
+    lay([[0, TOP], [0.72 + g, 14.6]], STONE)
+    lay([[0.72 + g, 14.6], [0.66 + g, EAVE], [-0.55 + back, BREAK]], SLATE) // prettier-ignore
+    return
+  }
+  lay([[0.05, TOP], [0.07, 14.28], [0.12, 14.32], [0.17, 14.42], [0.4 + g / 2, 14.52], [0.56 + g, 14.55]], STONE) // prettier-ignore
+  lay([[0.56 + g, 14.54], [0.68 + g, 14.54], [0.72 + g, 14.62], [0.72 + g, EAVE], [0.5 + g, EAVE]], LEAD) // prettier-ignore
+  if (head) lay([[0.72, EAVE], [0.12, 15.03]], LEAD) // prettier-ignore
+  lay(head ? [[0.12, 15.02], [-0.03, 15.7], [-0.35, BREAK - 0.1]] : STEEP, SLATE) // prettier-ignore
+  lay([[-0.52 + back, 17.34], [-0.36 + back, 17.38], [-0.34 + back, 17.6], [-0.66 + back, 17.66]], RIM) // prettier-ignore
+}
+/** The sun of the game stands behind these houses and shines through every wall that looks towards it. Hidden sheets behind the
+ *  fronts in the shade and below the sunny slopes keep it off frames and reveals: only faces that look away from it throw a shadow. */
+export function dark(m: Mesh, a: V2, b: V2, top: number, d = 0.55) {
+  const { f, L } = sheet(a, b, 0)
+  f.panel(m, 0.1, LOW, L - 0.1, top, -d, BRICK)
 }
 /** One plane of the upper roof, counter-clockwise from above. */
-export const slope = (m: Mesh, ...l: V3[]) => m.face(l, UPPER)
+export function slope(m: Mesh, ...l: V3[]) {
+  m.face(l, UPPER)
+}
+/** The hidden underside of a slope in the sun. */
+export const under = (m: Mesh, ...l: V3[]) => m.face(l.map((q): V3 => [q[0], q[1], q[2] - 0.35]).reverse(), UPPER)
 /** Edge above the pavement: a point of the plan at a height. */
 export const at = (p: V2, z: number): V3 => [p[0], p[1], z]
 /** Foot of the upper roof: the copper edge, set back from the wall. */
 export const INNER = 0.62,
-  FOOTZ = BREAK + 0.085
+  FOOTZ = BREAK + 0.1
 
 // ---- a wing towards the yard ----------------------------------------------------------------------------------
 const S = 0.73, // half the width of a stone frame
@@ -306,8 +321,9 @@ export function stripOf(half: number, fine: boolean): Part {
   const out = new Part(),
     m = out.m,
     d = 0.055
+  if (!fine) return out
   F.block(m, -half, 4.24, half, 13.56, 0, d, BRICK)
-  if (fine) for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 20; i++) {
     const v = 4.55 + i * 0.452
     m.face([F.at(-half, v, d), F.at(half, v, d), F.at(half, v + 0.075, d + 0.035), F.at(-half, v + 0.075, d + 0.035)], DARK)
   }
@@ -335,7 +351,7 @@ export function wing(out: Part, a: V2, b: V2, axes: readonly number[], fine: boo
   const [axis, ground] = [axisOf(fine), groundOf(fine)]
   for (const u of axes) put(axis, u)
   for (const u of low) put(ground, u)
-  if (o.strips ?? true) {
+  if (fine && (o.strips ?? true)) {
     const strip = stripOf(0.44, fine)
     axes.slice(1).forEach((u, i) => put(strip, (u + axes[i]) / 2))
   }
@@ -347,7 +363,8 @@ export function plain(out: Part, a: V2, b: V2, top: number, o: { n: number; rows
   const { f, L } = sheet(a, b, 0),
     fine = near && !o.flat,
     e = o.edge ?? L / o.n / 2,
-    at = Array.from({ length: o.n }, (_, i) => (o.n > 1 ? e + ((L - 2 * e) * i) / (o.n - 1) : L / 2)),
+    n = near ? o.n : Math.ceil(o.n / 2),
+    at = Array.from({ length: n }, (_, i) => (n > 1 ? e + ((L - 2 * e) * i) / (n - 1) : L / 2)),
     list = at.flatMap(u => o.rows.map(([v, w, h]) => ({ u, v, w, h })))
   f.panel(out.hit, 0, LOW, L, top)
   out.m.face(ringOf(L / 2, LOW, L, top - LOW).map(q => f.at(...q)), o.p ?? BRICK, fine ? list.map(q => ringOf(q.u, q.v, q.w, q.h).map(c => f.at(...c))) : []) // prettier-ignore
@@ -367,7 +384,7 @@ export function giant(o: { w: number; foot: number; top: number; p?: Paint; d?: 
     x = w / 2
   m.paint(o.p ?? STONE)
   if (!fine) {
-    F.block(m, -x, foot, x, top, 0, d)
+    F.panel(m, -x, foot, x, top, d)
     return out
   }
   const lay = (l: V2[], v0: number, v1: number) => {
@@ -475,20 +492,23 @@ const HEAD = [
 export const HEADAXES = [-3.17, 0, 3.17],
   HEADPIERS = [-4.72, -1.5, 1.5, 4.72]
 /** Front of a head: brick between four giant pilasters, three axes. `c` is its middle on the sheet `f`. The corners are not part of it. */
-export function headFront(out: Part, f: Face, c: number, half: number, fine: boolean, low: readonly number[], gate?: V2[], bare = false) {
+/** `piers` puts other pilasters in place of the four alike, `notch` lets a hood cut into the lower edge of the brick (points from left to right). */
+export function headFront(out: Part, f: Face, c: number, half: number, fine: boolean, o: { low?: readonly number[]; bare?: boolean; piers?: readonly (readonly [number, Part])[]; notch?: readonly V2[] } = {}) {
   const m = out.m,
-    [axis, ground, pier] = [headAxis(fine), groundOf(fine), giant({ w: 0.98, foot: STRING, top: 13.76, bare }, fine)]
+    [axis, ground, pier] = [headAxis(fine), groundOf(fine), giant({ w: 0.98, foot: STRING, top: 13.76, bare: o.bare }, fine)]
   f.panel(out.hit, c - half, LOW, c + half, EAVE)
   if (!fine) f.panel(m, c - half, LOW, c + half, TOP, 0, BRICK)
   else {
-    m.face(ringOf(c, LOW, 2 * half, 4.1 - LOW).map(q => f.at(...q)), BRICK, [...low.map(u => ringOf(c + u, GROUND.v, GROUND.w, GROUND.h)), ...(gate ? [gate.map((q): V2 => [q[0] + c, q[1]])] : [])].map(r => r.map(q => f.at(...q)))) // prettier-ignore
-    m.face(ringOf(c, 4.1, 2 * half, TOP - 4.08).map(q => f.at(...q)), BRICK, HEADAXES.flatMap(u => HEAD.map(h => ringOf(c + u, h.v, CLEAR, h.h, h.arch, 5).map(q => f.at(...q))))) // prettier-ignore
+    if (o.low) m.face(ringOf(c, LOW, 2 * half, 4.1 - LOW).map(q => f.at(...q)), BRICK, o.low.map(u => ringOf(c + u, GROUND.v, GROUND.w, GROUND.h).map(q => f.at(...q)))) // prettier-ignore
+    const field = ringOf(c, 4.1, 2 * half, TOP - 4.08)
+    field.splice(1, 0, ...(o.notch ?? []).map((q): V2 => [q[0] + c, q[1]]))
+    m.face(field.map(q => f.at(...q)), BRICK, HEADAXES.flatMap(u => HEAD.map(h => ringOf(c + u, h.v, CLEAR, h.h, h.arch, 5).map(q => f.at(...q))))) // prettier-ignore
     for (const u of HEADAXES) f.block(m, c + u - 0.99, 13.58, c + u + 0.99, TOP + 0.02, 0, 0.06, DARK)
     out.stain('ledge', f, c - half + 0.2, 2.9, c + half - 0.2, 3.96, 0.5)
   }
   for (const u of HEADAXES) out.on(f, axis, c + u, 0)
-  for (const u of HEADPIERS) out.on(f, pier, c + u, 0)
-  for (const u of low) out.on(f, ground, c + u, 0)
+  for (const [u, p] of o.piers ?? HEADPIERS.map(u => [u, pier] as const)) out.on(f, p, c + u, 0)
+  for (const u of o.low ?? []) out.on(f, ground, c + u, 0)
 }
 /** Lamp beside a door: a glass globe on a black arm. Origin: on the wall. */
 export function globe(fine: boolean): Part {

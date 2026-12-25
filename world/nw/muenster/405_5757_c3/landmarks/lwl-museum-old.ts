@@ -625,7 +625,7 @@ function hat(out: Part, ring: V2[], inn: number[], ext: number[], z0: number, z1
       tube(m, [p, q], 0.045, 4, BLACK)
     }
   }
-  deck(m, lip, edge, { mat: 'roof-flat', tint: '#969081' })
+  deck(m, lip, edge, { mat: 'roof-flat', tint: '#746d62' })
   if (fine)
     sweep(
       m,
@@ -641,6 +641,8 @@ function hat(out: Part, ring: V2[], inn: number[], ext: number[], z0: number, z1
       BLACK,
       true,
     )
+  // white metal on the inner parapet, nearly a metre wide: only seen from above
+  sweep(m, lip, [[-0.26, 0.05], [-0.26, 0.16], [-1.05, 0.16], [-1.05, 0]], edge, { mat: 'paint', tint: '#dddbd4' }, true)
 }
 
 /** Skylights and machines on the canopy, as the aerial picture shows them. */
@@ -660,6 +662,13 @@ function roofs(out: Part, fine: boolean) {
     m.face([f(0, -r, 0), f(0, r, 0), f(0, r, 0.3), f(0, 0, h), f(0, -r, 0.3)], WHITE)
     m.face([f(L, r, 0), f(L, -r, 0), f(L, -r, 0.3), f(L, 0, h), f(L, r, 0.3)], WHITE)
     if (fine) for (let u = 1.2; u < L; u += 1.2) tube(m, [f(u, r + 0.01, 0.31), f(u, 0, h + 0.02), f(u, -r - 0.01, 0.31)], 0.03, 4, GREY)
+    // a band of clear glass runs across the long ones near their southern end
+    if (L < 15) return
+    const PANE: Paint = { mat: 'plain', tint: '#34495a' }
+    for (const [p, q] of [[2.7, 3.45], [3.6, 4.35]]) {
+      m.face([f(p, r + 0.01, 0.31), f(q, r + 0.01, 0.31), f(q, 0.1, h + 0.01), f(p, 0.1, h + 0.01)], PANE)
+      m.face([f(q, -r - 0.01, 0.31), f(p, -r - 0.01, 0.31), f(p, -0.1, h + 0.01), f(q, -0.1, h + 0.01)], PANE)
+    }
   }
   shed([-8.8, 199], [-8.3, 206.5], 3.4, 1.4)
   shed([-4.8, 198.4], [-4.3, 206], 3.3, 1.4)
@@ -667,13 +676,23 @@ function roofs(out: Part, fine: boolean) {
   shed([2.4, 175.7], [4.1, 195.8], 4.4, 1.6)
   shed([7.1, 175.4], [8.8, 195.5], 4.3, 1.6)
   shed([12.1, 175], [13.8, 195.1], 4.2, 1.6)
-  for (const [x, w] of [
-    [4.4, 2.2],
-    [9, 2.2],
-    [13.8, 2.2],
-  ])
-    box(m, [x, 198.3, EDGE], w, 4.2, 0.8, 0.08, GREY)
+  shed([22, 181], [23.4, 191.2], 3.5, 1.3)
+  // zinc hoods with a white dome behind the sheds, their pointed shadows show the slope
+  for (const [x, y] of [[4.3, 198.5], [9.3, 198.1], [14, 197.6]]) {
+    const c = Math.cos(0.08),
+      k = Math.sin(0.08),
+      at = (u: number, v: number, z: number): V3 => [x + u * c - v * k, y + u * k + v * c, EDGE + z],
+      low = [at(-2, -2.2, 0.5), at(2, -2.2, 0.5), at(2, 2.2, 0.5), at(-2, 2.2, 0.5)],
+      up = [at(-0.95, -0.95, 1.9), at(0.95, -0.95, 1.9), at(0.95, 0.95, 1.9), at(-0.95, 0.95, 1.9)]
+    box(m, [x, y, EDGE], 4, 4.4, 0.5, 0.08, GREY)
+    for (let i = 0; i < 4; i++) m.face([low[i], low[(i + 1) % 4], up[(i + 1) % 4], up[i]], GREY)
+    box(m, [x, y, EDGE + 1.85], 1.9, 1.9, 0.22, 0.08, WHITE)
+  }
   box(m, [-1.2, 181.9, EDGE], 2.4, 6.6, 2.5, 0.08, GREY)
-  box(m, [18.4, 184.5, EDGE], 2.1, 3.7, 2.7, 0.08, GREY)
-  box(m, [22.3, 186, EDGE], 4, 9.6, 0.7, 0.08, WHITE)
+  // cooling machine with two rows of fans
+  box(m, [18.5, 184.5, EDGE], 2.1, 3.7, 2.5, 0.08, { mat: 'metal', tint: '#4b5153' })
+  if (fine) for (let i = 0; i < 8; i++) box(m, [18 + (i % 2) * 0.98 - (i >> 1) * 0.07, 183.2 + (i >> 1) * 0.88 + (i % 2) * 0.08, EDGE + 2.5], 0.74, 0.74, 0.06, 0.08, { mat: 'paint', tint: '#1f262b' })
+  // two flues and a hatch on the higher roof
+  for (const [x, y] of [[24.4, 202.8], [28.4, 202.2]]) box(m, [x, y, BAYEDGE], 0.45, 0.8, 1, 0.08, WHITE)
+  box(m, [23.7, 196.6, BAYEDGE], 1.2, 1.2, 0.45, 0.08, { mat: 'metal', tint: '#5f6462' })
 }

@@ -1,4 +1,4 @@
-// The long side of Prinzipalmarkt 13 at Ludgeristraße: one more arch of the arcade, the sandstone oriel of 1898 over it, a
+// The long side of Prinzipalmarkt 13 at Klemensstraße: one more arch of the arcade, the sandstone oriel of 1898 over it, a
 // slated turret with a spire on the eaves, and the plain wing behind. It is drawn like a front of its own: s runs from the
 // corner to the right, d stands out into the side street.
 //
@@ -9,8 +9,8 @@ import { lathe, random, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { type Arch, F, frontRing, lineOf, PALE, reveal, rosetteOf } from './markt-parts.ts'
 import {
-  ball, bar, bow, bowStones, type Bow, flat, frameOf, gaps, knob, L, LEAD, LOW, onBow, ORIEL, ORIEL_AT, PIPE, pyramid, ridge, run, SASH, SHADE, SLATE, spiral, STONE, teeth, tone,
-  toward, TURN, WHITE, WING, WINGFRAME,
+  ball, bar, bow, bowStones, type Bow, flat, frameOf, fresh, gaps, knob, L, LEAD, LOW, onBow, ORIEL, ORIEL_AT, PIPE, pyramid, ridge, run, SASH, SHADE, SLATE, spiral, STONE, teeth, tone,
+  SLAB, toward, TURN, WHITE, WING, WINGFRAME,
 } from './prinzipalmarkt-13-zier.ts'
 
 const T = 0.62,
@@ -36,24 +36,25 @@ const LONG: V2[] = [[3.715, 4.02], [4.35, 4.65], [4.97, 5.28], [5.81, 6.11], [6.
 function wall(out: Part, fine: boolean) {
   const m = out.m,
     r = random('side13')
-  m.face(at(frontRing(JOINT, [ARCH], [[JOINT, EAVES], [0, EAVES]], fine)), WHITE)
+  fresh(m, () => m.face(at(frontRing(JOINT, [ARCH], [[JOINT, EAVES], [0, EAVES]], fine)), WHITE), 0.5)
   out.hit.face(at(frontRing(JOINT, [ARCH], [[JOINT, EAVES], [0, EAVES]], false)))
   // stones of the arch: some reach further into the plaster than their neighbours
-  bowStones(m, BOW, { w: 0.355, t: T, lip: 0.014, n: fine ? 20 : 6, steps: 1, p: STONE, tones: () => (fine ? r.range(0.94, 1.05) : 1), wide: fine ? i => ([3, 5, 7, 12, 14, 16].includes(i) ? 0.47 : 0.355) : undefined })
+  bowStones(m, BOW, { w: 0.355, t: T, lip: fine ? 0.014 : 0.01, n: fine ? 20 : 4, steps: 1, p: STONE, tones: () => (fine ? r.range(0.94, 1.05) : 1), wide: fine ? i => ([3, 5, 7, 12, 14, 16].includes(i) ? 0.47 : 0.355) : undefined })
   // inner side of the wall and the right pier
   m.face(at(lineOf(ARCH, fine ? 16 : 6).length ? [[0.55, SPRING], ...lineOf(ARCH, fine ? 16 : 6), [3.6, SPRING], [3.6, 4.6], [0.55, 4.6]] : [], -T).reverse(), PALE)
-  F.block(m, 3.37, -0.3, JOINT, SPRING, -T, 0.012, tone(STONE, 0.9))
+  F.block(m, 3.37, -0.3, JOINT, 2.26, -T, 0.012, SLAB) // the same pale slabs as at the shop
   F.block(out.hit, 3.37, -0.3, JOINT, SPRING, -T, 0.012, 'plain')
   if (!fine) {
-    F.panel(m, 0, SPRING, 0.4, 12.6, 0.012, STONE)
+    F.panel(m, 3.37, 2.26, JOINT, SPRING, 0.014, STONE)
+    F.panel(m, -0.012, SPRING, 0.4, 12.6, 0.012, STONE)
     return
   }
   F.block(m, 3.33, 2.24, JOINT + 0.01, 2.33, -T - 0.03, 0.045, tone(STONE, 0.95))
   F.block(m, 3.32, 2.335, JOINT + 0.01, SPRING, -T - 0.04, 0.06, STONE)
   const outer = Array.from({ length: 5 }, (_, i) => onBow(BOW, 0.21 - (0.21 * i) / 4, 0.35)).filter(q => q[1] < 3.4)
   // foot of the corner: two dark, worn blocks on the slab of the column
-  flat(m, [[0, 3.05], [0, 3.41], [0.45, 3.41], ...outer.filter(q => q[1] > 3.05), [0.3, 3.05]], 0.012, STONE)
-  flat(m, [[0, SPRING], [0, 3.05], [0.33, 3.05], ...outer.filter(q => q[1] <= 3.05)], 0.012, tone(STONE, 0.72))
+  flat(m, [[-0.012, 3.05], [-0.012, 3.41], [0.45, 3.41], ...outer.filter(q => q[1] > 3.05), [0.3, 3.05]], 0.012, STONE)
+  flat(m, [[-0.012, SPRING], [-0.012, 3.05], [0.33, 3.05], ...outer.filter(q => q[1] <= 3.05)], 0.012, tone(STONE, 0.72))
   let v = 3.41
   for (const [a, b] of LONG) {
     if (a > v + 0.02) stone(v, a, 0.307)
@@ -62,7 +63,7 @@ function wall(out: Part, fine: boolean) {
   }
   function stone(v0: number, v1: number, w: number) {
     // under the strings lies one block each
-    if (v1 - v0 < 0.8) F.panel(m, 0, v0, w, v1, 0.012, tone(STONE, r.range(0.93, 1.05)))
+    if (v1 - v0 < 0.8) F.panel(m, -0.012, v0, w, v1, 0.012, tone(STONE, r.range(0.93, 1.05)))
   }
   // the keystone carries a mask by an unknown hand; here a plain block of the same size stands for it
   const key: V2[] = [[1.8, 4.29], [2.16, 4.29], [2.27, 4.8], [1.69, 4.8]],
@@ -124,7 +125,7 @@ function carve(m: Mesh, c: Carving, d: number) {
       const [e, f] = [x(b[0], b[1]), x(b[2], b[3])]
       bar(m, F, Math.min(e[0], f[0]), e[1], Math.max(e[0], f[0]), f[1], d, d + 0.036, p)
     }
-    for (const [u, v, r] of c.rings) ridge(m, bow(...x(u, v), r * 0.8, 0, 360, 7), 0.034, 0.026, p, d)
+    for (const [u, v, r] of c.rings) ridge(m, bow(...x(u, v), r * 0.8, 0, 360, 6), 0.034, 0.026, p, d)
   }
 }
 /** Pilaster of the oriel, origin at the middle of its foot on the plane of the strip. The lower one stands on a pedestal. */
@@ -148,7 +149,7 @@ function pilaster(upper: boolean): Part {
     // a tongue where the beam of the window passes, a chain of rings under the head
     bar(m, F, -0.09, 1.61, 0.09, 1.65, d, d + 0.035, p)
     knob(m, 0, 1.56, 0.055, d, 0.04, p, 7)
-    for (const [v, r] of [[2.3, 0.045], [2.41, 0.045], [2.52, 0.055]]) ridge(m, bow(0, v, r * 0.8, 0, 360, 7), 0.03, 0.025, p, d)
+    for (const [v, r] of [[2.3, 0.045], [2.41, 0.045], [2.52, 0.055]]) ridge(m, bow(0, v, r * 0.8, 0, 360, 6), 0.03, 0.025, p, d)
     // head with two scrolls
     slab(0.27, 2.62, 2.665, 0.06)
     slab(0.3, 2.665, 2.72, 0.1, 1.06)
@@ -214,7 +215,8 @@ function oriel(out: Part, fine: boolean) {
   if (!fine) {
     F.block(m, S0, 4.79, S1, 12.05, 0, OUT, ORIEL)
     for (const [v0, v1] of [[5.81, 8.58], [10.1, 11.68]]) for (const [a, b] of LIGHTS) out.panes.add(F, a, v0, b, v1, OUT + 0.03, { ...LOOK, transom: v0 < 6 ? 0.6 : 0 }, 0.5)
-    for (const [v0, v1, p] of [[4.78, 5.0, 0.13], [5.66, 5.83, 0.13], [8.96, 9.26, 0.22], [9.93, 10.1, 0.12], [11.76, 12.05, 0.17]]) run(m, BOX, [[0, v0], [p, v1 - 0.03], [0, v1]], 0, tone(ORIEL, 0.9), [false, false])
+    // the three strings that stand out furthest, each as one slope that throws its line of shadow
+    for (const [v0, v1, p] of [[4.78, 5.0, 0.13], [8.96, 9.26, 0.22], [11.76, 12.05, 0.17]]) run(m, BOX, [[0, v0], [p, v1]], 0, tone(ORIEL, 0.9), [false, false])
     const g: V2[] = [[0.75, 12.05], [3.3, 12.05], [3.25, 12.35], [2.6, 12.76], [2.2, 13.0], [2.13, 13.38], [1.92, 13.38], [1.85, 13.0], [1.45, 12.76], [0.8, 12.35]]
     flat(m, g, OUT, ORIEL)
     m.face(at(g, OUT - 0.25).reverse())
@@ -247,7 +249,8 @@ function oriel(out: Part, fine: boolean) {
   for (const p of [FOOTING, SILL, BEAM, SILL2, CAP2]) run(m, ROUND, p, 0, ORIEL, [false, false])
   run(m, ROUND, CORNICE, 0, ORIEL, [false, false])
   run(m, ROUND, LID, 0, LEAD, [false, false])
-  const small = (v0: number, v1: number, d: number, step: number) => gaps(m, ROUND, { step, w: step * 0.42, d, v0, v1 }, SHADE)
+  // so small and so high up that every second one stands for two
+  const small = (v0: number, v1: number, d: number, step: number) => gaps(m, ROUND, { step: step * 1.9, w: step * 0.8, d, v0, v1 }, SHADE)
   small(4.822, 4.868, 0.053, 0.068)
   small(5.7, 5.74, 0.053, 0.066)
   small(9.965, 10.005, 0.048, 0.066)
@@ -270,15 +273,16 @@ function oriel(out: Part, fine: boolean) {
   }
   carve(m, LOWER, OUT)
   carve(m, UPPER, OUT)
-  // the shield and the oval: their letter and year are left out
+  // the shield and the oval: their letter and year are left out, their fields are flat and smooth
+  const field = (e: V2, r: number, k: number) => m.face(at(bow(0, 0, r, 0, 360, 14).slice(0, 14).map(([x, y]): V2 => [e[0] + x * k, e[1] + y]), OUT + 0.012), tone(ORIEL, 1.02))
   const q = near(OUT),
     [c, o] = [q(1.965, 5.42), q(1.965, 9.7)]
   ridge(m, bow(...c, 0.155, 0, 360, 12), 0.05, 0.04, tone(ORIEL, 1.04), OUT)
-  knob(m, ...c, 0.12, OUT, 0.035, tone(ORIEL, 1.02), 12)
+  field(c, 0.128, 1)
   const oval = (r: number) => bow(0, 0, r, 0, 360, 16).map(([x, y]): V2 => [o[0] + x * 1.18, o[1] + y])
   ridge(m, oval(0.225), 0.045, 0.034, tone(ORIEL, 1.04), OUT)
   ridge(m, oval(0.175), 0.028, 0.026, tone(ORIEL, 1.06), OUT)
-  knob(m, ...o, 0.14, OUT, 0.02, ORIEL, 14, [1.18, 1])
+  field(o, 0.16, 1.18)
   crown(m)
   // a lion's head by an unknown hand looks out of the arch; a plain rosette keeps its place
   out.on(F, rosetteOf(0.2, tone(ORIEL, 1.03), true), ...q(1.965, 12.7), OUT - 0.01)
@@ -323,7 +327,7 @@ function crown(m: Mesh) {
 
 // ---- eaves, turret, pipes --------------------------------------------------------------------------------------------------
 /** Turret on the eaves: its axis, half the width of its front and of the place where its cheeks meet the roof, how far behind the wall that is. */
-export const TURRET = { c: 2.01, b: 0.52, e: 0.98, back: 0.88 }
+export const TURRET = { c: 2.01, b: 0.535, e: 0.7, back: 0.88 }
 const GUTTER: V2[] = [[0.19, 13.5], [0.2, 13.45], [0.25, 13.42], [0.31, 13.43], [0.345, 13.48], [0.35, 13.545], [0.325, 13.55], [0.19, 13.54]]
 function eaves(out: Part, fine: boolean) {
   const m = out.m,
@@ -347,7 +351,8 @@ function eaves(out: Part, fine: boolean) {
 function turret(out: Part, fine: boolean) {
   const m = out.m,
     { c, b, e, back: y1 } = TURRET,
-    post: Paint = { mat: 'metal', tint: '#80868b' },
+    post: Paint = { mat: 'roof-slate', tint: '#e4e5e8', uv: 1.6 }, // posts and head of the window are covered with pale slates, nearly white in photo 0229
+    zinc: Paint = { mat: 'metal', tint: '#a9adae' },
     a = 0.32, // half the width of the window
     top = 15.12
   F.panel(m, c - b, 13.5, c + b, top, -0.05, post)
@@ -365,16 +370,17 @@ function turret(out: Part, fine: boolean) {
   if (fine) {
     // boards round the window, lead on their lower edge
     for (const s of [-1, 1]) F.block(m, s < 0 ? c - b : c + a, 13.5, s < 0 ? c - a : c + b, 15.06, -0.05, 0.012, post)
-    F.block(m, c - b, 14.99, c + b, top, -0.05, 0.012, tone(post, 0.9))
+    F.block(m, c - b, 14.99, c + b, top, -0.05, 0.012, post)
     F.block(m, c - a, 13.5, c + a, 13.565, -0.05, 0.03, { mat: 'paint', tint: SASH })
-    const cream: Paint = { mat: 'paint', tint: '#b9b0a0' }
-    run(m, way, [[0, 15.1], [0.03, 15.12], [0.04, 15.17], [0.1, 15.2], [0.12, 15.24], [0.12, 15.28]], 0, cream, [false, false])
-    run(m, way, [[0.12, 15.28], [0.13, 15.25], [0.17, 15.24], [0.205, 15.27], [0.215, 15.34], [0.2, 15.35], [0.1, 15.33]], 0, tone(cream, 1.04), [false, false])
-  } else run(m, way, [[0, 15.1], [0.2, 15.3]], 0, { mat: 'paint', tint: '#b9b0a0' }, [false, false])
+    // from below: a dark soffit, a thin white board, a pale gutter of zinc
+    run(m, way, [[0, 15.02], [0.17, 15.08]], 0, { mat: 'paint', tint: '#4a4641' }, [false, false])
+    run(m, way, [[0.17, 15.08], [0.17, 15.13]], 0, { mat: 'paint', tint: SASH }, [false, false])
+    run(m, way, [[0.17, 15.13], [0.2, 15.12], [0.235, 15.14], [0.25, 15.2], [0.25, 15.29], [0.225, 15.31], [0.17, 15.31]], 0, zinc, [false, false])
+  } else run(m, way, [[0, 15.05], [0.25, 15.3]], 0, zinc, [false, false])
   // lead between gutter and spire, down to the tiles
-  m.face([F.at(c - b - 0.16, 15.33, 0.1), F.at(c + b + 0.16, 15.33, 0.1), F.at(c + e + 0.1, 15.36, -y1 - 0.1), F.at(c - e - 0.1, 15.36, -y1 - 0.1)], LEAD)
+  m.face([F.at(c - b - 0.19, 15.31, 0.17), F.at(c + b + 0.19, 15.31, 0.17), F.at(c + e + 0.17, 15.33, -y1 - 0.05), F.at(c - e - 0.17, 15.33, -y1 - 0.05)], LEAD)
   // the spire: four sides, covered with small slates
-  const slate: Paint = { mat: 'roof-slate', tint: '#6a6966', uv: 1.6 },
+  const slate: Paint = { mat: 'roof-slate', tint: '#83827e', uv: 1.6 },
     at4 = (i: number, k: number): V3 => {
       const [r, z] = l[i],
         [x, y] = [[-1, -1], [1, -1], [1, 1], [-1, 1]][k % 4]
@@ -382,8 +388,8 @@ function turret(out: Part, fine: boolean) {
     }
   for (let i = 0; i + 1 < l.length; i++) for (let k = 0; k < 4; k++) m.face([at4(i, k), at4(i, k + 1), at4(i + 1, k + 1), at4(i + 1, k)], l[i][1] > 16.9 ? tone(LEAD, 0.95) : slate)
   const tip: V3 = [c, y0, 0]
-  lathe(m, tip, [[0.05, 18.05], [0.045, 18.12], [0.09, 18.15], [0.14, 18.24], [0.1, 18.33], [0.035, 18.38], [0.03, 18.5], [0.004, 18.88]], fine ? 9 : 4, tone(LEAD, 1.05))
-  if (!fine) return
+  if (!fine) return lathe(m, tip, [[0.05, 18.05], [0.12, 18.24], [0.03, 18.4], [0.004, 18.88]], 4, tone(LEAD, 1.05))
+  lathe(m, tip, [[0.05, 18.05], [0.045, 18.12], [0.09, 18.15], [0.14, 18.24], [0.1, 18.33], [0.035, 18.38], [0.03, 18.5], [0.004, 18.88]], 9, tone(LEAD, 1.05))
   // lead over the four edges
   for (let k = 0; k < 4; k++) {
     const line = l.map((_, i) => at4(i, k)).filter(q => q[2] < 17.2)
@@ -405,12 +411,14 @@ function wing(out: Part, fine: boolean) {
     doors: Arch[] = WAXES.map(u => ({ u0: u - 0.95, u1: u + 0.95, spring: foot, rise: 1.5, kind: 'pointed' })),
     holes = FLOORS.flatMap(f => WAXES.map(u => rect(u - f.w / 2, f.v0, u + f.w / 2, f.v1)))
   // the narrow white strip between slate wall and pipe
-  F.panel(m, 3.53, EAVES, JOINT, HIGH, 0, WHITE)
+  F.panel(m, 3.53, EAVES, 3.67, HIGH, 0, { mat: 'roof-slate', tint: '#83868a', uv: 1.6 }) // pale slates cover the end of the slated wall
+  F.panel(m, 3.67, EAVES, JOINT, HIGH, 0, WHITE)
   const upper: V2[] = rect(JOINT, 4.72, END, HIGH),
-    low: V2[] = [[JOINT, -0.3], ...doors.flatMap((a): V2[] => [[a.u0, -0.3], ...lineOf(a, fine ? 12 : 4), [a.u1, -0.3]]), [END, -0.3], [END, 4.72], [JOINT, 4.72]],
+    low: V2[] = [[JOINT, -0.3], ...doors.flatMap((a): V2[] => [[a.u0, -0.3], ...lineOf(a, fine ? 12 : 3), [a.u1, -0.3]]), [END, -0.3], [END, 4.72], [JOINT, 4.72]],
     ground: Paint = { mat: 'plaster', tint: '#cfcbc3' },
     dark: Paint = { mat: 'metal', tint: '#2f3133' }
-  m.face(at(upper), WING, fine ? holes.map(h => at(h)) : [])
+  // painted new before 2022: clean, as in photo 0229
+  fresh(m, () => m.face(at(upper), WING, fine ? holes.map(h => at(h)) : []), 0.4)
   m.face(at(low), ground)
   out.hit.face(at(rect(JOINT, -0.3, END, HIGH)))
   // ground floor: pointed arches with dark metal frames, glass a hand behind

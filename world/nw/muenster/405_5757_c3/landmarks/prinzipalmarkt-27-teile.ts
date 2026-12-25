@@ -68,8 +68,8 @@ export function panels(m: Mesh, f: Face, list: readonly Area[], seed: string, d 
   const r = random(`stein${seed}`)
   for (const q of list) f.panel(m, ...q, d, tinted(r))
 }
-/** Upright strip of three or four stones: face and both sides. */
-export function strip(m: Mesh, f: Face, u0: number, u1: number, v0: number, v1: number, d = PROUD, p: Stone = BAND) {
+/** Upright strip of three or four stones: face and both sides. `edge` is how bright its left side is: the sun just grazes those on the wall to the square. */
+export function strip(m: Mesh, f: Face, u0: number, u1: number, v0: number, v1: number, d = PROUD, p: Stone = BAND, edge = 1) {
   const r = random(`leiste${u0}${v0}`),
     n = Math.max(1, Math.round((v1 - v0) / 1.1))
   let a = v0
@@ -78,9 +78,8 @@ export function strip(m: Mesh, f: Face, u0: number, u1: number, v0: number, v1: 
     f.panel(m, u0, a, u1, b, d, { ...p, k: (p.k ?? 1) * r.range(0.91, 1.07) })
     a = b
   }
-  m.paint(p)
-  m.face([f.at(u0, v0, 0), f.at(u0, v0, d), f.at(u0, v1, d), f.at(u0, v1, 0)])
-  m.face([f.at(u1, v0, d), f.at(u1, v0, 0), f.at(u1, v1, 0), f.at(u1, v1, d)])
+  m.face([f.at(u0, v0, 0), f.at(u0, v0, d), f.at(u0, v1, d), f.at(u0, v1, 0)], { ...p, k: edge * (p.k ?? 1) })
+  m.face([f.at(u1, v0, d), f.at(u1, v0, 0), f.at(u1, v1, 0), f.at(u1, v1, d)], p)
 }
 /** Level band: face, upper and lower side, and the ends where nothing stands beside it. */
 export function level(m: Mesh, f: Face, u0: number, u1: number, v0: number, v1: number, d = PROUD, ends: readonly [boolean, boolean] = [false, false], p: Stone = BAND) {

@@ -5,7 +5,7 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V3 } from '../../../../../kit/mesh.ts'
 import { lathe, tube } from '../../../../../kit/shapes.ts'
 import {
-  CALM, CAP, corner, crate, DARK, deck, east, GLOOM, GRAVEL, type Hole, JAMB, north, PANE, ROOF, rows, south, SPLITTED, TOP, wall, west, windowPart, zOf,
+  CALM, CAP, corner, crate, DARK, deck, east, GLOOM, GRAVEL, type Hole, JAMB, north, PANE, ROOF, rows, south, SPLITTED, STONE, TOP, wall, west, windowPart, zOf,
 } from './domplatz-1-stein.ts'
 import type { Face } from '../../../../../kit/shapes.ts'
 import { shine } from './markt-laden.ts'
@@ -48,6 +48,8 @@ export function westWing(out: Part, fine: boolean) {
   wall(out, N, { u0: -0.17, u1: 22.53, holes: [...rows(out, N, WA, [4], low), ...rows(out, N, WA, [24, 34], win), band], open: true, foot: -0.6 }, fine)
   wall(out, W, { u0: 0, u1: 6.3, n0: 1, holes: [side], open: true, foot: -0.6 }, fine)
   const edges = [...WA.flatMap(a => [a - H, a + H]).slice(1), 22.53]
+  // walls inside the walls: with the outer ones alone a thread of sunlight runs along their foot
+  if (fine) for (const f of [north(0.35), west(22.2)]) f.panel(m, f.n[0] > 0.5 ? 0.35 : 0, -0.6, f.n[0] > 0.5 ? 6.2 : 22.2, 1.2, 0, DARK)
   if (fine) {
     strip(out, N, from, 22.53, v0, v1, edges.slice(0, -1), { right: true })
     strip(out, W, 0, fold, v0, v1, [], { left: true })
@@ -91,13 +93,15 @@ export function eastWing(out: Part, fine: boolean) {
     win = windowPart(fine, undefined, undefined, undefined, 0.3, CALM),
     N = north(-2.22),
     E = east(-55.52),
-    [v0, v1] = [zOf(4), zOf(12)],
+    // the strip of glass begins 5 cm above a course: measured in the photo from the east
+    [v0, v1] = [1.08, zOf(12)],
     stop = EA[5] + H, // from here the glass goes down to the pavement
     end = EA[6] + H,
     fold = 0.27
-  const holes: Hole[] = [...rows(out, N, EA, [14, 24, 34], win), { u0: -55.52, u1: stop, n0: 4, n1: 12 }, { u0: stop, u1: end, n0: 1, n1: 12 }]
-  wall(out, N, { u0: -55.52, u1: -29, holes, n0: 1, open: true, foot: -1 }, fine)
-  wall(out, E, { u0: -4.15, u1: 2.22, holes: [{ u0: fold, u1: 2.22, n0: 4, n1: 12 }], n0: 1, open: true, foot: -1.3 }, fine)
+  const holes: Hole[] = [...rows(out, N, EA, [14, 24, 34], win), { u0: -55.52, u1: stop, n0: 3, n1: 12 }, { u0: stop, u1: end, n0: 0, n1: 12 }]
+  wall(out, N, { u0: -55.52, u1: -29, holes, open: true, foot: -1 }, fine)
+  wall(out, E, { u0: -4.15, u1: 2.22, holes: [{ u0: fold, u1: 2.22, n0: 3, n1: 12 }], open: true, foot: -1.3 }, fine)
+  for (const [f, a, b] of [[N, -55.52, stop], [E, fold, 2.22]] as const) f.panel(m, a, zOf(3) - 0.02, b, v0, 0, { mat: 'concrete', tint: '#cbc5bd' })
   if (fine) {
     const bars = EA.flatMap(a => [a - H, a + H]).slice(0, 11)
     strip(out, N, -55.52, stop, v0, v1, bars.slice(0, -1), { left: true })
@@ -117,11 +121,11 @@ export function eastWing(out: Part, fine: boolean) {
     N.block(m, end - 0.25, g, end - 0.12, 2.52, -SET - 0.03, -0.03, DARK)
     N.block(m, l + 0.13, g, end - 0.25, 0.08, -SET - 0.03, -0.03, DARK)
     N.block(m, l + 0.13, 2.4, end - 0.25, 2.52, -SET - 0.03, -0.03, DARK)
-    tube(m, [N.at(l + 0.07, 0.75, 0), N.at(l + 0.07, 1.45, 0)], 0.014, 5, CAP)
+    tube(m, [N.at(l + 0.07, 0.74, -0.03), N.at(l + 0.07, 0.75, 0.05), N.at(l + 0.07, 1.11, 0.05), N.at(l + 0.07, 1.12, -0.03)], 0.013, 6, CAP)
     N.panel(out.clear, stop, 0, end, v1, -SET - 0.005, 'plain')
     for (const u of [stop, end]) (u === stop ? west(u) : east(u)).panel(m, ...(u === stop ? ([-2.22, -0.6, -2.22 + SET, v0] as const) : ([2.22 - SET, -0.6, 2.22, v1] as const)), 0, JAMB)
-    // a blank plate of dark metal on the pier
-    N.block(m, end + 0.02, 0.62, -29.03, 1.2, 0, 0.02, { mat: 'metal', tint: '#50504e' })
+    // a blank plate of grey metal on the pier, two courses high
+    N.block(m, end + 0.03, zOf(2) + 0.008, -29.05, zOf(4) - 0.008, 0, 0.012, { mat: 'paint', tint: '#827f83' })
     banquet(out, stop, end)
     for (const [f, a, b] of [[N, -55.5, -42], [N, -42, -29], [E, -4.1, 2.2]] as const) out.stain('ledge', f, a, TOP - 1.7, b, TOP - 0.03, 0.6)
   } else {
@@ -156,6 +160,13 @@ function dim(p: Part, k = 1): Part {
   for (let i = 0; i < m.verts; i++) for (const j of [0, 1, 2]) m.col[i * 4 + j] = 255 * ((m.col[i * 4 + j] / 255) ** 2.2 * DIM[j] * k) ** (1 / 2.2)
   return p
 }
+/** Shade for a room behind glass: a lid and a back wall a little outside of it. */
+function hood(m: Mesh, x0: number, x1: number, y0: number, y1: number, z: number, v: number) {
+  const [a, b, c, h] = [x0 - 0.1, x1 + 0.3, y1 + 0.22, v + 0.22]
+  m.face([[a, c, h], [b, c, h], [b, y0, h], [a, y0, h]] as V3[], DARK)
+  north(c).panel(m, a, z, b, h, 0, DARK)
+  south(c + 0.02).panel(m, -b, z, -a, h, 0, DARK)
+}
 /** The passage behind the strip of glass on the first floor: posts right behind the bars, a dark wall, the ceiling one sees from below. */
 function corridor(out: Part, bars: readonly number[], v0: number, v1: number) {
   const r = new Part(),
@@ -172,6 +183,7 @@ function corridor(out: Part, bars: readonly number[], v0: number, v1: number) {
     north(y1).panel(m, 1.4 + i * 3.63, v0 + 1.1, 2.3 + i * 3.63, v0 + 1.75, 0.02, { mat: 'paint', tint: '#2f3334' })
   }
   out.put(dim(r, 0.8), [0, 0, 0])
+  hood(out.m, x0, x1 - 0.4, y0, y1, v0, v1)
 }
 
 /** Glazed joint towards the next house: dark panels and glass by turns, a little back from the street. */
@@ -201,7 +213,7 @@ function banquet(out: Part, stop: number, end: number) {
     m = r.m,
     [x0, x1] = [-55.3, end + 0.15],
     [y0, y1] = [-2.05, 3.3],
-    z = zOf(4) - 0.06,
+    z = 1.03,
     v = 3.8,
     s = -34.1, // where the stair begins
     q = (a: number, b: number, c: number, d: number, h: number, p: Paint, down = false) => {
@@ -246,10 +258,11 @@ function banquet(out: Part, stop: number, end: number) {
   const table = new Part()
   lathe(table.m, [0, 0, 0], [[0.3, 0], [0.12, 0.45], [0.16, 0.8], [0.36, 1.08], [0.36, 1.1], [0.01, 1.1]], 8, { mat: 'plaster', tint: '#e0dfda' })
   for (const [x, y] of [[-51.8, 0.1], [-48.2, 0.6], [-44.7, 0], [-43.4, 1.9], [-40.6, 0.3], [-37.4, 0.4]]) r.put(table, [x, y, z])
-  out.put(dim(shine(r, 0, 1), 0.62), [0, 0, 0])
-  // dark skin above and behind, so that no light comes through the edges
-  const k = out.m
-  south(y1 + 0.2).panel(k, -x1, -0.6, -x0, v + 0.3, 0, WHITE)
+  // an apron between the ceiling and the frame of the glass
+  north(y0).panel(m, x0, v - 0.01, x1, v + 0.4, 0, WHITE)
+  out.put(dim(shine(r, 0, 1), 0.34), [0, 0, 0])
+  // behind the room a second skin, because the sun creeps in along the edges of a single one
+  hood(out.m, x0, x1, y0, y1, -0.6, v)
 }
 
 /** Roofs with their white edges, the slots between the parts and the light well: the same plan on both sides, turned round. */

@@ -29,8 +29,8 @@ const range = (a: number, b: number, n: number) => Array.from({ length: n + 1 },
 
 /** Foot line of the whole bay from the left wing round the corners to the right wing. */
 function line(fine: boolean, d = 0): V2[] {
-  const a = fine ? [90, 72, 54, 34, 14] : [90, 50, 14],
-    u = fine ? range(-5.6, 5.6, 8) : [-3, 0, 3]
+  const a = fine ? [90, 72, 54, 34, 14] : [45],
+    u = fine ? range(-5.6, 5.6, 8) : [-6.3, 0, 6.3]
   return [[AX - CX - CR - d, 3.62], ...a.map(q => corner(-1, q, d)), ...u.map(q => bow(q, d)), ...[...a].reverse().map(q => corner(1, q, d)), [AX + CX + CR + d, 3.62]] // prettier-ignore
 }
 
@@ -195,7 +195,7 @@ export function pier(fine: boolean): Part {
   const out = new Part(),
     m = out.m
   if (!fine) {
-    F.block(m, -0.5, LOW, 0.5, STRING, 0, 0.25, PALE)
+    F.panel(m, -0.6, LOW, 0.6, STRING, 0.25, PALE)
     return out
   }
   F.block(m, -0.61, LOW, 0.61, 4.02, 0, 0.12, PALE)
@@ -238,7 +238,7 @@ export function body(out: Part, fine: boolean) {
   })
   // rounded corners with one narrow window on every floor
   for (const side of [-1, 1] as const) {
-    const a = fine ? (side < 0 ? [90, 72, 58, 30, 14] : [14, 30, 58, 72, 90]) : side < 0 ? [90, 50, 14] : [14, 50, 90],
+    const a = fine ? (side < 0 ? [90, 72, 58, 30, 14] : [14, 30, 58, 72, 90]) : [45],
       p = side < 0 ? [...a.map(q => corner(side, q)), bow(-6.5)] : [bow(6.5), ...a.map(q => corner(side, q))],
       l = side < 0 ? [[path[0][0], 3.62] as V2, ...p] : [...p, [path[path.length - 1][0], 3.62] as V2]
     for (let i = 0; i + 1 < l.length; i++) {
@@ -265,8 +265,8 @@ export function mouldings(out: Part, fine: boolean) {
     lay = (p: readonly V2[], l: V2[], c: Paint, caps = false) => sweep(m, p, l, 0, c, false, caps),
     whole = line(fine)
   if (!fine) {
-    lay(whole, [[0, 3.97], [0.26, 4.06], [0.26, 4.18], [0, 4.28]], STONE) // prettier-ignore
-    lay(whole, [[0.05, 13.62], [0.12, 14.3], [0.95, 14.7], [0.95, 15.03], [-0.5, 15.1]], STONE) // prettier-ignore
+    lay(whole, [[0, 3.95], [0.24, 4.2]], STONE) // prettier-ignore
+    lay(whole, [[0.1, 13.62], [0.95, 14.7], [0.95, 15.03], [-0.5, 15.1]], STONE) // prettier-ignore
     return
   }
   const e = 0.66,
@@ -361,13 +361,13 @@ export function attic(out: Part, fine: boolean) {
     d = -0.34,
     // only what stands out beside the pediment is ever seen
     side = (s: 1 | -1): V2[] => {
-      const l = [...[2.6, 4.2, 5.6, 6.7].map(u => bow(s * u, d)), ...[34, 62, 90].map(a => corner(s, a, d)), [AX + s * (CX + CR + d), 5.2] as V2]
+      const l = [...(fine ? [2.6, 4.2, 5.6, 6.7] : [3.4, 6.5]).map(u => bow(s * u, d)), ...(fine ? [34, 62, 90] : [60]).map(a => corner(s, a, d)), [AX + s * (CX + CR + d), 5.2] as V2] // prettier-ignore
       return s > 0 ? l : l.reverse()
     }
   for (const s of [-1, 1] as const) {
     const l = side(s)
     l.slice(1).forEach((b, i) => sheet(l[i], b, 0).f.panel(m, 0, 14.9, Math.hypot(b[0] - l[i][0], b[1] - l[i][1]), 17.12, 0, BRICK)) // prettier-ignore
-    sweep(m, l, fine ? [[0, 17.02], [0.07, 17.04], [0.09, 17.18], [0.16, 17.22], [0.26, 17.34], [0.32, 17.38], [0.32, 17.5]] : [[0, 17.02], [0.32, 17.4], [0.32, 17.5]], 0, STONE, false, false) // prettier-ignore
+    sweep(m, l, fine ? [[0, 17.02], [0.07, 17.04], [0.09, 17.18], [0.16, 17.22], [0.26, 17.34], [0.32, 17.38], [0.32, 17.5]] : [[0, 17.02], [0.32, 17.5]], 0, STONE, false, false) // prettier-ignore
     sweep(m, l, [[0.33, 17.48], [0.34, 17.54], [-0.2, 17.6]], 0, GREEN, false, false) // prettier-ignore
     if (!fine) continue
     const f = faceAt(s * 6.1, d)

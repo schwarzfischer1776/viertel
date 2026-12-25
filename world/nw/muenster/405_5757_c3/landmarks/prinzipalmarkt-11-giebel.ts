@@ -10,12 +10,12 @@ import { Face } from '../../../../../kit/shapes.ts'
 import { F } from './markt-parts.ts'
 
 export const tone = (p: Paint, k: number): Paint => (typeof p === 'object' ? { ...p, k: (p.k ?? 1) * k } : { mat: p, k })
-const SHAFT: Paint = { mat: 'plain', tint: '#8b8274' },
-  SPIRE: Paint = { mat: 'plain', tint: '#7a7266' },
-  RIB: Paint = { mat: 'plain', tint: '#9d9384' }, // tracery and its frame
-  GROUND = '#a59b8a', // blocks behind blind tracery
+const SHAFT: Paint = { mat: 'plain', tint: '#9e9484' },
+  SPIRE: Paint = { mat: 'plain', tint: '#6e665a' }, // black crust and lichen
+  RIB: Paint = { mat: 'plain', tint: '#b3a998' }, // tracery and its frame
+  GROUND = '#c4b9a5', // blocks behind blind tracery
   CRUST: Paint = { mat: 'plain', tint: '#4a433b' }, // black crust in the hollow of the copings
-  NOSE: Paint = { mat: 'plain', tint: '#766e62' },
+  NOSE: Paint = { mat: 'plain', tint: '#80776a' },
   IRON: Paint = { mat: 'paint', tint: '#3a3634' }
 
 /** Adds a mesh a second time, mirrored at x = 0: the right half of the gable is the left one turned over. */
@@ -90,7 +90,7 @@ function slope(m: Mesh, a: readonly V2[], da: number, b: readonly V2[], db: numb
 const at = (l: readonly V2[], x: number, d: number) => l.map(q => F.at(q[0] + x, q[1], d)),
   shift = (l: readonly V2[], x: number): V2[] => l.map((q): V2 => [q[0] + x, q[1]])
 /** Everything both kinds of panel share: the net of bars, `foot` deep below the tip, and the hollows that lead down from it. */
-function net(m: Mesh, top: V2[], foot: number, d: number, deep: number, extra: V2[][]) {
+function net(m: Mesh, top: V2[], foot: number, d: number, deep: number, extra: V2[][], open = false) {
   const w = (E - M) / 2, // half the width of a light, and what is left of it at the glass line
     w2 = 0.212,
     post = (s: number): V2[] => [[s * C - w, foot], ...shift(HEAD, s * C).reverse(), [s * C + w, foot]],
@@ -101,7 +101,7 @@ function net(m: Mesh, top: V2[], foot: number, d: number, deep: number, extra: V
     const x = s * C,
       turn = (l: V2[]) => (s < 0 ? l : flip(l))
     slope(m, shift(HEAD, x), d, shift(LEAVES, x), d - 0.045, RIB, [0.84, 0.66], false)
-    slope(m, shift(LEAVES, x), d - 0.045, shift(HOLE, x), back, RIB, [0.96, 0.4], false)
+    if (open) slope(m, shift(LEAVES, x), d - 0.045, shift(HOLE, x), back, RIB, [0.96, 0.4], false) // in a blind panel the dark ground does as well
     // the straight sides below the head
     m.paint(RIB)
     const dim = (q: V3) => 0.92 - (0.42 * (d + q[1])) / deep
@@ -153,7 +153,7 @@ export function openOf(T: number, fine: boolean): Part {
     for (let i = 0; i + 1 < top.length; i++) m.face([F.at(...top[i], d), F.at(...top[i + 1], d), F.at(...rim[i + 1], d + 0.05), F.at(...rim[i], d + 0.05)], CRUST)
     return out
   }
-  net(m, [[0.62, -0.72], ...[...UNDER].reverse()], foot, d, 0.165, [WING])
+  net(m, [[0.62, -0.72], ...[...UNDER].reverse()], foot, d, 0.165, [WING], true)
   slope(m, WING, d, GAPE, d - 0.14, RIB, [0.84, 0.4])
   // coping: a hollow, black with old crust, that swings out to a nose; a plain slope on top; the same line at the back
   for (let i = 0; i + 1 < UNDER.length; i++) {
@@ -161,8 +161,7 @@ export function openOf(T: number, fine: boolean): Part {
       j = i + 1
     m.face([F.at(...UNDER[i], d), F.at(...UNDER[j], d), F.at(...deep(j), d - 0.02), F.at(...deep(i), d - 0.02)], CRUST)
     m.face([F.at(...deep(i), d - 0.02), F.at(...deep(j), d - 0.02), F.at(...OVER[j], -0.05), F.at(...OVER[i], -0.05)], NOSE)
-    m.face([F.at(...OVER[i], -0.05), F.at(...OVER[j], -0.05), F.at(...OVER[j], b - 0.03), F.at(...OVER[i], b - 0.03)], CRUST)
-    m.face([F.at(...UNDER[j], b), F.at(...UNDER[i], b), F.at(...OVER[i], b - 0.03), F.at(...OVER[j], b - 0.03)], NOSE)
+    m.face([F.at(...OVER[i], -0.05), F.at(...OVER[j], -0.05), F.at(...UNDER[j], b), F.at(...UNDER[i], b)], NOSE)
   }
   const [u, o] = [UNDER[UNDER.length - 1], OVER[OVER.length - 1]]
   m.face([F.at(...u, d), F.at(...u, b), F.at(...o, b), F.at(...o, -0.05)], CRUST)
@@ -208,12 +207,9 @@ function side(m: Mesh, f: Face, z0: number, feet: number, top: V2[], p: Paint) {
   f.panel(m, b, z0, W - b, z, e, tone(p, 0.95))
   m.face([f.at(b, z, e), f.at(W - b, z, e), f.at(W - a, z, 0), f.at(a, z, 0)], tone(p, 0.5))
   // soot and shadow gather under the hood
-  m.face([f.at(0, z, 0), f.at(W, z, 0), ...top.map(q => f.at(q[0], feet + q[1], 0))], tone(p, 1), [TREFOIL.map(q => f.at(q[0], feet + q[1], 0))], q => 1 - 0.4 * Math.max(0, Math.min(1, (q[2] - feet) / 0.2)))
-  const mid = f.at(W / 2, feet + 0.1, -0.075)
-  for (let i = 0; i < TREFOIL.length; i++) {
-    const j = (i + 1) % TREFOIL.length
-    m.face([f.at(TREFOIL[i][0], feet + TREFOIL[i][1], 0), f.at(TREFOIL[j][0], feet + TREFOIL[j][1], 0), mid], tone(p, 0.8), [], q => (q === mid ? 0.4 : 1))
-  }
+  m.face([f.at(0, z, 0), f.at(W, z, 0), ...top.map(q => f.at(q[0], feet + q[1], 0))], tone(p, 1), [], q => 1 - 0.4 * Math.max(0, Math.min(1, (q[2] - feet) / 0.2)))
+  // the hole is only painted: a hand wide and fifteen metres up nobody sees its depth
+  m.face(TREFOIL.map(q => f.at(q[0], feet + q[1], 0.005)), tone(p, 0.62))
 }
 /** Leaf on an edge: root at distance r from the axis, `out` long, with a blunt end that turns up. */
 function crocket(m: Mesh, [c, s]: V2, r: number, z: number, out: number, tall: number, wide: number) {
@@ -287,6 +283,7 @@ export function pinnacleOf(more: number, fine: boolean): Part {
   m.face(ring(0.05, tip))
   // leaves on the edges, and larger ones on the feet and tips of the hoods
   for (const c of CORNERS) {
+    if (c[1] > 0) continue // the edge to the yard
     for (const z of [0.83, 1.02, 1.215, 1.41, 1.6]) crocket(m, c, slim(tip - z), tip - z, 0.086, 0.088, 0.04)
     crocket(m, c, H + 0.005, feet - 0.01, 0.07, 0.12, 0.05)
   }
@@ -307,8 +304,7 @@ export function endOf(h: number, back: number, fine: boolean): Part {
     side(m, f, 0.16, h - 0.36, [[W, 0.36], [0, 0.36]], p)
   }
   m.face([[0, -H, 0], [0.165, -back, 0], [0.165, -back, h], [0, -H, h]], p)
-  SIDES[2].panel(m, 0, 0, W, h, 0)
-  SIDES[1].panel(m, 0, 0, W, h, 0)
+  if (fine) for (const i of [1, 2]) SIDES[i].panel(m, 0, 0, W, h, 0)
   return out
 }
 /** A pier in the middle of a storey: only its front corner stands out. Origin at the foot, in the plane of the wall. */

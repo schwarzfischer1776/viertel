@@ -53,7 +53,7 @@ const L = 6.79,
   /** The sides of the steps are stained by soot and rain, with single paler stones between. */ WET: Stone = { ...WALL, tint: '#7f6a55' },
   DRY: readonly string[] = ['#a08a6c', '#9a7f64', '#8f7a62'],
   /** Whitewash that has gone grey; the light in here is yellow from the walls outside. */ PASSAGE: Stone = { mat: 'plaster', tint: '#c9bdb1' },
-  /** Darker and browner than the roofs around. */ TILE: Stone = { mat: 'roof-tile', tint: '#58332a' },
+  /** Darker and browner than the roofs around. */ TILE: Stone = { mat: 'roof-tile', tint: '#6e4134' },
   /** On the side to the square the strings hold the soot, most of all the one under the eaves. */ DULL: Stone = { ...BAND, tint: '#81765f' },
   SOOT: Stone = { ...BAND, tint: '#5f574a' },
   GUTTER: Stone = { mat: 'paint', tint: '#2f3b3c' },
@@ -168,10 +168,11 @@ function walls(out: Part, bows: V2[][], side: V2[], fine: boolean) {
     }
     return
   }
-  // The house is hollow, and only what looks away from the sun throws a shadow in the game, from 0.2 m on. So the sun would shine through the front
-  // on every edge of the side wall, which never sees it. These hidden sheets lie inside both walls and stop it.
-  N.panel(m, 0.05, 3.95, 3.2, 12.1, -0.45, WET)
-  N.panel(m, 3.2, 3.5, NL - 0.05, 12.1, -0.45, WET)
+  // The house is hollow, and in the game only what looks away from the sun throws a shadow, and only from a hand's breadth on. The sun stands
+  // 4 degrees behind the side wall: it would come through the front and the roof and light every edge there. These hidden sheets stop it.
+  N.panel(m, 0.05, 3.95, 3.2, 12.1, -0.2, WET)
+  N.panel(m, 3.2, 3.5, NL - 0.05, 12.7, -0.2, WET)
+  N.panel(m, REAR + 0.05, 11.7, NL - 0.05, 12.48, -0.03, WET)
   new Face([L, 0.012, 0], [0, 1, 0]).panel(m, 0, 3.95, 1, 14.9, 0, WET)
   bows.forEach((l, i) => ring(m, F, l, 0.215, `f${i}`))
   ring(m, N, side, 0.215, 'n')
@@ -198,7 +199,8 @@ function relief(out: Part, fine: boolean) {
     for (const q of l)
       if (fine) for (const [v0, v1] of [[S[0][1], TABLETS[0][0]], [TABLETS[0][1], TABLETS[1][0]], [TABLETS[1][1], S[3][0]]]) bar(F, q, v0, v1)
       else bar(F, q, S[0][1], S[3][0])
-  for (const l of NRIBS) for (const q of l) for (const i of [0, 1]) bar(N, q, S[i][1], S[i + 1][0])
+  for (const l of NRIBS) for (const q of l) for (const i of [0, 1]) if (fine) strip(m, N, q[0], q[1], S[i][1], S[i + 1][0], PROUD, BAND, 0.5)
+        else bar(N, q, S[i][1], S[i + 1][0])
   band(F, 0, R, S[0], [true, false])
   for (const s of [S[1], S[2]]) {
     band(F, 0, RIBS[0][0][0], s, [true, false])
@@ -348,6 +350,10 @@ function roof(out: Part, fine: boolean) {
   // the end of the roof over the gutter
   m.face([N.at(REAR, e, 0), N.at(REAR, e, 0.1), N.at(REAR, e + 0.21, 0)], LEAD)
   if (!fine) return
+  // Hidden under the slope to the square, for the same reason as the sheets in the walls. The second one looks up: without it the game takes the house for empty (kit/columns.ts).
+  const under = (d: number) => [N.at(REAR, e, 0.04), N.at(NL - 0.04, e, 0.04), r1, r0].map((q): V3 => [q[0], q[1], q[2] - d])
+  m.face(under(0.28).reverse(), WET)
+  m.face(under(0.36), WET)
   // small light blocks in the shade below the uppermost stone
   const r = random('traufe')
   N.block(m, REAR, 12.0, NL, 12.13, 0, 0.09, { ...BAND, tint: '#b3a896' })

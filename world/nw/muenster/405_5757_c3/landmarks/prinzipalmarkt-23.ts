@@ -24,7 +24,7 @@ const L = 8.31,
   COVER: Paint = { mat: 'metal', tint: '#3b3937' },
   ZINC: Paint = { mat: 'metal', tint: '#7f878a' },
   GOLD: Paint = { mat: 'metal', tint: '#c29a45' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#9f4c33' }
+  TILE: Paint = { mat: 'roof-tile', tint: '#85503c' }
 
 // ---- the arcade: outer edge of the ring round every arch, and the height at which its upright foot stands on the column
 const ARCHES: Arch[] = [
@@ -411,7 +411,7 @@ function roofs(out: Part, fine: boolean) {
   m.face([top(T, U), e0, e1, top(D, U)])
   m.face([l0, l1, low(l1, 11.4), low(l0, 11.4)], WALL)
   m.face([e1, e0, low(e0, 11.4), low(e1, 11.4)])
-  if (fine) tube(m, [top(T, U + 0.015), top(D, U + 0.015)], 0.1, 6, { mat: 'roof-tile', tint: '#9f4c33', k: 0.88 })
+  if (fine) tube(m, [top(T, U + 0.015), top(D, U + 0.015)], 0.1, 6, { mat: 'roof-tile', tint: '#85503c', k: 0.88 })
   // the body behind it, built by the kit
   const A = LEFT.map(q => over(q, -1)),
     B = RIGHT.map(q => over(q, 1)),

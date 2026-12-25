@@ -11,11 +11,12 @@ export const SPRING = 2.53, // top of the slabs on the columns
   LIP = 0.007 // stones that lie flush stand so much before the wall behind them, or the two would flicker
 const CUT = 0.065, // the hollow along the edge
   RING = 0.36, // length of the arch stones
-  STONE: Paint = { mat: 'plain', tint: '#a0927a' },
-  HEAD: Paint = { mat: 'plain', tint: '#8d8270' }, // slab and rolls hold the dust
-  GAP: Paint = { mat: 'plain', tint: '#3f382e' },
-  FOOT: Paint = { mat: 'plain', tint: '#5d584e' },
-  RINGS = ['#a89778', '#9c8d73', '#a68f6c', '#978b76', '#ac9c80'] // the arch stones differ more than the wall does
+  STONE: Paint = { mat: 'plain', tint: '#c3b395' },
+  HEAD: Paint = { mat: 'plain', tint: '#9c8f79' }, // slab and rolls hold the dust
+  GAP: Paint = { mat: 'plain', tint: '#4a4236' },
+  JOINT: Paint = { mat: 'plain', tint: '#77694f' },
+  FOOT: Paint = { mat: 'plain', tint: '#6d675b' },
+  RINGS = ['#cbb892', '#bcab8b', '#c9ae82', '#b6a88e', '#d0be9c'] // the arch stones differ more than the wall does
 
 /** Point of an arch round `mid`: s runs from the left foot (0) over the tip (1) to the right foot (2), e is the distance outside the edge of the opening. */
 const on = (mid: number, s: number, e = 0): V2 => {
@@ -37,11 +38,14 @@ export const edgeOf = (mid: number, fine: boolean): V2[] =>
     return [u, s % 2 ? v : v - DIP]
   })
 
+/** Is this point of the wall inside an arch? */
+export const inArch = (mid: number, u: number, v: number): boolean => v > SPRING && Math.hypot(Math.abs(u - mid) + HALF, v - SPRING) < R + CUT + 0.03
+
 /** The stones of an arch: face, hollow edge and underside through a wall `deep` thick. */
 export function arch(m: Mesh, f: Face, mid: number, deep: number, seed: number, fine: boolean) {
   if (!fine) {
     const l = both(FEW).map(s => on(mid, s))
-    m.paint({ mat: 'stone', tint: '#5f5747' })
+    m.paint({ mat: 'stone', tint: '#72684f' })
     for (let i = 0; i + 1 < l.length; i++) m.face([f.at(...l[i]), f.at(...l[i], -deep), f.at(...l[i + 1], -deep), f.at(...l[i + 1])])
     return
   }
@@ -77,19 +81,20 @@ export function arch(m: Mesh, f: Face, mid: number, deep: number, seed: number, 
       },
       true,
     )
-    m.paint({ mat: 'dressed', tint: '#8f8169', uv: 1.2, turn: true })
+    m.paint({ mat: 'dressed', tint: '#a99a7f', uv: 1.2, turn: true })
     m.sheet(2, S.length, (row, c) => ({ p: f.at(on(mid, S[c])[0], on(mid, S[c])[1] - (S[c] % 2 ? 0 : DIP), row ? -deep - 0.015 : cut(S[c]) ? -CUT : LIP), n: out(S[c], 1, 0), u: S[c] * 2.35 + seed, v: row ? deep : 0 }), true)
     // stones on the face; the lowest one is part of the block both arches spring from
     for (let i = 2; i + 1 < LEFT.length; i++) {
-      const [a, b] = side ? [S[S.length - 2 - i], S[S.length - 1 - i]] : [S[i], S[i + 1]]
-      m.face(
-        [on(mid, a, CUT), on(mid, a, RING), on(mid, b, RING), on(mid, b, CUT)].reverse().map(q => f.at(...q, LIP)),
-        { mat: 'plain', tint: r.pick(RINGS), k: r.range(0.94, 1.05) },
-      )
+      const [a, b] = side ? [S[S.length - 2 - i], S[S.length - 1 - i]] : [S[i], S[i + 1]],
+        stone = (e: number, far: number, d: number, p: Paint) => m.face([on(mid, a + e, CUT), on(mid, a + e, far), on(mid, b - e, far), on(mid, b - e, CUT)].reverse().map(q => f.at(...q, d)), p)
+      // every stone lies on a slightly larger dark one: what looks out is the joint
+      stone(0, RING + 0.01, LIP, JOINT)
+      stone(0.0028, RING, LIP + 0.005, { mat: 'plain', tint: r.pick(RINGS), k: r.range(0.94, 1.05) })
     }
   }
 }
 
+const ROUND = 14 // corners of the round parts
 const EIGHT = (a: number): V2[] =>
   Array.from({ length: 8 }, (_, i): V2 => {
     const w = ((i + 0.5) * Math.PI) / 4,
@@ -115,18 +120,18 @@ export function columnOf(fine: boolean): Part {
   sweep(m, EIGHT(0.415), [[0, 0.245], [0, 0.722]], 0, STONE, true)
   m.face(EIGHT(0.415).map((q): V3 => [q[0], q[1], 0.722]))
   // two rolls with a gap between them, a hollow, a thin ring; then the shaft in two drums
-  lathe(m, [0, 0, 0], [[0.4, 0.716], [0.447, 0.736], [0.422, 0.763]], 16, { ...STONE, k: 1.04 })
-  lathe(m, [0, 0, 0], [[0.422, 0.763], [0.464, 0.784]], 16, GAP)
-  lathe(m, [0, 0, 0], [[0.464, 0.784], [0.454, 0.806], [0.405, 0.858], [0.38, 0.893]], 16, { ...STONE, k: 1.04 })
-  lathe(m, [0, 0, 0], [[0.38, 0.893], [0.378, 1.437]], 16, STONE)
-  lathe(m, [0, 0, 0], [[0.378, 1.437], [0.377, 1.445]], 16, { ...STONE, k: 0.55 })
-  lathe(m, [0, 0, 0], [[0.377, 1.445], [0.374, 2.0]], 16, { ...STONE, tint: '#a5957a' })
+  lathe(m, [0, 0, 0], [[0.4, 0.716], [0.447, 0.736], [0.422, 0.763]], ROUND, { ...STONE, k: 1.04 })
+  lathe(m, [0, 0, 0], [[0.422, 0.763], [0.464, 0.784]], ROUND, GAP)
+  lathe(m, [0, 0, 0], [[0.464, 0.784], [0.445, 0.818], [0.38, 0.893]], ROUND, { ...STONE, k: 1.04 })
+  lathe(m, [0, 0, 0], [[0.38, 0.893], [0.378, 1.437]], ROUND, STONE)
+  lathe(m, [0, 0, 0], [[0.378, 1.437], [0.377, 1.445]], ROUND, { ...STONE, k: 0.55 })
+  lathe(m, [0, 0, 0], [[0.377, 1.445], [0.374, 2.0]], ROUND, { ...STONE, tint: '#cab999' })
   // head: ring, bell, two eight-sided rolls, a neck that runs out to the square slab
-  lathe(m, [0, 0, 0], [[0.374, 1.994], [0.412, 2.009], [0.388, 2.034], [0.405, 2.09], [0.462, 2.138]], 16, HEAD)
+  lathe(m, [0, 0, 0], [[0.374, 1.994], [0.412, 2.011], [0.39, 2.045], [0.462, 2.138]], ROUND, HEAD)
   sweep(m, EIGHT(0.47), [[-0.06, 2.134], [0.028, 2.146], [0.018, 2.19]], 0, HEAD, true)
   sweep(m, EIGHT(0.47), [[0.018, 2.19], [-0.004, 2.208]], 0, GAP, true)
-  sweep(m, EIGHT(0.47), [[-0.004, 2.208], [-0.004, 2.25], [-0.03, 2.262]], 0, { ...HEAD, k: 1.08 }, true)
-  sweep(m, EIGHT(0.47), [[-0.03, 2.262], [-0.045, 2.38]], 0, { ...HEAD, k: 0.72 }, true)
+  sweep(m, EIGHT(0.47), [[-0.002, 2.208], [-0.014, 2.262]], 0, { ...HEAD, k: 1.08 }, true)
+  sweep(m, EIGHT(0.47), [[-0.014, 2.262], [-0.045, 2.38]], 0, { ...HEAD, k: 0.72 }, true)
   // on the cut corners a tongue reaches out to the corner of the slab
   m.paint(HEAD)
   for (let i = 0; i < 4; i++) {

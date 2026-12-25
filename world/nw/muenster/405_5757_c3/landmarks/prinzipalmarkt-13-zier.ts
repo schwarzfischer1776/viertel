@@ -8,21 +8,23 @@ import { F } from './markt-parts.ts'
 // ---- colours and places all files of the house share -------------------------------------------------------
 /** Measured against the white plaster of the front in four photos; the stone is darker than that of No 12 beside it. */
 export const WHITE: Paint = { mat: 'plaster', tint: '#dcd9d2' },
-  STONE: Paint = { mat: 'stone', tint: '#a69274' }, // corner stones, window frames, scrolls of the gable
-  ASHLAR: Paint = { mat: 'dressed', tint: '#a08e72', uv: 1.3 }, // the first floor, courses of 35 cm
-  RING: Paint = { mat: 'plain', tint: '#ab9d86' }, // smooth and paler: arches of the arcade
-  SHAFT: Paint = { mat: 'plain', tint: '#ab9a7d' },
-  FOOT: Paint = { mat: 'stone', tint: '#6f665a' },
-  ORIEL: Paint = { mat: 'stone', tint: '#b19c78' }, // cleaned not long ago: a little lighter and warmer
+  STONE: Paint = { mat: 'stone', tint: '#a68f6a' }, // corner stones, window frames, scrolls of the gable
+  ASHLAR: Paint = { mat: 'dressed', tint: '#a9936f', uv: 1.3 }, // the first floor, courses of 35 cm
+  RING: Paint = { mat: 'plain', tint: '#ab9c80' }, // smooth and paler: arches of the arcade
+  SHAFT: Paint = { mat: 'plain', tint: '#ab9977' },
+  FOOT: Paint = { mat: 'plain', tint: '#8c7e66' }, // no joints: the foot is one block
+  SLAB: Paint = { mat: 'plain', tint: '#aaa392' }, // long pale slabs of the shop front and of the last pier, almost without joints
+  ORIEL: Paint = { mat: 'stone', tint: '#b59465' }, // cleaned not long ago: lighter and more golden, as in photo 0229
   LEAD: Paint = { mat: 'metal', tint: '#8f9498' }, // sheets on every cornice
   SHADE: Paint = { mat: 'stone', tint: '#5b4f40' }, // between small teeth
   IRON: Paint = { mat: 'paint', tint: '#26282a' },
   GOLD: Paint = { mat: 'metal', tint: '#c9a047' },
+  BRONZE: Paint = { mat: 'metal', tint: '#8f7748' }, // the ball on the gable: gilding that has gone dull
   PIPE: Paint = { mat: 'metal', tint: '#46382f' },
-  TILES: Paint = { mat: 'roof-tile', tint: '#9b523a' },
+  TILES: Paint = { mat: 'roof-tile', tint: '#90441f' }, // darker than measured: the sun of the game stands square on this slope and bleaches it
   SLATE: Paint = { mat: 'roof-slate', tint: '#474a50' },
-  WING: Paint = { mat: 'plaster', tint: '#b9b4ab' }, // the plain wing: grey against the white front house
-  WINGFRAME: Paint = { mat: 'plaster', tint: '#aaa59b' },
+  WING: Paint = { mat: 'plaster', tint: '#b9af9f' }, // the plain wing: a warm grey against the white front house
+  WINGFRAME: Paint = { mat: 'plaster', tint: '#cbc3b5' }, // its window frames, lighter than the wall since 2022
   SASH = '#e6e4dd'
 /** Length of the front; the survey is 5 cm shorter than the real house the measures were read from. */
 export const L = 10.52
@@ -41,6 +43,13 @@ export const LOW = 4.65, // under the first string
 /** The oriel: its two edges along the side, and how far it stands out. */
 export const ORIEL_AT = { s0: 0.74, s1: 3.31, d: 0.5, strip: 0.33, step: 0.06 }
 
+/** Draws what was painted not long ago: every photo shows the plaster clean, while the engine gives an old wall patches and streaks. */
+export function fresh(m: Mesh, draw: () => void, wear = 0.3) {
+  const before = m.wear
+  m.wear = wear
+  draw()
+  m.wear = before
+}
 /** The same paint, darker or lighter: hollows and freshly cut stones. */
 export const tone = (p: Paint, k: number): Paint => (typeof p === 'object' ? { ...p, k: (p.k ?? 1) * k } : { mat: p, k })
 const area = (r: readonly V2[]) => r.reduce((s, a, i) => s + a[0] * r[(i + 1) % r.length][1] - a[1] * r[(i + 1) % r.length][0], 0)

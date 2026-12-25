@@ -6,7 +6,7 @@ import type { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, sweep } from '../../../../../kit/shapes.ts'
 import { AXES, L1, L2, OVER, range, RIGHT, STEP, TOP, TOPL, type Windows } from './arkaden-front.ts'
-import { BLACK, facade, flat, hidden, LOOK, LOW, railing, STONE } from './arkaden-teile.ts'
+import { BLACK, facade, flat, hidden, LOOK, LOW, railing, SHEET, STONE } from './arkaden-teile.ts'
 
 import { SITE } from './arkaden-plan.ts'
 import { sheet } from './rothenburg-plan.ts'
@@ -139,6 +139,8 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
   wall(out, A[0], [0, 0], LOW, TOP, STONE)
   // two hidden floors that look down keep the sun out of the windows of the street fronts, on whose far side it stands
   hidden(m, [[0.5, 0.25], [71.75, 0.25], k(21.3, 0.25), k(22, 14.6), [64.1, 14.6], [1.6, 14.6]], DECK - 0.35)
+  // and a wall that keeps the sun of the yard out of the portal
+  sheet([1.6, 14.3], [64.1, 14.3], 0).f.panel(m, 0, 4.4, 62.5, DECK - 0.4, 0, SHEET)
   hidden(m, [[0.8, 2.75], [70.35, 2.75], k(20.7, 2.85), k(21.9, 14.6), [64.1, 14.6], [1.6, 14.6]], EAVE - 0.2)
   const [a0, a1, a2, a3, a4, a5] = A.map(p => up(p, EAVE)),
     [g, j, e] = [G, J, E].map(p => up(p, RIDGE))

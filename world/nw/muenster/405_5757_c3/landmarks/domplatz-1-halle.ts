@@ -20,8 +20,10 @@ export const G = -1.19,
 const FIELD = (W0 - E0) / 12,
   X = (k: number) => E0 + k * FIELD,
   STEEL: Paint = { mat: 'metal', tint: '#a2a8aa' },
+  /** The upright fins behind the glass, 39 cm deep and painted light grey. */ FIN: Paint = { mat: 'paint', tint: '#e4e8e8' },
   LINE: Paint = { mat: 'metal', tint: '#2f3639' },
   /** Light metal of the door and of the bars between the sheets. */ DOOR: Paint = { mat: 'metal', tint: '#b9bcc1' },
+  BAR: Paint = { mat: 'paint', tint: '#dfe3e4' },
   /** Roof of the hall as one sees it from above. */ TEAL: Paint = { mat: 'lacquer', tint: '#4a8f99' },
   WHITE: Paint = { mat: 'paint', tint: '#d9dbd7' },
   SLAT: Paint = { mat: 'paint', tint: '#c6cacb' },
@@ -29,7 +31,7 @@ const FIELD = (W0 - E0) / 12,
   /** Pale strip across all the glass on the ground floor, and the sliding door; both measured in two photos. */ STRIP = [1.5, 1.585],
   DOORWAY = [E0 + 12.49, E0 + 16.41],
   FLOOR: Paint = { mat: 'stone', tint: '#b8ad9b' },
-  STEP: Paint = { mat: 'stone', tint: '#b5a78f' },
+  STEP: Paint = { mat: 'stone', tint: '#e6dac6' },
   ORANGE: Paint = { mat: 'plaster', tint: '#c4552b' },
   AXIS = (BX[0] + BX[1]) / 2,
   AXES = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map(i => AXIS + i * 3.67),
@@ -40,7 +42,7 @@ const flat = (m: Mesh, x0: number, x1: number, y0: number, y1: number, z: number
 }
 
 /** Everything in the hall is seen through panes that are green in the edge and in the depth; the clear glass of the game has no colour of its own. */
-const GREENISH = [0.62, 0.8, 0.72]
+const GREENISH = [0.55, 0.78, 0.74]
 function greenish(p: Part, done = new Set<Part>()): Part {
   if (done.has(p)) return p
   done.add(p)
@@ -94,7 +96,7 @@ function walls(out: Part, r: Part, fine: boolean) {
     slit = windowPart(fine, 0.9, 8, DEEP, 0.6),
     long = 1.5
   // the end of the east wing: a metre of it stands before the glass. Behind that the passage into the wing, and its box
-  wall(out, west(E0), { u0: -2.22, u1: G, n0: 1, open: true, foot: -0.5, cap: false }, fine)
+  wall(out, west(E0), { u0: -2.22, u1: G, open: true, foot: -0.5, cap: false }, fine)
   wall(r, west(E0), { u0: G, u1: 4.15, holes: [niche], open: true, long, foot: -0.5, cap: false }, fine)
   west(E0).block(out.m, -2.22, 14.775, 4.15, 14.82, -0.02, 0.018, CAP)
   wall(r, south(4.15), { u0: -E0, u1: 30.39, hit: false, foot: 0, cap: false }, fine)
@@ -150,9 +152,9 @@ function front(out: Part, r: Part) {
     const z0 = k === 6 ? LINES[0] : -0.2,
       x = k === 12 ? W0 - 0.04 : X(k)
     // the fin behind the glass, 39 cm deep, and before it a light bar between two dark joints
-    crate(n, x - 0.02, x + 0.02, G + 0.03, G + 0.42, Math.max(0, z0), 13.55, STEEL)
+    crate(n, x - 0.02, x + 0.02, G + 0.03, G + 0.42, Math.max(0, z0), 13.55, FIN)
     F.panel(m, x - 0.042, z0, x + 0.042, LID, 0.005, LINE)
-    F.block(m, x - 0.027, z0, x + 0.027, LID - 0.02, 0, 0.03, DOOR)
+    F.block(m, x - 0.027, z0, x + 0.027, LID - 0.02, 0, 0.03, BAR)
   }
   F.panel(m, E0, -0.2, E0 + 0.05, LID, 0.012, LINE)
   side.panel(m, G, 0, G + 0.05, LID, 0.012, LINE)
@@ -332,7 +334,9 @@ function foyer(out: Part) {
     tube(m, [[x, y0, 0.95], [x, BACKWALL, UP + 0.95], [x, BACKWALL + 0.7, UP + 0.95]], 0.022, 5, WHITE)
     for (const [y, z] of [[y0 + 0.05, 0], [BACKWALL + 0.6, UP]]) tube(m, [[x, y, z], [x, y, z + 0.95]], 0.018, 4, WHITE)
   }
+  // By day the foyer is a dark room behind a bright hall. A little light of its own keeps it from going black at night.
   const r = new Part(),
+    posts = new Part(),
     i = r.m,
     white: Paint = { mat: 'plaster', tint: '#dcdbd2' }
   flat(i, x0, x1, BACKWALL, y1, UP, FLOOR)
@@ -350,8 +354,8 @@ function foyer(out: Part) {
   // a counter in front of the right hand wall, shelves on the left
   crate(i, -7.9, -4.6, y1 - 1.9, y1 - 1.3, UP, UP + 1.05, { mat: 'paint', tint: '#cfcabd' })
   for (let k = 0; k < 4; k++) crate(i, -24.6, -21.2, y1 - 0.35, y1 - 0.02, UP + 0.35 + k * 0.45, UP + 0.39 + k * 0.45, { mat: 'paint', tint: '#c9b795' })
-  for (const a of AXES) for (const dy of [0.75, 3.6]) lathe(i, [a - 1.83, BACKWALL + dy, UP], [[0.17, 0], [0.17, v1 - UP]], 10, white)
-  for (const a of AXES) for (const y of [12.2, 13.4, 14.6]) flat(i, a - 0.6, a + 0.6, y, y + 0.14, v1 - 0.012, { mat: 'glow', tint: '#fff6e2' }, true)
+  for (const a of AXES) for (const dy of [0.75, 3.6]) lathe(posts.m, [a - 1.83, BACKWALL + dy, UP], [[0.17, 0], [0.17, v1 - UP]], 10, white)
+  for (const a of AXES) for (const y of [12.2, 13.4, 14.6]) flat(i, a - 0.6, a + 0.6, y, y + 0.14, v1 - 0.012, { mat: 'glow', tint: '#a8a294' }, true)
   // dark chairs in a row at the edge of the landing
   const chair = new Part(),
     black: Paint = { mat: 'paint', tint: '#33332f' }
@@ -360,7 +364,8 @@ function foyer(out: Part) {
   for (const s of [-1, 1]) crate(chair.m, s * 0.22 - 0.012, s * 0.22 + 0.012, -0.2, 0.2, 0, 0.42, { mat: 'metal', tint: '#9fa2a2' })
   const seat = random('stuhl')
   for (let k = 0; k < 16; k++) if (k !== 7 && k !== 8) r.put(chair, [-20.3 + k * 0.72, BACKWALL + 0.9, UP], Math.PI + seat.range(-0.12, 0.12))
-  out.put(shine(r, 0, 1), [0, 0, 0])
+  out.put(shine(r, 0, 0.3), [0, 0, 0])
+  out.put(shine(posts, 0, 0.75), [0, 0, 0])
 }
 
 /** Three discs that catch the light of the spots below them. */
@@ -400,23 +405,25 @@ function tree(seed: number): Part {
   tube(m, way([[-0.05, 0, 1.95], [0.3, -0.1, 2.6], [0.55, -0.1, 3.8], [0.6, 0, 5.4]]), 0.05, 6, bark)
   for (const q of [[[-0.2, 0, 2.5], [-0.9, -0.2, 2.95], [-1.7, -0.3, 2.7]], [[0.3, 0, 2.6], [1, -0.2, 2.85], [1.7, -0.2, 2.4]], [[-0.22, 0, 3.4], [-1.1, 0, 4.3]], [[0.5, 0, 3.6], [1.3, 0, 4.4]]] as V3[][]) tube(m, way(q), 0.022, 4, bark)
   // crown and boughs: middle, half axes, how many pieces
-  const clouds = [[-0.05, 0.1, 5.75, 1.45, 1.1, 1.8, 120], [-0.95, 0, 4.4, 0.85, 0.7, 0.95, 48], [1, 0, 4.7, 0.85, 0.7, 1, 50], [-1.5, -0.3, 2.95, 0.62, 0.4, 0.6, 28], [1.55, -0.2, 2.65, 0.55, 0.4, 0.6, 24], [0.1, -0.2, 3.75, 0.6, 0.4, 0.5, 16]]
+  const clouds = [[-0.05, 0.1, 5.75, 1.45, 1.1, 1.8, 120], [-0.95, 0, 4.4, 0.95, 0.7, 0.95, 52], [1, 0, 4.7, 0.95, 0.7, 1, 54], [-1.5, -0.3, 2.95, 0.68, 0.4, 0.6, 30], [1.55, -0.2, 2.65, 0.62, 0.4, 0.6, 26], [0.1, -0.2, 3.75, 0.6, 0.4, 0.5, 14]]
   for (const [x, y, z, a, b, c, n] of clouds)
-    for (let i = 0; i < n * 1.35; i++) {
-      const inner = i > n * 0.95,
+    for (let i = 0; i < n * 2.1; i++) {
+      const inner = i > n * 1.35,
         t = r() * Math.PI * 2,
         e = Math.asin(r() * 2 - 1),
         k = inner ? 0.2 + 0.45 * r() : 0.62 + 0.45 * Math.sqrt(r()),
         d: V3 = [Math.cos(t) * Math.cos(e), -Math.abs(Math.sin(t) * Math.cos(e)), Math.sin(e)],
         o: V3 = [x * s + d[0] * a * k, y + d[1] * b * (inner ? 0.1 : k), z + d[2] * c * k],
-        w = inner ? r.range(0.24, 0.34) : r.range(0.1, 0.19),
+        w = inner ? r.range(0.17, 0.27) : r.range(0.1, 0.17),
+        // seen one by one the small ones have the shape of a leaf
+        slim = inner ? 0.8 : 0.55,
         turn = r() * 6.28,
         lean = [r.range(-0.55, 0.55) + d[0] * 0.5, r.range(-0.3, 0.75)],
         at = (u: number, v: number): V3 => {
           const [p, q] = [u * Math.cos(turn) - v * Math.sin(turn), u * Math.sin(turn) + v * Math.cos(turn)]
           return [o[0] + p * w, o[1] + (p * lean[0] + q * lean[1]) * w, o[2] + q * w]
         }
-      m.face([at(-1, -0.15), at(0.1, -0.55), at(1, 0.2), at(0.05, 0.7)], { mat: 'foliage', tint: i % 3 ? '#475a30' : '#64763f', k: inner ? 0.6 : 0.75 + 0.5 * Math.max(0, d[2] * 0.5 + 0.5) })
+      m.face([at(-1, -0.15 * slim), at(-0.1, -0.6 * slim), at(1, 0.2 * slim), at(-0.15, 0.7 * slim)], { mat: 'foliage', tint: i % 3 ? '#3f5230' : '#5a6d3c', k: inner ? 0.5 : 0.65 + 0.5 * Math.max(0, d[2] * 0.5 + 0.5) })
     }
   return p
 }

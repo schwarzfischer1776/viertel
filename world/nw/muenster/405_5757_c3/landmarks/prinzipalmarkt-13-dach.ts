@@ -2,7 +2,7 @@
 // slated wall of the wing, whose higher roof ends over it in a half hip. Heights are read off photo 2226 with the plan of the
 // survey, whose own heights for this house are 2 m off.
 import { Part } from '../../../../../kit/landmark.ts'
-import { cross, dot, type Mesh, sub, unit, type V2, type V3 } from '../../../../../kit/mesh.ts'
+import { cross, type Mesh, sub, unit, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { Face, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { TURRET } from './prinzipalmarkt-13-seite.ts'
@@ -24,20 +24,6 @@ const lean = (y: number) => -y / 120,
 /** Party walls to the north, from the street to the back, and the back wall. */
 const NORTH: V2[] = [[0.02, 0.3], [0.3, 2.92], [0.35, 3.62], [1.05, 14.52], [0.7, 14.54], [-0.48, 14.62], [-0.23, 17.63], [-0.11, 19.06], [0, 20.45], [0.32, 22.35], [0.68, 24.34], [10.32, 24]]
 
-/** The lower edges of the tiles: every row throws a line of shadow. `a`, `b` are the ends of the lowest row, `c`, `d` lie above them. */
-function rows(m: Mesh, a: V3, b: V3, c: V3, d: V3) {
-  const n = unit(cross(sub(b, a), sub(c, a))),
-    up = unit(cross(n, unit(sub(b, a)))),
-    ROW = 1.76 / 5, // as in the texture, so that both lines are one
-    v0 = dot(a, up),
-    len = dot(sub(c, a), up),
-    at = (p: V3, q: V3, f: number): V3 => [0, 1, 2].map(k => p[k] + (q[k] - p[k]) * f + n[k] * 0.007) as unknown as V3
-  m.paint(tone(TILES, 0.42))
-  for (let v = Math.ceil(v0 / ROW + 0.1) * ROW; v < v0 + len - 0.15; v += ROW) {
-    const [f, g] = [(v - v0) / len, (v - v0 + 0.028) / len]
-    m.face([at(a, c, f), at(b, d, f), at(b, d, g), at(a, c, g)])
-  }
-}
 /** Half-round tiles over the ridge, from a to b; each covers the end of the one before. */
 function coverTiles(m: Mesh, a: V3, b: V3) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
@@ -114,9 +100,10 @@ export function roofs(out: Part, fine: boolean) {
       main = x > WX ? 0 : 17.2 + ((WZ - 17.2) / (WX - 0.79)) * (x - k)
     return Math.min(x < k ? nz(x, y) : main, 24) - 0.05
   }
-  for (let i = 0; i + 1 < NORTH.length; i++) {
-    const [a, b] = [NORTH[i], NORTH[i + 1]],
-      last = i === NORTH.length - 2,
+  const yard = fine ? NORTH : NORTH.filter((_, i) => [0, 1, 2, 4, 6, 10, 11].includes(i))
+  for (let i = 0; i + 1 < yard.length; i++) {
+    const [a, b] = [yard[i], yard[i + 1]],
+      last = i === yard.length - 2,
       [za, zb] = last ? [nz(0.68, 24.3) - 0.05, 16.4] : [roofOver(...a), roofOver(...b)],
       foot = a[1] < 3.5 ? 4.6 : -0.4 // the arcade runs on into No 12
     m.face([[b[0], b[1], foot], [a[0], a[1], foot], [a[0], a[1], za], [b[0], b[1], zb]], tone(WING, 0.96))
@@ -125,39 +112,20 @@ export function roofs(out: Part, fine: boolean) {
 
   dormers(out, fine)
   if (!fine) return
-  rows(m, S[0], S[1], [RX, y0, RZ], [RX, WEST + 0.0, RZ])
+  // lead on the roof along both cheeks of the turret, 17 cm wide
+  for (const k of [-1, 1]) {
+    const p = [on(c + k * b, L + 0.03), on(c + k * e, L - back), on(c + k * (e + 0.17), L - back), on(c + k * (b + 0.17), L + 0.03)]
+    toward(m, p.map((q): V3 => [q[0] + 0.008, q[1], q[2] + 0.006]), [1, 0, 0.6], LEAD)
+  }
   coverTiles(m, [RX, y0 + 0.05, RZ - 0.01], [RX, 4.85, RZ - 0.01])
   // lead where the front roof meets the slates, a hand's breadth on both sides
   strip(m, [L + 0.2, WEST - 0.13, FRONT_EAVES + 0.09], [xs, WEST - 0.13, hip + 0.02], [0, 0.14, 0], [1, 0, 0.6])
   strip(m, [L - 0.02, WEST - 0.012, 13.6], [xs, WEST - 0.012, hip - 0.02], [0, 0, 0.13], [0, -1, 0])
   strip(m, [L + 0.2, y0 + 0.02, FRONT_EAVES + 0.09], [RX + 0.1, y0 + 0.02, RZ - 0.13], [0, 0.17, 0], [1, 0, 0.6])
-  // wing: rows of tiles on the south slope and the half hip, cover tiles on hips and ridge
-  rows(m, eave(w0), eave(e1), kink(w0), kink(e1))
-  rowsBetween(m, kink(w0), kink(e1 - 1), [P, A], [B])
-  coverTiles(m, P, A)
-  tube(m, [A, B], 0.12, 7, tone(TILES, 0.9))
+  // wing: cover tiles on hips and ridge. The rows of tiles come from the texture, which gives every tile its own shade.
+  tube(m, [P, A, B], 0.12, 6, tone(TILES, 0.9))
   tube(m, [B, kink(e1 - 1), eave(e1)], 0.12, 6, tone(TILES, 0.88))
   tube(m, [Q, A], 0.12, 6, tone(TILES, 0.88))
-}
-/** Rows of tiles on a slope whose ends follow the hips. */
-function rowsBetween(m: Mesh, a: V3, b: V3, left: V3[], right: V3[]) {
-  const n = unit(cross(sub(b, a), sub(left[left.length - 1], a))),
-    up = unit(cross(n, unit(sub(b, a)))),
-    ROW = 1.76 / 5,
-    v0 = dot(a, up),
-    cut = (l: V3[], h: number): V3 | null => {
-      for (let i = 0; i + 1 < l.length; i++) {
-        const [p, q] = [dot(l[i], up) - v0, dot(l[i + 1], up) - v0]
-        if (h >= p && h <= q) return [0, 1, 2].map(k => l[i][k] + ((l[i + 1][k] - l[i][k]) * (h - p)) / (q - p) + n[k] * 0.007) as unknown as V3
-      }
-      return null
-    }
-  m.paint(tone(TILES, 0.42))
-  for (let h = Math.ceil(v0 / ROW + 0.1) * ROW - v0; h < 14; h += ROW) {
-    const q = [cut([a, ...left], h), cut([b, ...right], h), cut([b, ...right], h + 0.028), cut([a, ...left], h + 0.028)]
-    if (q.some(e => !e)) break
-    m.face(q as V3[])
-  }
 }
 /** Dormers and skylight of the wing: slated boxes with a sloping lid. The first two are seen in the photos. */
 function dormers(out: Part, fine: boolean) {

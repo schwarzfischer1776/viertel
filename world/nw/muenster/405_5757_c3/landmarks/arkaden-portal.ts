@@ -18,8 +18,9 @@ export function portal(out: Part, fine: boolean) {
     left = sheet([x0, 0], [x0, DOORS], 0).f,
     right = sheet([x1, DOORS], [x1, 0], 0).f
   // sides: courses of stone above, tall slabs below; on the left the passage goes on behind the first pier
-  left.panel(m, 0, LINTEL, GLASS, top, 0, STONE)
-  right.panel(m, DOORS - GLASS, LINTEL, DOORS, top, 0, STONE)
+  // the sides run on a little behind the glass, or the sky shines through the corner
+  left.panel(m, 0, LINTEL, GLASS + 0.3, top, 0, STONE)
+  right.panel(m, DOORS - GLASS - 0.3, LINTEL, DOORS, top, 0, STONE)
   slabs(m, left, 0, 0.6, LOW, LINTEL, 3, fine)
   slabs(m, left, 3.83, DOORS, LOW, LINTEL, 3, fine)
   slabs(m, right, 0, DOORS, LOW, LINTEL, 3, fine)
@@ -29,8 +30,8 @@ export function portal(out: Part, fine: boolean) {
   // ceilings: a strip of stone at the edge, then white with a line round it
   const over = new Part()
   over.m.face([[x0, 0, top], [x0, 0.6, top], [x1, 0.6, top], [x1, 0, top]], SLAB) // prettier-ignore
-  over.m.face([[x0, 0.6, top], [x0, GLASS, top], [x1, GLASS, top], [x1, 0.6, top]], WHITE) // prettier-ignore
-  over.m.face([[x0, GLASS, LINTEL], [x0, DOORS, LINTEL], [x1, DOORS, LINTEL], [x1, GLASS, LINTEL]], WHITE) // prettier-ignore
+  over.m.face([[x0, 0.6, top], [x0, GLASS + 0.3, top], [x1, GLASS + 0.3, top], [x1, 0.6, top]], WHITE) // prettier-ignore
+  over.m.face([[x0 - 0.3, GLASS, LINTEL], [x0 - 0.3, DOORS + 0.2, LINTEL], [x1 + 0.3, DOORS + 0.2, LINTEL], [x1 + 0.3, GLASS, LINTEL]], WHITE) // prettier-ignore
   out.put(shine(over, 0, 0.5), [0, 0, 0])
   const up = new Face([0, GLASS, 0], [0, -1, 0]),
     door = new Face([0, DOORS, 0], [0, -1, 0]),

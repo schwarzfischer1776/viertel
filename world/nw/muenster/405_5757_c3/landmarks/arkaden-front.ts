@@ -184,6 +184,9 @@ function gate(out: Part, fine: boolean) {
   }
   m.face([[a, 0, top], [a, s, top], [b, s, top], [b, 0, top]], SLAB) // prettier-ignore
   m.face([[a + w, s, top], [a + w, D, top], [b - w, D, top], [b - w, s, top]], SLAB) // prettier-ignore
+  // two hidden faces that make soffit and roof thin for the light of the sky; a thick thing in the air it takes for leaves at its edge
+  m.face([[a, 0, top + 0.05], [b, 0, top + 0.05], [b, D, top + 0.05], [a, D, top + 0.05]], SHEET) // prettier-ignore
+  m.face([[a, 0, TOPL - 0.25], [a, D, TOPL - 0.25], [b, D, TOPL - 0.25], [b, 0, TOPL - 0.25]], SHEET) // prettier-ignore
   // the doors: one storey of dark glass
   const f = new Face([0, D, FLOORL], [0, -1, 0]),
     [u0, u1, h] = [a + 1, b - 1, 4.1],

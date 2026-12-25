@@ -7,25 +7,42 @@ import { BEND, K0, K1, k, N0, roofs, S0 } from './arkaden-dach.ts'
 import { frontK, frontL1, frontL2, frontR, kitOf, range } from './arkaden-front.ts'
 import { PLACE, SITE } from './arkaden-plan.ts'
 import { corner, portal } from './arkaden-portal.ts'
+import { shine } from './markt-laden.ts'
 import { site } from './markt-parts.ts'
 
 /** Large slabs of grey granite under the arcades. */
-const FLOOR: Paint = { mat: 'paving', tint: '#918f8b', uv: 0.45 }
+const FLOOR: Paint = { mat: 'stone', tint: '#7e8184' },
+  SEAM: Paint = { mat: 'stone', tint: '#5f6164' }
 const turn = (a: V2, b: V2) => Math.atan2(b[1] - a[1], b[0] - a[0])
-/** Floor behind the line a → b, `D` deep, a finger above the pavement, whose slope it follows. */
-function floor(out: Part, a: V2, b: V2, D: number) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+/** Floor behind the line a → b, `D` deep, a finger above the pavement, whose slope it follows: large smooth slabs of granite in the
+ *  direction of the front, with joints one hardly sees. `rise` lifts the middle where the land bulges. */
+function floor(out: Part, a: V2, b: V2, D: number, rise = 0) {
+  const p = new Part(),
+    L = Math.hypot(b[0] - a[0], b[1] - a[1]),
     [tx, ty] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
-    n = Math.ceil(L / 5),
-    at = (i: number, d: number): V3 => {
-      const [x, y] = [a[0] + (tx * L * i) / n - ty * d, a[1] + (ty * L * i) / n + tx * d]
-      return [x, y, PLACE.ground(x, y) + 0.03]
+    n = Math.ceil(L / 3.6),
+    rows = 2,
+    z = (x: number, d: number) => PLACE.ground(a[0] + tx * x - ty * d, a[1] + ty * x + tx * d) + 0.03 + rise * 4 * (d / D) * (1 - d / D),
+    at = (i: number, j: number): V3 => [(L * i) / n, (D * j) / rows, z((L * i) / n, (D * j) / rows)],
+    /** A place on the floor as it is drawn, a hair higher. */ on = (x: number, d: number): V3 => {
+      const u = Math.min(n - 1, Math.floor((x / L) * n)),
+        v = Math.min(rows - 1, Math.floor((d / D) * rows)),
+        [f, g] = [(x / L) * n - u, (d / D) * rows - v],
+        [A, B, C, E] = [at(u, v)[2], at(u + 1, v)[2], at(u + 1, v + 1)[2], at(u, v + 1)[2]]
+      return [x, d, (f > g ? A + (B - A) * f + (C - B) * g : A + (C - E) * f + (E - A) * g) + 0.004]
     }
-  for (const i of range(n)) {
-    // two triangles, as the four corners need not lie in one plane
-    out.m.face([at(i, 0), at(i + 1, 0), at(i + 1, D)], FLOOR)
-    out.m.face([at(i, 0), at(i + 1, D), at(i, D)], FLOOR)
-  }
+  for (const j of range(rows))
+    for (const i of range(n)) {
+      // two triangles, as the four corners need not lie in one plane
+      p.m.face([at(i, j), at(i + 1, j), at(i + 1, j + 1)], FLOOR)
+      p.m.face([at(i, j), at(i + 1, j + 1), at(i, j + 1)], FLOOR)
+    }
+  // joints: across every 1.8 m, one along the middle
+  const e = 0.004,
+    m = Math.round(L / 1.8)
+  for (const i of range(m).slice(1)) for (const j of range(rows)) p.m.face([on((L * i) / m - e, (D * j) / rows), on((L * i) / m + e, (D * j) / rows), on((L * i) / m + e, (D * (j + 1)) / rows - 0.001), on((L * i) / m - e, (D * (j + 1)) / rows - 0.001)], SEAM) // prettier-ignore
+  for (const i of range(n)) p.m.face([on((L * i) / n, D / 2 - e), on((L * (i + 1)) / n - 0.001, D / 2 - e), on((L * (i + 1)) / n - 0.001, D / 2 + e), on((L * i) / n, D / 2 + e)], SEAM) // prettier-ignore
+  out.put(p, [a[0], a[1], 0], Math.atan2(ty, tx))
 }
 
 export function build(fine: boolean): Part {
@@ -41,18 +58,31 @@ export function build(fine: boolean): Part {
   if (fine) {
     floor(out, [0.05, 0.02], [56.8, 0.02], 4.1)
     floor(out, [56.8, 0.02], [63.71, 0.02], 6.3)
-    floor(out, [27, 85.3], BEND, 3.9)
+    floor(out, [27, 85.3], BEND, 3.9, 0.07)
     floor(out, BEND, N0, 3.9)
-    floor(out, [33.26, 90.09], [26.9, 85.25], 3)
+    floor(out, [33.26, 90.09], [26.9, 85.25], 3, 0.06)
   }
-  // the end of the passage at the neighbour's wall is closed and plain
-  out.m.face([[0.68, 3.83, -0.35], [0.03, 0, -0.35], [0.03, 0, 4.17], [0.68, 3.83, 4.17]].map(q => q as unknown as V3).reverse(), { mat: 'plaster', tint: '#c9b896' }) // prettier-ignore
+  // the passage ends at the neighbour's wall, which is plastered in a warm pale yellow; the lamps light it (Muenster-Arkaden-3195)
+  const end = new Part()
+  end.m.face(([[0.68, 3.83, -0.35], [0.03, 0, -0.35], [0.03, 0, 4.17], [0.68, 3.83, 4.17]] as V3[]).reverse(), { mat: 'plaster', tint: '#d6c69f' }) // prettier-ignore
+  out.put(fine ? shine(end, 0, 0.45) : end, [0, 0, 0])
   return out
 }
 
 export default landmark({
   title: 'Arkaden',
-  sources: ['Geobasis NRW: building models and terrain'],
+  sources: [
+    'Geobasis NRW: building models, terrain and aerial picture',
+    'https://commons.wikimedia.org/wiki/File:MuensterArkaden72.JPG',
+    'https://commons.wikimedia.org/wiki/File:Muenster_Arkaden_3193.jpg',
+    'https://commons.wikimedia.org/wiki/File:Muenster_Arkaden_3195.jpg',
+    'https://commons.wikimedia.org/wiki/File:Muenster_Arkaden_3196.jpg',
+    'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Rothenburg_--_2017_--_6860.jpg',
+    'https://commons.wikimedia.org/wiki/File:Muenster_Arkaden2Abschn_7180.jpg',
+    'https://commons.wikimedia.org/wiki/File:Ludgeristrasse.jpg',
+    'https://commons.wikimedia.org/wiki/File:Ludgeristra%C3%9Fe_110_Gesch%C3%A4ftshaus_A_IMG_0913.jpg',
+    'https://commons.wikimedia.org/wiki/File:Ludgeristra%C3%9Fe_110_Gesch%C3%A4ftshaus_B_IMG_0911.jpg',
+  ],
   ...site(...SITE),
   build: ({ fine }) => build(fine),
 })

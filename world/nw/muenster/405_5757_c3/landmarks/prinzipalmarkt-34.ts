@@ -13,7 +13,7 @@ const L = 8.06,
   WALL: Paint = { mat: 'dressed', tint: '#b4a48a' },
   STONE: Paint = { mat: 'stone', tint: '#b0a085' },
   SLATE: Paint = { mat: 'stone', tint: '#5d5a55' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#9a4a32' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#84503b' },
   GREEN: Paint = { mat: 'copper', tint: '#4f6a60' }
 
 export function build(fine: boolean): Part {

@@ -11,7 +11,7 @@ import { ARCS as ARCS_LEFT, BOWS as LEFT, DEEP, L25, links } from './prinzipalma
 import { ARCS as ARCS_RIGHT, BOWS as RIGHT, L26, rechts } from './prinzipalmarkt-25-rechts.ts'
 
 const L = L25 + L26,
-  TILE: Paint = { mat: 'roof-tile', tint: '#8c4431' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#864e3a' },
   PIPE: Paint = { mat: 'metal', tint: '#54403a' },
   DARK: Paint = { mat: 'metal', tint: '#33383a' }
 

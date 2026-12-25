@@ -23,7 +23,7 @@ export const C = 0.319,
   BASE: Paint = { mat: 'plaster', tint: '#6f6c69' },
   /** The narrow foot below the front to the square. */ FOOTING: Paint = { mat: 'plaster', tint: '#3a3836' },
   JOINT: Paint = { mat: 'plaster', tint: '#302d2a', k: 0.6 },
-  /** Lining of the windows. Paint, not metal: metal turns black in the shade. */ JAMB: Paint = { mat: 'paint', tint: '#666f77' },
+  /** Lining of the windows. Paint, not metal: metal turns black in the shade. */ JAMB: Paint = { mat: 'paint', tint: '#8f9aa4' },
   DARK: Paint = { mat: 'metal', tint: '#2d3134' },
   /** Coping and sills, and the broad edges of the roofs, nearly white from above. */ CAP: Paint = { mat: 'metal', tint: '#c3c5c2' },
   GREEN: Paint = { mat: 'roof-flat', tint: '#6f7567' },
@@ -88,7 +88,7 @@ export function wall(out: Part, f: Face, w: Wall, fine: boolean) {
     foot = w.foot ?? FOOT,
     holes = [...(w.holes ?? [])].sort((a, b) => a.u0 - b.u0),
     low = zOf(n0),
-    dark = n0 ? BASE : FOOTING
+    dark = n0 || foot < -0.9 ? BASE : FOOTING
   if (w.hit !== false) out.hit.face(rect(f, w.u0, foot, w.u1, top))
   if (foot < low) {
     // the dark plinth, interrupted where an opening goes down to the pavement

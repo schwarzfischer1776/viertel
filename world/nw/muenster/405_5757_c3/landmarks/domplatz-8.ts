@@ -10,7 +10,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, tube } from '../../../../../kit/shapes.ts'
 import { bay } from './domplatz-8-bay.ts'
-import { at, bend, BRICK, course, dormerOf, FLAT, FOOTZ, GREEN, headFront, HEADAXES, LEAD, plain, RIDGE, rounded, runs, slope, TOP, wing } from './domplatz-8-parts.ts' // prettier-ignore
+import { at, bend, BRICK, course, dark, dormerOf, FLAT, FOOTZ, GREEN, headFront, HEADAXES, LEAD, plain, RIDGE, rounded, runs, slope, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
 import { SITE } from './domplatz-8-plan.ts'
 import { site } from './markt-parts.ts'
 import { sheet } from './rothenburg-plan.ts'
@@ -32,16 +32,19 @@ function wings(out: Part, fine: boolean) {
   // head of the east wing, as a plainer twin of the measured one opposite
   const { f, L } = sheet(...HEAD, 0),
     turn = rounded(HEAD[0], HEAD[1], SIDE[0], 0.7, fine ? 4 : 1)
-  headFront(out, f, L / 2, L / 2 - 0.35, fine, HEADAXES, undefined, true)
+  headFront(out, f, L / 2, L / 2 - 0.35, fine, { low: HEADAXES, bare: true })
   f.panel(out.m, 0, -1.2, 0.36, TOP, 0, BRICK)
   bend(out, [...turn, SIDE[0]], fine)
-  for (const u of HEADAXES) out.on(f, dormerOf(GREEN, fine), L / 2 + u, 0)
-  const yard: V2[] = [HEAD[0], ...turn, ...SIDE, [0.3, 3.42]]
-  course(out, yard, fine)
-  runs(out, yard, fine)
+  for (const u of HEADAXES) out.on(f, dormerOf(GREEN, fine), L / 2 + u, 0, -0.28)
+  course(out, [HEAD[0], ...turn, ...SIDE, [0.3, 3.42]], fine)
+  runs(out, [HEAD[0], ...turn, [-21.32, -18.86]], fine, true) // prettier-ignore
+  runs(out, [...SIDE, [0.3, 3.42]], fine)
   const west: V2[] = [[15.19, 3.51], WEST[1], [38.05, 2.98]]
   course(out, west, fine)
   runs(out, west, fine)
+  if (!fine) return
+  dark(out.m, [0.6, 3.4], [15, 3.4], TOP + 1, 1)
+  for (const [a, b] of [WEST, EAST, SIDE, HEAD]) dark(out.m, a, b, TOP + 0.6)
 }
 
 /** Outer side and back: plain windows, the same cornice and slates. */
@@ -167,3 +170,4 @@ export default landmark({
   ...site(...SITE),
   build: ({ fine }) => build(fine),
 })
+export const steps = { wings, rear, roofs, annexes }
