@@ -36,6 +36,9 @@ const AT: [number, number] = [26, 142],
     [22.7, 100.9],
     [22.2, 98.6],
   ],
+  // level of the promenade: the terrain 3.6 m behind the wall, with the few centimetres a pavement lies above it
+  SOUTH_Z = [55.71, 55.73, 55.7, 55.64, 55.62, 55.63, 55.63],
+  NORTH_Z = [55.58, 55.59, 55.61, 55.62, 55.64, 55.66, 55.68, 55.71, 55.73],
   // flight of steps: head and foot
   HEAD: [V2, V2] = [
     [20.35, 156.9],
@@ -92,6 +95,32 @@ const AT: [number, number] = [26, 142],
     [33.5, 124.9],
   ]
 
+/** Beside both walls the terrain grid blurs lawn and terrace into a slope that would bury the steps. There each step rises just enough to stay
+ *  above it: metres from the north end of the flight, and the lift of the eight steps, lowest first. */
+const LIFT_AT = [0, 0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.6, 28.2, 28.7, 29.2, 29.7, 30.2, 30.7, 31.13],
+  LIFT = [
+    [0.35, 0.41, 0.43, 0.35, 0.26, 0.16, 0.06, 0],
+    [0.31, 0.37, 0.39, 0.32, 0.24, 0.15, 0.06, 0],
+    [0.26, 0.3, 0.3, 0.26, 0.21, 0.15, 0.06, 0],
+    [0.2, 0.22, 0.22, 0.2, 0.17, 0.12, 0.04, 0],
+    [0.14, 0.14, 0.15, 0.15, 0.13, 0.1, 0.03, 0],
+    [0.07, 0.05, 0.08, 0.1, 0.1, 0.09, 0.02, 0],
+    [0, 0, 0.02, 0.05, 0.07, 0.08, 0, 0],
+    [0, 0, 0, 0.01, 0.05, 0.08, 0, 0],
+    [0.05, 0, 0, 0, 0, 0, 0.02, 0],
+    [0.04, 0, 0, 0, 0, 0.02, 0.02, 0],
+    [0.03, 0, 0, 0, 0.01, 0.03, 0.01, 0],
+    [0.04, 0, 0, 0, 0.03, 0.06, 0, 0],
+    [0.08, 0.03, 0.05, 0.06, 0.08, 0.1, 0.01, 0],
+    [0.13, 0.1, 0.11, 0.12, 0.13, 0.14, 0.02, 0],
+    [0.18, 0.16, 0.16, 0.17, 0.17, 0.14, 0.03, 0],
+  ]
+function lifted(d: number, i: number) {
+  let k = 0
+  while (k + 2 < LIFT_AT.length && LIFT_AT[k + 1] < d) k++
+  const t = Math.min(1, Math.max(0, (d - LIFT_AT[k]) / (LIFT_AT[k + 1] - LIFT_AT[k])))
+  return LIFT[k][i] + (LIFT[k + 1][i] - LIFT[k][i]) * t
+}
 const mix = (a: V2, b: V2, t: number): V2 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 
 /** Wall of squared blocks with a coping of slabs; the path is the middle of the wall. */
@@ -126,6 +155,15 @@ function stoneWall(p: Part, path: V2[], z0: number, z1: number, w: number, fine:
     0,
     COPE,
   )
+  // closed ends
+  for (const [q, o] of [
+    [line[0], line[1]],
+    [line[line.length - 1], line[line.length - 2]],
+  ]) {
+    const turn = Math.atan2(o[1] - q[1], o[0] - q[0])
+    box(p.m, [q[0], q[1], z0], 0.02, w, z1 - c - z0, turn, WALL)
+    box(p.m, [q[0], q[1], z1 - c], 0.03, w + 0.1, c, turn, COPE)
+  }
   if (!fine) return
   // joints of the coping, one slab about a metre long
   for (let i = 0; i + 1 < line.length; i++) {
@@ -172,40 +210,40 @@ export default landmark({
       m = p.m
     // ---- walls
     const top = 56.42 - Z
-    stoneWall(p, NORTH, -0.6, top, 0.42, fine)
-    stoneWall(p, SOUTH, -0.6, top, 0.42, fine)
-    stoneWall(p, [NORTH[NORTH.length - 1], [20.1, 157.1]], 0.3, top, 0.42, fine)
-    stoneWall(
-      p,
-      [
-        [23.5, 126],
-        [27, 126.1],
-      ],
-      0.2,
-      top,
-      0.42,
-      fine,
-    )
-    stoneWall(p, ARC, 1.4, 56.5 - Z, 0.36, fine)
-    for (const [w, a, b] of [
-      [NORTH, -0.6, top],
-      [SOUTH, -0.6, top],
-      [[NORTH[NORTH.length - 1], [20.1, 157.1]], 0.3, top],
-      [
-        [
-          [23.5, 126],
-          [27, 126.1],
-        ],
-        0.2,
-        top,
-      ],
-      [ARC, 1.4, 56.5 - Z],
-    ] as [V2[], number, number][])
+    for (const [w, a, b, t] of [
+      [[...NORTH, [20.1, 157.1]], -0.6, top, 0.42],
+      [[[27, 126.1], ...SOUTH], -0.6, top, 0.42],
+      [ARC, 1.4, 56.5 - Z, 0.36],
+    ] as [V2[], number, number, number][]) {
+      stoneWall(p, w, a, b, t, fine)
       hitWall(p.hit, w, a, b, 0.4)
+    }
+    // ---- the promenade behind the lake walls lies level. The 2 m terrain grid runs down into the lake there, by half a metre
+    for (const [path, z] of [
+      [SOUTH.map(q => [q[0], Math.min(q[1], 125.9)] as V2), SOUTH_Z],
+      [[...NORTH.slice(2, -1), [16.45, 156.3]] as V2[], NORTH_Z],
+    ] as [V2[], number[]][]) {
+      const side = path.map((q, i): V2 => {
+        const [a, b] = [path[Math.max(0, i - 1)], path[Math.min(path.length - 1, i + 1)]],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1])
+        return [q[0] - ((b[1] - a[1]) / l) * 3.5, q[1] + ((b[0] - a[0]) / l) * 3.5]
+      })
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [a, b, c, d] = [path[i], side[i], side[i + 1], path[i + 1]].map(L),
+          q = [
+            [a[0], a[1], z[i] - Z],
+            [d[0], d[1], z[i + 1] - Z],
+            [c[0], c[1], z[i + 1] - Z],
+            [b[0], b[1], z[i] - Z],
+          ] as V3[]
+        m.face(q, { mat: 'sett', tint: '#8a7b69' })
+        p.hit.face(q, HIT)
+      }
+    }
 
     // ---- the flight: eight steps between lawn and terrace
     const n = 8,
-      z0 = 54.6 - Z,
+      z0 = 54.66 - Z,
       z1 = 55.77 - Z,
       rise = (z1 - z0) / n,
       line = (t: number): [V2, V2] => [L(mix(FOOT[0], HEAD[0], t)), L(mix(FOOT[1], HEAD[1], t))]
@@ -214,42 +252,45 @@ export default landmark({
         const [a, b] = line(i / n),
           [c, d] = line((i + 1) / n),
           z = z0 + rise * (i + 1)
-        // riser looks west to the lake
-        m.face(
-          [
-            [a[0], a[1], z - rise - 0.1],
-            [a[0], a[1], z - 0.03],
-            [b[0], b[1], z - 0.03],
-            [b[0], b[1], z - rise - 0.1],
-          ].reverse() as unknown as V3[],
-          RISER,
-        )
-        // nosing and tread, cut into slabs
-        const slabs = 14
-        for (let k = 0; k < slabs; k++) {
-          const s0 = k / slabs + 0.0004,
-            s1 = (k + 1) / slabs - 0.0004,
-            nose = (q: V2, r: V2): V2 => mix(q, r, -0.06)
-          const q0 = mix(a, b, s0),
-            q1 = mix(a, b, s1),
-            r0 = mix(c, d, s0),
-            r1 = mix(c, d, s1),
+        // slabs with riser, nosing and tread; short ones at the ends, where the steps rise with the ground
+        const run = LIFT_AT[LIFT_AT.length - 1],
+          cuts = [
+            ...LIFT_AT.filter(d => d < 3),
+            ...Array.from({ length: 11 }, (_, k) => 2.6 + ((k + 1) * 25.6) / 12),
+            ...LIFT_AT.filter(d => d > 28),
+          ],
+          nose = (q: V2, r: V2): V2 => mix(q, r, -0.06)
+        for (let k = 0; k + 1 < cuts.length; k++) {
+          const s0 = cuts[k] / run + 0.0003,
+            s1 = cuts[k + 1] / run - 0.0003,
+            h0 = z + lifted(cuts[k], i),
+            h1 = z + lifted(cuts[k + 1], i),
+            [q0, q1, r0, r1] = [mix(a, b, s0), mix(a, b, s1), mix(c, d, s0), mix(c, d, s1)],
             [f0, f1] = [nose(q0, r0), nose(q1, r1)]
           m.face(
             [
-              [f1[0], f1[1], z],
-              [r1[0], r1[1], z],
-              [r0[0], r0[1], z],
-              [f0[0], f0[1], z],
+              [q1[0], q1[1], z - rise - 0.1],
+              [q1[0], q1[1], h1 - 0.03],
+              [q0[0], q0[1], h0 - 0.03],
+              [q0[0], q0[1], z - rise - 0.1],
+            ],
+            RISER,
+          )
+          m.face(
+            [
+              [f1[0], f1[1], h1],
+              [r1[0], r1[1], h1],
+              [r0[0], r0[1], h0],
+              [f0[0], f0[1], h0],
             ],
             STEP,
           )
           m.face(
             [
-              [f0[0], f0[1], z - 0.05],
-              [f1[0], f1[1], z - 0.05],
-              [f1[0], f1[1], z],
-              [f0[0], f0[1], z],
+              [f0[0], f0[1], h0 - 0.05],
+              [f1[0], f1[1], h1 - 0.05],
+              [f1[0], f1[1], h1],
+              [f0[0], f0[1], h0],
             ].reverse() as unknown as V3[],
             RISER,
           )

@@ -2,7 +2,7 @@
 // the north-east corner; the street picture shows what that is: a turret with a copper cone. Three copper dormers to the south.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V3 } from '../../../../../kit/mesh.ts'
-import { Face, lathe } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe } from '../../../../../kit/shapes.ts'
 import { gauben, raise, settle } from './haus.ts'
 
 const AT: [number, number] = [133, 230],
@@ -51,7 +51,7 @@ export default landmark({
         edit: {
           style: 'house-brick',
           wall: BRICK,
-          roof: { mat: 'roof-tile', tint: '#84503f' },
+          roof: { mat: 'roof-tile', tint: '#6b4436' },
           floors: 2,
           ground: 3.1,
           storey: 2.8,
@@ -61,7 +61,7 @@ export default landmark({
           surround: 'sill',
           dormers: 'none',
           skylights: 0,
-          chimneys: 1,
+          chimneys: 0,
           door: 'none',
           sides: {
             S: {
@@ -74,9 +74,11 @@ export default landmark({
             E: {
               rows: [
                 { z: 5.15, at: [3.9], w: 1.25, h: 1.35 },
-                { z: 8.8, at: [3.9], w: 0.9, h: 0.95 },
+                { z: 7.25, at: [3.9], w: 0.95, h: 0.95 },
               ],
             },
+            // no free picture shows this end: left plain
+            W: { rows: [] },
           },
         },
       },
@@ -101,13 +103,25 @@ export default landmark({
       p,
       fine,
     )
-    gauben(
-      p,
-      { a: [123.9, 227.64], b: [139.06, 222.92], z: S, tan: (R - S) / 3.95 },
-      [4.7, 8, 11.3],
-      { w: 1.1, h: 1.1, s: 1, front: { mat: 'paint', tint: '#ece8dc' }, side: COPPER },
-      fine,
-    )
+    // copper dormers with hipped caps, three to each side as in the aerial picture
+    for (const [d, us] of [
+      [{ a: [123.9, 227.64], b: [139.06, 222.92], z: S, tan: (R - S) / 3.95 }, [4.7, 8, 11.3]],
+      [{ a: [141.95, 232.06], b: [126.8, 236.8], z: N, tan: (R - N) / 5.6 }, [4.5, 7.9, 11.3]],
+    ] as [Parameters<typeof gauben>[1], number[]][])
+      gauben(p, d, us, { w: 1.1, h: 1, s: 1, hip: 0.5, front: { mat: 'paint', tint: '#ece8dc' }, side: COPPER }, fine)
+    // two low annexes at the west end, outlines from the aerial picture; their height and walls are a guess
+    const west = Math.atan2(-1.4, 4.7)
+    box(p.m, [121.25, 230.2, 57.6], 4.6, 5.7, 2.65, west, { mat: 'wood', tint: '#5b4b3c' })
+    box(p.m, [121.25, 230.2, 60.25], 5, 6.05, 0.14, west, { mat: 'metal', tint: '#59656f' })
+    box(p.m, [123.62, 234.05, 57.6], 2.2, 2.7, 2.9, west, BRICK)
+    box(p.m, [123.62, 234.05, 60.5], 2.4, 2.9, 0.16, west, { mat: 'roof-tile', tint: '#8a5a44' })
+    box(p.hit, [121.25, 230.2, 57.4], 4.6, 5.7, 3, west)
+    box(p.hit, [123.62, 234.05, 57.4], 2.2, 2.7, 3, west)
+    // chimney clad in copper, placed by its bearing in the photo
+    const lie = Math.atan2(-4.72, 15.16)
+    box(p.m, [131.75, 229.35, R - 0.7], 1, 0.85, 1.75, lie, COPPER)
+    box(p.m, [131.75, 229.35, R + 1.05], 1.2, 1.05, 0.12, lie, COPPER)
+    box(p.m, [131.75, 229.35, R + 1.17], 0.6, 0.45, 0.25, lie, COPPER)
     // shutters, blue and white across the corner as the photo shows them
     const len = Math.hypot(15.16, 4.72),
       south = new Face([123.9, 227.64, 58.75], [-4.72 / len, -15.16 / len, 0]),
@@ -123,7 +137,7 @@ export default landmark({
     if (fine) {
       for (const u of SOUTH) pair(south, u, UP, 1.15, 1.25)
       pair(east, 3.9, 5.15, 1.25, 1.35)
-      pair(east, 3.9, 8.8, 0.9, 0.95)
+      pair(east, 3.9, 7.25, 0.95, 0.95)
     }
     // round turret with a copper cone; height of cone and wall measured in the photo
     const c: V3 = [TURRET[0], TURRET[1], 57.8],

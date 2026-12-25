@@ -7,8 +7,30 @@ import { cross, unit, type Mesh, type Paint, type V2, type V3 } from '../../../.
 import { band, lump, mould } from '../../../../../kit/classical.ts'
 import { Face, sweep, tube } from '../../../../../kit/shapes.ts'
 
-const SAND: Paint = { mat: 'plaster', tint: '#b4b1a8' },
-  SHADE: Paint = { mat: 'plaster', tint: '#9b978d' }
+const SAND: Paint = { mat: 'plaster', tint: '#8f8b80' },
+  SHADE: Paint = { mat: 'plaster', tint: '#77726a' },
+  YEW: Paint = { mat: 'foliage', tint: '#33401f' },
+  YEWS: V2[] = [
+    [1.05, 0.35],
+    [1.35, 0.75],
+    [1.4, 0.05],
+    [1.7, 0.5],
+    [1.75, -0.3],
+    [2.05, 0.25],
+    [2.1, 0.8],
+    [2.3, -0.35],
+    [2.45, 0.15],
+    [1.1, 0.95],
+    [2.6, 0.6],
+    [-1.05, 0.5],
+    [-1.1, -0.2],
+    [-1.4, 0.2],
+    [-1.5, -0.45],
+    [-1.75, 0.4],
+    [-1.85, -0.15],
+    [-2.1, 0.15],
+    [-2.2, -0.45],
+  ]
 
 /** Skin over rings: each ring is [centre x, centre y, z, half width, half depth, folds, depth of the folds]. */
 type Ring = [number, number, number, number, number, number?, number?]
@@ -30,9 +52,11 @@ function body(m: Mesh, rings: Ring[], sides: number, p: Paint = SAND, phase = 0)
     return { p: q, n, u: j * 0.05, v: q[2] }
   })
 }
-/** Arm or leg: a tube that swells and tapers. */
-const limb = (m: Mesh, path: V3[], r: number[], sides: number, p: Paint = SAND) => tube(m, path, i => r[i], sides, p, true)
-
+/** Arm or leg: a tube that swells and tapers and ends in a hand or foot. */
+function limb(m: Mesh, path: V3[], r: number[], sides: number, p: Paint = SAND) {
+  tube(m, path, i => r[i], sides, p, true)
+  if (sides > 5) lump(m, path[path.length - 1], r[r.length - 1] * 1.4, p, 1, path.length + sides, 6)
+}
 function wing(m: Mesh, at: V3, s: number, h: number, back: number) {
   // three rows of feathers fanning out from the shoulder
   for (let k = 0; k < 7; k++) {
@@ -44,60 +68,71 @@ function wing(m: Mesh, at: V3, s: number, h: number, back: number) {
   }
 }
 /** Head with a face that stands out of a shell of wavy hair. `at` is the chin, `h` runs from there to the crown. */
-function head(m: Mesh, at: V3, h: number, waves: number) {
+function head(m: Mesh, at: V3, h: number, waves: number, turn = 0, curls = false) {
   const [x, y, z] = at,
-    r = (dy: number, t: number, w: number, d: number, n = 0, f = 0): Ring => [x, y + dy * h, z + t * h, w * h, d * h, n, f]
+    [c, s] = [Math.cos(turn), Math.sin(turn)],
+    P = (dx: number, dy: number, t: number): V3 => [x + (dx * c - dy * s) * h, y + (dx * s + dy * c) * h, z + t * h],
+    r = (dy: number, t: number, w: number, d: number, n = 0, f = 0): Ring => [...P(0, dy, t), w * h, d * h, n, f]
   body(
     m,
     [
-      r(-0.06, 0, 0.1, 0.14),
-      r(-0.05, 0.06, 0.2, 0.25),
-      r(-0.05, 0.22, 0.28, 0.33),
-      r(-0.05, 0.42, 0.31, 0.36),
-      r(-0.04, 0.62, 0.31, 0.37),
+      r(-0.06, 0, 0.1, 0.13),
+      r(-0.06, 0.06, 0.19, 0.24),
+      r(-0.05, 0.2, 0.27, 0.32),
+      r(-0.04, 0.36, 0.3, 0.33),
+      r(-0.03, 0.5, 0.31, 0.32),
+      r(-0.04, 0.62, 0.31, 0.36),
       r(-0.02, 0.8, 0.27, 0.32),
       r(0, 0.93, 0.12, 0.14),
     ],
     14,
   )
+  // brows, eyes in their hollows, cheeks, nose and mouth
+  tube(m, [P(0, -0.37, 0.58), P(0, -0.46, 0.36), P(0, -0.36, 0.31)], i => [0.03, 0.05, 0.03][i] * h, 5, SAND, true)
+  for (const q of [-1, 1]) {
+    tube(m, [P(q * 0.04, -0.375, 0.59), P(q * 0.14, -0.365, 0.62), P(q * 0.24, -0.29, 0.57)], 0.028 * h, 4, SAND)
+    lump(m, P(q * 0.125, -0.315, 0.5), 0.05 * h, SAND, 0.7, 3, 6)
+  }
+  tube(m, [P(-0.09, -0.32, 0.19), P(0, -0.365, 0.2), P(0.09, -0.32, 0.19)], 0.018 * h, 4, SHADE)
+  if (curls) {
+    // short curls, thicker at the back
+    for (const [t, w, n, open] of [
+      [0.98, 0.1, 4, 0],
+      [0.86, 0.27, 8, 0],
+      [0.66, 0.35, 10, 0.9],
+      [0.44, 0.34, 9, 1.35],
+      [0.24, 0.27, 7, 1.8],
+    ] as const)
+      for (let i = 0; i < n; i++) {
+        const a = ((i + ((t * 7) % 1)) / n) * Math.PI * 2 - Math.PI
+        if (Math.abs(a) < open) continue
+        lump(m, P(Math.sin(a) * w, -Math.cos(a) * w, t), 0.12 * h, (i + n) % 3 ? SAND : SHADE, 0.95, i + n, 5)
+      }
+    return
+  }
+  // hair combed back from the forehead, in waves to the collar
   body(
     m,
     [
-      r(0.1, 0.02, 0.24, 0.18, waves, 0.1),
-      r(0.09, 0.16, 0.36, 0.28, waves, 0.09),
-      r(0.08, 0.36, 0.38, 0.33, waves, 0.08),
-      r(0.06, 0.58, 0.37, 0.35, waves, 0.07),
-      r(0.03, 0.8, 0.33, 0.35, waves, 0.06),
-      r(0, 0.95, 0.21, 0.24, waves, 0.05),
-      r(0, 1.02, 0.05, 0.06),
+      r(0.13, 0.02, 0.24, 0.17, waves, 0.12),
+      r(0.12, 0.16, 0.34, 0.25, waves, 0.11),
+      r(0.12, 0.36, 0.36, 0.28, waves, 0.1),
+      r(0.1, 0.58, 0.36, 0.31, waves, 0.09),
+      r(0.05, 0.8, 0.33, 0.35, waves, 0.08),
+      r(0, 0.95, 0.22, 0.26, waves, 0.06),
+      r(0, 1.03, 0.05, 0.06),
     ],
     waves * 4,
     SHADE,
     0.7,
   )
-  // nose, brows
-  tube(
-    m,
-    [
-      [x, y - 0.385 * h, z + 0.56 * h],
-      [x, y - 0.47 * h, z + 0.38 * h],
-      [x, y - 0.37 * h, z + 0.33 * h],
-    ],
-    0.035 * h,
-    5,
-    SAND,
-  )
-  for (const s of [-1, 1])
-    tube(
-      m,
-      [
-        [x + s * 0.05 * h, y - 0.4 * h, z + 0.57 * h],
-        [x + s * 0.2 * h, y - 0.33 * h, z + 0.57 * h],
-      ],
-      0.035 * h,
-      4,
-      SAND,
-    )
+  for (const q of [-1, 1])
+    for (const [w, t] of [
+      [0.33, 0.1],
+      [0.37, 0.28],
+      [0.36, 0.46],
+    ])
+      lump(m, P(q * w, 0.03, t), 0.1 * h, SHADE, 1.3, Math.round(w * 90 + q), 5)
 }
 function putto(m: Mesh, sides: number, seated: boolean) {
   // about a metre tall when it stands; origin between the feet, or on the seat
@@ -115,7 +150,7 @@ function putto(m: Mesh, sides: number, seated: boolean) {
     ],
     sides,
   )
-  head(m, [0, -0.015, z + 0.46], 0.27, 11)
+  head(m, [0, -0.015, z + 0.46], 0.27, 11, seated ? 0.35 : -0.5, true)
   // loincloth
   body(
     m,
@@ -215,7 +250,19 @@ export default landmark({
           ],
           SAND,
         )
-        lump(m, f.at(0, 1.3, 0.02), 0.13, SHADE, 1.15, 4, 10)
+        const c = f.at(0, 0, 0)
+        body(
+          m,
+          [
+            [c[0], c[1], 1.1, 0.02, 0.03],
+            [c[0], c[1], 1.15, 0.085, 0.05],
+            [c[0], c[1], 1.24, 0.125, 0.06],
+            [c[0], c[1], 1.34, 0.13, 0.055],
+            [c[0], c[1], 1.42, 0.1, 0.045],
+          ],
+          14,
+          SHADE,
+        )
         for (const k of [-1, 0, 1]) lump(m, f.at(k * 0.07, 1.45, 0.05), 0.045, SAND, 1.1, k + 3, 6)
         tube(
           m,
@@ -233,19 +280,43 @@ export default landmark({
           SAND,
         )
       }
+    // ---- the young yews of the bed, slim as in the photo; the smallest tree of the kit is twice as wide
+    for (const [i, [x, y]] of YEWS.entries()) {
+      const h = 0.82 + ((i * 7) % 5) * 0.07,
+        w = 0.14 + ((i * 3) % 4) * 0.012
+      lump(m, [x, y, h * 0.42], w, YEW, (h * 0.46) / w, i + 40, fine ? 8 : 5)
+      if (fine)
+        for (let k = 0; k < 5; k++) {
+          const a = k * 1.26 + i
+          tube(
+            m,
+            [
+              [x + Math.cos(a) * w * 0.4, y + Math.sin(a) * w * 0.4, h * 0.3],
+              [x + Math.cos(a) * w * 0.85, y + Math.sin(a) * w * 0.85, h * (0.62 + 0.06 * k)],
+              [x + Math.cos(a) * w * 0.7, y + Math.sin(a) * w * 0.7, h * (0.84 + 0.07 * k)],
+            ],
+            j => [0.05, 0.045, 0.008][j],
+            4,
+            YEW,
+            true,
+          )
+        }
+    }
     // ---- rock under the feet
     lump(m, [0.05, 0.02, 1.7], 0.3, SHADE, 0.42, 8, 9)
     lump(m, [0.56, -0.04, 1.75], 0.27, SAND, 0.62, 9, 9)
     lump(m, [-0.3, 0.02, 1.7], 0.22, SAND, 0.5, 12, 9)
 
     // ---- the saint: cassock in deep folds, lace rochet to the knee, short cape
-    const z = 1.74
+    const z = 1.74,
+      TURN = 0.5,
+      [bx, by] = [Math.sin(TURN), -Math.cos(TURN)]
     body(
       m,
       [
-        [0.05, 0, z, 0.31, 0.23, 8, 0.17],
-        [0.05, 0, z + 0.2, 0.28, 0.21, 8, 0.18],
-        [0.04, 0, z + 0.5, 0.24, 0.19, 9, 0.1],
+        [0.1, 0, z, 0.29, 0.22, 8, 0.2],
+        [0.09, 0, z + 0.2, 0.26, 0.2, 8, 0.2],
+        [0.06, 0, z + 0.5, 0.235, 0.19, 9, 0.12],
         [0.03, 0, z + 0.8, 0.22, 0.18, 9, 0.05],
       ],
       s * 2,
@@ -253,10 +324,10 @@ export default landmark({
     body(
       m,
       [
-        [0.02, 0, z + 0.6, 0.38, 0.29, 11, 0.13],
-        [0.02, 0, z + 0.63, 0.375, 0.285, 11, 0.13],
-        [0.01, 0, z + 0.85, 0.31, 0.24, 11, 0.11],
-        [0, 0, z + 1.1, 0.245, 0.19, 11, 0.07],
+        [0.05, 0, z + 0.6, 0.345, 0.27, 11, 0.15],
+        [0.05, 0, z + 0.63, 0.34, 0.265, 11, 0.15],
+        [0.02, 0, z + 0.85, 0.3, 0.235, 11, 0.12],
+        [-0.02, 0, z + 1.1, 0.245, 0.19, 11, 0.08],
         [0, 0, z + 1.3, 0.22, 0.17, 13, 0.01],
         [0, 0, z + 1.5, 0.22, 0.16],
       ],
@@ -279,18 +350,36 @@ export default landmark({
       SAND,
       2,
     )
+    // the free leg steps forward under the cassock; tips of the shoes
+    limb(
+      m,
+      [
+        [0.13, -0.06, z + 0.7],
+        [0.18, -0.17, z + 0.42],
+        [0.17, -0.17, z + 0.16],
+        [0.17, -0.2, z + 0.02],
+      ],
+      [0.1, 0.095, 0.085, 0.055],
+      fine ? 10 : 5,
+    )
+    if (fine)
+      for (const [x, y] of [
+        [0.18, -0.27],
+        [-0.03, -0.24],
+      ])
+        lump(m, [x, y, z + 0.03], 0.06, SHADE, 0.6, 5, 7)
     // head turned a little to the crucifix, beard, long hair
     if (!fine) lump(m, [0.01, -0.03, z + 1.86], 0.13, SAND, 1.25, 21, 6)
     if (fine) {
-      head(m, [0.012, -0.03, z + 1.7], 0.3, 9)
+      head(m, [0.012, -0.03, z + 1.7], 0.3, 9, TURN)
       // short beard
       body(
         m,
         [
-          [0.012, -0.1, z + 1.64, 0.015, 0.015],
-          [0.012, -0.095, z + 1.68, 0.042, 0.04, 5, 0.1],
-          [0.012, -0.075, z + 1.74, 0.066, 0.062, 5, 0.08],
-          [0.012, -0.06, z + 1.78, 0.07, 0.066],
+          [0.012 + 0.115 * bx, -0.03 + 0.115 * by, z + 1.61, 0.018, 0.018],
+          [0.012 + 0.11 * bx, -0.03 + 0.11 * by, z + 1.66, 0.05, 0.045, 5, 0.14],
+          [0.012 + 0.08 * bx, -0.03 + 0.08 * by, z + 1.72, 0.074, 0.068, 5, 0.12],
+          [0.012 + 0.055 * bx, -0.03 + 0.055 * by, z + 1.77, 0.076, 0.07, 5, 0.06],
         ],
         10,
         SHADE,
@@ -403,19 +492,28 @@ export default landmark({
       [0.018, 0.034, 0.024],
       6,
     )
-    limb(
-      m,
-      [
-        [0.48, -0.2, z + 1.64],
-        [0.56, -0.18, z + 1.45],
-        [0.47, -0.2, z + 1.25],
-        [0.38, -0.22, z + 1.05],
-        [0.36, -0.2, z + 0.82],
+    // palm frond that the putto holds, bent over at the top
+    const stem: V3[] = [
+        [0.36, -0.22, z + 0.8],
+        [0.4, -0.24, z + 1.05],
+        [0.48, -0.23, z + 1.3],
+        [0.55, -0.21, z + 1.5],
+        [0.54, -0.2, z + 1.66],
+        [0.47, -0.2, z + 1.72],
       ],
-      [0.02, 0.032, 0.036, 0.034, 0.02],
-      S,
-      SHADE,
-    )
+      WIDE = [0.012, 0.045, 0.07, 0.07, 0.05, 0.008]
+    tube(m, stem, i => 0.016 - i * 0.002, fine ? 5 : 3, SAND, true)
+    for (let i = 0; i + 1 < stem.length; i++)
+      for (const q of [-1, 1]) {
+        const [o, t] = [stem[i], stem[i + 1]],
+          l = Math.hypot(t[0] - o[0], t[2] - o[2]),
+          nx = (t[2] - o[2]) / l,
+          nz = -(t[0] - o[0]) / l,
+          out = (p: V3, w: number): V3 => [p[0] + nx * w * q, p[1] + 0.02, p[2] + nz * w * q],
+          leaf = [o, t, out(t, WIDE[i + 1]), out(o, WIDE[i])]
+        m.face(leaf, i % 2 ? SAND : SHADE)
+        m.face([...leaf].reverse(), SHADE)
+      }
 
     // ---- seated putto with a basket, lower left; standing winged one, right
     const a = new Part()

@@ -83,7 +83,15 @@ export function gauben(
   p: Part,
   d: Dach,
   us: number[],
-  o: { w: number; h: number; s: number; front: Paint; side: Paint; sashes?: number },
+  o: {
+    w: number
+    h: number
+    s: number
+    front: Paint
+    side: Paint
+    sashes?: number
+    /** Height of a hipped cap with a finial. */ hip?: number
+  },
   fine: boolean,
 ) {
   const l = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]),
@@ -100,6 +108,17 @@ export function gauben(
       m.face(q > 0 ? t : t.reverse(), o.side)
     }
     f.block(m, -k - 0.12, h, k + 0.12, h + 0.12, -back - 0.1, 0.18, o.side)
+    if (o.hip) {
+      const H = h + 0.12,
+        e = k + 0.12,
+        T = H + o.hip,
+        [A, B] = [f.at(0, T, -0.35), f.at(0, T, -T / d.tan)],
+        [l0, r0, l1, r1] = [f.at(-e, H, 0.18), f.at(e, H, 0.18), f.at(-e, H, -H / d.tan), f.at(e, H, -H / d.tan)]
+      m.face([l0, r0, A], o.side)
+      m.face([r0, r1, B, A], o.side)
+      m.face([l1, l0, A, B], o.side)
+      if (fine) f.block(m, -0.03, T - 0.05, 0.03, T + 0.3, -0.38, -0.32, o.side)
+    }
     if (!fine) {
       f.panel(m, -k + 0.12, 0.15, k - 0.12, h - 0.1, 0.01, { mat: 'metal', tint: '#3d444a' })
       continue
