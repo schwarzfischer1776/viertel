@@ -4,13 +4,13 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 
-const BLUE: Paint = { mat: 'plaster', tint: '#6c86a0' },
+const BLUE: Paint = { mat: 'plaster', tint: '#6f8db0' },
   DARK: Paint = { mat: 'paint', tint: '#242731' },
-  EDGE: Paint = { mat: 'paint', tint: '#455c76' },
-  CERAMIC: Paint = { mat: 'lacquer', tint: '#e8e2cb' },
+  EDGE: Paint = { mat: 'paint', tint: '#5f7ea3' },
+  CERAMIC: Paint = { mat: 'lacquer', tint: '#e8e6dc' },
   JOINT: Paint = { mat: 'plain', tint: '#a9a48f' },
   CARVED: Paint = { mat: 'stone', tint: '#ddd5c2' },
-  CREAM: Paint = { mat: 'paint', tint: '#ede3cd' },
+  CREAM: Paint = { mat: 'paint', tint: '#e8e4d8' },
   BRICK: Paint = { mat: 'brick', tint: '#964632' },
   ROOF: Paint = { mat: 'roof-tile', tint: '#484648' },
   TILE: Paint = { mat: 'roof-tile', tint: '#a4593c' } // away from the street the tiles are orange (aerial picture)
@@ -246,7 +246,7 @@ export default landmark({
       box(table.hit, [0, 0, 0], 1.15, 1.3, 0.74)
       for (const x of [7.55, 9.05, 10.55, 12]) out.put(table, [x, -1.15, 0.02])
     }
-    f.block(m, 0, 3.52, WIDTH, 4.32, 0, 0.14, { mat: 'plaster', tint: '#bbb6ab' })
+    f.block(m, 0, 3.52, WIDTH, 4.32, 0, 0.14, { mat: 'plaster', tint: '#a9adb2' })
     f.block(m, 0, 3.48, WIDTH, 3.56, 0, 0.21, EDGE)
     f.block(m, 0, 4.28, WIDTH, 4.47, 0, 0.23, BLUE)
     if (fine) {
@@ -477,7 +477,7 @@ export default landmark({
     if (fine) {
       m.face(bay.map(([x, y]): V3 => [x, y, 4.31]).reverse(), EDGE)
       // the gilded shell that seems to carry the bay
-      const shell: Paint = { mat: 'stone', tint: '#b9a274' }
+      const shell: Paint = { mat: 'stone', tint: '#cbc2ab' }
       for (let i = 0; i <= 16; i++) {
         const s = i / 8 - 1,
           x = 6.25 + s * 1.9,

@@ -7,12 +7,13 @@ import { dormer } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, prism } from '../../../../../kit/shapes.ts'
+import { bond, clinker, number } from './fronts.ts'
 import { sheet } from './gabled.ts'
 
 const Z = 56.9,
   WHITE: Paint = { mat: 'paint', tint: '#dddcd6' },
   SLAB: Paint = { mat: 'concrete', tint: '#a9a7a0' },
-  BRICK: Paint = { mat: 'brick-fine', tint: '#70422f' },
+  BRICK: Paint = clinker('#9a5f59'),
   PANEL: Paint = { mat: 'metal', tint: '#1b2130' },
   TILE: Paint = { mat: 'roof-tile', tint: '#8a7566' }
 
@@ -89,6 +90,6 @@ export default landmark({
       fine,
     )
     for (const x of [134.6, 137.2, 139.7, 142.2, 144.8, 147.4]) body.put(small, [x, 104.95 - (x - 134.6) * 0.149, 68.6 - Z], -0.149)
-    return out.put(body, [-113, -111, 0])
+    return bond(out.put(body, [-113, -111, 0]))
   },
 })

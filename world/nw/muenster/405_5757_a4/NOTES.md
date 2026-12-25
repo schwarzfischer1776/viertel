@@ -35,3 +35,22 @@ The [photo towards the Überwasserkirche](https://commons.wikimedia.org/wiki/Fil
 - Remaining: See `problems` in the recipe: height of the Überwasserhalle, bays of no. 9, cellar steps and paving pattern at the school, side roof of no. 18, details in Bäckergasse, assumed backs.
 - Measurements: Pub camera solved from 32 points, 24 px rms of 1920 px height (vertical field of view 51.5 degrees). School camera from 7 points, 9 px rms of 1280. School eaves 11.15 m, ridge 14.5 m, gym 7.2 m; street side of the short wing 8 windows over 12, fitted to 2 px. Nos. 35 to 38 eaves 10 m, ridge 12.9 m, 7 dormers in front and 4 behind; no. 33 ridge 14.35 m; no. 31 7.2 m. Colours photo and game: brick in shade #553b2e and #523830, clay panel in sun #f2cfad and #f1ccab, paving in shade #7e7c74 and #78787a. Heights from the nDOM are good to about 0.3 m. The pub's sunlit colours were not matched to one photo, because its light is an evening sun.
 - Review: A fresh Claude subagent that had not built here inspected 14 pictures of its own, among them close and oblique views, and reported 15 findings, 4 of them blocking. Corrected and photographed again: ground through the school steps and the ramp that ended short, the pit, window counts of the short wing, balconies and white solar roof of no. 21, tiled roofs of no. 24, rear dormers of no. 19, entrance doors, handrails, hoops, cabinets, low wall, red path and yard. Its doubt about the hip of no. 18 was not followed, because the nDOM confirms the hip. The other findings are under Remaining. No person has confirmed the block.
+
+## Polishing pass of December 2026: where it stands
+
+Done: the houses on both sides of Frauenstraße from Schlossplatz to Krummer Timpen, each in `landmarks/`, and the street between them (`landmarks/strasse.ts`, `paint` and `marks` in `recipe.json`). Windows, doors and eaves were measured in free street photos whose cameras were solved with the survey's house corners, about 0.2 m.
+
+To know before you change something:
+
+- The kerb of the survey is off by up to 1.7 m. The line used here is written twice, as the outline of the road in `recipe.json` and as `KERBS` in `landmarks/strasse.ts`. Change both together.
+- The red cycle path is `tartan`, because `asphalt` adds tar seams and cracks that it does not have.
+- Smooth brick fronts use `paving-red` with `bond` from `landmarks/fronts.ts`. `brick` has deep, crumbled joints and comes out much darker with the same colour.
+- Two layers on a wall that lie only 2 mm apart flicker from about 6 m on. Put them beside each other, or 8 mm apart.
+
+Still open:
+
+- Bäckergasse 1, Schlossplatz 38 and its neighbours, Jüdefelderstraße and Krummer Timpen are still houses of the kit. Those with `brick-fine` look craggy in low sun.
+- The shaded side of no. 33 is pinkish brown, in the photo it is white. One clump of leaves at the corner of no. 19 is too dark.
+- `problems` and `compared` in `recipe.json` and the Detail check above describe the block before this pass.
+- Missing: before and after pictures from fixed cameras, a walk and a drive through the street, frame times, the look of somebody who has not built here.
+- The tower of the Überwasserkirche in `405_5757_b4` looks about 7.5 m too low: the laser data has its tips 62.4 m above the ground.
