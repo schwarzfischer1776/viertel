@@ -38,7 +38,7 @@ The [photo towards the Überwasserkirche](https://commons.wikimedia.org/wiki/Fil
 
 ## Polishing pass of December 2026: where it stands
 
-Done: the houses on both sides of Frauenstraße from Schlossplatz to Krummer Timpen, each in `landmarks/`, and the street between them (`landmarks/strasse.ts`, `paint` and `marks` in `recipe.json`). Windows, doors and eaves were measured in free street photos whose cameras were solved with the survey's house corners, about 0.2 m.
+Done: the houses on both sides of Frauenstraße from Schlossplatz to Krummer Timpen, Schlossplatz 38 and the Vom-Stein-Haus, each in `landmarks/` and grouped into five landmarks, and the street between them (`landmarks/strasse.ts`, `paint` and `marks` in `recipe.json`). Windows, doors and eaves were measured in free street photos whose cameras were solved with the survey's house corners, about 0.2 m.
 
 To know before you change something:
 
@@ -49,10 +49,24 @@ To know before you change something:
 
 Still open:
 
-- `recipe.json` lists 18 landmarks, a block may have 8: neighbouring houses have to share one landmark before this can be handed in.
+- About 45 houses in Bäckergasse, Krummer Timpen, Jüdefelderstraße and the lane beside no. 33 are still houses of the kit. Their `brick` and `brick-fine` look craggy in low sun. The recipe also accepts `{ "mat": "paving-red", "tint": "…", "uv": 1.2 }` as a wall; nobody has looked at that yet.
 - `postcard.webp` still shows the old street.
-- Bäckergasse 1, Schlossplatz 38 and its neighbours, Jüdefelderstraße and Krummer Timpen are still houses of the kit. Those with `brick-fine` look craggy in low sun.
-- The shaded side of no. 33 is pinkish brown, in the photo it is white. One clump of leaves at the corner of no. 19 is too dark.
 - `problems` and `compared` in `recipe.json` and the Detail check above describe the block before this pass.
+- Not run since the landmarks were grouped: `tools/check.ts` with target Ultra and the tests. Main has moved on and has to be merged first.
 - Missing: before and after pictures from fixed cameras, a walk and a drive through the street, frame times, the look of somebody who has not built here.
-- The tower of the Überwasserkirche in `405_5757_b4` looks about 7.5 m too low: the laser data has its tips 62.4 m above the ground.
+- The tower of the Überwasserkirche in `405_5757_b4` looked about 7.5 m too low: the laser data has its tips 62.4 m above the ground. That block has been rebuilt since, so look again.
+
+### Bäckergasse: what the photos show
+
+Pictures by Morina, 10 February 2026, CC BY-SA 4.0, [from here](https://www.mapillary.com/app/?pKey=2080668482804796) eastwards, one step per press of the down key. Nothing of this is built yet. The houses from west to east, matched by their place in the row:
+
+- `DENW49AL00009MG9`: café with a dark awning. `…9MG8`: narrow windows without stone frames.
+- `…9MGk`: the upper floor stands out on pale beams, half-timbered, with three white windows between dark red boards.
+- `…9MGu`: yellow stone frames, roller shutters upstairs, a climbing plant over the whole front. `…9MGt`: yellow stone frames.
+- `…9MGI`: five windows with white shutters upstairs and no frames there, yellow frames and a door with steps below.
+- `…9MGJ`: grey frames, grey base, a climbing rose. Then the dark gate of the passage, `UUID_a693d387…`.
+- `UUID_27753f04…`: newer brick, below a band of windows with stone posts, upstairs plain windows.
+- `…9MGX`: the upper floor stands out on a slab, red door. `UUID_7157e265…` and `UUID_a8a5cc2d…`: yellow stone frames.
+- `…9MHg`, the corner: roller shutters and a course of upright bricks.
+
+Wrong in the game: stone frames on every house, white shutters on three houses that have none, a tree in the road near 140,46, no kerbs, and setts that lie in waves beside the lecture hall where the photos show grey slabs. The lecture hall has windows and steps at its north-east corner; the photos show a blank grey wall over a concrete gallery with slits.
