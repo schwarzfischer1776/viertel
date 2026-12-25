@@ -212,7 +212,7 @@ function firstFloor(out: Part, fine: boolean) {
     look = { ...LOOK, w: 1.1, h: LINTEL - 5.82, sashes: 2, transom: 0.494, fw: 0.085 }
   fresh(m, () => F.panel(m, 0, BAND - 0.02, L, 5.65, 0, WHITE))
   if (!fine) {
-    F.panel(m, 0.2, FIRST, L, LINTEL, 0, ASHLAR)
+    F.panel(m, 0.2, FIRST, L, 8.97, 0, ASHLAR) // up to the main cornice: the architrave is left out from afar
     F.panel(m, 0, FIRST, 0.2, SECOND, 0, WHITE)
     for (const [a, b] of BAYS) for (const u of [a, b - 1.1]) out.panes.add(F, u, 5.82, u + 1.1, LINTEL, 0.02, look, 0.4)
     return

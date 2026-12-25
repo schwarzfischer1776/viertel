@@ -140,7 +140,8 @@ function dormers(out: Part, fine: boolean) {
     toward(m, [q(s0, f, z0), q(s0, f, z1), q(s0, deep, z2), q(s0, deep, z0)], [0, -1, 0], SLATE)
     toward(m, [q(s1, f, z0), q(s1, f, z1), q(s1, deep, z2), q(s1, deep, z0)], [0, 1, 0], SLATE)
     const lid = (h: number, o: number) => [q(s0 - o, f + 0.16, z1 + h), q(s1 + o, f + 0.16, z1 + h), q(s1 + o, deep, z2 + h), q(s0 - o, deep, z2 + h)]
-    toward(m, lid(0.1, 0.1), [0, 0, 1], { mat: 'metal', tint: '#5a5d60' })
+    // from afar the lid lies right on the cheeks, as nothing closes the gap under it
+    toward(m, fine ? lid(0.1, 0.1) : lid(0, 0.02), [0, 0, 1], { mat: 'metal', tint: '#5a5d60' })
     const wall = new Face(q(s0, f, 0), [Math.sin(1.579), -Math.cos(1.579), 0])
     out.panes.add(wall, 0.2, 16.95, 0.96, 18.45, 0.025, { ...LOOK, w: 0.76, h: 1.5 }, s0 / 20)
     if (!fine) continue

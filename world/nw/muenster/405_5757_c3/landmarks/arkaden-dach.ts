@@ -15,7 +15,7 @@ const METAL: Paint = { mat: 'copper', tint: '#666b6f' },
   PLASTER: Paint = { mat: 'plaster', tint: '#cbc8bf' },
   PAVED: Paint = { mat: 'paving', tint: '#8f8b84' },
   PALE: Paint = { mat: 'paving', tint: '#b5afa3' },
-  GRAVEL: Paint = { mat: 'gravel', tint: '#b3a995' },
+  GRAVEL: Paint = { mat: 'gravel', tint: '#9c968a' },
   COURT: Paint = { mat: 'roof-flat', tint: '#78766f' },
   SEDUM: Paint = { mat: 'gravel', tint: '#6f5f4a' },
   RIM: Paint = { mat: 'metal', tint: '#b9bab7' },
@@ -231,7 +231,7 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
     const a = ((i + 0.5) / 24) * Math.PI * 2,
       pts: V2[] = [[6.85, DOME], [4.6, DOME + 0.72], [2.4, DOME + 1.12], [0.75, DOME + 1.25]], // prettier-ignore
       q = ([r, z]: V2, s: number): V3 => [c[0] + Math.cos(a) * r - Math.sin(a) * s, c[1] + Math.sin(a) * r + Math.cos(a) * s, z + 0.06]
-    for (const n of range(3)) m.face([q(pts[n], 0.1), q(pts[n + 1], 0.07), q(pts[n + 1], -0.07), q(pts[n], -0.1)].reverse(), WHITE)
+    for (const n of range(3)) m.face([q(pts[n], 0.1), q(pts[n + 1], 0.07), q(pts[n + 1], -0.07), q(pts[n], -0.1)], WHITE)
   }
   for (const [r, z] of [[4.72, DOME + 0.76], [2.5, DOME + 1.16]]) lathe(m, up(c, 0), [[r, z], [r - 0.2, z + 0.05]], 24, WHITE)
   // ---- edges: black gutters of the metal roofs, parapet with its cap and railing, thin metal round the flat roofs

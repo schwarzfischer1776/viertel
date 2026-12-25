@@ -304,7 +304,7 @@ function roofs(out: Part, fine: boolean, o: { side: 1 | -1 }) {
     for (const x of [-41.6, -42.4]) crate(m, x - 0.25, x + 0.25, 17, 19.8, ROOF, 14.75, CAP)
   }
   function slot(x0: number, x1: number, y0: number, y1: number) {
-    m.face([[x0, y0, fine ? 13.9 : TOP - 0.3], [x1, y0, fine ? 13.9 : TOP - 0.3], [x1, y1, fine ? 13.9 : TOP - 0.3], [x0, y1, fine ? 13.9 : TOP - 0.3]], GRAVEL)
+    m.face([[x0, y0, fine ? 13.9 : TOP - 0.3], [x1, y0, fine ? 13.9 : TOP - 0.3], [x1, y1, fine ? 13.9 : TOP - 0.3], [x0, y1, fine ? 13.9 : TOP - 0.3]], { mat: 'roof-flat', tint: '#5c5d59' })
     if (!fine) return
     // its walls
     south(y0).panel(m, -x1, 13.9, -x0, ROOF, 0, CAP)

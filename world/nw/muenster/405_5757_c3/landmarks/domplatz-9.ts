@@ -9,7 +9,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Face, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { portal } from './domplatz-9-portal.ts'
-import { at, bend, BRICK, BROWN, course, cut, DARK, dormerOf, FLAT, FOOTZ, giant, GREEN, headFront, HEADAXES, LEAD, LOW, lunetteOf, plain, RIDGE, ribbon, ringOf, rounded, runs, slope, STRING, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
+import { at, bend, BRICK, BROWN, bud, course, cut, DARK, dormerOf, FLAT, FOOTZ, giant, GREEN, headFront, HEADAXES, LEAD, LOW, lunetteOf, plain, RIDGE, ribbon, ringOf, rounded, runs, slope, STRING, TOP, under, wing } from './domplatz-8-parts.ts' // prettier-ignore
 import { site } from './markt-parts.ts'
 import { sheet } from './rothenburg-plan.ts'
 
@@ -70,7 +70,7 @@ function walls(out: Part, fine: boolean) {
     m = out.m
   wing(out, [0, 0], INNER, AXES, fine, { dormers: [BROWN, GREEN, GREEN, GREEN, GREEN, BROWN, BROWN, BROWN] })
   // front of the head
-  const pilaster = (w: number, foot: number) => giant({ w, foot, top: 13.76 }, fine),
+  const pilaster = (w: number, foot: number) => giant({ w, foot, top: 13.57, cap: 1.26 }, fine),
     [outer, inner] = [pilaster(1.02, STRING), pilaster(0.9, 4.74)]
   headFront(out, f, MID, HALF, fine, {
     piers: [[-4.53, outer], [-1.555, inner], [1.555, inner], [4.53, outer]],
@@ -104,7 +104,7 @@ function walls(out: Part, fine: boolean) {
   course(out, left, fine)
   course(out, right, fine)
   runs(out, [START, [22.1, 0]], fine)
-  runs(out, [[21.97, 0.6], ...o.se, ...o.ne, ...o.nw], fine, true)
+  runs(out, [[21.97, 0.6], ...o.se, ...o.ne, ...o.nw], fine, [[21.97, 0.6], SE, NE, ...o.nw])
   runs(out, [o.nw[o.nw.length - 1], END], fine)
   if (!fine) return
   for (const l of [[INNER, ...o.se, on(MID - 1.97)], [on(MID + 1.97), ...o.ne, north[1]]]) { // prettier-ignore
@@ -120,17 +120,18 @@ const Z = FOOTZ,
 /** Upper roofs: the wing's ridge runs on into a hip over the rounded corner, the head has its own high one across it. */
 function roofs(out: Part, fine: boolean) {
   const m = out.m,
-    inset = rounded([34, -13.2], [33.14, 8.17], [0.72, 8.2], 3.1, fine ? 5 : 2),
+    inset = rounded([33.7, -13.2], [32.82, 8.17], [0.72, 8.2], 2.75, fine ? 5 : 2),
     q = (x: number, y: number): V3 => [x, y, Z],
-    [a, b, c, d]: V3[] = [q(22.39, 0.58), q(23.07, -13.72), q(33.98, -13.21), q(33.4, 1.9)],
+    low = Z - 0.3, // the slates of the head end lower than those of the wing
+    [a, b, c, d]: V3[] = [[22.85, 0.58, Z - 0.05], [23.39, -13.37, low], [33.63, -12.9, low], [33.08, 1.9, low]], // prettier-ignore
     [e, g]: V3[] = [[28.29, -8.68, HIGH], [28.11, -3.49, HIGH]], // prettier-ignore
     [h, k]: V3[] = [[28.1, -1.1, R], [27.66, 4.33, R]], // prettier-ignore
     [s, t]: V3[] = [[0.68, 0.58, Z], [0.68, 4.39, R]] // prettier-ignore
   slope(m, s, a, k, t)
   slope(m, a, h, k)
   slope(m, h, d, k)
-  ;[d, ...inset.map(p => at(p, Z))].forEach((p, i, l) => { if (i) slope(m, l[i - 1], p, k) }) // prettier-ignore
-  slope(m, at(inset[inset.length - 1], Z), q(0.72, 8.2), t, k)
+  ;[d, ...inset.map(p => at(p, low))].forEach((p, i, l) => { if (i) slope(m, l[i - 1], p, k) }) // prettier-ignore
+  slope(m, at(inset[inset.length - 1], low), q(0.72, 8.2), t, k)
   slope(m, a, b, e, g)
   slope(m, b, c, e)
   slope(m, c, d, g, e)
@@ -139,16 +140,16 @@ function roofs(out: Part, fine: boolean) {
   // flat-roofed lift tower of the house behind, as high as the ridge
   prism(m, [[3.3, 4.45], [10.9, 4.4], [10.9, 8.85], [3.3, 8.9]], 17, 21, EDGE, FLAT)
   const brow = lunetteOf(fine),
-    // on a slope through p and q (foot line, left to right) that climbs to HIGH at `run` metres
-    eye = (p: V2, r: V2, u: number, back: number, run: number) => {
-      const { f } = sheet(p, r, 0)
-      out.on(f, brow, u, Z + ((HIGH - Z) * back) / run, -back)
+    // on a slope through p and r (its foot line, left to right) that reaches the ridge after `run` metres
+    eye = (p: V3, r: V3, u: number, back: number, run: number) => {
+      const { f } = sheet([p[0], p[1]], [r[0], r[1]], 0)
+      out.on(f, brow, u, low + ((HIGH - low) * back) / run, -back)
     }
-  eye([22.39, 0.58], [23.07, -13.72], 5.35, 1.05, 5.5)
-  eye([22.39, 0.58], [23.07, -13.72], 8.65, 1.05, 5.4)
-  eye([23.07, -13.72], [33.98, -13.21], 5.05, 1.05, 4.75)
-  eye([33.98, -13.21], [33.4, 1.9], 8.8, 1.05, 5.5)
-  eye([33.98, -13.21], [33.4, 1.9], 5.4, 1.05, 5.5)
+  eye(a, b, 4.85, 1.15, 5.2)
+  eye(a, b, 8.4, 1.15, 5.2)
+  eye(b, c, 5.72, 1.2, 4.5)
+  eye(c, d, 8.5, 1.15, 5.2)
+  eye(c, d, 5.1, 1.15, 5.2)
   if (!fine) return
   under(m, s, a, k, t)
   under(m, a, b, e, g)
@@ -183,25 +184,31 @@ function garden(out: Part, fine: boolean) {
   }
   prism(m, [[from[0] - 0.05, from[1]], [to[0] - 0.05, to[1]], [to[0] + 0.29, to[1]], [from[0] + 0.29, from[1]]], 2.45, 2.52, LEAD, LEAD) // prettier-ignore
 }
-/** The climbing plant in the inner corner. It hides the last window of the wing and the near half of the head's side up to the gutter. */
+/** The climbing plants in the inner corner, ivy with wisteria over it. They hide the last window of the wing and the near half of the
+ *  head's side up to the gutter, as in photo D: a dark sheet with round clumps of leaves on it. */
 function plant(out: Part, fine: boolean) {
-  if (!fine) return
   const r = random('climber'),
     m = out.m,
-    // stations along the walls from left to right: place, direction the leaves stand out to, height
-    line: [x: number, y: number, dx: number, dy: number, top: number][] = [[19.5, 0, 0, 0, 9.5], [20.1, 0, 0, -1, 12.6], [20.9, 0, -0.2, -1, 14.3], [22, 0, -0.8, -0.8, 15], [22.05, -1.3, -1, -0.2, 14.9], [22.1, -2.6, -1, 0, 14.4], [22.18, -4, -1, 0, 13.4], [22.24, -5.3, -1, 0, 11.6], [22.3, -6.3, 0, 0, 8.6]], // prettier-ignore
-    n = 9,
-    grid = line.map(([x, y, dx, dy, top], i) =>
-      Array.from({ length: n + 1 }, (_, k): V3 => {
-        const edge = i === 0 || i === line.length - 1,
-          d = edge || k === n ? 0 : 0.2 + r() * 0.55 + 0.25 * Math.sin((k / n) * Math.PI),
-          v = -0.3 + ((top + 0.3) * k) / n + (k && k < n ? (r() - 0.5) * 0.7 : 0),
-          slip = edge && k ? (r() - 0.5) * 1.1 : 0
-        return [x + dx * d + (i === 0 ? slip : 0), y + dy * d + (i ? slip : 0) - (i === 0 ? 0.02 : 0), v]
-      }),
-    )
-  for (let i = 0; i + 1 < grid.length; i++)
-    for (let k = 0; k < n; k++) m.face([grid[i][k], grid[i + 1][k], grid[i + 1][k + 1], grid[i][k + 1]], { mat: 'foliage', tint: k % 3 ? '#46602a' : '#5a7434' }) // prettier-ignore
+    IVY: Paint = { mat: 'foliage', tint: '#3c5426' },
+    LIGHT: Paint = { mat: 'foliage', tint: '#6d8a3c' }
+  // both walls: how wide the plant is, and how high it reaches at a place
+  const walls: [f: Face, u0: number, u1: number, high: (u: number) => number, n: number][] = [
+    [sheet([0, 0], INNER, 0).f, 19.7, 21.9, u => 9 + (u - 19.7) * 2.6, 17],
+    [sheet(INNER, [22.3, -6.4], 0).f, 0.1, 6.2, u => 14.9 - u * u * 0.14, 36],
+  ]
+  for (const [f, u0, u1, high, n] of walls) {
+    const top = [0, 1, 2, 3].map((i): V2 => [u1 + ((u0 - u1) * i) / 3, high(u1 + ((u0 - u1) * i) / 3)])
+    m.face([[u0, LOW] as V2, [u1, LOW] as V2, ...top].map(q => f.at(q[0], q[1], 0.28)), IVY)
+    if (!fine) continue
+    for (let i = 0; i < n; i++) {
+      // evenly spread along the height, higher clumps a little smaller
+      const u = u0 + (u1 - u0) * ((i * 0.618 + r() * 0.25) % 1),
+        v = 0.3 + (high(u) - 0.5) * ((i + r()) / n),
+        a = 0.75 + r() * 0.5
+      m.paint(r() < 0.45 ? LIGHT : IVY)
+      bud(m, f, u, v, a, a * (0.8 + r() * 0.5), 0.05, 0.42 + r() * 0.35)
+    }
+  }
 }
 
 export function build(fine: boolean): Part {

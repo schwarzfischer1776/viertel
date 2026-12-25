@@ -4,7 +4,7 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face } from '../../../../../kit/shapes.ts'
 import { leaves, shopRow, skins, type Tenant } from './arkaden-laden.ts'
-import { BLACK, board, ceilingField, facade, LOOK, LOW, SHEET, shopOpening, SLAB, PIER, slabs, solids, STONE, type Spot, type Win, windowPart } from './arkaden-teile.ts'
+import { BLACK, board, ceilingField, facade, LOOK, LOW, RAIL, SHEET, shopOpening, SLAB, PIER, slabs, solids, STONE, type Spot, type Win, windowPart } from './arkaden-teile.ts'
 import { goods } from './arkaden-waren.ts'
 import { shine } from './markt-laden.ts'
 import { F } from './markt-parts.ts'
@@ -184,9 +184,6 @@ function gate(out: Part, fine: boolean) {
   }
   m.face([[a, 0, top], [a, s, top], [b, s, top], [b, 0, top]], SLAB) // prettier-ignore
   m.face([[a + w, s, top], [a + w, D, top], [b - w, D, top], [b - w, s, top]], SLAB) // prettier-ignore
-  // two hidden faces that make soffit and roof thin for the light of the sky; a thick thing in the air it takes for leaves at its edge
-  m.face([[a, 0, top + 0.05], [b, 0, top + 0.05], [b, D, top + 0.05], [a, D, top + 0.05]], SHEET) // prettier-ignore
-  m.face([[a, 0, TOPL - 0.25], [a, D, TOPL - 0.25], [b, D, TOPL - 0.25], [b, 0, TOPL - 0.25]], SHEET) // prettier-ignore
   // the doors: one storey of dark glass
   const f = new Face([0, D, FLOORL], [0, -1, 0]),
     [u0, u1, h] = [a + 1, b - 1, 4.1],
@@ -197,7 +194,16 @@ function gate(out: Part, fine: boolean) {
     out.panes.add(f, c, 0.05, d, 2.6, 0.05, { ...LOOK, w: d - c, h: 2.55, fw: 0.05, room: 'hall' }, i * 0.23)
     out.panes.add(f, c, 2.72, d, h - 0.1, 0.05, { ...LOOK, w: d - c, h: 1.2, fw: 0.05, room: 'dark' }, i * 0.31)
   }
-  if (fine) f.block(m, u0 - 0.1, h, u1 + 0.1, h + 0.12, 0, 0.16, BLACK)
+  if (!fine) return
+  f.block(m, u0 - 0.1, h, u1 + 0.1, h + 0.12, 0, 0.16, BLACK)
+  // the two fields in the middle are the leaves: a rail at the foot and long handles beside the post
+  for (const s of [-1, 1]) {
+    const c = (u0 + u1) / 2,
+      u = c + s * 0.17
+    f.panel(m, Math.min(c + s * 0.06, c + s * 1.44), 0.05, Math.max(c + s * 0.06, c + s * 1.44), 0.21, 0.062, BLACK)
+    f.block(m, u - 0.014, 0.8, u + 0.014, 1.55, 0.11, 0.138, RAIL)
+    for (const v of [0.88, 1.45]) f.block(m, u - 0.01, v, u + 0.01, v + 0.02, 0.06, 0.112, RAIL)
+  }
 }
 /** South of the bend: six bays, the tall entrance, and the first bays of the part built later. */
 export function frontL1(k: Windows, fine: boolean): Part {

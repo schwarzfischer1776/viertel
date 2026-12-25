@@ -37,7 +37,7 @@ function wings(out: Part, fine: boolean) {
   bend(out, [...turn, SIDE[0]], fine)
   for (const u of HEADAXES) out.on(f, dormerOf(GREEN, fine), L / 2 + u, 0, -0.28)
   course(out, [HEAD[0], ...turn, ...SIDE, [0.3, 3.42]], fine)
-  runs(out, [HEAD[0], ...turn, [-21.32, -18.86]], fine, true) // prettier-ignore
+  runs(out, [HEAD[0], ...turn, [-21.32, -18.86]], fine, [...HEAD, [-21.32, -18.86]]) // prettier-ignore
   runs(out, [...SIDE, [0.3, 3.42]], fine)
   const west: V2[] = [[15.19, 3.51], WEST[1], [38.05, 2.98]]
   course(out, west, fine)

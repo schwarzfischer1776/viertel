@@ -22,8 +22,8 @@ export const SORTS: [number, V3][] = [
   ],
   /** The same right under a ledge, where the rain never washes: brown and black. */
   SOOTY: [number, V3][] = [
-    [0.4, [0.87, 0.82, 0.73]],
-    [0.72, [0.76, 0.69, 0.57]],
+    [0.4, [0.88, 0.835, 0.75]],
+    [0.72, [0.81, 0.75, 0.64]],
     [1, [0.92, 0.89, 0.82]],
   ]
 const REPEAT = 2, // `dressed` at uv 1.35 comes again after two metres
@@ -65,7 +65,7 @@ export function runs(m: Mesh, f: Face, v: number, at: readonly number[], long: n
         x = u + side * r.range(0.07, 0.13),
         h = long * r.range(0.35, 1) * (side ? 0.7 : 1),
         lean = r.range(-0.012, 0.012)
-      m.face([f.at(x + lean - low, v - h, 0.0095), f.at(x + lean + low, v - h * r.range(0.8, 1), 0.0095), f.at(x + w, v, 0.0095), f.at(x - w, v, 0.0095)], { mat: 'plain', tint: r.pick(['#ded5c0', '#d3c9b3', '#dacfb8']), k: r.range(0.92, 1.02) })
+      m.face([f.at(x + lean - low, v - h, 0.0095), f.at(x + lean + low, v - h * r.range(0.8, 1), 0.0095), f.at(x + w, v, 0.0095), f.at(x - w, v, 0.0095)], { mat: 'plain', tint: r.pick(['#d6ccb6', '#cbc0a9', '#d2c7b0']), k: r.range(0.9, 1.02) })
     }
 }
 

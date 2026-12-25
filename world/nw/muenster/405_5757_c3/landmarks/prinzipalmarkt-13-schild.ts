@@ -31,7 +31,7 @@ export function cornerSign(out: Part, fine: boolean) {
   if (!fine) {
     // from afar only the board and the dark ring of the wreath count
     for (const o of [0.02, -0.02]) {
-      const flip = (q: V3[]) => m.face(o > 0 ? q : q.reverse(), BOARD)
+      const flip = (q: V3[]) => m.face(o < 0 ? q : q.reverse(), BOARD)
       flip([at([0.5, 3.23], o), at([1.5, 3.23], o), at([1.5, 3.54], o), at([0.5, 3.54], o)])
       flip([at([0.67, 3.7], o), at([1.19, 3.7], o), at([1.28, 4.1], o), at([0.93, 4.42], o), at([0.58, 4.1], o)])
     }

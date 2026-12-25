@@ -334,7 +334,7 @@ function eaves(out: Part, fine: boolean) {
     way: V2[] = [[0.36, 0], [3.7, 0]],
     p: V2[] = [[0, 13.13], [0.03, 13.14], [0.03, 13.235], [0.075, 13.245], [0.1, 13.28], [0.1, 13.325], [0.165, 13.35], [0.19, 13.4], [0.19, 13.5], [0, 13.52]]
   if (!fine) {
-    run(m, way, [[0, 13.14], [0.33, 13.45], [0.33, 13.55]], 0, tone(STONE, 0.85), [false, false])
+    run(m, way, [[0, 13.14], [0.33, 13.45], [0.33, 13.55]], 0, tone(STONE, 0.85), [true, false])
     return
   }
   run(m, way, p, 0, tone(ORIEL, 0.98))
@@ -426,7 +426,7 @@ function wing(out: Part, fine: boolean) {
     const l: V2[] = [[a.u0, -0.3], ...lineOf(a, fine ? 12 : 4), [a.u1, -0.3]],
       look: WindowLook = { ...LOOK, w: 1.9, h: 4, sashes: 2, transom: 0.6, frame: '#2f3133', fw: 0.05, room: 'shop' }
     if (!fine) {
-      out.panes.add(F, a.u0 - 0.1, 0.05, a.u1 + 0.1, 4.15, -0.06, look, 0.3)
+      out.panes.add(F, a.u0 - 0.1, -0.15, a.u1 + 0.1, 4.15, -0.03, look, 0.3)
       continue
     }
     m.paint(ground)

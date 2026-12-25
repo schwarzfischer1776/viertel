@@ -307,7 +307,11 @@ export function build(fine: boolean): Part {
     windows = ROWS.map((o, i) => windowOf(o, i, fine))
 
   // ---- the arcade
-  passage(out, { L, arches, t, D, top: TOP, ends: ['open', 'arch'] }, fine)
+  // the ceiling begins at the inner side of the wall to the lane: that wall stands askew, and a longer ceiling would stick out of it
+  const inside = new Part(),
+    from = 0.857
+  passage(inside, { L: L - from, arches: arches.map(a => ({ ...a, u0: a.u0 - from, u1: a.u1 - from })), t, D, top: TOP, ends: ['open', 'arch'] }, fine)
+  out.put(inside, [from, 0, 0])
   const column = columnOf(fine)
   for (const u of [0.43, 3.482, 6.492, 9.51, 12.555]) out.put(column, [u, 0.42, 0])
   m.face([[0, SPRING], ...mids.flatMap(u => edgeOf(u, fine)), [L, SPRING], [L, 5.56], [0, 5.56]].map(q => F.at(q[0], q[1])), LOW)
@@ -327,6 +331,7 @@ export function build(fine: boolean): Part {
   if (fine) {
     stones(m, F, LOW, [0, SPRING + 0.14, L, 5.475], 0.45, 0.6, [], (u, v) => mids.some(q => inArch(q, u, v)))
     F.panel(m, 0.2, 5.5, L - 0.2, 13.3, -SHADE, DARK)
+    F.panel(m, 0.2, 0, L - 0.2, TOP, -D - 3.62, DARK) // the same behind the shop, or a strip of sun would lie before its door
   }
   ledge(m, [CORNER, [0, 0], [L, 0]], 5.475, fine, PLAIN)
   ledge(m, [[0.03, 1.15], [0, 0], [L, 0]], 9.89, fine, PLAIN)

@@ -4,12 +4,12 @@
 // and its lamp on the hood are left out.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
-import { cut, disc, F, flip, globe, LEAD, LOW, ribbon, ringOf, scroll, solidOf } from './domplatz-8-parts.ts'
+import { bud, cut, disc, F, flip, globe, LEAD, LOW, ribbon, ringOf, scroll, solidOf } from './domplatz-8-parts.ts'
 
-const WALL: Paint = { mat: 'dressed', tint: '#c6b591' },
-  FINE: Paint = { mat: 'plaster', tint: '#c6b591' },
-  ROUGH: Paint = { mat: 'stone', tint: '#aca284' },
-  WOOD: Paint = { mat: 'lacquer', tint: '#4c2519' }
+const WALL: Paint = { mat: 'dressed', tint: '#baa57e' },
+  FINE: Paint = { mat: 'plaster', tint: '#b8a37c' },
+  ROUGH: Paint = { mat: 'stone', tint: '#a39a7a' },
+  WOOD: Paint = { mat: 'wood', tint: '#3a1e17' }
 /** The game's pavement lies 18 cm higher at this door than the real one. Everything up to the pillars' slabs moves up by 8 cm, and
  *  the blocks above them give it back, so that the hood meets the string course where it should. */
 const up = (z: number) => (z <= 3.2 ? z + 0.08 : z < 3.98 ? 3.28 + ((z - 3.2) * 0.7) / 0.78 : z),
@@ -38,10 +38,15 @@ function along(m: Mesh, lo: readonly V2[], hi: readonly V2[], profile: readonly 
   for (let i = 0; i + 1 < lo.length; i++)
     for (let k = 0; k + 1 < profile.length; k++) m.face([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)])
 }
-/** One leaf or fruit of the carving: a low pyramid on six corners. */
-function bud(m: Mesh, u: number, v: number, a: number, b: number, d0: number, d1: number) {
-  const q = Array.from({ length: 6 }, (_, i): V2 => [u + Math.cos(i * 1.0472) * a, v + Math.sin(i * 1.0472) * b])
-  q.forEach((c, i) => m.face([F.at(...c, d0), F.at(...q[(i + 1) % 6], d0), F.at(u, v, d1)]))
+/** Flat body of a carving with its edges, on which the strokes lie; `half` is its right side from the top down to the bottom. */
+function body(m: Mesh, half: readonly V2[], d0: number, d1: number, c = 0, hole?: V2[]) {
+  const l = lift(half),
+    ring = [...l.map((q): V2 => [-q[0], q[1]]), ...[...l].reverse()].map((q): V2 => [q[0] + c, q[1]])
+  m.face(ring.map(q => F.at(...q, d1)), undefined, hole ? [hole.map(q => F.at(...q, d1))] : [])
+  for (let i = 0; i < ring.length; i++) {
+    const [a, b] = [ring[i], ring[(i + 1) % ring.length]]
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.001) m.face([F.at(...a, d0), F.at(...b, d0), F.at(...b, d1), F.at(...a, d1)])
+  }
 }
 /** A carved stroke that gets thinner, on both sides of the axis `c`. */
 function stroke(m: Mesh, l: readonly V2[], w0: number, w1: number, d0: number, d1: number, c = 0) {
@@ -67,15 +72,16 @@ function niche(out: Part) {
   m.face([...outer, [1.17, LOW] as V2, [1.17, 4.46] as V2, [-1.17, 4.46] as V2, [-1.17, LOW] as V2].map(q => F.at(...q, FIELD))) // prettier-ignore
   // oval: two rolls round it, and the band that ends in scrolls beside the keystone
   cut(m, F, glass, BACK, -0.38, FINE)
-  out.panes.add(F, -0.6, up(2.55), 0.6, up(3.26), -0.37, { w: 1.2, h: 0.71, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#4c2519', fw: 0.03, deep: 0.3, arch: 0, room: 'dark' }, 0.3) // prettier-ignore
+  out.panes.add(F, -0.6, up(2.55), 0.6, up(3.26), -0.37, { w: 1.2, h: 0.71, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#321a14', fw: 0.03, deep: 0.3, arch: 0, room: 'dark' }, 0.3) // prettier-ignore
   const roll = oval(0.615, 0.375, 14),
     band = lift(round(1, 0, 218, -38, 12).map((q): V2 => [q[0] * 0.7, 2.9 + q[1] * 0.45])) // prettier-ignore
-  ribbon(m, F, [...roll, roll[0]], 0.07, BACK, -0.13, FINE)
-  ribbon(m, F, band, 0.09, BACK, -0.155, FINE)
+  ribbon(m, F, [...roll, roll[0]], 0.07, BACK, -0.115, FINE)
+  ribbon(m, F, band, 0.1, BACK, -0.145, FINE)
+  ribbon(m, F, [...glass, glass[0]], 0.05, -0.38, -0.355, WOOD, 0)
   for (const s of [1, -1]) {
-    disc(m, F, s * 0.672, up(2.45), 0.15, BACK, -0.13, FINE, 12)
-    const l = scroll(0.672, up(2.45), 0.115, 1.2, -7, 8)
-    ribbon(m, F, s > 0 ? l : flip(l), 0.04, -0.13, -0.095, undefined, 1)
+    disc(m, F, s * 0.672, up(2.45), 0.15, BACK, -0.12, FINE, 12)
+    const l = scroll(0.672, up(2.45), 0.125, 1.2, -7, 8)
+    ribbon(m, F, s > 0 ? l : flip(l), 0.045, -0.12, -0.075, undefined, 1)
   }
   // frame of the door with its ears, and the keystone
   ribbon(m, F, [[-0.625, LOW], [-0.625, top + 0.03], [0.625, top + 0.03], [0.625, LOW]], 0.062, BACK, -0.15) // prettier-ignore
@@ -119,11 +125,12 @@ function pillars(out: Part) {
     // carved panel round a plain field
     const c = s * 1.555
     m.paint(FINE)
-    stroke(m, [[0.17, 3.36], [0.2, 3.46], [0.155, 3.58], [0.195, 3.7], [0.15, 3.78]], 0.075, 0.06, 0.3, 0.335, c) // prettier-ignore
-    stroke(m, scroll(0.125, 3.83, 0.075, 2.4, -5.6, 5), 0.05, 0.03, 0.3, 0.345, c)
-    stroke(m, scroll(0.125, 3.3, 0.07, -2.4, 5.6, 5), 0.05, 0.03, 0.3, 0.345, c)
-    stroke(m, [[0, 3.83], [0.06, 3.81], [0.11, 3.74]], 0.05, 0.03, 0.3, 0.33, c)
-    for (const [u, z, a] of [[0, 3.87, 0.07], [0, 3.29, 0.08], [0.2, 3.58, 0.045], [-0.2, 3.58, 0.045]]) bud(m, c + u, up(z), a, a * 0.7, 0.3, 0.36) // prettier-ignore
+    const field = lift([[-0.115, 3.36], [0.115, 3.36], [0.13, 3.66], [0.08, 3.75], [-0.08, 3.75], [-0.13, 3.66]]).map((q): V2 => [q[0] + c, q[1]]) // prettier-ignore
+    body(m, [[0, 3.9], [0.13, 3.92], [0.225, 3.85], [0.2, 3.72], [0.235, 3.6], [0.2, 3.46], [0.235, 3.32], [0.15, 3.23], [0, 3.24]], 0.3, 0.325, c, field) // prettier-ignore
+    stroke(m, scroll(0.135, 3.81, 0.08, 2.4, -5.6, 5), 0.055, 0.03, 0.325, 0.355, c)
+    stroke(m, scroll(0.135, 3.31, 0.075, -2.4, 5.6, 5), 0.055, 0.03, 0.325, 0.355, c)
+    for (const [u, z, a] of [[0, 3.84, 0.075], [0, 3.29, 0.07]]) bud(m, F, c + u, up(z), a, a * 0.7, 0.32, 0.37) // prettier-ignore
+    for (const t of [1, -1]) for (const [z, a] of [[3.68, 0.05], [3.58, 0.055], [3.47, 0.05]]) bud(m, F, c + t * 0.178, up(z), a, 0.055, 0.32, 0.36) // prettier-ignore
   }
   const lamp = globe(true)
   for (const u of [-1.65, 1.65]) out.on(F, lamp, u, up(1.98) - 0.205, 0.3)
@@ -132,34 +139,36 @@ function pillars(out: Part) {
 function carving(out: Part) {
   const m = out.m
   m.paint(FINE)
-  disc(m, F, 0, up(3.8), 0.15, FIELD, 0.02, undefined, 12, 1.42)
+  const base = -0.045
+  body(m, [[0, 4.33], [0.1, 4.3], [0.2, 4.27], [0.36, 4.27], [0.47, 4.2], [0.52, 4.14], [0.65, 4.12], [0.69, 4.01], [0.9, 3.98], [0.92, 3.8], [0.89, 3.58], [0.75, 3.57], [0.59, 3.63], [0.4, 3.6], [0.3, 3.46], [0.16, 3.38], [0, 3.42]], FIELD, base) // prettier-ignore
+  disc(m, F, 0, up(3.8), 0.155, base, 0.03, undefined, 12, 1.42)
   const rim = lift(round(1, 0, 90, 450, 12).map((q): V2 => [q[0] * 0.175, 3.8 + q[1] * 0.255]))
-  ribbon(m, F, rim, 0.05, FIELD, 0.06)
+  ribbon(m, F, rim, 0.055, base, 0.075)
   const lines: [l: readonly V2[], w0: number, w1: number, d: number][] = [
-    [scroll(0.745, 3.725, 0.15, -2.5, 6.8, 8), 0.055, 0.03, 0.02],
-    [[[0.41, 3.7], [0.48, 3.85], [0.62, 3.94], [0.79, 3.92], [0.87, 3.82]], 0.1, 0.045, 0.01],
-    [[[0.43, 3.66], [0.52, 3.72], [0.58, 3.82]], 0.07, 0.03, 0.03],
-    [[[0.39, 3.92], [0.5, 4.0], [0.63, 4.0], [0.71, 3.95]], 0.075, 0.03, 0],
-    [[[0.04, 3.46], [0.15, 3.46], [0.27, 3.53], [0.33, 3.66], [0.26, 3.79], [0.24, 3.92], [0.3, 4.03]], 0.09, 0.065, 0.055],
-    [scroll(0.32, 3.62, 0.075, -1.2, 5.4, 5), 0.045, 0.025, 0.075],
-    [scroll(0.12, 3.44, 0.07, 1.8, -5.4, 5), 0.045, 0.025, 0.075],
-    [[[0.17, 4.05], [0.24, 4.18], [0.36, 4.22], [0.45, 4.14], [0.41, 4.05]], 0.08, 0.035, 0.03],
-    [[[0.42, 4.02], [0.52, 4.12], [0.62, 4.1], [0.65, 4.0]], 0.07, 0.03, 0],
-    [[[0.02, 4.1], [0.07, 4.22], [0.15, 4.27]], 0.07, 0.03, 0.05],
+    [scroll(0.755, 3.72, 0.14, -2.5, 6.8, 8), 0.065, 0.035, 0.015],
+    [[[0.42, 3.72], [0.49, 3.86], [0.62, 3.93], [0.79, 3.92], [0.87, 3.83]], 0.12, 0.05, 0],
+    [[[0.42, 3.64], [0.52, 3.71], [0.58, 3.82]], 0.09, 0.03, 0.03],
+    [[[0.4, 3.93], [0.5, 4.01], [0.63, 4.02]], 0.085, 0.04, 0.02],
+    [[[0.04, 3.46], [0.15, 3.46], [0.27, 3.53], [0.33, 3.66], [0.26, 3.79], [0.24, 3.92], [0.3, 4.03]], 0.1, 0.075, 0.06],
+    [scroll(0.31, 3.63, 0.08, -1.2, 5.4, 5), 0.055, 0.03, 0.09],
+    [scroll(0.12, 3.46, 0.08, 1.8, -5.4, 5), 0.055, 0.03, 0.09],
+    [[[0.17, 4.05], [0.24, 4.17], [0.36, 4.2], [0.44, 4.13], [0.39, 4.06]], 0.095, 0.04, 0.045],
+    [[[0.45, 4.02], [0.53, 4.08], [0.61, 4.06]], 0.085, 0.04, 0.01],
+    [[[0.03, 4.12], [0.08, 4.22], [0.17, 4.25]], 0.08, 0.04, 0.06],
   ]
-  for (const [l, a, b, d] of lines) stroke(m, l, a, b, FIELD, d)
-  bud(m, 0, 4.22, 0.08, 0.11, FIELD, 0.09)
-  bud(m, 0, up(3.62), 0.05, 0.05, 0.02, 0.05)
+  for (const [l, a, b, d] of lines) stroke(m, l, a, b, base, d)
+  bud(m, F, 0, 4.22, 0.075, 0.11, base, 0.09)
+  bud(m, F, 0, 3.55, 0.085, 0.05, base, 0.1)
   for (const s of [1, -1]) {
-    for (const [u, z, a] of [[0.56, 3.88, 0.06], [0.68, 3.99, 0.055], [0.3, 4.12, 0.06], [0.88, 3.64, 0.06], [0.45, 3.74, 0.05]]) bud(m, s * u, up(z), a, a * 0.8, FIELD, 0.05) // prettier-ignore
+    for (const [u, z, a] of [[0.3, 4.1, 0.055], [0.86, 3.63, 0.055], [0.62, 3.7, 0.05]]) bud(m, F, s * u, up(z), a, a * 0.8, base, 0.04) // prettier-ignore
     // string of fruit: along the arch, over a small scroll, then hanging down
     for (let i = 0; i < 6; i++) {
       const a = ((80 - i * 5.6) * Math.PI) / 180
-      bud(m, s * 1.265 * Math.cos(a), up(2.26 + 1.265 * Math.sin(a)), 0.075, 0.062, BACK, -0.09)
+      bud(m, F, s * 1.265 * Math.cos(a), up(2.26 + 1.265 * Math.sin(a)), 0.07, 0.066, BACK, -0.1)
     }
     const l = lift(scroll(0.81, 3.13, 0.09, 2.6, -5.4, 5))
     ribbon(m, F, s > 0 ? l : flip(l), 0.045, BACK, -0.07, undefined, 1)
-    for (let i = 0; i < 5; i++) bud(m, s * 0.84, up(3.0 - i * 0.095), 0.085 - i * 0.004, 0.062, BACK, -0.09)
+    for (let i = 0; i < 5; i++) bud(m, F, s * 0.84, up(3.0 - i * 0.09), 0.088 - i * 0.004, 0.066, BACK, -0.1)
   }
 }
 /** The hood: level over the pillars, an arch between them, with a dark metal cover. */

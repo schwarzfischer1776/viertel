@@ -15,14 +15,14 @@ const FLOOR: Paint = { mat: 'stone', tint: '#7e8184' },
   SEAM: Paint = { mat: 'stone', tint: '#5f6164' }
 const turn = (a: V2, b: V2) => Math.atan2(b[1] - a[1], b[0] - a[0])
 /** Floor behind the line a → b, `D` deep, a finger above the pavement, whose slope it follows: large smooth slabs of granite in the
- *  direction of the front, with joints one hardly sees. `rise` lifts the middle where the land bulges. */
-function floor(out: Part, a: V2, b: V2, D: number, rise = 0) {
+ *  direction of the front, with joints one hardly sees. `up` is the height over the land of the plan, `rise` lifts the middle where the land bulges. */
+function floor(out: Part, a: V2, b: V2, D: number, up = 0.03, rise = 0) {
   const p = new Part(),
     L = Math.hypot(b[0] - a[0], b[1] - a[1]),
     [tx, ty] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
     n = Math.ceil(L / 3.6),
     rows = 2,
-    z = (x: number, d: number) => PLACE.ground(a[0] + tx * x - ty * d, a[1] + ty * x + tx * d) + 0.03 + rise * 4 * (d / D) * (1 - d / D),
+    z = (x: number, d: number) => PLACE.ground(a[0] + tx * x - ty * d, a[1] + ty * x + tx * d) + up + rise * 4 * (d / D) * (1 - d / D),
     at = (i: number, j: number): V3 => [(L * i) / n, (D * j) / rows, z((L * i) / n, (D * j) / rows)],
     /** A place on the floor as it is drawn, a hair higher. */ on = (x: number, d: number): V3 => {
       const u = Math.min(n - 1, Math.floor((x / L) * n)),
@@ -58,14 +58,14 @@ export function build(fine: boolean): Part {
   if (fine) {
     floor(out, [0.05, 0.02], [56.8, 0.02], 4.1)
     floor(out, [56.8, 0.02], [63.71, 0.02], 6.3)
-    floor(out, [27, 85.3], BEND, 3.9, 0.07)
-    floor(out, BEND, N0, 3.9)
-    floor(out, [33.26, 90.09], [26.9, 85.25], 3, 0.06)
+    floor(out, [27, 85.3], BEND, 3.9, 0.055, 0.09)
+    floor(out, BEND, N0, 3.9, 0.055)
+    floor(out, [33.26, 90.09], [26.9, 85.25], 3, 0.055, 0.05)
   }
   // the passage ends at the neighbour's wall, which is plastered in a warm pale yellow; the lamps light it (Muenster-Arkaden-3195)
   const end = new Part()
-  end.m.face(([[0.68, 3.83, -0.35], [0.03, 0, -0.35], [0.03, 0, 4.17], [0.68, 3.83, 4.17]] as V3[]).reverse(), { mat: 'plaster', tint: '#d6c69f' }) // prettier-ignore
-  out.put(fine ? shine(end, 0, 0.45) : end, [0, 0, 0])
+  end.m.face(([[0.68, 3.83, -0.35], [0.03, 0, -0.35], [0.03, 0, 4.17], [0.68, 3.83, 4.17]] as V3[]).reverse(), { mat: 'plaster', tint: '#ddd0ae' }) // prettier-ignore
+  out.put(fine ? shine(end, 0, 0.95) : end, [0, 0, 0])
   return out
 }
 

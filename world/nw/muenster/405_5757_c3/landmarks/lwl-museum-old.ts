@@ -383,6 +383,7 @@ export function oldHouse(fine: boolean): Part {
     },
   )
   wall(B4, B5, 'step4', { top: BAYTOP - 0.1 })
+  wall(B1, A0, 'step5', { top: ATTIC }) // the bay stands half a metre before the long front
   wall(AF, B3, 'south6', {
     top: BAYTOP - 0.1,
     holes: [
@@ -393,6 +394,19 @@ export function oldHouse(fine: boolean): Part {
   wall(B1, B2, 'over1', { top: BAYTOP - 0.1, low: ATTIC, rock: false })
   wall(B2, AF, 'over2', { top: BAYTOP - 0.1, low: ATTIC, rock: false })
   for (const q of [B0, B1, B4, B3]) out.put(turret(fine), [q[0] + (q === B1 ? -0.02 : 0.02), q[1] + (q === B3 ? 0 : 0.02), 15.75])
+
+  // ---- walls inside the walls. Only faces turned away from the sun throw shadows, so without them light falls through the hollow house, out of its windows and under its doors
+  const inner = (a: V2, b: V2, d: number, top: number) => {
+    const L = span(a, b),
+      n: V3 = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L, 0],
+      f = new Face([a[0] - n[0] * d, a[1] - n[1] * d, 0], n)
+    m.face([f.at(0, -1, 0), f.at(L, -1, 0), f.at(L, top, 0), f.at(0, top, 0)], { mat: 'plain', tint: '#3a3733' })
+  }
+  inner(A0, A3, 1.9, ATTIC)
+  inner(A3, A8, 1.2, ATTIC)
+  inner(B1, A0, 0.6, ATTIC)
+  inner(B0, B1, 1.2, BAYTOP)
+  inner(B1, B2, 1.2, BAYTOP)
 
   // ---- mouldings that run round the house
   const run = (path: V2[], z: number, prof: V2[]) =>
