@@ -77,6 +77,8 @@ const LINEAR = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2),
   /** How strongly leaves thin out the light, per metre: less than their number says, because real crowns have gaps. And their colour. */ LEAF = 0.12,
   LEAF_COLOUR = [0.13, 0.2, 0.055],
   /** The same for things that hang in the air. */ HANGING = 2.2,
+  /** Hanging things this thick, in metres, are upper floors over an arcade. In cells of five metres they count as solid down to the ground:
+   *  as haze they would fill the street in front of them as well, and the whole front would go dark. */ FLOORS = 2.5,
   /** Open land beyond everything that is known. */ OPEN_LAND = [0.13, 0.13, 0.1],
   /** Cells of the wide level: five metres, over the block and its eight neighbours. */ WIDE = 5,
   /** Points of the first, rough round, which gives the second bounce: layers above the ground. */ ROUGH = [0.7, 2.8, 5.9, 10, 15.1, 21.2]
@@ -95,6 +97,7 @@ type Haze = {
   off: number
   h: Float32Array
   /** 0 to 63, as in the table of what a direction lets through. */ thick: Uint8Array
+  /** Its colour: leaves, the walls of what hangs there, or some of both. */ tint: Float32Array
   /** Inside something solid, where every view ends. */ shut: Uint8Array
   glow: Float32Array
   /** Share of the sun that gets here through leaves. */ sun: Float32Array
@@ -212,7 +215,7 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
                 gr += LINEAR[b.floor[s * 3 + 1]]
                 bl += LINEAR[b.floor[s * 3 + 2]]
                 if (b.top[s] <= b.ground[s]) continue
-                if (b.lo[s] * STEP > b.ground[s] * STEP + 1.5) {
+                if (b.lo[s] * STEP > b.ground[s] * STEP + 1.5 && (l.c === 1 || (b.top[s] - b.lo[s]) * STEP < FLOORS)) {
                   hang++
                   lo += b.lo[s]
                   hi += b.top[s]
@@ -329,6 +332,9 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
       const gap = COLS / q.side,
         M = Math.round((COLS + 2 * rim) / gap),
         sum = new Float32Array(M * M * K),
+        /** The part of it that hangs, and the colour of that. */ held = new Float32Array(M * M * K),
+        tone = new Float32Array(M * M * 3),
+        weight = new Float32Array(M * M),
         count = new Float32Array(M * M),
         z: Haze = {
           gap,
@@ -336,6 +342,7 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
           off: -rim,
           h: heights,
           thick: new Uint8Array(M * M * K),
+          tint: new Float32Array(M * M * K * 3),
           shut: new Uint8Array(M * M * K),
           glow: new Float32Array(M * M * K * 3),
           sun: new Float32Array(M * M * K).fill(1),
@@ -352,7 +359,13 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
             const lo = b + (n ? (heights[n - 1] + heights[n]) / 2 : heights[0] - 0.5),
               hi = b + (n < K - 1 ? (heights[n + 1] + heights[n]) / 2 : heights[n] + 3),
               part = (a: number, b: number) => Math.max(0, Math.min(hi, b) - Math.max(lo, a)) / (hi - lo)
-            sum[at * K + n] += part(leafLo[k], leafHi[k]) + (HANGING / LEAF) * part(hangLo[k], hangHi[k])
+            const hangs = (HANGING / LEAF) * part(hangLo[k], hangHi[k])
+            sum[at * K + n] += part(leafLo[k], leafHi[k]) + hangs
+            if (hangs) {
+              held[at * K + n] += hangs
+              weight[at] += hangs
+              for (let v = 0; v < 3; v++) tone[at * 3 + v] += hangs * wall[k * 3 + v]
+            }
             if (top[k] > b + heights[n]) z.shut[at * K + n]++
           }
         }
@@ -361,7 +374,11 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
           const v = sum[p * K + n] / count[p]
           z.shut[p * K + n] = +(z.shut[p * K + n] * 2 > count[p])
           z.thick[p * K + n] = v ? Math.min(63, Math.max(1, Math.round(v * 16))) : 0
-          if (v) z.any = true
+          if (!v) continue
+          z.any = true
+          const share = held[p * K + n] / sum[p * K + n]
+          for (let c = 0; c < 3; c++)
+            z.tint[(p * K + n) * 3 + c] = LEAF_COLOUR[c] * (1 - share) + (share ? (tone[p * 3 + c] / weight[p]) * 0.7 * share : 0)
         }
       return z
     })(),
@@ -561,15 +578,13 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
           const x = (i + 0.5) * haze.gap + haze.off,
             y = (j + 0.5) * haze.gap + haze.off,
             k = clampCell(main, y) * main.W + clampCell(main, x),
-            b = landAt(x, y),
-            hang = hangHi[k] > -1e8
+            b = landAt(x, y)
           for (let n = 0; n < K; n++) {
             const p = (j * haze.M + i) * K + n
             if (!haze.thick[p]) continue
             const s = b + heights[n] > shade[k] ? (haze.sun[p] * 0.6) / Math.PI : 0
             for (let v = 0; v < 3; v++)
-              haze.glow[p * 3 + v] =
-                (hang ? wall[k * 3 + v] * 0.7 : LEAF_COLOUR[v]) * (sun.light[v] * s + near(x, y, heights[n], v, 0, 0, 0))
+              haze.glow[p * 3 + v] = haze.tint[p * 3 + v] * (sun.light[v] * s + near(x, y, heights[n], v, 0, 0, 0))
           }
         }
   }
