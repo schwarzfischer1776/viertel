@@ -5,7 +5,7 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, facing, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { far, railing } from './bauteile.ts'
 import { groundAt } from './boden.ts'
-import { bush, climber, ivy, meadow, weeds } from './wiese.ts'
+import { bush, chestnut, climber, ivy, meadow, weeds } from './wiese.ts'
 
 const O: V2 = [50, 150],
   Z = 62,
@@ -28,7 +28,7 @@ const O: V2 = [50, 150],
   LEAF: Paint = { mat: 'foliage', tint: '#3b4b22' }
 /** Where ivy covers the ground: between cycle path and footpath, and south of the footpath at the edge of the wood. */
 const IVY: V2[][] = [
-  [[172.6, 157.5], [177, 159.4], [183.6, 162.2], [191.7, 165.7], [201.6, 170.7], [211.5, 176.1], [221.6, 181.7], [231.6, 187.1], [241.7, 192.7], [249.2, 197.3]],
+  [[178.4, 159.9], [184, 162.5], [191.7, 165.8], [201.6, 170.7], [211.5, 176.1], [221.6, 181.7], [231.6, 187.1], [241.7, 192.7], [249.2, 197.3]],
   [[177.6, 154.4], [181.1, 156.1], [191, 160.4], [201.2, 164.9], [211.1, 169.9], [221.1, 175.4], [231.2, 180.9], [241.2, 186.7], [249.2, 191.1]],
 ] // prettier-ignore
 /** Middle line of the wall that carries the plate of the CIT. */
@@ -361,7 +361,7 @@ export default landmark({
       CUBE,
     )
     box(hat.hit, [0, 0, 0], 0.18, 0.18, 2.5)
-    for (const [x, y] of [[114.2, 133.4], [158.5, 149.9], [208.9, 175.3]]) out.put(hat, on(x, y)) // prettier-ignore
+    for (const [x, y] of [[114.3, 133.75], [165.1, 152.5], [212.4, 176.4]]) out.put(hat, on(x, y)) // prettier-ignore
 
     // bus stop Försterstraße: a shelter of brown steel and glass under a pale roof
     const stop = new Part(),
@@ -430,6 +430,14 @@ export default landmark({
     const high = new Part()
     shared(high.m, 2.72)
     out.put(high, on(79.2, 140.94), facing(100))
+    const short = new Part()
+    tube(short.m, [[0, 0, -0.2], [0, 0, 2.72]], 0.03, 8, GALV, true) // prettier-ignore
+    disc(short.m, 2.48, 0.21, BLUE, RED)
+    stroke(short.m, 2.48, [-0.13, -0.13], [0.13, 0.13], 0.045, RED)
+    stroke(short.m, 2.48, [-0.13, 0.13], [0.13, -0.13], 0.045, RED, 0.06)
+    box(short.hit, [0, 0, 0], 0.1, 0.1, 2.4)
+    out.put(short, on(171.2, 159.45), facing(246))
+    out.put(short, on(235.6, 190.2), facing(242))
     const halt = new Part()
     tube(halt.m, [[0, 0, -0.2], [0, 0, 3.52]], 0.03, 8, GALV, true) // prettier-ignore
     disc(halt.m, 3.28, 0.21, BLUE, RED)
@@ -648,7 +656,7 @@ export default landmark({
     tube(clothes.m, [[-0.3, -0.56, 1.3], [0.3, -0.56, 1.3]], 0.014, 6, GALV, true) // prettier-ignore
     box(clothes.m, [0, -0.505, 0.42], 0.8, 0.012, 0.56, 0, { mat: 'paint', tint: '#c9ccc8' })
     box(clothes.hit, [0, 0, 0], 1.15, 1.0, 2)
-    out.put(clothes, on(154.15, 149.05), facing(336))
+    for (const [x, y] of [[153.72, 148.82], [154.92, 149.36]]) out.put(clothes, on(x, y), facing(336)) // prettier-ignore
 
     // ---- the meadow behind the low blocks, and what grows round the posts
     meadow(out, [[57.9, 138.4], [66.5, 140.6], [72.4, 142.5], [72.9, 146.6], [62, 147.3], [54.9, 146.9], [54.8, 142.4], [57.5, 140.3]], (x, y) => on(x, y)) // prettier-ignore
@@ -656,23 +664,82 @@ export default landmark({
     for (const a of [0, 0.5236, 1.0472]) box(hedge.hit, [0, 0, 0], 5, 1.45, 1.6, a), box(hedge.hit, [0, 0, 0], 1.45, 5, 1.6, a) // prettier-ignore
     out.put(hedge, on(85.3, 149.6))
     // ivy along the footpath in the south: on both sides of it, and up the trunks of the chestnuts
-    const carpet = [0, 1, 2, 3].map(i => ivy(`ivy ${i}`, 2.15)),
+    // narrow where the paths come close to each other, knee-high in the middle, hip-high at the eastern end
+    const beds = ([[1.5, 0.42], [2.15, 0.55], [2.2, 0.82]] as [number, number][]).map(([w, h], k) => [0, 1, 2, 3].map(i => ivy(`ivy ${k} ${i}`, w, h))), // prettier-ignore
       strip = (path: readonly V2[]) => {
         for (let i = 0; i + 1 < path.length; i++) {
           const [a, b] = [path[i], path[i + 1]],
             n = Math.max(1, Math.round(far(a, b) / 1.12))
           for (let k = 0; k < n; k++) {
             const t = (k + 0.5) / n
-            out.put(r.pick(carpet), on(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), angle(a, b) + (r.chance(0.5) ? Math.PI : 0))
+            const x = a[0] + (b[0] - a[0]) * t
+            out.put(r.pick(beds[x < 190 ? 0 : x < 214 ? 1 : 2]), on(x, a[1] + (b[1] - a[1]) * t), angle(a, b) + (r.chance(0.5) ? Math.PI : 0))
           }
         }
       }
     for (const path of IVY) strip(path)
-    for (const [i, [x, y, R, h, bare]] of [[199.7, 169.2, 0.42, 3.4, 1.9], [208.13, 173.87, 0.46, 4.6, 2], [216.3, 178.5, 0.46, 2.6, 1.2], [227.12, 184.32, 0.44, 3.6, 2.4], [237.77, 189.71, 0.38, 2.9, 4.4], [183.6, 154.01, 0.46, 3.2, 1]].entries()) out.put(climber(`climber ${i}`, R, h, bare), on(x, y)) // prettier-ignore
+    for (const [i, [x, y, R, fork, up, bare]] of [[208.13, 173.87, 0.36, 4.9, 4.7, 3.4], [216.3, 178.5, 0.4, 5.3, 2.7, 3.2], [227.12, 184.32, 0.42, 4.7, 2.2, 3.6], [237.77, 189.71, 0.46, 6, 6.2, 5.2]].entries()) out.put(chestnut(`chestnut ${i}`, R, fork, up, bare), on(x, y)) // prettier-ignore
+    out.put(climber('climber', 0.46, 3.2, 1), on(183.6, 154.01))
+    // a post in the ivy
+    box(m, on(206.05, 173.45, -0.2), 0.11, 0.11, 1, 0.5, { mat: 'paint', tint: '#b9b8ad' })
+    // in the lay-by two triangles of lighter pavers, one stone wide, their tips at the edge of the road
+    for (const [x, y, dx, dy, h] of [[133.66, 144.74, 0.933, 0.359, 2.3], [153.99, 152.86, 0.886, 0.464, 2.1]])
+      for (const s of [-1, 1])
+        for (let k = 0; k * 0.165 < h; k++) {
+          const [u, v] = [s * (k * 0.165 + 0.05), k * 0.165 + 0.36],
+            q = (a: number, b: number): V3 => on(x + dx * (u + a) + dy * (v + b), y + dy * (u + a) - dx * (v + b), -0.047)
+          m.face([q(-0.1, 0.08), q(0.1, 0.08), q(0.1, -0.08), q(-0.1, -0.08)], { mat: 'concrete', tint: '#b7b5aa' })
+        }
     const stub = new Part()
     box(stub.m, [0, 0, -0.2], 0.1, 0.1, 1.6, 0, GALV)
     box(stub.hit, [0, 0, 0], 0.12, 0.12, 1.4)
     out.put(stub, on(72.9, 142.2), 0.4)
+
+    // ---- behind the tall block, among the trees: a steel container and a hut with a ribbed roof. The aerial picture gives their outline, their height is a guess
+    const RIBBED: Paint = { mat: 'metal', tint: '#a59b82' },
+      crate = new Part()
+    {
+      const [W, L, H] = [2.44, 5.95, 2.59]
+      box(crate.m, [0, 0, 0.08], W - 0.13, L - 0.13, H - 0.12, 0, { mat: 'metal', tint: '#877e68' }, true)
+      for (const x of [-1, 1]) for (const y of [-1, 1]) box(crate.m, [(x * (W - 0.12)) / 2, (y * (L - 0.12)) / 2, 0], 0.12, 0.12, H, 0, RIBBED) // prettier-ignore
+      for (const z of [0, H - 0.12]) {
+        for (const x of [-1, 1]) box(crate.m, [(x * (W - 0.06)) / 2, 0, z], 0.06, L - 0.24, 0.12, 0, RIBBED, true)
+        for (const y of [-1, 1]) box(crate.m, [0, (y * (L - 0.06)) / 2, z], W - 0.24, 0.06, 0.12, 0, RIBBED, true)
+      }
+      for (let y = -L / 2 + 0.28; y < L / 2 - 0.2; y += 0.278) {
+        for (const x of [-1, 1]) box(crate.m, [(x * (W - 0.06)) / 2, y, 0.12], 0.05, 0.14, H - 0.24, 0, RIBBED)
+        box(crate.m, [0, y, H - 0.03], W - 0.16, 0.14, 0.025, 0, RIBBED)
+      }
+      for (let x = -0.98; x < 1; x += 0.278) box(crate.m, [x, (L - 0.06) / 2, 0.12], 0.14, 0.05, H - 0.24, 0, RIBBED)
+      // the two leaves of the door and their bolts
+      for (const x of [-0.55, 0.55]) box(crate.m, [x, -(L - 0.05) / 2, 0.14], 1.04, 0.05, H - 0.28, 0, RIBBED)
+      for (const x of [-0.85, -0.3, 0.3, 0.85]) tube(crate.m, [[x, -L / 2 - 0.02, 0.1], [x, -L / 2 - 0.02, H - 0.1]], 0.017, 6, GALV) // prettier-ignore
+      for (const x of [-0.85, -0.3, 0.3, 0.85]) box(crate.m, [x + 0.12, -L / 2 - 0.035, 1.05], 0.28, 0.02, 0.05, 0, GALV, true)
+      box(crate.hit, [0, 0, 0], W, L, H)
+    }
+    out.put(crate, on(129.9, 122.7, 0.02), 0.06)
+    const hut = new Part()
+    {
+      const [W, L, H, R] = [2.9, 8.2, 2.35, 2.8],
+        BOARD: Paint = { mat: 'wood', tint: '#584a3c' },
+        q = (x: number, y: number, z: number): V3 => [x, y, z]
+      for (const s of [1, -1]) {
+        // two long sides, two gables, two roof planes with ribs
+        hut.m.face(s > 0 ? [q(W / 2, -L / 2, 0), q(W / 2, L / 2, 0), q(W / 2, L / 2, H), q(W / 2, -L / 2, H)] : [q(-W / 2, L / 2, 0), q(-W / 2, -L / 2, 0), q(-W / 2, -L / 2, H), q(-W / 2, L / 2, H)], BOARD)
+        hut.m.face(s > 0 ? [q(-W / 2, -L / 2, 0), q(W / 2, -L / 2, 0), q(W / 2, -L / 2, H), q(0, -L / 2, R), q(-W / 2, -L / 2, H)] : [q(W / 2, L / 2, 0), q(-W / 2, L / 2, 0), q(-W / 2, L / 2, H), q(0, L / 2, R), q(W / 2, L / 2, H)], BOARD)
+        const [e, y0, y1, fall] = [W / 2 + 0.18, -L / 2 - 0.15, L / 2 + 0.15, (R - H) / (W / 2)],
+          roof = (x: number, y: number, up: number) => q(s * x, y, R + 0.05 + up - fall * x),
+          both = (r: V3[]) => (hut.m.face(s > 0 ? r : [...r].reverse(), RIBBED), hut.m.face(s > 0 ? [...r].reverse() : r, RIBBED))
+        both([roof(0, y0, 0), roof(e, y0, 0), roof(e, y1, 0), roof(0, y1, 0)])
+        for (let y = y0 + 0.05; y < y1 - 0.1; y += 0.25) hut.m.face((r => (s > 0 ? r : r.reverse()))([roof(0, y, 0.028), roof(e, y, 0.028), roof(e, y + 0.11, 0.028), roof(0, y + 0.11, 0.028)]), RIBBED)
+      }
+      box(hut.m, [0, -L / 2 - 0.02, 0.05], 1.7, 0.05, 2.05, 0, { mat: 'wood', tint: '#4b4035' }, true)
+      box(hut.m, [0, -L / 2 - 0.05, 0.05], 0.03, 0.03, 2.05, 0, BOARD)
+      box(hut.hit, [0, 0, 0], W, L, R)
+    }
+    out.put(hut, on(149.25, 127.2, -0.02), 0.08)
+    // a lid of concrete beside the path
+    box(m, on(121.45, 130.25, -0.1), 0.95, 0.95, 0.15, 0.3, { mat: 'concrete', tint: '#a9a699' })
 
     // ---- where cars cross the pavement the kerb is laid flat: a wedge of the same grey pavers leads up to it
     const PAVERS: Paint = { mat: 'paving-red', tint: '#938a80' },
@@ -692,21 +759,24 @@ export default landmark({
     wedge([77.05, 136.74], [82.9, 138.75])
     wedge([199.9, 186.77], [206.4, 190.09])
 
-    // ---- two mirrors for those who turn out of the yard opposite: one on the lamp, one on a wooden pole
+    // ---- three mirrors for those who turn out of the yards opposite: one on a lamp, two on wooden poles
     const mirror = new Part()
     box(mirror.m, [0, 0, -0.48], 1.12, 0.05, 0.96, 0, { mat: 'paint', tint: '#a9adab' }, true)
     for (let i = 0; i < 9; i++) for (const z of [-0.44, 0.44]) box(mirror.m, [-0.5 + i * 0.125, -0.028, z - 0.03], 0.062, 0.006, 0.06, 0, i % 2 ? RED : WHITE) // prettier-ignore
     for (let i = 0; i < 7; i++) for (const x of [-0.525, 0.525]) box(mirror.m, [x, -0.028, -0.4 + i * 0.125 - 0.031], 0.06, 0.006, 0.062, 0, i % 2 ? WHITE : RED) // prettier-ignore
     box(mirror.m, [0, -0.03, -0.4], 0.98, 0.006, 0.8, 0, { mat: 'metal', tint: '#8fa09f' })
     for (const s of [1, -1]) tube(mirror.m, [[-0.5 * s, 0.045, -0.42], [0.5 * s, 0.045, 0.42]], 0.018, 5, CUBE) // prettier-ignore
-    const lampAt = on(208.9, 175.3, 2.95),
-      poleAt = on(205.6, 171.9)
+    const lampAt = on(212.4, 176.4, 2.57)
     out.put(mirror, [lampAt[0] - 0.1, lampAt[1] + 0.04, lampAt[2]], facing(290))
     const pole2 = new Part()
-    tube(pole2.m, [[0, 0, -0.3], [0.05, 0, 4.85]], 0.055, 8, { mat: 'bark-smooth', tint: '#7d6f5c' }, true) // prettier-ignore
+    tube(pole2.m, [[0, 0, -0.3], [0.05, 0, 4.05]], 0.055, 8, { mat: 'plain', tint: '#655a4a' }, true) // prettier-ignore
     box(pole2.hit, [0, 0, 0], 0.14, 0.14, 2.5)
-    out.put(pole2, poleAt)
-    out.put(mirror, [poleAt[0] - 0.42, poleAt[1] + 0.3, poleAt[2] + 4.1], facing(28))
+    for (const [x, y, b] of [[206.2, 171.8, 28], [122.7, 138.9, 24]]) {
+      // prettier-ignore
+      const at = on(x, y)
+      out.put(pole2, at)
+      out.put(mirror, [at[0] + Math.sin((b * Math.PI) / 180) * 0.1, at[1] + Math.cos((b * Math.PI) / 180) * 0.1, at[2] + 3.42], facing(b))
+    }
     return out
   },
 })
