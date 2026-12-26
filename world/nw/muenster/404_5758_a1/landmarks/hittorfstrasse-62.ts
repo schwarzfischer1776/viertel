@@ -12,6 +12,7 @@ import { deck } from './nachbar.ts'
 import { stones } from './rueckseiten.ts'
 import { rules, yardLamp } from './schilder.ts'
 import { bay as parking } from './bucht.ts'
+import { slabs } from './platten.ts'
 import { fir } from './tanne.ts'
 import { ivy } from './wiese.ts'
 
@@ -165,6 +166,8 @@ export default landmark({
     // the footpath of Hittorfstraße passes west of the trunk
     out.put(fir(fine, Math.PI), on(103.55, 19.5))
     if (fine) parking(m, (x, y, z) => [x - O[0], y - O[1], z - 62.2])
+    // and beside the wood the cycle path and the lay-by of Einsteinstraße
+    if (fine) slabs(m, out.hit, (x, y, z) => [x - O[0], y - O[1], z - 62.2], 'south')
     for (const [x, y, b, two] of [
       [113.45, 38.1, 140],
       [109.45, 64.45, 320],

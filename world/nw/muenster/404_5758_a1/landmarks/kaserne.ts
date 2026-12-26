@@ -484,7 +484,7 @@ export default landmark({
       box(m, [px, py, z + 1.55], 1.5, 0.96, 0.12, 0.3, SAND, true)
       for (const s of [-0.33, 0.33]) lathe(m, [px + s * 0.955, py + s * 0.295, z + 1.67], [[0.14, 0], [0.12, 0.28], [0.09, 0.28], [0.09, 0.05]], 8, DARK) // prettier-ignore
       // the pavement and the parking bay before the barracks
-      slabs(m, out.hit, (x, y, h) => [x - O[0], y - O[1], h - Z], true)
+      slabs(m, out.hit, (x, y, h) => [x - O[0], y - O[1], h - Z], 'east')
     }
     return fine ? out : afar(out)
   },

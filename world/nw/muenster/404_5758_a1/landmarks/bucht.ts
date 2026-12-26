@@ -69,7 +69,7 @@ const BAY = read(
 
 const JOINT: Paint = { mat: 'soil', tint: '#37342f' },
   OLD: Paint = { mat: 'sett-small', tint: '#55544f' },
-  BRICKS: Paint = { mat: 'paving-red', tint: '#625d59' },
+  BRICKS: Paint = { mat: 'paving-red', tint: '#5c5753' },
   CUT = ['#6d6e6d', '#696b6b', '#717170', '#67696a', '#747370', '#6c6d6c', '#6f6e6c'],
   WORN = ['#62656a', '#585b5f', '#6b6c6c', '#5e6164', '#726f6a', '#54575c', '#66686a', '#605d59']
 

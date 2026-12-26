@@ -878,17 +878,6 @@ export default landmark({
     // a post in the ivy
     box(m, on(206.05, 173.45, -0.2), 0.11, 0.11, 1, 0.5, { mat: 'paint', tint: '#b9b8ad' })
     box(out.hit, on(206.05, 173.45, -0.2), 0.16, 0.16, 1.1, 0.5)
-    // in the lay-by two triangles of lighter pavers, one stone wide, their tips at the edge of the road
-    for (const [x, y, dx, dy, h] of [
-      [133.66, 144.74, 0.933, 0.359, 2.3],
-      [153.99, 152.86, 0.886, 0.464, 2.1],
-    ])
-      for (const s of [-1, 1])
-        for (let k = 0; k * 0.165 < h; k++) {
-          const [u, v] = [s * (k * 0.165 + 0.05), k * 0.165 + 0.36],
-            q = (a: number, b: number): V3 => on(x + dx * (u + a) + dy * (v + b), y + dy * (u + a) - dx * (v + b), -0.047)
-          m.face([q(-0.1, 0.08), q(0.1, 0.08), q(0.1, -0.08), q(-0.1, -0.08)], { mat: 'concrete', tint: '#b7b5aa' })
-        }
     // where a drive leaves the street for the wood: four stumps of pale stone, and a column for posters (street picture of August 2025). The posters are
     // plain fields of colour, so that nobody is advertised
     const stone = new Part(),
