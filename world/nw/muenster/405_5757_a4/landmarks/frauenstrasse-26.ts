@@ -58,8 +58,8 @@ const plane = (...q: [number, number, number][]) => [
 
 /** Dark clinker with flat strips between the axes, French windows behind zigzag railings and a wide wooden eaves. */
 function corner(fine: boolean) {
-  const CLINKER: Paint = { mat: 'brick', tint: '#76604f' },
-    UPRIGHT: Paint = { mat: 'brick', tint: '#6b5445', turn: true },
+  const CLINKER: Paint = clinker('#76604f'),
+    UPRIGHT: Paint = clinker('#6b5445', true),
     LEDGE: Paint = { mat: 'concrete', tint: '#7a7b6c' },
     NW: V2 = [52.01, 116.91],
     SW: V2 = [50.83, 107.09],
@@ -277,8 +277,8 @@ function corner(fine: boolean) {
 
 /** The red house south of it, three storeys with windows framed in yellow sandstone, slate dormers and a white lantern. */
 function red(fine: boolean) {
-  const RED: Paint = { mat: 'brick', tint: '#87493a' },
-    UPRIGHT: Paint = { mat: 'brick', tint: '#7d4335', turn: true },
+  const RED: Paint = clinker('#87493a'),
+    UPRIGHT: Paint = clinker('#7d4335', true),
     SAND: Paint = { mat: 'dressed', tint: '#c3ab7e' },
     TILE: Paint = { mat: 'roof-tile', tint: '#9c4f36' },
     A: V2 = [51.32, 107.03],
@@ -465,7 +465,7 @@ function red(fine: boolean) {
     [54, 102.2, 1.2],
     [56.4, 102, 1.05],
   ])
-    chimney(out, x, y, Z + 11.5, Z + 15.9, w, 0.75, 0.05, { mat: 'brick', tint: '#6d4c40' }, fine ? 2 : 0)
+    chimney(out, x, y, Z + 11.5, Z + 15.9, w, 0.75, 0.05, clinker('#6d4c40'), fine ? 2 : 0)
   return out
 }
 
@@ -602,7 +602,7 @@ function no26(fine: boolean) {
     }
     pipe(out, f, 10.2, EAVE - 0.05, 0.05, 0.38, IRON)
   } else f.panel(m, 4.35, 0, 5.85, 3.2, 0.06, { mat: 'plain', tint: '#3a332d' })
-  chimney(out, 73.45, 111.6, Z + 15.5, Z + 18.6, 3.2, 0.7, Math.PI / 2, { mat: 'brick', tint: '#5f4a42' }, fine ? 7 : 0)
+  chimney(out, 73.45, 111.6, Z + 15.5, Z + 18.6, 3.2, 0.7, Math.PI / 2, clinker('#5f4a42'), fine ? 7 : 0)
   return out
 }
 

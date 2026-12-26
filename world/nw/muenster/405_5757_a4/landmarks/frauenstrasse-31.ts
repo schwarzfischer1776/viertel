@@ -367,7 +367,7 @@ function no32(fine: boolean) {
   )
   bump(out, f, 0, -0.4, L, 10)
   awning(out, f, 0.85, L + 0.15, 4.1, 0.85, 1.85, { mat: 'plain', tint: '#9c4148' }, fine, 0.1)
-  chimney(out, 109.1, 138.2, Z + 14.4, Z + 16.6, 0.9, 0.6, 0, { mat: 'brick', tint: '#5d4237' }, fine ? 2 : 0)
+  chimney(out, 109.1, 138.2, Z + 14.4, Z + 16.6, 0.9, 0.6, 0, clinker('#5d4237'), fine ? 2 : 0)
   if (!fine) return out
   // the case of the awning, lanterns, the card with the dishes, a white sign on an arm
   f.block(m, 0.8, 4.08, L + 0.1, 4.26, 0, 0.2, { mat: 'metal', tint: '#4b4340' })
@@ -464,6 +464,9 @@ function no33(fine: boolean) {
     north: V3 = [126.4, 140.55, Z + top],
     TILE: Paint = { mat: 'roof-tile', tint: '#5f5048' },
     BLACK: Paint = { mat: 'paint', tint: '#2a2b2c' },
+    // the red house across the lane throws far more colour onto these two sides here than it does in the photos: they are painted against it
+    LANE: Paint = { mat: 'plaster', tint: '#c9e6ec' },
+    BEVEL: Paint = { mat: 'plaster', tint: '#d6e6ea' },
     { f, L } = line(A, B, Z),
     cut = line(E, A, Z),
     west = line(D, E, Z),
@@ -496,13 +499,13 @@ function no33(fine: boolean) {
     ],
     fine,
     0,
-    0.35,
+    0.12,
   )
   skin(
     out,
     cut.f,
     rect(0, FOOT, cut.L, EAVE),
-    LIME,
+    BEVEL,
     [
       french(cut.L / 2, 4.3),
       windows({ ...base, w: 1.05, h: 1.6, sashes: [0.5, 0.5] }, fine)(cut.L / 2, 7.55),
@@ -531,13 +534,13 @@ function no33(fine: boolean) {
     ],
     fine,
     0,
-    0.35,
+    0.12,
   )
   skin(
     out,
     west.f,
     rect(0, FOOT, west.L, EAVE),
-    LIME,
+    LANE,
     [
       ...[1.7, 4.8, 8].flatMap((u, i) => [two(u, 4.42, i === 2 ? 0.42 : 0), two(u, 7.55, i === 2 ? 0.5 : i ? 0.25 : 0)]),
       show(2.3, 1.85, 44)(6.75, 1.1),
@@ -546,7 +549,7 @@ function no33(fine: boolean) {
     ],
     fine,
     0,
-    0.35,
+    0.12,
   )
   // a moulding between shop and flats, a grey plinth
   const path: V2[] = [D, E, A, B]
@@ -679,10 +682,13 @@ function no33(fine: boolean) {
   // a bench, and beside it a box tree in a tub
   for (const u of [2.6, 3.55]) f.block(m, u, 0.02, u + 0.05, 0.42, 0.18, 0.5, IRON)
   f.block(m, 2.5, 0.42, 3.7, 0.47, 0.16, 0.52, { mat: 'wood', tint: '#5d4736' })
-  for (const u of [0.6]) {
+  for (const [g, u] of [
+    [f, 0.6],
+    [west.f, west.L - 0.35],
+  ] as const) {
     lathe(
       m,
-      f.at(u, 0, 0.42),
+      g.at(u, 0, 0.42),
       [
         [0.17, 0],
         [0.24, 0.4],
@@ -693,7 +699,7 @@ function no33(fine: boolean) {
     )
     lathe(
       m,
-      f.at(u, 0.36, 0.42),
+      g.at(u, 0.36, 0.42),
       [
         [0.12, 0],
         [0.31, 0.16],

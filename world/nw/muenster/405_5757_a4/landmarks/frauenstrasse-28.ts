@@ -689,7 +689,7 @@ function no30(fine: boolean) {
     f.block(m, 10.88, 4.4, 10.94, 4.46, 0, 0.2, DARK)
     f.block(m, 10.83, 4.26, 10.99, 4.42, 0.14, 0.32, DARK)
     // vents of pierced brick near the ground
-    for (const u of [2.2, 5.1, 12.4, 14.6]) f.panel(m, u - 0.3, 0.42, u + 0.3, 0.62, 0.012, { mat: 'brick', tint: '#33211c' })
+    for (const u of [2.2, 5.1, 12.4, 14.6]) f.panel(m, u - 0.3, 0.42, u + 0.3, 0.62, 0.012, clinker('#33211c'))
     pipe(out, f, 15.86, EAVE - 0.05, 0.05, 0.38, ZINC)
   } else f.panel(m, 7.18, 0, 8.92, 4.25, 0.02, { mat: 'plain', tint: '#6d6656' })
   // two wide dormers in red sheet metal

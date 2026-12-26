@@ -17,6 +17,7 @@ import {
   creeper,
   DARK,
   eaves,
+  flush,
   foot,
   gap,
   grid,
@@ -572,7 +573,7 @@ function no17(fine: boolean) {
     Z = 56.72,
     EAVE = 11.35,
     { f, L } = line(A, B, Z),
-    BRICK: Paint = { mat: 'brick', tint: '#87716a' },
+    BRICK: Paint = flush('#776361', false, 2.2),
     out = house(
       PLANS.s17,
       {

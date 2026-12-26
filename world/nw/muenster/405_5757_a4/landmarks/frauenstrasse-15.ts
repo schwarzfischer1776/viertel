@@ -17,6 +17,7 @@ import {
   DARK,
   dormerBox,
   eaves,
+  flush,
   foot,
   gap,
   grid,
@@ -60,7 +61,7 @@ function no15(fine: boolean) {
     B: V2 = [178.95, 114.42],
     Z = 56.22,
     EAVE = 9.95,
-    PALE: Paint = clinker('#ab9d90'),
+    PALE: Paint = flush('#ab9d90'),
     WOOD: Paint = { mat: 'wood', tint: '#40342e' },
     PIER: Paint = { mat: 'wood', tint: '#75685f' },
     out = house(
@@ -236,7 +237,7 @@ function no15(fine: boolean) {
     },
     fine,
   )
-  chimney(out, 190.5, 109, Z + 15.6, Z + 18, 0.6, 0.9, 0.1, { mat: 'brick', tint: '#6b4a3c' }, fine ? 2 : 0)
+  chimney(out, 190.5, 109, Z + 15.6, Z + 18, 0.6, 0.9, 0.1, clinker('#6b4a3c'), fine ? 2 : 0)
   if (!fine) return out
   roofWindow(out, f, 1.7, 2.6, 10.2, 0.98, 0.9, 1.2)
   number(out, f, CUT - 0.35, 2.85, '15', 0.26)
@@ -272,7 +273,7 @@ function no14(fine: boolean) {
     Z = 56.6,
     EAVE = 9.85,
     { f, L } = line(A, B, Z),
-    BRICK: Paint = clinker('#a98d86'),
+    BRICK: Paint = flush('#a18780'),
     PAINTED: Paint = { mat: 'plaster', tint: '#dcdedd' },
     out = house(
       PLANS.s14,

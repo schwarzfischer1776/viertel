@@ -23,16 +23,23 @@ export const REVEAL: Paint = { mat: 'plaster', tint: '#dedbd0' }
 /** Frames on the shady side: next to them the blue of the sky must not turn a warm white into yellow. */
 export const COOL = '#e6e9eb'
 const PALE = '#e6e5df'
-/** Smooth clinker with thin flush joints: what most of these fronts of the fifties and sixties are faced with. The kit's `brick` has deep,
- *  crumbled joints, right for old walls, but in the low sun along the street it makes every wall look like a ruin. */
-export const clinker = (tint: string, turn = false) => ({ mat: 'paving-red' as const, tint, uv: 1.2, turn })
-/** The kit draws these stones for pavements, twice as long as high. A brick with its joint is 25 by 8.3 cm: three times. So the last thing
- *  a house gets is its clinker drawn out lengthwise. Once for every part, however often it is used. */
+/** Red brick in pale mortar, as most houses here have it. On four fronts, laid flat from street photos, one course is 7.4 to 7.8 cm high:
+ *  the old imperial format, 26 by 7.7 cm with its joint. The kit's `brick` comes to that at this scale once `bond` has drawn it out. */
+export const clinker = (tint: string, turn = false) => ({ mat: 'brick' as const, tint, uv: 1.085, turn })
+/** Smooth clinker with narrow joints darker than the stone, 7.1 cm a course (measured 6.9 to 7.5): nos. 11, 14 to 17 and 21. The kit's
+ *  `paving-red` would have the right outline, but there every stone gets a shade of its own, and a wall of it looks like patchwork. */
+export const flush = (tint: string, turn = false, uv = 1.95) => ({ mat: 'paving-small' as const, tint, uv, turn })
+/** The kit's bricks are 24 cm long at a height of 8.4, and its small paving stones are nearly square. So the last thing a house gets is its
+ *  bricks drawn out lengthwise. Once for every part, however often it is used. */
 export function bond(out: Part, seen = new Map<Part, true>()): Part {
   if (seen.has(out)) return out
   seen.set(out, true)
   const { col, uv, verts } = out.m
-  for (let i = 0; i < verts; i++) if (col[i * 4 + 3] === LAYER['paving-red']) uv[i * 2] /= 1.5
+  for (let i = 0; i < verts; i++) {
+    const layer = col[i * 4 + 3]
+    if (layer === LAYER.brick) uv[i * 2] /= 1.176
+    else if (layer === LAYER['paving-small']) uv[i * 2] /= 2.8
+  }
   for (const u of out.uses) bond(u.part, seen)
   return out
 }
@@ -911,8 +918,15 @@ export function flecks(
     f.panel(out.m, u, v, u + w, v + h, 0.007, { mat: 'plaster', tint, k: q.range(0.8, 1.08) })
   }
 }
-/** Single bricks of another shade, each exactly over one of the pattern that `bond` makes: 25 cm long, a twelfth of a metre high, every
- *  other course moved by half a brick. */
+/** Where the upright joints lie in the kit's picture of a brick wall, in parts of its width: every other course starts half a brick later. */
+const JOINTS = [
+    [0.089, 0.294, 0.502, 0.681, 0.886],
+    [0.192, 0.398, 0.575, 0.778, 0.984],
+  ],
+  /** What the picture covers once `bond` has drawn it out, and the height of one of its 14 courses. */
+  WIDE = (1.17 / 1.085) * 1.176,
+  COURSE = 1.17 / 1.085 / 14
+/** Single bricks of another shade, each exactly over one of the wall's own. */
 export function odd(
   out: Part,
   f: Face,
@@ -929,15 +943,17 @@ export function odd(
     }),
     start = f.o[0] * f.t[0] + f.o[1] * f.t[1],
     z = f.o[2]
-  for (let r = Math.ceil(-(v1 + z) * 12); -(r + 1) / 12 - z >= v0; r++) {
-    const [lo, hi] = [-(r + 1) / 12 - z, -r / 12 - z],
-      half = (((r % 2) + 2) % 2) / 2
-    for (let i = Math.ceil((u0 + start) * 4 + half); (i + 1 - half) / 4 - start <= u1; i++) {
-      const a = (i - half) / 4 - start,
-        b = a + 0.25
-      if (q() > share || holes.some(([c, d, e, g]) => b > c && a < e && hi > d && lo < g)) continue
-      f.panel(out.m, a, lo, b, hi, 0.005, { ...clinker(q.pick(tints)), k: q.range(0.88, 1.08) })
-    }
+  // courses count from the top of the picture, bricks from its left edge
+  for (let r = Math.ceil(-(v1 + z) / COURSE); -(r + 1.03) * COURSE - z >= v0; r++) {
+    const [lo, hi] = [-(r + 1.03) * COURSE - z, -(r + 0.22) * COURSE - z],
+      row = JOINTS[((r % 2) + 2) % 2]
+    for (let n = Math.floor((u0 + start) / WIDE); n * WIDE - start < u1; n++)
+      for (let i = 0; i < 5; i++) {
+        const a = (n + row[i] + 0.006) * WIDE - start,
+          b = (n + (row[i + 1] ?? row[0] + 1) - 0.006) * WIDE - start
+        if (q() > share || a < u0 || b > u1 || holes.some(([c, d, e, g]) => b > c && a < e && hi > d && lo < g)) continue
+        f.panel(out.m, a, lo, b, hi, 0.005, { ...clinker(q.pick(tints)), k: q.range(0.88, 1.08) })
+      }
   }
 }
 /** An oval board that hangs square to the wall: `w` out from it, `h` high, its middle at u, v, d. */
@@ -1239,7 +1255,7 @@ export function chimney(
   w: number,
   d: number,
   turn: number,
-  p: Paint = { mat: 'brick', tint: '#7a4a3c' },
+  p: Paint = clinker('#7a4a3c'),
   pots = 2,
 ) {
   box(out.m, [x, y, z0], w, d, z1 - z0, turn, p)

@@ -7,12 +7,12 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, tube } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit } from '../../../../../kit/types.ts'
-import { bond, bump, clinker, DARK, foot, grid, house, letters, line, number, recess, rect, skin, WHITE, windows, ZINC } from './fronts.ts'
+import { bond, bump, DARK, flush, foot, grid, house, letters, line, number, recess, rect, skin, WHITE, windows, ZINC } from './fronts.ts'
 import { PLANS } from './plans.ts'
 
 const Z = 56.8,
   TOP = 14.85,
-  BRICK: Paint = clinker('#9a5f59'),
+  BRICK: Paint = flush('#9a5f59'),
   BAND: Paint = { mat: 'concrete', tint: '#b9bab5' },
   FRAME: Paint = { mat: 'concrete', tint: '#a4a5a2' },
   PANEL: Paint = { mat: 'paint', tint: '#a7a8b1' },
@@ -156,7 +156,7 @@ function tower(fine: boolean) {
   bump(out, west.f, 0, -0.6, west.L, TOP)
   bump(out, east.f, 0, -0.6, east.L, TOP)
   // the way in, two metres deep
-  const g = recess(out, f, 7.3, -0.3, 9.2, 3.3, 2.1, clinker('#7f4c47'), STONE, { mat: 'paint', tint: '#8d8f90' })
+  const g = recess(out, f, 7.3, -0.3, 9.2, 3.3, 2.1, flush('#7f4c47'), STONE, { mat: 'paint', tint: '#8d8f90' })
   if (fine)
     out.on(
       g,

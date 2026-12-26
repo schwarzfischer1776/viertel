@@ -7,13 +7,13 @@ import { dormer } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, prism } from '../../../../../kit/shapes.ts'
-import { bond, clinker, number } from './fronts.ts'
+import { bond, flush, number } from './fronts.ts'
 import { sheet } from './gabled.ts'
 
 const Z = 56.9,
   WHITE: Paint = { mat: 'paint', tint: '#dddcd6' },
   SLAB: Paint = { mat: 'concrete', tint: '#a9a7a0' },
-  BRICK: Paint = clinker('#9a5f59'),
+  BRICK: Paint = flush('#9a5f59'),
   PANEL: Paint = { mat: 'metal', tint: '#1b2130' },
   TILE: Paint = { mat: 'roof-tile', tint: '#8a7566' }
 

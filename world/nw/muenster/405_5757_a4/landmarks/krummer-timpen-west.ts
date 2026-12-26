@@ -48,7 +48,7 @@ const BLACK: Paint = { mat: 'paint', tint: '#35322f' },
 
 // ---- 62: pale salmon brick, every opening a dark hole, the door in an arch
 function no62(fine: boolean) {
-  const BRICK = clinker('#93655a'),
+  const BRICK = clinker('#a0736a'),
     UP = upright('#8f6155'),
     SIDE = clinker('#6d443b'),
     TILE = tiles('#5f5049'),
@@ -159,8 +159,6 @@ function no62(fine: boolean) {
   chimney(out, 184.3, 71.1, 67.5, 70.6, 0.6, 0.5, 0.742, STACK, fine ? 1 : 0)
   chimney(out, 180.9, 68.4, 68, 71.3, 0.75, 0.6, 0.742, STACK, fine ? 1 : 0)
   if (!fine) return out
-  odd(out, f, [0, 57.3, L, 63], list, 0.3, ['#bd9c8e', '#b28e80', '#c5a698', '#ab8375'])
-  odd(out, f, [0, 57.3, L, 63], list, 0.1, ['#7c5045', '#845648'])
   // lead round the foot of the small one
   f.block(m, 11.05, 69.05, 11.75, 69.25, -4.9, -4.45, { mat: 'paint', tint: '#b9b8b2' })
   for (const [u, w, v] of [

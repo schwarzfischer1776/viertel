@@ -20,7 +20,7 @@ import { sapling, walk } from './strasse.ts'
 const LONG = clinker('#a67251'), // lighter than the short wing in every photo
   SHORT = clinker('#6d4f41'),
   UPRIGHT = clinker('#654738', true),
-  /** Single bricks that came darker or paler out of the kiln. */ MIXED = ['#4c3933', '#57413a', '#7c5e4f', '#463531'],
+  /** Single bricks that came darker or paler out of the kiln. */ MIXED = ['#574039', '#604840', '#7c5b4c', '#533f39'],
   CLAY: Paint = { mat: 'plaster', tint: '#bf7f49' },
   CONCRETE: Paint = { mat: 'concrete', tint: '#cdc3ab' },
   WHITE: Paint = { mat: 'plaster', tint: '#d9d8d2' },
@@ -587,7 +587,7 @@ export default landmark({
     const TOP = 7.15
     const fe = wall(body, SE, NE, FOOT, TOP, SHORT, east, fine)
     if (fine) {
-      odd(body, fe, [0, 0, L, TOP - 0.4], east, 0.2, MIXED)
+      odd(body, fe, [0, 0, L, TOP - 0.4], east, 0.12, MIXED)
       for (let i = 0; i < 8; i++) lintel(m, fe, L - 3.325 - i * 2.35, L - 1.875 - i * 2.35, 6.45, UPRIGHT)
       for (let i = 0; i < 12; i++) lintel(m, fe, L - 4.06 - i * 1.39, L - 3.34 - i * 1.39, 3.35, UPRIGHT)
     }
@@ -610,7 +610,7 @@ export default landmark({
       cut = [...[2, 3.24, 4.46].flatMap(u => [tall(u, 4.7), low(u, 2.35)]), cellar(3.4, 0.1), cellar(4.57, 0.1)],
       gable = tip(NE, NW, TOP, 10, SHORT, cut)
     if (fine) {
-      odd(body, gable, [0, 0, far(NE, NW), TOP - 0.05], cut, 0.16, MIXED)
+      odd(body, gable, [0, 0, far(NE, NW), TOP - 0.05], cut, 0.1, MIXED)
       for (const u of [2, 3.24, 4.46]) for (const v of [6.55, 3.5]) lintel(m, gable, u - 0.46, u + 0.46, v, UPRIGHT)
       for (const u of [3.4, 4.57]) lintel(m, gable, u - 0.35, u + 0.35, 0.84, UPRIGHT)
       tube(m, [gable.at(1.3, 1.18, 0.07), gable.at(2.95, 0.66, 0.07), gable.at(5.3, -0.1, 0.07)], 0.02, 6, IRON)

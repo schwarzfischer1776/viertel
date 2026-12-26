@@ -472,8 +472,8 @@ function no38(fine: boolean) {
 
   // ---- on the roof
   const turn = Math.atan2(SW[1] - NW[1], SW[0] - NW[0]) + Math.PI / 2
-  chimney(out, 59.65, 169.02, Z + 14.5, Z + 18.25, 2.75, 0.62, turn, { mat: 'brick', tint: '#8d5c49' }, 0)
-  chimney(out, 60.55, 149.42, Z + 14.5, Z + 17.6, 2.9, 0.62, turn, { mat: 'brick', tint: '#8d5c49' }, 0)
+  chimney(out, 59.65, 169.02, Z + 14.5, Z + 18.25, 2.75, 0.62, turn, clinker('#8d5c49'), 0)
+  chimney(out, 60.55, 149.42, Z + 14.5, Z + 17.6, 2.9, 0.62, turn, clinker('#8d5c49'), 0)
   if (fine) {
     tube(
       m,
@@ -490,7 +490,7 @@ function no38(fine: boolean) {
       [59.58, 160.6],
       [59.72, 157.8],
     ])
-      chimney(out, x, y, Z + 15.9, Z + 17, 0.75, 0.42, turn, { mat: 'brick', tint: '#8d5c49' }, 0)
+      chimney(out, x, y, Z + 15.9, Z + 17, 0.75, 0.42, turn, clinker('#8d5c49'), 0)
     // lead steps where the tiles meet the gable next door
     for (let i = 0; i < 11; i++) {
       const s = 0.1 + i * 0.32

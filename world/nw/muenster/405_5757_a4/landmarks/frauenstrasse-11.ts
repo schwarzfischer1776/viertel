@@ -16,6 +16,7 @@ import {
   DARK,
   eaves,
   flecks,
+  flush,
   foot,
   gap,
   grid,
@@ -55,7 +56,7 @@ function no11(fine: boolean) {
     Z = 56.42,
     EAVE = 8.75,
     { f, L } = line(A, B, Z),
-    BRICK: Paint = clinker('#8b716a'),
+    BRICK: Paint = flush('#8b716a'),
     out = house(
       PLANS.s11,
       {
@@ -220,7 +221,7 @@ function no11(fine: boolean) {
     f.block(m, 6.95, 1.25, 7.95, 1.7, 0, 0.012, { mat: 'metal', tint: '#6d6660' })
     for (let i = 0; i < 4; i++) f.block(m, 7.02 + i * 0.225, 1.55, 7.21 + i * 0.225, 1.585, 0.012, 0.016, DARK)
     letters(out, f, 6.98, 2.1, 0.3, 0.26, '11', '#c9cbcb', 0.02)
-    f.panel(m, 1.0, 2.35, 4.25, 2.6, 0.008, clinker('#806963', true))
+    f.panel(m, 1.0, 2.35, 4.25, 2.6, 0.008, flush('#806963', true))
     flecks(
       out,
       f,
@@ -268,7 +269,7 @@ function no11(fine: boolean) {
       tube(m, [at(a[0], a[1], 0.14), at(b[0], b[1], 0.14)], 0.13, 4, PALE, true)
     foot(out, f, L, 0.4)
   }
-  chimney(out, 216.7, 114.4, Z + 14, Z + 16.4, 0.7, 0.9, 0.3, { mat: 'brick', tint: '#7a5a4c' }, fine ? 2 : 0)
+  chimney(out, 216.7, 114.4, Z + 14, Z + 16.4, 0.7, 0.9, 0.3, clinker('#7a5a4c'), fine ? 2 : 0)
   return out
 }
 
