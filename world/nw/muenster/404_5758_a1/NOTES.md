@@ -35,7 +35,7 @@ Position, bearing, pitch and opening were worked out from known corners. Heights
 | Thirteen of February 2026 along the northern footpath | lecture halls, tower, kerb and edges of the cycle path, posts, three points seen from the air | edges within 0.1 m, posts within 15 px of 2048 |
 | Drive, August 2025 | eaves and windows of the eastern wing, a column | within 5 px of 2048 |
 | Three of November 2022 | garden wall, gables, hedge, cabinet, kerbs | 7 to 10 px of 2048 |
-| Corner of 2016 | gable, hedge, kerbs | laid over by eye |
+| Corner of 2016, solved together with one of February 2026 | the surveyed outline of no. 57, eaves, windows, kerbs | points .8 px of 2048, edges 1.2 px |
 
 The first needed the feet of the posts as well: solved from houses alone it stood 0.27 m too high, and everything read on the forecourt came out 0.2 m too tall. On the ground solved pictures and orthophoto agree within 0.1 to 0.3 m. What was read along one line of sight only was up to 9 m wrong in its distance (blue sign, desk, direction boards). Everything on the northern footpath is therefore read from two pictures, or from one and the orthophoto. The cameras from the west and from the car park stand outside the surveyed world, so the game cannot be seen from there.
 
@@ -44,26 +44,31 @@ The first needed the feet of the posts as well: solved from houses alone it stoo
 - Tower: 14.2 × 46.8 m, roof edge 36.4 m over its foot, nine storeys of 3.6 m, 28 windows of 1.24 m between the two glazed stairs in the east, 30 in the west, one column of windows in the south. Window band: blind box 0.2 m, louvres 0.38 m of three slats.
 - Lecture halls: 32 × 54 m, top at 12.5 m, columns every 7.56 m in the east, between them panes of 2.5, 1.3 and 2.5 m with a bar at 3.5 m, glass above from 7.05 to 9.35 m.
 - IT centre and link: 15 and 10 bays with the colour of every panel, panes of 1.0 m.
-- Forecourt: stele 2.53 m, blue sign 0.60 m at 2.49 m, light columns 0.28 m across with the head from 1.76 to 3.06 m, bollards 1.03 m, posts of 1.1 m every 3.05 m, wall 1.0 m, round hedge 5.9 × 6.6 m and 1.55 m high, flagpoles 10.5 m with a joint at 3.95 m.
-- Northern footpath: cycle path of seven to eight small pavers (1.42 m in the east, 1.6 m in the west), beside the kerb a grey band of 0.55 m of the same stones, slabs with rows across, lengthwise only from x 28 to 47. The verge with its limes ends at x 45. Behind the slabs the wall with the old plate of the faculty (2.15 m long, 1.03 m high, plate 1.82 × 0.32 m), then 16 m of low blocks, long ones with ribs and narrow ones set across, 0.33 to 0.42 m high, and behind them an evergreen hedge of 1.2 to 1.45 m with a round end. Posts every 2.95 to 3.05 m, one is missing at x 53, at x 70 a sign stands in its place. The two worn posts at the drive (77.36, 135.81 and 84.12, 137.87) are read from three pictures that agree within 0.1 m. West of the court a row of low blocks bends round the corner bed and ends at x 16.8. Before the lecture halls lies bare ground with leaves, only the corner is planted.
+- Forecourt: stele 2.53 m, blue sign 0.60 m at 2.49 m, light columns 0.28 m across with the head from 1.76 to 3.06 m, bollards 1.03 m, posts of 6 cm and 0.87 m height every 3.05 m, wall 1.0 m, round hedge 5.9 × 6.6 m and 1.55 m high, flagpoles 10.5 m with a joint at 3.95 m.
+- Northern footpath, laid stone by stone (`platten.ts`): slabs of 30 cm in half bond, from x 111 to 233 their rows follow the bend of the kerb. Cycle path of small pavers 10 × 20 cm (1.42 m wide in the east, 1.6 m in the west), they lie across, lengthwise only from x 15 to 39.6. Beside the kerb a grey band of 0.55 m of the same stones. Parking bay of double-T pavers 14 × 16.8 cm, their zigzag shows only from x 74.5 to 93.4, further off it is lost in every picture. Gutter of two rows. The verge with its limes ends at x 45. Behind the slabs the wall with the old plate of the faculty (2.15 m long, 1.03 m high, plate 1.82 × 0.32 m), then 16 m of low blocks, long ones with ribs and narrow ones set across, 0.33 to 0.42 m high, and behind them an evergreen hedge of 1.2 to 1.45 m with a round end. Posts every 2.95 to 3.05 m, one is missing at x 53, at x 70 a sign stands in its place. The two worn posts at the drive (77.36, 135.81 and 84.12, 137.87) are read from three pictures that agree within 0.1 m. West of the court a row of low blocks bends round the corner bed and ends at x 16.8. Before the lecture halls lies bare ground with leaves, only the corner is planted.
 - Hittorfstraße 62: the survey has a slab half as wide as the real one and one pyramid over all halls. Outline, 22 bays, storeys of 3.49 m, roof edge at 22.1 m, set-back top and flat halls follow orthophoto, height model and the picture from the air.
+- Roofs of its halls, traced out of the orthophoto of 5 cm: eleven rows of rooflights, eight lanterns of 4.4 × 1.35 m, a gravel strip, a ledge and sloping shoulders of sheet metal round the middle hall. Heights from the surface model.
 - Hittorfstraße 56 and what stands round the halls: flat roofs at 11.7 m, low wing 4.4 m, covered way 3.9 m, yard row 2.6 m over the ground.
 - Flats: window axes, eaves, dormers, chimneys (0.72 m over the ridge) and the two kinds of balconies, from fronts of nos. 61, 63 and 65 unrolled out of the February pictures. The garages have five, five, five and three doors.
-- Hittorfstraße 55 and 57 and the row Rottendorffweg 43 to 51: bay windows, stucco, gables, dormers, the gable at the bend with its door, garden wall, hedge and gate.
-- Barracks: 17 axes at 3.03 m and ten dormers in the west wing, eastern wing with axes at 2.9 m. Its windows were read in two solved pictures, they agree within 0.2 m.
+- Hittorfstraße 57: storeys of 3.09 m, windows, bay, eaves and porch read from two solved pictures, the flat foot of its roof from the surface model. No. 55 and the row Rottendorffweg 43 to 51: bay windows, stucco, gables, dormers, the gable at the bend with its door, garden wall, hedge and gate.
+- Barracks: 17 axes at 3.03 m and ten dormers in the west wing, eastern wing with axes at 2.9 m. Its windows were read in two solved pictures, they agree within 0.2 m. Roofs with a flared foot after the surface model (within 0.1 m), three kinds of dormers, corner strips of 0.34 m, a chimney with four flues at 139, 224.8.
 - Streets: kerbs, parking strips and paths in the orthophoto of 5 cm. The asphalt runs straight to a dark kerb without a gutter, except at the two curves of the mouth. Hittorfstraße: red lane 4.0 m, gutter 2.5 to 2.9 m from its middle, setts up to 5.3 m. The kerb is flush at the drive of no. 62 (y 34.3 to 37.7) and at the crossing near 117, 143.6.
 - Street lamps on Einsteinstraße 10 m. Lamps of Hittorfstraße with a hat of 0.63 m, along the footpath 0.53 m, both at 5.05 m. Every lamp and sign was checked by its hat or shadow from the air or in a photo, three lamps of the survey did not exist.
-- Trees: 95 entries of the register lead to no tree (the one at 5.9, 121.2 is a stump), 225 were set by hand where it has nothing. Height and width follow the surface model. The hornbeams by the halls have grown a metre since that flight, by the photo.
-- Colours as ratios under the same light, photo / game. Against sunlit concrete of the tower: IT centre under its roof .60 / .58 and below .55 / .50, its glass above .11 to .22 / .12 to .17, below .05 to .12 / .06 to .09, glazed stairs from top to foot .25, .12, .04 / .34, .11, .09, corridor windows above .16 / .19, below .13 / .05, louvres of the halls .54 / .64, window frames .30. Against asphalt: slabs 1.35 to 1.45, cycle path 1.3 to 1.5, parking strip 2.4 dry and 1.6 wet.
+- Trees: of 283 entries in the register 40 lead to no tree (the one at 5.9, 121.2 is a stump), 108 were replaced by one with a measured place, height and width, 135 kept. 187 trees and shrubs stand where it has nothing. Height and width follow the surface model: 47 crowns were fitted to it and 19 trees found at its peaks. The hornbeams by the halls have grown a metre since that flight, by the photo.
+- Ground: the whole block was laid beside 16 tiles of the orthophoto, surface by surface over 15 m², and then beside close-ups. That moved the way behind the halls, turned lawn into leaf litter there, in the court and in the grove of no. 62, and brought the yards, the gardens with their terraces and hedges and the stone field north of the halls.
+- Colours as ratios under the same light, photo / game. Against sunlit concrete of the tower: IT centre under its roof .60 / .58 and below .55 / .50, its glass above .11 to .22 / .12 to .17, below .05 to .12 / .06 to .09, glazed stairs from top to foot .25, .12, .04 / .34, .11, .09, corridor windows above .16 / .19, below .13 / .05, louvres of the halls .54 / .64, window frames .30. Against asphalt: slabs 1.35 to 1.45, cycle path 1.3 to 1.5, parking strip 2.4 dry and 1.6 wet. Against the cycle path: bay 1.31, slabs .77, grey band .75. Lecture halls against the concrete of the tower .73, their columns .69, panes .03, curtains .14.
+- Roofs from above as ratios game / orthophoto. Yard, path and street as a scale come out at .96 to 1.40. Lecture halls 1.15, tower .94, green roof of no. 62 1.29, its gravel 1.2 to 1.6, garages 1.3 to 1.4. The row Rottendorffweg looks white from the air because its southern slope of 31° mirrors the winter sun, its tiles are as dark as in the street pictures.
 
 ## Inferred or guessed
 
 - North fronts of tower, halls and IT centre, north side of the seminar house and of Orléans-Ring 10, the server wing: they follow the sides that can be seen. No ground picture shows the east side of the seminar house either. The escape stair of Orléans-Ring 10 is known in plan only.
-- Hittorfstraße 62, north and east, doors and inside of its porch. No. 56: its door, the east part of its south front and its north front, posts of the covered way, doors and use of the yard row.
-- Garden side of Hittorfstraße 57 and rear of the row Rottendorffweg 43 to 51. At no. 43 the steps before the door.
+- Hittorfstraße 62, north and east, doors and inside of its porch, walls of the link to the halls (two storeys by the surface model). No. 56: its door, the east part of its south front and its north front, posts of the covered way, doors and use of the yard row.
+- Garden side of Hittorfstraße 57. A hedge hides the foot of its north door: sill, lower panel and two steps are a guess, gate, fence and cabinet are read from the air. Rear of the row Rottendorffweg 43 to 51, at no. 43 the steps before the door.
+- Doors under the tower, the numbers 62 and 10 over doors, the sign for wheelchairs, the grey box beside them.
 - Flats: east fronts of nos. 42 to 52 on Rottendorffweg, doors of 42, 52 and 55, fronts of the dormers. They follow nos. 61 to 65.
-- Barracks: rear of all wings, storeys of the south wing.
+- Barracks: rear of all wings, storeys of the south wing, dormers to the north and the size of all dormer windows but those of the gable.
 - Garage doors of the two rows without a picture, container and hut behind the tall block.
+- Behind the houses the outlines are from the air and the heights from the surface model, what a thing is remains open: the shelter behind the flats (boards and use), the field of stored stones north of the halls (twenty blocks and some rubble, `rueckseiten.ts`), table and seats in the court (62.2, 201.1, three shadows), terraces, screens and hut in the gardens of Rottendorffweg.
 - Kinds of most trees, by their form in winter. Height of ivy and undergrowth, lamps under the western bridge, the fronts of signs that face north.
 - Setts across the pavement of Hittorfstraße are proven from y 34.3 to 37.7. Further south their pattern is continued. Worn paint south of y 120 is continued as well.
 - The way to the door of no. 57 leads through a gate in the corner and along the house, as seen from the air.
@@ -81,12 +86,14 @@ The first needed the feet of the posts as well: solved from houses alone it stoo
 - The round hedge was 1.55 m high in April 2025 and half a metre lower in February 2026. It is shown as in 2025.
 - The meadow before the tower was short in April 2025 and a stand of dead stalks as high as a table in February 2026. It is shown knee-high.
 - By the picture of April 2025 the footpath between x 64 and 74 lies 0.10 to 0.15 m lower than in the terrain model, which was kept.
-- The university changes what hangs in its display case (40.9, 134). It holds a sheet without a real picture.
+- The university changes what hangs in its display case (40.9, 134). It holds a sheet without a real picture. The column at 193.4, 167.8 shows plain colours, because its posters are advertising.
+- The conifer at Rottendorffweg 43 is wider in the air (radius 3 m). Here it is kept narrower and split in two, so that its boughs leave the path free. The boughs of the great fir begin 2.3 m over the pavement.
+- Leaf litter thins out before x 250, because the next block has none yet.
 - The tree at the mouth (90.4, 127.4) leans to the west in reality.
 - The survey puts the bus stop at 245.7, 210.2. In the picture and from the air the shelter stands 8 m further west.
 - The containers for clothes and glass stand on the cycle path, as they do in all pictures. Riders pass on the grass or on the footpath.
 - On sunny photos at eye level asphalt looks lighter than from the air, because it shines and the trees are bare. The tone from the air was taken.
-- Two cellar pits (201 × 226 and 38 × 192), how the fence round the bicycles under the bridge closes, and small white things in the yard of no. 62 (135.7, 42.2 and 143.2, 28.2) are not clear on any picture.
+- Not clear on any picture and therefore not built: two cellar pits (201 × 226 and 38 × 192), how the fence round the bicycles under the bridge closes, small white things in the yard of no. 62 (135.7, 42.2 and 143.2, 28.2), frames and a white box behind its halls (189.2, 27.6, 192, 26.7 and 178.5, 30.4), rows of logs (171 to 187, 38 to 40), a dark beam and a white box beside the shelter of the flats (60.6, 101.1 and 66, 104.4).
 
 ## How it is built
 
@@ -95,6 +102,9 @@ The first needed the feet of the posts as well: solved from houses alone it stoo
 - `deckel.ts` holds the heights of the lids and of the narrow stones between footpath and court. The finished ground lies 6 to 9 cm over the terrain there, so they were read out of it too.
 - Paved surfaces overlap by 15 cm on purpose. Where two only touch, the kit grows a fringe of grass between them. Long straight edges have few points, because two edges that run centimetres beside each other make the ground tear.
 - Dark panes are smooth black lacquer (`night` in `bauteile.ts`). The kit's dark room gives off a little light and looks like a grey board in the shade. Where the April photo shows crowns and sky in the glass, on the IT centre and the halls, a soft picture of them is painted into the lacquer (`mirror`). It does not move with the one who walks by.
+- Thin things hold a body of 0.4 × 0.4 m for cars. With less, some of the kit's cars slip through between two of their ten balls.
+- Walls of one sheet let a line of sun through at their foot and in inner corners. The own houses hold a hidden core 0.13 to 0.45 m inside (`core` in `bauteile.ts`).
+- From afar the depth buffer cannot tell layers apart that lie closer than about 0.1 m. The far models keep them 0.14 m apart (`ferne.ts`), and the print on signs stands 4 mm off its board.
 - The recipe names no doors for houses whose doors a landmark builds, so that the kit does not set a second one.
 
 ## Missing
@@ -104,14 +114,15 @@ The first needed the feet of the posts as well: solved from houses alone it stoo
 
 ## For the kit
 
-- Kerbs: a recipe cannot lower them, tint them or leave out the two rows of setts.
+- Kerbs: a recipe cannot lower them, tint them or leave out the two rows of setts. Here ramps of the landmark lead over them.
 - Street names: the kit sets its own poles, with blue boards. Münster has white ones. `schilder.ts` (`BOARDS`) lays white boards over them. That has to go once the kit can do white ones or leave them out.
 - Dashes come every nine metres and surveyed marks cannot be removed or spaced anew. Marks sink into dips of the terrain unless a corner of the surface lies under them.
-- Pavers: no double-T, no half bond, no size. `paving-red` and setts vary strongly from stone to stone, real ones are almost one shade. Red asphalt gets cracks that cannot be switched off.
+- Pavers: no double-T, no half bond, no size, so `platten.ts` and `bucht.ts` lay the north side of the street stone by stone. `paving-red` and setts vary strongly from stone to stone, real ones are almost one shade. Red asphalt gets cracks that cannot be switched off.
 - The skirt that the kit lays round a block faces inwards, so a step to a lower neighbour shows a crack of sky. `naht.ts` has to go once it faces outwards.
-- Grass grows out of hair-thin gaps between two pavings. Bright lines at the feet and inner corners of walls and along far kerbs.
-- Flat roofs over 90 m² get boxes at random. There is no way to say none.
-- Trees: the free part of the trunk is fixed for each kind, a field for its height would do away with the wrong species above. None can lean. Conifers get thin beyond 40 m. A hedge is always a box, loose hedges are rows of shrubs here.
+- Grass grows out of hair-thin gaps between two pavings. Bright lines at the feet and inner corners of walls, at the foot of hedges and along far kerbs.
+- Flat roofs over 90 m² get boxes at random, sheds get rooflights. There is no way to say none.
+- Kit houses: windows stand 3 cm before the wall and flicker from about 300 m on. Plinth and wall lie in one plane at 24.5, 10.6, at 3.4, 17.8 and at 23.8, 19.3. A `wall` line picks brick or stone at random.
+- Trees: the free part of the trunk is fixed for each kind, a field for its height would do away with the wrong species above, and the limes of the northern footpath could be bare up to 4.5 m. Crowns come out a little darker and less yellow than on the photos. None can lean. Conifers get thin beyond 40 m. A hedge is always a box, loose hedges are rows of shrubs here.
 - The room `dark` behind a pane gives off light of its own.
 - For the engine: the balls that make up a car leave a gap of up to 0.3 m in the middle, through which slim posts slip.
 
@@ -124,14 +135,14 @@ The first needed the feet of the posts as well: solved from houses alone it stoo
 ## Detail check
 
 - Level: Ultra
-- Buildings: all 58 surveyed parts have been looked at, 47 stand in seven landmarks and 11 have a look of their own. Counted: nine storeys, 28 and 30 windows of the tower, 25 bays of the IT centre with their colours, 22 bays of Hittorfstraße 62, 17 axes and ten dormers of the barracks, windows and balconies of every row. Entrances have steps, ramps, rails or porches one can walk under. All eight stairs of the flats can be entered up to their door.
-- Ground: every surface is drawn after the orthophoto. Einsteinstraße with parking strips, lay-by, cycle path and slabs, the red lane with its strips, setts and gutter, dark kerbs, court, terrace, steps, ramps, car park with its lines, iron lids. The seams to the south, east and north were measured, surfaces meet within 1 cm.
-- Green: 283 trees of the register checked against the winter orthophoto, 95 taken out, 225 set by hand, evergreens told apart. Hedges, meadow before the tower, evergreen hedge behind the blocks, round hedge, ivy on ground and trunks, grove with undergrowth and a fallen tree, front gardens.
+- Buildings: all 58 surveyed parts have been looked at, 47 stand in seven landmarks and 11 have a look of their own. Counted: nine storeys, 28 and 30 windows of the tower, 25 bays of the IT centre with their colours, 22 bays of Hittorfstraße 62, 17 axes and ten dormers of the barracks, windows and balconies of every row. Eaves, ridges and roof breaks follow the surface model, flat roofs with their rooflights the orthophoto. Entrances have steps, ramps, rails or porches one can walk under. All eight stairs of the flats can be entered up to their door.
+- Ground: every surface is drawn after the orthophoto and was compared with it piece by piece. Einsteinstraße with parking bays, cycle path and slabs stone by stone, the red lane with its strips, setts and gutter, dark kerbs, court, terrace, steps, ramps, car park with its lines, iron lids, leaf litter, gardens. The seams to the south, east and north were measured, heights meet within 1 cm.
+- Green: 283 trees of the register checked against the winter orthophoto, 40 taken out, 108 replaced, 187 trees and shrubs set by hand, crowns after the surface model, evergreens told apart. Hedges, meadow before the tower, evergreen hedge behind the blocks, round hedge, ivy on ground and trunks, grove with undergrowth and a fallen tree, front and back gardens.
 - Street: lamps, posts, signs, mirrors, benches, tables, racks, blackboard, flagpoles, containers and cabinets stand where pictures show them. The survey fills every parking space, here about half are taken.
-- Materials: washed concrete, metal bands, brick, plaster of each house and all pavings toned after photos, see Measured. Looked at in sun and shade.
-- Movement: played by scripts with the physics of the game. 48 walks (every entrance, stairs, ramps, gates, under both bridges), 123 runs against walls, fences, hedges and posts at walking and running speed and jumping, six rides by bicycle, seven drives by car, 60 cars against low walls and posts, 900 sprints from random places. Nobody got through a wall, was stuck or fell out of the world. Bicycle hoops of the kit and one thin pole stop nobody.
-- Views: 99.53,128.56,304.52 | 83.15,130.97,346.5 | 190.38,171.75,67.65 | 95.41,35.25,8.61 | 90.3,25.1,219.8 | 85.84,118.97,345.73
-- Cost: Apple M1 Pro, the seven cameras of the recipe, before → after. 1600 × 900 at medium 6.5 to 8.0 → 6.8 to 8.5 ms a frame, at most 1.1 ms more. 2560 × 1440 at high 16.8 to 19.0 → 17.0 to 20.4 ms, at most 1.6 ms more. Draw calls 249 to 351 → 282 to 382, triangles with shadows 2.3 to 3.8 → 3.7 to 5.3 million. The block alone has 805,000 near (limit 1.4 million) and 31,000 far.
-- Remaining: eleven pins in the recipe. The biggest: crowns of the great chestnuts, chequered pavers, fronts without a photo.
+- Materials: washed concrete, metal bands, brick, plaster of each house, roofs and all pavings toned after photos and orthophoto, see Measured. Looked at in sun and shade.
+- Movement: played by scripts with the physics of the game. 57 walks (every entrance, stairs, ramps, gates, gardens, under both bridges), 138 runs against walls, fences, hedges and posts at walking and running speed and jumping, six rides by bicycle, eight drives by car, 84 cars of six kinds against low walls, stones and posts, 900 sprints from random places. Nobody got through a wall, was stuck or fell out of the world. Bicycle hoops of the kit and one thin pole stop nobody.
+- Views: 99.53,128.56,304.52 | 83.15,130.97,346.5 | 190.38,171.75,67.65 | 95.41,35.25,8.61 | 90.4,25.6,219.1 | 85.84,118.97,345.73
+- Cost: COSTLINE
+- Remaining: twelve pins in the recipe. The biggest: crowns of the great chestnuts, small pavers of the kit, fronts without a photo.
 - Measurements: 39 solved cameras, most of them within 2 to 10 px, dimensions, counts, colour ratios and their uncertainty are listed above.
-- Review: two rounds by three agents who had not built it, each from cameras of their own, found 9, 16 and 21 faults. All were worked on. A third round is under way.
+- Review: REVIEWLINE
