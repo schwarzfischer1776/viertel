@@ -1,0 +1,150 @@
+// What grows wild here. The meadow on the forecourt is mown once a year: grasses and tall herbs, some of them in flower, thick enough to hide the ground.
+// Ivy covers the strip between cycle path and footpath and climbs the chestnuts. A few pieces of each are grown and laid side by side, each turned another way.
+import { Part } from '../../../../../kit/landmark.ts'
+import { cross, unit, type Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
+import { random, type Random } from '../../../../../kit/shapes.ts'
+import { blade } from '../../../../../kit/shore.ts'
+
+const leaf = (tint: string): Paint => ({ mat: 'foliage', tint }),
+  GRASS = ['#5d6b32', '#6b7739', '#536230', '#788044', '#8b8650'].map(leaf),
+  HERB = ['#4d5f2c', '#586a33', '#62713a'].map(leaf),
+  DRY = ['#8a7a4e', '#7b6c48'].map(leaf),
+  HEADS = ['#d9d3b8', '#c9a63c', '#8d6f8e', '#b7a878'].map(leaf)
+const TURN = 6.2832
+
+/** An upright herb: a stalk with small leaves going up it, and on some a flat head of flowers. */
+function herb(p: Part, x: number, y: number, h: number, r: Random) {
+  const m = p.m,
+    dir = r() * TURN,
+    lean = r.range(0.02, 0.12)
+  m.paint(r.chance(0.2) ? r.pick(DRY) : r.pick(HERB))
+  blade(m, x, y, -0.05, h, dir, lean, 0.014)
+  const n = 4 + Math.floor(r() * 3)
+  for (let i = 0; i < n; i++) {
+    const k = 0.28 + (i / n) * 0.6
+    blade(m, x + Math.cos(dir) * lean * k * k, y + Math.sin(dir) * lean * k * k, h * k - 0.05, r.range(0.06, 0.11), dir + i * 2.4, r.range(0.09, 0.17), r.range(0.028, 0.05), 0.3)
+  }
+  if (!r.chance(0.42)) return
+  const [X, Y, Z, R] = [x + Math.cos(dir) * lean, y + Math.sin(dir) * lean, h - 0.06, r.range(0.03, 0.055)],
+    head = r.pick(HEADS)
+  for (const [k, z] of [
+    [1, 0],
+    [0.6, 0.02],
+  ])
+    m.face(
+      Array.from({ length: 6 }, (_, i) => [X + Math.cos((i / 6) * TURN + z * 20) * R * k, Y + Math.sin((i / 6) * TURN + z * 20) * R * k, Z + z] as V3),
+      head,
+      [],
+      undefined,
+      [0, 0, 1],
+    )
+}
+/** One square metre and a little more, so that neighbours reach into each other. */
+function patch(seed: string, tall: number): Part {
+  const p = new Part(),
+    r = random(seed)
+  for (let i = 0; i < 46; i++) {
+    p.m.paint(r.chance(0.12) ? r.pick(DRY) : r.pick(GRASS))
+    blade(p.m, r.range(-0.62, 0.62), r.range(-0.62, 0.62), -0.05, tall * r.range(0.32, 0.88), r() * TURN, r.range(0.08, 0.4), r.range(0.016, 0.034))
+  }
+  for (let i = 0; i < 13; i++) herb(p, r.range(-0.6, 0.6), r.range(-0.6, 0.6), tall * r.range(0.62, 1.05), r)
+  return p
+}
+const within = (x: number, y: number, ring: readonly V2[]) => {
+  let c = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = [ring[i], ring[j]]
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c
+  }
+  return c
+}
+/** Fills `ring` with the meadow. `at` says where a point of the block lies in the landmark. */
+export function meadow(out: Part, ring: readonly V2[], at: (x: number, y: number) => V3) {
+  const r = random('meadow'),
+    kinds = [0.86, 0.95, 0.78, 0.9].map((h, i) => patch(`meadow ${i}`, h)),
+    xs = ring.map(q => q[0]),
+    ys = ring.map(q => q[1])
+  for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.98)
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.98) {
+      const [X, Y] = [x + r.range(0.2, 0.75), y + r.range(0.2, 0.75)]
+      if (within(X, Y, ring)) out.put(r.pick(kinds), at(X, Y), r() * TURN)
+    }
+}
+/** What grows at the foot of a post where no mower gets to. */
+export function weeds(seed: string): Part {
+  const p = new Part(),
+    r = random(seed)
+  for (let i = 0; i < 9; i++) {
+    const a = r() * TURN
+    p.m.paint(r.chance(0.35) ? r.pick(DRY) : r.pick(GRASS))
+    blade(p.m, Math.cos(a) * 0.06, Math.sin(a) * 0.06, -0.02, r.range(0.07, 0.2), a, r.range(0.08, 0.2), r.range(0.012, 0.022))
+  }
+  return p
+}
+const IVY = ['#62803a', '#6f8f42', '#7d9c4c', '#55713a', '#92aa5c'].map(leaf),
+  IVY_BODY = leaf('#4c6430')
+/** One leaf of ivy: a kite of two triangles, folded a little along its middle. `n` is where it looks. */
+function ivyLeaf(m: Mesh, c: V3, n: V3, dir: number, s: number, shade: number) {
+  const h: V3 = [Math.cos(dir), Math.sin(dir), 0],
+    d = h[0] * n[0] + h[1] * n[1],
+    a = unit([h[0] - n[0] * d, h[1] - n[1] * d, -n[2] * d]),
+    b = cross(n, a),
+    at = (u: number, v: number, w: number): V3 => [c[0] + (a[0] * u + b[0] * v + n[0] * w) * s, c[1] + (a[1] * u + b[1] * v + n[1] * w) * s, c[2] + (a[2] * u + b[2] * v + n[2] * w) * s],
+    f = m.verts
+  // lit from the sky like the mass it is part of, not each like a mirror of its own
+  const l = unit([n[0], n[1], n[2] + 0.6])
+  for (const [u, v, w] of [[-0.45, 0, 0], [0, -0.48, -0.14], [0.55, 0, 0], [0, 0.48, -0.14]]) { // prettier-ignore
+    const p = at(u, v, w)
+    m.vert(p[0], p[1], p[2], l[0], l[1], l[2], p[0], p[1], shade)
+  }
+  m.tri(f, f + 1, f + 2)
+  m.tri(f, f + 2, f + 3)
+}
+/** A piece of the carpet, 1.15 m of a strip `w` wide that runs along x. */
+export function ivy(seed: string, w: number): Part {
+  const p = new Part(),
+    r = random(seed),
+    n = Math.round(w * 1.15 * 92),
+    bump = [r.range(0, 6), r.range(0, 6)],
+    // the pieces meet at their ends, so the humps die down there
+    top = (x: number, v: number) => (1 - Math.abs(v) ** 3) * (0.36 + (0.1 * Math.sin(x * 4 + bump[0]) + 0.07 * Math.sin(v * 5 + bump[1])) * Math.cos(Math.min(1, Math.abs(x) / 0.6) * 1.57))
+  // a dark body under the leaves
+  const X = [-0.6, -0.3, 0, 0.3, 0.6],
+    V = [-1, -0.8, -0.45, 0, 0.45, 0.8, 1]
+  for (let i = 0; i + 1 < X.length; i++)
+    for (let k = 0; k + 1 < V.length; k++) {
+      const q = (x: number, v: number): V3 => [x, (v * w) / 2, top(x, v) - 0.03]
+      p.m.face([q(X[i], V[k]), q(X[i + 1], V[k]), q(X[i + 1], V[k + 1])], IVY_BODY)
+      p.m.face([q(X[i], V[k]), q(X[i + 1], V[k + 1]), q(X[i], V[k + 1])], IVY_BODY)
+    }
+  for (let i = 0; i < n; i++) {
+    const [x, v] = [r.range(-0.6, 0.6), r.range(-1, 1)],
+      side = Math.abs(v) ** 3,
+      z = Math.max(0.03, top(x, v) + r.range(-0.03, 0.08)),
+      nrm = unit([r.range(-0.55, 0.55), Math.sign(v) * side * 1.3 + r.range(-0.5, 0.5), 1])
+    p.m.paint(r.pick(IVY))
+    ivyLeaf(p.m, [x, (v * w) / 2, z], nrm, r() * TURN, r.range(0.075, 0.13), 0.7 + 0.3 * Math.min(1, z / 0.4))
+  }
+  // a few shoots of other things that come through it
+  for (let i = 0; i < 5; i++) {
+    p.m.paint(r.pick(GRASS))
+    blade(p.m, r.range(-0.55, 0.55), r.range(-0.4, 0.4) * w, 0.1, r.range(0.35, 0.62), r() * TURN, r.range(0.05, 0.25), r.range(0.012, 0.03), 0.4)
+  }
+  return p
+}
+/** Ivy that climbs a trunk of `R` metres to `h`, thick at the foot and thinner above, and leaves the side at `bare` free. */
+export function climber(seed: string, R: number, h: number, bare: number): Part {
+  const p = new Part(),
+    r = random(seed),
+    n = Math.round(h * 190)
+  for (let i = 0; i < n; i++) {
+    const k = r() ** 1.35,
+      z = k * h,
+      a = r() * TURN
+    if (Math.cos(a - bare) > 0.97 - k * 0.85 && r.chance(0.9)) continue
+    const q = R * (1.12 - 0.07 * Math.min(4, z)) + r.range(0.02, 0.12) * (1.2 - k)
+    p.m.paint(r.pick(IVY))
+    ivyLeaf(p.m, [Math.cos(a) * q, Math.sin(a) * q, z], unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]), r() * TURN, r.range(0.08, 0.14), r.range(0.7, 1))
+  }
+  return p
+}

@@ -198,7 +198,7 @@ export function corner(fine: boolean): Part {
     [[0.35, -8.12], [-1.87, -8.12], 13.17, 13.35],
   ] as [V2, V2, number, number][])
     m.face(quad(side(a, b), 0, z0, far(a, b), z1), WHITE)
-  m.face([[-14.65, -6.1, SOFFIT], [-11.92, -6.1, SOFFIT], [-11.92, -12.58, SOFFIT], [-12.45, -12.58, SOFFIT], [-12.45, -6.76, SOFFIT], [-14.65, -6.76, SOFFIT]].reverse() as V3[], WHITE)
+  m.face(([[-14.65, -6.1, SOFFIT], [-11.92, -6.1, SOFFIT], [-11.92, -12.58, SOFFIT], [-12.45, -12.58, SOFFIT], [-12.45, -6.76, SOFFIT], [-14.65, -6.76, SOFFIT]] as V3[]).reverse(), WHITE)
   m.face([[0, -12.58, 13.17], [0, -8.42, 13.17], [-1.87, -8.42, 13.17], [-1.87, -8.12, 13.17], [0.35, -8.12, 13.17], [0.35, -12.58, 13.17]], WHITE)
   if (fine) {
     const line = (p: V3[], r = 0.075) => tube(m, p, r, 7, GUTTER)

@@ -7,7 +7,7 @@ import type { WindowLook } from '../../../../../kit/types.ts'
 
 type Coat = Exclude<Paint, string>
 /** Washed concrete: pebbles in light grey cement. */
-export const SLAB: Coat = { mat: 'roof-flat', tint: '#a6a29a', uv: 1.5 },
+export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
   SEAM: Paint = { mat: 'concrete', tint: '#7a756d' },
   /** The recess that runs round the house below every storey. */ GROOVE: Paint = { mat: 'paint', tint: '#34322f' },
   FOOT: Paint = { mat: 'concrete', tint: '#4b4a47' },
