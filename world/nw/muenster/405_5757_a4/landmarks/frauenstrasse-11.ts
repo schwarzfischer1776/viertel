@@ -1,9 +1,8 @@
-// The end of Frauenstraße on its south side: no. 11, a new house of flecked brick with black windows, the corner house Krummer Timpen 67,
-// and beyond the lane the long house no. 9, whose tall gable closes the view when one comes from the palace.
+// The end of Frauenstraße on its south side: no. 11, a new house of flecked brick with black windows, and the corner house Krummer Timpen 67.
 //
 // MEASURED: outlines and roofs from the survey; openings from street photos whose cameras were solved with the survey's house corners
-// (Mapillary 2025), about 0.1 to 0.3 m; roof terrace, roof windows, dormers and chimney from the aerial picture.
-// ASSUMED: the southern half of the gable of no. 9, which no photo shows, repeats the northern one; doors on the lane.
+// (Mapillary 2025), about 0.1 to 0.3 m; roof terrace and roof windows from the aerial picture.
+// ASSUMED: doors on the lane.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { tube } from '../../../../../kit/shapes.ts'
@@ -14,9 +13,7 @@ import {
   chimney,
   clinker,
   COOL,
-  coping,
   DARK,
-  dormerBox,
   eaves,
   flecks,
   foot,
@@ -33,7 +30,6 @@ import {
   rect,
   roofWindow,
   skin,
-  WHITE,
   windows,
   ZINC,
 } from './fronts.ts'
@@ -276,6 +272,11 @@ function no11(fine: boolean) {
   return out
 }
 
+// the survey lets the eaves of no. 67 climb by 0.8 m towards no. 11; the photos show them level
+const LEVEL: Readonly<Record<number, number>> = { 6655: 6598, 6575: 6598, 6706: 6638 },
+  level = (ring: readonly number[]) => ring.map((v, i) => (i % 3 === 2 ? (LEVEL[v] ?? v) : v)),
+  EVEN: typeof PLANS.s67 = { ...PLANS.s67, walls: PLANS.s67.walls.map(level), roofs: PLANS.s67.roofs.map(q => q.map(level)) }
+
 /** Krummer Timpen 67: three floors of red-brown brick under a hipped roof with a wide eaves. */
 function no67(fine: boolean) {
   const A: V2 = [231.53, 125.88],
@@ -285,7 +286,7 @@ function no67(fine: boolean) {
     { f, L } = line(A, B, Z),
     BRICK: Paint = clinker('#8f645c'),
     out = house(
-      PLANS.s67,
+      EVEN,
       {
         ...plain,
         wall: BRICK,
@@ -301,7 +302,6 @@ function no67(fine: boolean) {
       fine,
     ),
     m = out.m,
-    top = (PLANS.s67.roofs[1][0][8] ?? 6640) / 100 - Z,
     base = {
       h: 1.42,
       sashes: [0.5, 0.5],
@@ -318,7 +318,7 @@ function no67(fine: boolean) {
   skin(
     out,
     f,
-    rect(0, -0.5, L, Math.min(top, EAVE)),
+    rect(0, -0.5, L, EAVE),
     BRICK,
     [1.6, 4.55, 7.25].flatMap((v, k) => [a(1.42, v, k ? 0 : 1), b(5.92, v, k ? (k === 2 ? 0.35 : 0) : 1)]),
     fine,
@@ -358,260 +358,8 @@ function no67(fine: boolean) {
   return out
 }
 
-/** No. 9: a gable 18 m high in bright red brick over a ground floor of yellow sandstone. */
-function no9(fine: boolean) {
-  const A: V2 = [237.09, 133.04],
-    B: V2 = [240, 120.1],
-    Z = 56.25,
-    EAVE = 9.68,
-    RIDGE = 18.53,
-    { f, L } = line(A, B, Z),
-    BRICK: Paint = clinker('#ad6050'),
-    STONE: Paint = { mat: 'dressed', tint: '#cdb98a' },
-    RIM: Paint = { mat: 'dressed', tint: '#cfc3a6' },
-    out = house(
-      PLANS.s9,
-      {
-        ...plain,
-        wall: BRICK,
-        roof: { mat: 'roof-tile', tint: '#9a5740' },
-        floors: 4,
-        bay: 2.48,
-        win: { frame: '#e6e5df', w: 1.15, h: 1.55, sashes: 2, transom: 0, bars: [1, 1], deep: 0.14 },
-        winGround: { arch: 0, w: 1.3, h: 1.7 },
-        base: STONE,
-        baseH: 4.0,
-        eave: 0.35,
-        verge: 0,
-        wear: 0.9,
-        sides: {
-          '247.5,137.5': {
-            rows: [
-              { z: 1.0, at: [2.2, 4.6, 11.2, 13.4, 18.9, 21], w: 1.3, h: 1.75 },
-              { z: 5.05, at: [2.2, 4.6, 8.6, 11.2, 13.4, 16.3, 18.9, 21], w: 1.15, h: 1.6 },
-              { z: 7.95, at: [2.2, 4.6, 8.6, 11.2, 13.4, 16.3, 18.9, 21], w: 1.15, h: 1.35 },
-            ],
-            doors: [
-              { at: 8.6, kind: 'panel', w: 1.2, h: 2.3 },
-              { at: 16.3, kind: 'panel', w: 1.2, h: 2.3 },
-            ],
-          },
-        },
-      },
-      [[A, B]],
-      fine,
-    ),
-    m = out.m,
-    top = L * 0.5,
-    lift = 0.28, // the gable stands a hand above the tiles
-    LOW = 3.72, // where the stone of the ground floor ends
-    HALF = 0.655, // half the width of the chimney that grows out of the gable
-    SHOULDER = EAVE + lift + (top - HALF) * 1.355,
-    HEAD = SHOULDER + 1.35,
-    ring: V2[] = [
-      [0, LOW],
-      [L, LOW],
-      [L, EAVE + lift],
-      [top + HALF, SHOULDER],
-      [top + HALF, HEAD],
-      [top - HALF, HEAD],
-      [top - HALF, SHOULDER],
-      [0, EAVE + lift],
-    ],
-    // every window has a frame of sandstone; in pairs the two frames make a post between them
-    pane = (w: number, h: number) =>
-      windows(
-        {
-          w,
-          h,
-          sashes: [1],
-          deep: 0.1,
-          side: RIM,
-          sill: null,
-          stone: { e: 0.1, foot: 0.1, d: 0.015, p: RIM },
-          shutter: '#e6e5e0',
-          e: 0.07,
-        },
-        fine,
-      ),
-    [one, two, three, four] = [pane(0.98, 1.6), pane(0.9, 1.3), pane(0.9, 1.22), pane(0.68, 1.08)],
-    pairs = [3.35, 6.55, 9.75],
-    down = [
-      [1, 0.94, 0.3, 0.86, 0, 0.45],
-      [0.72, 1, 0, 0.12, 0, 0.3],
-    ]
-  skin(
-    out,
-    f,
-    ring,
-    BRICK,
-    [
-      ...pairs.flatMap((u, i) => [one(u - 0.59, 4.25, down[0][i * 2]), one(u + 0.59, 4.25, down[0][i * 2 + 1])]),
-      ...pairs.flatMap((u, i) => [
-        two(u + 0.15 - i * 0.12 - 0.55, 7.32, down[1][i * 2]),
-        two(u + 0.15 - i * 0.12 + 0.55, 7.32, down[1][i * 2 + 1]),
-      ]),
-      three(4.25, 10.2, 0.25),
-      three(top - 0.55, 10.2),
-      three(top + 0.55, 10.2, 0.4),
-      three(L - 4.25, 10.2),
-      four(top - 0.44, 12.72),
-      four(top + 0.44, 12.72, 0.2),
-      gridAt(
-        { w: 0.32, h: 0.98, cols: [[0, [[0, 'glass']]]], frame: WHITE, e: 0.045, deep: 0.1, side: RIM, sill: RIM, room: 'dark', seed: 99 },
-        fine,
-      )(top - 0.16, 15),
-    ],
-    fine,
-    0,
-    0,
-  )
-  // sandstone below: a glazed way in under the corner, then the windows of a shop with a white post between them
-  const show = (seed: number, frame: Paint, goods: 'pots' | 'none') =>
-    gridAt(
-      {
-        w: 2.05,
-        h: 2.2,
-        cols: [
-          [
-            0,
-            goods === 'pots'
-              ? [
-                  [1.72, 'show'],
-                  [0, 'glass'],
-                ]
-              : [[0, 'show']],
-          ],
-        ],
-        frame,
-        e: 0.065,
-        deep: 0.12,
-        side: STONE,
-        sill: STONE,
-        ledge: [0.05, 0.09, 0.03],
-        goods,
-        stage: 1,
-        seed,
-      },
-      fine,
-    )
-  skin(
-    out,
-    f,
-    rect(0, -0.5, L, LOW - 0.2),
-    STONE,
-    [
-      gridAt(
-        {
-          w: 1.95,
-          h: 2.3,
-          cols: [
-            [0.42, [[0, 'glass']]],
-            [0.13, [[0, 'solid']]],
-            [0.85, [[0, 'leaf']]],
-            [0, [[0, 'glass']]],
-          ],
-          frame: { mat: 'metal', tint: '#8f897a' },
-          e: 0.07,
-          deep: 0.25,
-          side: STONE,
-          sill: GREY,
-          room: 'shop',
-          seed: 9,
-        },
-        fine,
-      )(0.55, 0.22),
-      show(90, WHITE, 'pots')(2.95, 0.4),
-      show(91, { mat: 'paint', tint: '#7e8488' }, 'none')(5.35, 0.4),
-      show(92, WHITE, 'pots')(8.05, 0.4),
-      show(93, { mat: 'paint', tint: '#7e8488' }, 'none')(10.45, 0.4),
-    ],
-    fine,
-    0.03,
-    0.5,
-  )
-  for (const u of [5.0, 10.1]) {
-    f.block(m, u, 0.4, u + 0.35, 2.6, -0.09, 0.045, WHITE)
-    if (fine) for (const v of [1.32, 1.46]) f.block(m, u + 0.13, v, u + 0.22, v + 0.08, 0.045, 0.06, { mat: 'metal', tint: '#6d7173' })
-  }
-  f.block(m, 0.45, -0.4, 2.6, 0.2, 0, 0.32, GREY)
-  f.block(m, -0.02, LOW - 0.2, L + 0.02, LOW - 0.1, 0, 0.07, { mat: 'dressed', tint: '#b8a67c' })
-  f.block(m, -0.05, LOW - 0.1, L + 0.05, LOW, 0, 0.13, { mat: 'dressed', tint: '#a89870' })
-  bump(out, f, 0, -0.5, L, EAVE)
-  // the back of the gable where it stands above the roof, a coping of pale sheet metal
-  m.face(ring.map(([u, v]) => f.at(u, v, -0.4)).reverse(), BRICK)
-  coping(out, f, [ring[7], ring[6]], -0.42, 0.03, 0.05, { mat: 'paint', tint: '#a9a49a' })
-  coping(out, f, [ring[3], ring[2]], -0.42, 0.03, 0.05, { mat: 'paint', tint: '#a9a49a' })
-  // the chimney that grows out of its top, with a head that widens in two steps and rows of small holes in it
-  f.block(m, top - HALF, SHOULDER - 0.6, top + HALF, HEAD, -0.75, 0, BRICK)
-  f.block(m, top - HALF - 0.05, HEAD, top + HALF + 0.05, HEAD + 0.17, -0.8, 0.05, BRICK)
-  f.block(m, top - HALF - 0.1, HEAD + 0.17, top + HALF + 0.1, HEAD + 0.42, -0.85, 0.1, BRICK)
-  if (fine)
-    for (const [v, d, w] of [
-      [HEAD + 0.05, 0.058, HALF],
-      [HEAD + 0.24, 0.108, HALF + 0.05],
-    ])
-      for (let i = 0; i < 7; i++)
-        f.panel(m, top - w + 0.1 + i * ((2 * w - 0.2) / 7) + 0.05, v, top - w + 0.1 + i * ((2 * w - 0.2) / 7) + 0.13, v + 0.08, d, {
-          mat: 'plain',
-          tint: '#3a211c',
-        })
-  chimney(out, 246.6, 128, Z + 16, Z + 19.6, 0.7, 1.4, 1.16, BRICK, fine ? 3 : 0)
-  // dormers on the street side with pale frames
-  const north = line([257.83, 141.95], [237.09, 133.04], Z),
-    GREYM: Paint = { mat: 'metal', tint: '#6c7073' },
-    hatch = windows({ w: 1.1, h: 1.1, sashes: [0.5, 0.5], deep: 0.04, side: WHITE, sill: ZINC, e: 0.07 }, fine),
-    N = north.L
-  // behind the kit's wall on the shady side a second sheet, or the sun draws a bright line on the pavement at its foot
-  if (fine)
-    m.face(
-      [
-        [0, -0.5],
-        [N, -0.5],
-        [N, EAVE],
-        [0, EAVE],
-      ].map(q => north.f.at(q[0], q[1], -0.42)),
-      { mat: 'plain', tint: '#1d1b19' },
-    )
-  for (const [u0, u1, n] of [
-    [1.6, 5.0, 2],
-    [7.0, 8.7, 1],
-    [9.6, 13.4, 2],
-    [15.0, 16.7, 1],
-    [18.2, 19.9, 1],
-  ])
-    dormerBox(
-      out,
-      north.f,
-      {
-        u0,
-        u1,
-        v0: 10.6,
-        v1: 12.35,
-        eave: EAVE + 0.1,
-        tan: 1.24,
-        skin: GREYM,
-        lid: { mat: 'metal', tint: '#a9adad' },
-        list: Array.from({ length: n }, (_, i) => hatch(u0 + ((i + 0.5) * (u1 - u0)) / n, 10.95)),
-        over: 0.1,
-      },
-      fine,
-    )
-  if (!fine) return out
-  // bricks on end over the pairs, white rails before the lower ones
-  for (const u of pairs) {
-    f.panel(m, u - 1.32, 5.95, u + 1.32, 6.2, 0.01, clinker('#a2594a', true))
-    for (const s of [-0.59, 0.59]) out.on(f, railing(0.96, 0.36, 'bars', WHITE, fine, -0.06), u + s, 4.26, 0)
-  }
-  pairs.forEach((u, i) => f.panel(m, u + 0.15 - i * 0.12 - 1.25, 8.72, u + 0.15 - i * 0.12 + 1.25, 8.96, 0.01, clinker('#a2594a', true)))
-  letters(out, f, 5.3, 3.05, 2.2, 0.24, 'Kleine Töpferei', '#5b4a34', 0.04)
-  number(out, f, 0.28, 2.6, '9', 0.04)
-  foot(out, f, L, 0.5)
-  return out
-}
-
 export default landmark({
-  title: 'Frauenstraße 9 and 11, Krummer Timpen 67',
+  title: 'Frauenstraße 11, Krummer Timpen 67',
   sources: [
     'Geobasis NRW, building models, surface model and aerial picture (dl-de/zero-2-0)',
     'https://www.mapillary.com/app/?pKey=1302814541496611',
@@ -622,7 +370,7 @@ export default landmark({
   z: 57,
   build({ fine }) {
     const out = new Part()
-    for (const part of [no11(fine), no67(fine), no9(fine)]) out.put(part, [-232, -122, -57])
+    for (const part of [no11(fine), no67(fine)]) out.put(part, [-232, -122, -57])
     return bond(out)
   },
 })

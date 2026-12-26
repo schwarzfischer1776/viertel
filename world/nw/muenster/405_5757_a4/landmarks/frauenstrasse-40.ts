@@ -1,19 +1,18 @@
 // North side of Frauenstraße where it opens towards the church: no. 39 over a white ground floor, no. 40 with two shops under a slab of
-// concrete, no. 41 with its row of tall windows between white piers and an open passage at the corner.
+// concrete.
 //
 // MEASURED: outlines, eaves and roofs from the survey; axes, sills and bands from street photos whose cameras were solved with the
 // survey's house corners (Mapillary 2025), about 0.1 to 0.3 m; dormers, roof windows and chimneys from the aerial picture.
 // ASSUMED: the lower metre of the shops, which parked cars and bicycles hide; the rooms; the backs. The names on the shops are invented.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { lathe, tube } from '../../../../../kit/shapes.ts'
+import { tube } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit } from '../../../../../kit/types.ts'
 import {
   bond,
   bump,
   chimney,
   clinker,
-  DARK,
   dormerBox,
   foot,
   gap,
@@ -28,7 +27,6 @@ import {
   recess,
   rect,
   REVEAL,
-  roofWindow,
   skin,
   WHITE,
   windows,
@@ -474,163 +472,8 @@ function no40(fine: boolean) {
   return out
 }
 
-/** No. 41: bright brick, eight windows with white shutters, below them tall panes between white piers. */
-function no41(fine: boolean) {
-  const A: V2 = [197.8, 125.98],
-    B: V2 = [218.52, 132.33],
-    Z = 56.4,
-    EAVE = 9.95,
-    { f, L } = line(A, B, Z),
-    BRICK: Paint = clinker('#a5675a'),
-    out = house(
-      PLANS.n41,
-      {
-        ...plain,
-        wall: BRICK,
-        roof: { mat: 'roof-tile', tint: '#8a5a47' },
-        floors: 3,
-        bay: 2.53,
-        win: { frame: '#e6e5df', w: 1.35, h: 1.45, sashes: 1, transom: 0, bars: [1, 1], deep: 0.12 },
-        eave: 0.7,
-        gutter: null,
-        verge: 0.12,
-        wear: 0.9,
-      },
-      [[A, B]],
-      fine,
-    ),
-    m = out.m,
-    win = windows(
-      { w: 1.35, h: 1.45, sashes: [1], deep: 0.1, side: REVEAL, sill: WHITE, ledge: [0.05, 0.045, 0.03], shutter: '#dddcd7', e: 0.09 },
-      fine,
-    ),
-    axes = [3.65, 5.75, 8.05, 10.1, 11.9, 13.8, 16.6, 18.5],
-    down = [
-      [0.25, 0, 1, 0.95, 0.9, 1, 1, 0.55],
-      [0, 0.3, 0, 0.35, 0, 0.6, 0.3, 0],
-    ]
-  skin(
-    out,
-    f,
-    rect(1.55, 3.92, L, EAVE),
-    BRICK,
-    [4.8, 7.6].flatMap((v, k) => axes.map((u, i) => win(u, v, down[k][i]))),
-    fine,
-    0,
-    0.5,
-  )
-  // a pale strip with the tall windows of the stairs beside no. 40
-  const tall = windows(
-    { w: 0.95, h: 2.15, sashes: [1], deep: 0.1, side: LIME, sill: ZINC, ledge: [0.03, 0.03, 0.02], e: 0.09, room: 'hall' },
-    fine,
-  )
-  skin(out, f, rect(0, 3.92, 1.55, EAVE), LIME, [tall(0.8, 4.35), tall(0.8, 7.2)], fine, -0.04, 0.5)
-  // ground floor: tall panes between piers, then the passage round the corner
-  const pane = (w: number, seed: number, door = false) =>
-    gridAt(
-      {
-        w,
-        h: 2.6,
-        cols: door ? [[0, [[0, 'leaf']]]] : [[0, [[0, 'drape']]]],
-        frame: WHITE,
-        e: 0.07,
-        deep: 0.2,
-        side: LIME,
-        sill: SLAB,
-        ledge: [0.05, 0.06, 0.03],
-        room: 'home',
-        seed,
-      },
-      fine,
-    )
-  skin(
-    out,
-    f,
-    rect(0, -0.5, L, 3.3),
-    LIME,
-    [
-      pane(1.05, 410, true)(0.3, 0.3),
-      ...[1.75, 3.35, 4.95, 6.55, 8.15].map((u, i) => pane(1.25, 411 + i)(u, 0.55)),
-      ...[10.1, 12.1, 14.1].map((u, i) => pane(1.6, 417 + i)(u, 0.55)),
-      gap(16.9, -0.2, 20.75, 3.12),
-    ],
-    fine,
-    0,
-    0.4,
-  )
-  for (const [v, h, o] of [
-    [3.3, 0.5, 0.06],
-    [3.8, 0.06, 0.13],
-    [3.86, 0.07, 0.19],
-  ])
-    f.block(m, 0, v, L + (o > 0.1 ? 0.05 : 0), v + h, -0.05, o, LIME)
-  if (fine) out.stain('ledge', f, 0, 3.3, L, 3.8, 0.45, 0.065)
-  const g = recess(out, f, 16.9, -0.2, 20.75, 3.12, 1.9, clinker('#93665a'), { mat: 'paving', tint: '#8d8a83' }, LIME)
-  out.on(
-    g,
-    windows({ w: 1.15, h: 1.5, sashes: [0.5, 0.5], deep: 0.02, side: WHITE, sill: WHITE, e: 0.08, shutter: '#dddcd7' }, fine)(
-      1.1,
-      1.35,
-      0.3,
-    ).part,
-    1.1,
-    1.35,
-    0.05,
-  )
-  bump(out, g, 0, 0, 3.85, 3.3)
-  for (const [a, b, c, d] of [
-    [0, -0.5, 16.9, EAVE],
-    [20.75, -0.5, L, EAVE],
-    [16.9, 3.12, 20.75, EAVE],
-  ])
-    bump(out, f, a, b, c, d)
-  overhang(out, [A, B], Z + EAVE, 0.7, 0.96, SOFFIT, fine, RIM, RIM)
-  const top = windows({ w: 1.15, h: 1.1, sashes: [1], deep: 0.05, side: WHITE, sill: ZINC, e: 0.07 }, fine)
-  for (const u of [2.25, 6.1, 9.8, 13.85, 18])
-    dormerBox(
-      out,
-      f,
-      {
-        u0: u - 1.5,
-        u1: u + 1.5,
-        v0: 10.3,
-        v1: 11.95,
-        eave: EAVE,
-        tan: 0.93,
-        skin: { mat: 'roof-slate', tint: '#4c5150' },
-        lid: { mat: 'metal', tint: '#8b948f' },
-        list: [top(u - 0.65, 10.55), top(u + 0.65, 10.55)],
-        over: 0.1,
-      },
-      fine,
-    )
-  if (!fine) return out
-  for (const u of [9.05, 12.85]) {
-    f.block(m, u - 0.03, 4.48, u + 0.03, 4.55, 0, 0.16, DARK)
-    f.block(m, u - 0.05, 4.4, u + 0.05, 4.5, 0.12, 0.26, DARK)
-  }
-  letters(out, f, 5.5, 3.55, 3.4, 0.3, 'Atelier Nordlicht', '#55585a', 0.07)
-  number(out, f, 1.52, 2.6, '41')
-  lathe(
-    m,
-    g.at(2.6, 2.6, 0.1),
-    [
-      [0, 0],
-      [0.07, 0.02],
-      [0.08, 0.14],
-      [0, 0.18],
-    ],
-    8,
-    { mat: 'lacquer', tint: '#dddbd1' },
-  )
-  pipe(out, f, 1.62, EAVE - 0.77, 0, 0.77, ZINC)
-  roofWindow(out, f, 4.3, 3.4, EAVE, 0.93, 0.78, 1.1)
-  foot(out, f, 16.9, 0.6)
-  return out
-}
-
 export default landmark({
-  title: 'Frauenstraße 39 to 41',
+  title: 'Frauenstraße 39 and 40',
   sources: [
     'Geobasis NRW, building models, surface model and aerial picture (dl-de/zero-2-0)',
     'https://www.mapillary.com/app/?pKey=1302814541496611',
@@ -641,7 +484,7 @@ export default landmark({
   z: 57,
   build({ fine }) {
     const out = new Part()
-    for (const part of [no39(fine), no40(fine), no41(fine)]) out.put(part, [-197, -130, -57])
+    for (const part of [no39(fine), no40(fine)]) out.put(part, [-197, -130, -57])
     return bond(out)
   },
 })

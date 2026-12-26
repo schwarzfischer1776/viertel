@@ -73,9 +73,6 @@ const KERBS: readonly (readonly V2[])[] = [
     [236.18, 109.12],
   ],
   [
-    [221.8, 135],
-    [222.2, 134],
-    [222.2, 132.9],
     [221.5, 131.7],
     [220.3, 130.75],
     [216, 128.75],
@@ -129,14 +126,6 @@ const KERBS: readonly (readonly V2[])[] = [
     [232.85, 140.5],
     [232.75, 139.2],
     [232.62, 138.46],
-    [232.3, 137.65],
-    [231.03, 136.79],
-    [230.44, 136.53],
-    [229.1, 136.24],
-    [228.11, 136.42],
-    [227.22, 136.91],
-    [226.37, 137.92],
-    [218.9, 152.1],
   ],
   [
     [240.88, 114.86],
@@ -1194,6 +1183,8 @@ function build({ fine }: Context): Part {
   all.put(sapling(6.8, 3.5, 1.15, 13, ['#bf9f3f', '#a9a243', '#c98f3a', '#8f9440'], fine, 'orange'), [122.3, 126.58, road(122.2, 126.6)])
   all.put(planter(1.35, 1.5, 0.82, fine, 'fourth'), [239.75, 136.5, road(239.75, 136.5)], 0.41)
   all.put(sapling(8.2, 3, 1.4, 21, ['#c0c160', '#cdc76a', '#aab354', '#b9ad5a'], fine, 'church'), [239.8, 136.5, road(239.75, 136.5)])
+  all.put(planter(1.3, 1.35, 0.82, fine, 'fifth'), [249.0, 140.95, road(249, 140.95)], 0.41)
+  all.put(sapling(7.4, 2.9, 1.3, 19, ['#b9bb5c', '#a9ad4c', '#c4b75c', '#93a246'], fine, 'fifth'), [249.05, 140.95, road(249, 140.95)])
   all.put(guarded(fine), [230.45, 140.25, walk(230.45, 140.25)], facing(246))
   if (!fine) return shift(all)
 
@@ -1368,6 +1359,7 @@ function build({ fine }: Context): Part {
   warning(m, looks(126.55, 125.58, road(126, 125.65), 97), -0.55, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(110.97, 127.4, road(110.42, 127.4), 90), -0.52, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(239.13, 136.23, road(239.75, 136.5), 246.5), -0.58, 0.18, 0.17, 0.55, 0.012)
+  warning(m, looks(249.61, 141.21, road(249, 140.95), 66.5), 0.45, 0.18, 0.17, 0.55, 0.012)
   // the lane to the church is closed to cars from this side
   post(all, 230.9, 139, walk(230.9, 139), 0.032, 3.25, STEEL)
   const corner = looks(230.9, 139, walk(230.9, 139), 215)
@@ -1584,6 +1576,24 @@ function build({ fine }: Context): Part {
     [49, 91.15, 172, 'holland', '#a3262b', true, -0.08],
   ]
   for (const [x, y, b, k, tint, basket, lean] of BIKES) all.put(cycle(k, tint, basket, lean, fine), at(x, y), facing(b))
+
+  // between the two planters before no. 9 they stand side by side on the road, every one a neighbour's handlebar apart
+  const kinds = (
+    [
+      ['holland', '#1f2224', true],
+      ['trekking', '#4a5a6c', false],
+      ['holland', '#2f5a3c', false],
+      ['diamond', '#7f8688', false],
+      ['trekking', '#6b2a2c', true],
+      ['holland', '#5f8f3a', true],
+    ] as [BikeKind, string, boolean][]
+  ).map(([k, tint, basket], i) => cycle(k, tint, basket, i % 2 ? 0.07 : -0.05, fine))
+  for (let i = 0; i < 17; i++) {
+    const u = 1.35 + i * 0.43 + q.range(-0.06, 0.06),
+      d = 0.92 + q.range(-0.08, 0.1),
+      [x, y] = [240.05 + u * 0.919 - d * 0.394, 136.18 + u * 0.394 + d * 0.919]
+    all.put(kinds[(i * 5 + (i >> 2)) % 6], [x, y, road(x, y)], facing((i % 3 === 1 ? 157 : 337) + q.range(-7, 7)))
+  }
 
   // edges, last because they are many
   const r = random('kerbs')
