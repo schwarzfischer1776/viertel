@@ -297,6 +297,31 @@ function giveWay(m: Mesh, f: Face, u: number, v: number, d: number) {
   metal(m, f, tri(1), d)
 }
 
+/** The triangle that stands on its side, a thick arrow across a thin line in it: right of way at the next junction. */
+function first(m: Mesh, f: Face, u: number, v: number, d: number) {
+  const tri = (s: number): V2[] => [
+    [u, v + s * 0.52],
+    [u - s * 0.45, v - s * 0.26],
+    [u + s * 0.45, v - s * 0.26],
+  ]
+  flat(m, f, tri(1), d, RED, tri(0.68))
+  flat(m, f, tri(0.68), d, WHITE)
+  metal(m, f, tri(1), d)
+  stroke(m, f, [u - 0.12, v - 0.04], [u + 0.12, v - 0.04], 0.022, d + 0.006, BLACK)
+  stroke(m, f, [u, v - 0.14], [u, v + 0.1], 0.05, d + 0.008, BLACK)
+  flat(
+    m,
+    f,
+    [
+      [u - 0.055, v + 0.09],
+      [u + 0.055, v + 0.09],
+      [u, v + 0.19],
+    ],
+    d + 0.008,
+    BLACK,
+  )
+}
+
 /** Two signs under each other: a path for bicycles beside one for people, and no stopping. */
 function beside(m: Mesh, f: Face, top: number, low: number, d: number) {
   const e = d + 0.008
@@ -1410,8 +1435,11 @@ function build({ fine }: Context): Part {
   for (const v of [3.72, 3.88, 3.1, 3.25, 2.7]) mouthway.block(m, -0.1, v, 0.045, v + 0.03, -0.04, 0.045, STEEL)
   stickers(m, at(237.42, 130.2), 0.033, 0.8, 2, 9, 'timpen')
   // the lane to the church is closed to cars from this side
-  post(all, 230.9, 139, walk(230.9, 139), 0.032, 3.25, STEEL)
-  const corner = looks(230.9, 139, walk(230.9, 139), 215)
+  post(all, 230.9, 139, walk(230.9, 139), 0.032, 3.66, STEEL)
+  const corner = looks(230.9, 139, walk(230.9, 139), 215),
+    onward = looks(230.9, 139, walk(230.9, 139), 69)
+  first(m, onward, 0, 3.12, 0.05)
+  noStop(m, onward, 0, 2.48, 0.05)
   noEntry(m, corner, 2.78)
   exempt(all, corner, 2.26, 215)
   stickers(m, at(230.9, 139), 0.033, 0.9, 1.9, 7, 'church')
