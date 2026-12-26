@@ -1,4 +1,5 @@
-// What grows wild here. The meadow on the forecourt is mown once a year: grasses and tall herbs, some of them in flower, thick enough to hide the ground.
+// What grows wild here. The meadow on the forecourt is mown once a year: short in the picture of April 2025, dead stalks as high as a table in that of
+// February 2026, so here it stands knee-high: grasses and herbs, some of them in flower, thick enough to hide the ground.
 // Ivy covers the strip between cycle path and footpath and climbs the chestnuts. A few pieces of each are grown and laid side by side, each turned another way.
 // And the round hedge beside the sign, clipped only now and then, so that its shoulders are soft and twigs stand out of it.
 import { Part } from '../../../../../kit/landmark.ts'
@@ -84,7 +85,7 @@ const within = (x: number, y: number, ring: readonly V2[]) => {
 /** Fills `ring` with the meadow. `at` says where a point of the block lies in the landmark. */
 export function meadow(out: Part, ring: readonly V2[], at: (x: number, y: number) => V3) {
   const r = random('meadow'),
-    kinds = [0.86, 0.95, 0.78, 0.9].map((h, i) => patch(`meadow ${i}`, h)),
+    kinds = [0.6, 0.68, 0.52, 0.64].map((h, i) => patch(`meadow ${i}`, h)),
     xs = ring.map(q => q[0]),
     ys = ring.map(q => q[1])
   for (let y = Math.min(...ys); y < Math.max(...ys); y += 0.98)
@@ -104,6 +105,41 @@ export function weeds(seed: string): Part {
   }
   return p
 }
+/** A dead tuft of grass that stays at the foot of a post over the winter, and the old leaves it has caught. */
+export function hay(seed: string): Part {
+  const p = new Part(),
+    r = random(seed)
+  for (let i = 0; i < 90; i++) {
+    const a = r() * TURN,
+      d = r.range(0.03, 0.17)
+    p.m.paint(r.pick(DRY))
+    blade(
+      p.m,
+      Math.cos(a) * d,
+      Math.sin(a) * d,
+      -0.02,
+      r.range(0.08, 0.24),
+      a + r.range(-0.6, 0.6),
+      r.range(0.1, 0.3),
+      r.range(0.007, 0.013),
+    )
+  }
+  for (let i = 0; i < 34; i++) {
+    const a = r() * TURN,
+      d = 0.1 + 0.34 * Math.sqrt(r())
+    p.m.paint(r.pick(FALLEN))
+    ivyLeaf(
+      p.m,
+      [Math.cos(a) * d, Math.sin(a) * d, 0.012 + 0.03 * r()],
+      unit([r.range(-0.4, 0.4), r.range(-0.4, 0.4), 1]),
+      r() * TURN,
+      r.range(0.05, 0.09),
+      r.range(0.75, 1),
+    )
+  }
+  return p
+}
+const FALLEN = ['#5b4028', '#6d4c2f', '#4a3523', '#7a5a38'].map(leaf)
 const IVY = ['#62803a', '#6f8f42', '#7d9c4c', '#55713a', '#92aa5c'].map(leaf),
   // on the trunks it stands in the shade of the crowns
   SHADED = ['#4f6a2e', '#5b7737', '#668240', '#47602b', '#748f49'].map(leaf),
@@ -183,7 +219,10 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
 }
 const PRIVET = ['#434f22', '#4c5927', '#55612c', '#3c491d', '#5c6732'].map(leaf),
   TWIG = ['#55532c', '#5b4f30'].map(leaf),
-  PRIVET_BODY = leaf('#2c3819')
+  PRIVET_BODY = leaf('#2c3819'),
+  EVERGREEN = ['#33442a', '#3c4e30', '#455833', '#2e3e25', '#52643b'].map(leaf),
+  FRESH = ['#64763f', '#5b6d39'].map(leaf),
+  HEDGE_BODY = leaf('#1d2716')
 /** A round hedge of radius `R` and height `h`: a dark body, and small leaves all over it. */
 export function bush(seed: string, R: number, h: number, long = 1): Part {
   const p = new Part(),
@@ -200,10 +239,6 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
         s = q * R * n + d * (k < 0.62 ? 1 : 0.25)
       return [Math.cos(a) * s, Math.sin(a) * s * long, z * h * (1 + 0.03 * Math.sin(a * 2 + q * 5 + w[1])) + (k < 0.62 ? 0 : d)]
     },
-    out = (a: number, k: number): V3 => {
-      const up = k < 0.45 ? 0.12 : k < 0.64 ? 0.12 + ((k - 0.45) / 0.19) * 1.9 : 4
-      return unit([Math.cos(a), Math.sin(a), up])
-    },
     N = 34,
     K = [0, 0.22, 0.44, 0.5, 0.56, 0.62, 0.72, 0.85, 1]
   for (let i = 0; i < N; i++)
@@ -212,24 +247,109 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
         q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
       p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
     }
-  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 520)
+  // leaves lie in flat sprays one over the other, with dark gaps between them: five rows up the side, then rings on the top
+  const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, PRIVET, TWIG, 66, 0.9)),
+    top = kinds(1, 1),
+    rows: [k: number, reach: number, kinds: Part[]][] = [
+      [0.065, 0.95, kinds(0, 0.72)],
+      [0.2, 1, kinds(0.01, 0.86)],
+      [0.34, 1, kinds(0.04, 0.96)],
+      [0.484, 0.97, kinds(0.2, 1)],
+      [0.589, 0.88, kinds(0.62, 1)],
+      ...[0.76, 0.62, 0.48, 0.34, 0.2, 0.07].map((s): [number, number, Part[]] => [1 - (0.38 * s) / 0.86, s, top]),
+    ]
+  for (const [k, reach, parts] of rows) {
+    const n = Math.max(3, Math.round((TURN * R * reach * (1 + long)) / 2 / 0.42))
+    for (let i = 0; i < n; i++) {
+      const g = ((i + r.range(0.3, 0.7)) / n) * TURN
+      p.put(r.pick(parts), at(g, k + r.range(-0.02, 0.02)), Math.atan2(Math.cos(g), -Math.sin(g)) + r.range(-0.12, 0.12))
+    }
+  }
+  return p
+}
+/** A dense evergreen hedge that nobody has cut to a line: `path` is its middle, `R` half its depth, `h` its height along the path (0 to 1). Its ends are round. */
+export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: number) => number): Part {
+  const p = new Part(),
+    r = random(seed),
+    w = [r.range(0, 6), r.range(0, 6), r.range(0, 6)],
+    lens = path.slice(1).map((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1])),
+    L = lens.reduce((a, b) => a + b, 0),
+    round = 2 * L + TURN * R,
+    /** Once round the outline: the point of the middle line that belongs to it, the way out from there, and how far along the path it lies. */
+    foot = (u: number): [x: number, y: number, nx: number, ny: number, t: number] => {
+      let s = (((u % 1) + 1) % 1) * round
+      const mid = (d: number): [number, number, number, number] => {
+          let i = 0
+          for (; i + 1 < lens.length && d > lens[i]; i++) d -= lens[i]
+          const [ux, uy] = [(path[i + 1][0] - path[i][0]) / lens[i], (path[i + 1][1] - path[i][1]) / lens[i]]
+          return [path[i][0] + ux * d, path[i][1] + uy * d, ux, uy]
+        },
+        cap = (d: number, a: number): [number, number, number, number, number] => {
+          const [x, y, ux, uy] = mid(d)
+          return [x, y, ux * Math.cos(a) - uy * Math.sin(a), uy * Math.cos(a) + ux * Math.sin(a), d / L]
+        }
+      if (s < L) return cap(s, -TURN / 4)
+      s -= L
+      if (s < (TURN / 2) * R) return cap(L, s / R - TURN / 4)
+      s -= (TURN / 2) * R
+      if (s < L) return cap(L - s, TURN / 4)
+      return cap(0, (s - L) / R + TURN / 4)
+    },
+    // upright sides, a shoulder, then almost flat, as with the round shrubs
+    at = (u: number, k: number, d = 0): V3 => {
+      const [x, y, nx, ny, t] = foot(u),
+        up = Math.min(1, k / 0.62),
+        q = Math.max(0, (up - 0.66) / 0.34) * 1.57,
+        s = k < 0.62 ? 0.9 + 0.1 * Math.min(1, up / 0.45) - 0.18 * (1 - Math.cos(q)) : 0.82 * (1 - (k - 0.62) / 0.38),
+        z = k < 0.62 ? 0.72 * Math.min(1, up / 0.66) + 0.21 * Math.sin(q) : 0.93 + 0.07 * Math.sin(Math.min(1, (k - 0.62) / 0.3) * 1.57),
+        a = u * round,
+        n = 1 + 0.05 * Math.sin(a * 0.9 + w[0]) + 0.04 * Math.sin(a * 2.3 + w[1] + z * 3) + 0.03 * Math.sin(a * 5.1 + z * 7 + w[2]),
+        g = s * R * n + d * (k < 0.62 ? 1 : 0.25)
+      return [x + nx * g, y + ny * g, z * h(t) * (1 + 0.035 * Math.sin(a * 0.7 + s * 5 + w[1])) + (k < 0.62 ? 0 : d)]
+    },
+    N = Math.round(round / 0.45),
+    K = [0, 0.2, 0.4, 0.48, 0.55, 0.62, 0.72, 0.85, 1]
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j + 1 < K.length; j++) {
+      const [a, b] = [i / N, (i + 1) / N]
+      p.m.face([at(a, K[j], -0.06), at(b, K[j], -0.06), at(b, K[j + 1], -0.06), at(a, K[j + 1], -0.06)], HEDGE_BODY)
+    }
+  // four rows of sprays up the sides, the last on the shoulder, and two rings on the top
+  const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, EVERGREEN, FRESH, 78, 1)),
+    rows: [k: number, reach: number, kinds: Part[]][] = [
+      [0.1, 0.94, kinds(0, 0.68)],
+      [0.27, 1, kinds(0.02, 0.86)],
+      [0.42, 1, kinds(0.14, 0.98)],
+      [0.56, 0.9, kinds(0.55, 1)],
+      [0.7, 0.65, kinds(0.96, 1)],
+      [0.87, 0.28, kinds(1, 1)],
+    ]
+  for (const [k, reach, parts] of rows) {
+    const n = Math.round((2 * L + TURN * R * reach) / 0.42)
+    for (let i = 0; i < n; i++) {
+      const u = (i + r.range(0.3, 0.7)) / n,
+        // the ring lies at the same places along the path as the outline, only nearer to its middle
+        [, , nx, ny] = foot(u)
+      p.put(r.pick(parts), at(u, k + r.range(-0.03, 0.03)), Math.atan2(nx, -ny) + r.range(-0.12, 0.12))
+    }
+  }
+  return p
+}
+/** `n` leaves on half a metre of hedge, looking to -y. `tip` is how far the place leans back: 0 on an upright side, 1 on the flat top. */
+function spray(seed: string, tip: number, shade: number, main: readonly Paint[], few: readonly Paint[], n: number, size: number): Part {
+  const p = new Part(),
+    r = random(seed),
+    [c, s] = [Math.cos((tip * TURN) / 4), Math.sin((tip * TURN) / 4)]
   for (let i = 0; i < n; i++) {
-    const side = r.chance((2 * h * 0.85) / (2 * h * 0.85 + R)),
-      a = r() * TURN,
-      // evenly over the round top: more of it lies outside than in the middle
-      k = side ? r.range(0.01, 0.62) : 1 - 0.38 * Math.sqrt(r()),
-      long = r.chance(0.06),
-      c = at(a, k, long ? r.range(0.07, 0.15) : r.range(-0.02, 0.07)),
-      o = out(a, k)
-    p.m.paint(long || r.chance(0.03) ? r.pick(TWIG) : r.pick(PRIVET))
-    // the leaves lie in flat sprays one over the other, with dark gaps between them
+    const [x, up, d] = [r.range(-0.27, 0.27), r.range(-0.24, 0.24), r.chance(0.07) ? r.range(0.05, 0.1) : r.range(-0.03, 0.08)]
+    p.m.paint(r.chance(0.03 + 0.13 * tip) ? r.pick(few) : r.pick(main))
     ivyLeaf(
       p.m,
-      c,
-      unit([o[0] + r.range(-0.6, 0.6), o[1] + r.range(-0.6, 0.6), o[2] + r.range(0.5, 1.6)]),
+      [x, s * up - c * d, c * up + s * d],
+      unit([r.range(-0.6, 0.6), -c + r.range(-0.6, 0.6), s * 2 + r.range(0.3, 1.4)]),
       r() * TURN,
-      r.range(0.042, 0.066),
-      (0.6 + 0.4 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.85, 1),
+      size * r.range(0.046, 0.074),
+      shade * r.range(0.85, 1),
     )
   }
   return p
@@ -244,7 +364,7 @@ export function climber(seed: string, R: number, h: number, bare: number): Part 
       z = k * h,
       a = r() * TURN
     if (Math.cos(a - bare) > 0.97 - k * 0.85 && r.chance(0.9)) continue
-    const q = R * (1.12 - 0.07 * Math.min(4, z)) + r.range(0.02, 0.12) * (1.2 - k)
+    const q = R * (1.12 - 0.07 * Math.min(4, z)) + r.range(0.01, 0.07) * (1.2 - k)
     p.m.paint(r.pick(SHADED))
     ivyLeaf(
       p.m,
