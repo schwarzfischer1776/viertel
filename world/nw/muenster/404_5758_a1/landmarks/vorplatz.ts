@@ -5,20 +5,21 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, facing, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { far, railing } from './bauteile.ts'
 import { groundAt } from './boden.ts'
-import { climber, ivy, meadow, weeds } from './wiese.ts'
+import { bush, climber, ivy, meadow, weeds } from './wiese.ts'
 
 const O: V2 = [50, 150],
   Z = 62,
   /** A point of the block on the ground, or `up` metres above it. */
   on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x, y) - Z + up],
-  RAW: Paint = { mat: 'concrete', tint: '#827e74' },
-  CAST: Paint = { mat: 'concrete', tint: '#77736a' },
+  // fifty years out in the rain: hardly lighter than the street, measured in the pictures of April and February
+  RAW: Paint = { mat: 'concrete', tint: '#6c685e' },
+  CAST: Paint = { mat: 'concrete', tint: '#625e54' },
   PALE: Paint = { mat: 'concrete', tint: '#c2c1ba' },
   WOOD: Paint = { mat: 'wood', tint: '#8d6848' },
   CUBE: Paint = { mat: 'paint', tint: '#2b3135' },
   NIGHT: Paint = { mat: 'paint', tint: '#1f272c' },
-  GALV: Paint = { mat: 'metal', tint: '#8f9698' },
-  MAST: Paint = { mat: 'paint', tint: '#8b8d8a' },
+  GALV: Paint = { mat: 'metal', tint: '#7e8486' },
+  MAST: Paint = { mat: 'paint', tint: '#7b7d79' },
   WHITE: Paint = { mat: 'paint', tint: '#dfe1df' },
   RED: Paint = { mat: 'paint', tint: '#a5282c' },
   BLUE: Paint = { mat: 'paint', tint: '#1f56a5' },
@@ -231,9 +232,9 @@ export default landmark({
     planter(out, 45.6, 139.6, 2.4, 2.2, 0.98, 0.34, fine)
     blocks(out, [[27.95, 138.3], [27.75, 132.1], [20, 130.2], [9.4, 127.7]], 0.42, fine, 'bed') // prettier-ignore
     blocks(out, [[47.2, 134.9], [57.2, 137], [66.6, 139.5]], 0.36, fine, 'lawn')
-    blocks(out, [[77.75, 143.5], [78.25, 149.7]], 0.36, fine, 'path')
+    wall(out, [77.8, 143.6], [78.25, 149.7], 0.26, 0.4, fine, { mat: 'concrete', tint: '#58554b' })
     wall(out, [73.5, 141.4], [74.95, 141.9], 0.45, 0.5, fine, CAST)
-    wall(out, WALL[0], WALL[1], 0.5, 1.12, fine, { mat: 'concrete', tint: '#6b6860' })
+    wall(out, WALL[0], WALL[1], 0.5, 1.12, fine, { mat: 'concrete', tint: '#5a574e' })
 
     // two steps down from the terrace, four at the house of seminar rooms with a rail beside them, and its raised bed
     const flight = (x0: number, x1: number, ys: readonly number[], zs: readonly number[]) => {
@@ -471,10 +472,10 @@ export default landmark({
       taped = new Part()
     box(post.m, [0, 0, -0.2], 0.065, 0.045, 1.15, 0, GALV)
     box(post.hit, [0, 0, 0], 0.08, 0.08, 0.95)
-    tube(taped.m, [[0, 0, -0.2], [0, 0, 0.74]], 0.075, 10, { mat: 'metal', tint: '#6d6158' }) // prettier-ignore
+    tube(taped.m, [[0, 0, -0.2], [0, 0, 0.74]], 0.075, 10, { mat: 'paint', tint: '#75695f' }) // prettier-ignore
     tube(taped.m, [[0, 0, 0.74], [0, 0, 0.84]], 0.077, 10, WHITE) // prettier-ignore
     tube(taped.m, [[0, 0, 0.84], [0, 0, 0.97]], 0.077, 10, RED) // prettier-ignore
-    lathe(taped.m, [0, 0, 0.97], [[0.077, 0], [0.07, 0.05], [0, 0.06]], 10, { mat: 'metal', tint: '#6d6158' }) // prettier-ignore
+    lathe(taped.m, [0, 0, 0.97], [[0.077, 0], [0.07, 0.05], [0, 0.06]], 10, { mat: 'paint', tint: '#75695f' }) // prettier-ignore
     box(taped.hit, [0, 0, 0], 0.16, 0.16, 1)
     const r = random('posts'),
       tufts = ['a', 'b', 'c'].map(k => weeds(`weeds ${k}`))
@@ -486,6 +487,15 @@ export default landmark({
       if (r.chance(0.7)) out.put(r.pick(tufts), on(x, y), r() * 6)
     } // prettier-ignore
     for (const [x, y] of [[75.98, 136.07], [84.4, 138.1], [44.2, 131.7], [31.1, 217.4], [34.9, 221.4], [34.5, 220], [84.6, 166.6], [88.7, 169.6]]) out.put(taped, on(x, y)) // prettier-ignore
+
+    // and along the feet of the walls, where nobody sweeps
+    for (const [a, b, d] of [[WALL[0], WALL[1], 0.3], [[73.5, 141.4], [74.95, 141.9], 0.28], [[77.8, 143.6], [78.25, 149.7], -0.18], [[43.3, 150.3], [50.1, 144.3], -0.26], [[41.6, 151.6], [41.6, 159.8], 0.22], [[38.2, 142], [38.2, 149.3], 0.22]] as [V2, V2, number][]) {
+      const L = far(a, b)
+      for (let s = r.range(0.1, 0.5); s < L; s += r.range(0.16, 0.8)) {
+        const [x, y] = [a[0] + ((b[0] - a[0]) * s + (b[1] - a[1]) * d) / L, a[1] + ((b[1] - a[1]) * s - (b[0] - a[0]) * d) / L]
+        out.put(r.pick(tufts), on(x, y, 0.02), r() * 6)
+      }
+    } // prettier-ignore
 
     // ---- signs of the university: a dark stele at the path to the CIT, a plate on the wall, and the old one of the faculty
     const text = (p: Part, t: string, at: V3, w: number, h: number, fg = '#e8ebec', bearing = 180) => p.signs.push({ text: t, at, bearing, w, h, kind: 'letters', fg })
@@ -642,6 +652,9 @@ export default landmark({
 
     // ---- the meadow behind the low blocks, and what grows round the posts
     meadow(out, [[57.9, 138.4], [66.5, 140.6], [72.4, 142.5], [72.9, 146.6], [62, 147.3], [54.9, 146.9], [54.8, 142.4], [57.5, 140.3]], (x, y) => on(x, y)) // prettier-ignore
+    const hedge = bush('hedge', 2.78, 1.62)
+    for (const a of [0, 0.5236, 1.0472]) box(hedge.hit, [0, 0, 0], 5, 1.45, 1.6, a), box(hedge.hit, [0, 0, 0], 1.45, 5, 1.6, a) // prettier-ignore
+    out.put(hedge, on(85.3, 149.6))
     // ivy along the footpath in the south: on both sides of it, and up the trunks of the chestnuts
     const carpet = [0, 1, 2, 3].map(i => ivy(`ivy ${i}`, 2.15)),
       strip = (path: readonly V2[]) => {
@@ -662,7 +675,7 @@ export default landmark({
     out.put(stub, on(72.9, 142.2), 0.4)
 
     // ---- where cars cross the pavement the kerb is laid flat: a wedge of the same grey pavers leads up to it
-    const PAVERS: Paint = { mat: 'paving-red', tint: '#857d76' },
+    const PAVERS: Paint = { mat: 'paving-red', tint: '#938a80' },
       wedge = (a: V2, b: V2) => {
         const L = far(a, b),
           [ux, uy] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
@@ -677,6 +690,7 @@ export default landmark({
         }
       }
     wedge([77.05, 136.74], [82.9, 138.75])
+    wedge([199.9, 186.77], [206.4, 190.09])
 
     // ---- two mirrors for those who turn out of the yard opposite: one on the lamp, one on a wooden pole
     const mirror = new Part()

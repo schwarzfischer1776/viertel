@@ -1,5 +1,6 @@
 // What grows wild here. The meadow on the forecourt is mown once a year: grasses and tall herbs, some of them in flower, thick enough to hide the ground.
 // Ivy covers the strip between cycle path and footpath and climbs the chestnuts. A few pieces of each are grown and laid side by side, each turned another way.
+// And the round hedge beside the sign, clipped only now and then, so that its shoulders are soft and twigs stand out of it.
 import { Part } from '../../../../../kit/landmark.ts'
 import { cross, unit, type Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { random, type Random } from '../../../../../kit/shapes.ts'
@@ -82,6 +83,8 @@ export function weeds(seed: string): Part {
   return p
 }
 const IVY = ['#62803a', '#6f8f42', '#7d9c4c', '#55713a', '#92aa5c'].map(leaf),
+  // on the trunks it stands in the shade of the crowns
+  SHADED = ['#4f6a2e', '#5b7737', '#668240', '#47602b', '#748f49'].map(leaf),
   IVY_BODY = leaf('#4c6430')
 /** One leaf of ivy: a kite of two triangles, folded a little along its middle. `n` is where it looks. */
 function ivyLeaf(m: Mesh, c: V3, n: V3, dir: number, s: number, shade: number) {
@@ -132,18 +135,63 @@ export function ivy(seed: string, w: number): Part {
   }
   return p
 }
+const PRIVET = ['#62732f', '#728338', '#7f9042', '#566829', '#8c9a4e'].map(leaf),
+  TWIG = ['#6f6a38', '#7a6540'].map(leaf),
+  PRIVET_BODY = leaf('#45552a')
+/** A round hedge of radius `R` and height `h`: a dark body, and small leaves all over it. */
+export function bush(seed: string, R: number, h: number): Part {
+  const p = new Part(),
+    r = random(seed),
+    w = [r.range(0, 6), r.range(0, 6), r.range(0, 6)],
+    /** A point of the outside: `a` round, `k` from the foot (0) over the shoulder (0.62) to the middle of the top (1). */
+    at = (a: number, k: number, d = 0): V3 => {
+      const up = Math.min(1, k / 0.62),
+        // upright sides, a shoulder like a quarter of a circle, then almost flat
+        t = Math.max(0, (up - 0.72) / 0.28) * 1.57,
+        q = k < 0.62 ? 0.94 + 0.06 * Math.min(1, up / 0.4) - 0.14 * (1 - Math.cos(t)) : 0.86 * (1 - (k - 0.62) / 0.38),
+        z = k < 0.62 ? 0.74 * Math.min(1, up / 0.72) + 0.2 * Math.sin(t) : 0.94 + 0.06 * Math.sin(Math.min(1, (k - 0.62) / 0.3) * 1.57),
+        n = 1 + 0.035 * Math.sin(a * 3 + w[0]) + 0.025 * Math.sin(a * 7 + w[1] + z * 3) + 0.02 * Math.sin(a * 13 + z * 7 + w[2]),
+        s = q * R * n + d * (k < 0.62 ? 1 : 0.25)
+      return [Math.cos(a) * s, Math.sin(a) * s, z * h * (1 + 0.03 * Math.sin(a * 2 + q * 5 + w[1])) + (k < 0.62 ? 0 : d)]
+    },
+    out = (a: number, k: number): V3 => {
+      const up = k < 0.45 ? 0.12 : k < 0.64 ? 0.12 + ((k - 0.45) / 0.19) * 1.9 : 4
+      return unit([Math.cos(a), Math.sin(a), up])
+    },
+    N = 34,
+    K = [0, 0.22, 0.44, 0.5, 0.56, 0.62, 0.72, 0.85, 1]
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j + 1 < K.length; j++) {
+      const [a, b] = [(i / N) * TURN, ((i + 1) / N) * TURN],
+        q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
+      p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
+    }
+  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 270)
+  for (let i = 0; i < n; i++) {
+    const side = r.chance((2 * h * 0.85) / (2 * h * 0.85 + R)),
+      a = r() * TURN,
+      // evenly over the round top: more of it lies outside than in the middle
+      k = side ? r.range(0.01, 0.62) : 1 - 0.38 * Math.sqrt(r()),
+      long = r.chance(0.06),
+      c = at(a, k, long ? r.range(0.07, 0.15) : r.range(-0.02, 0.07)),
+      o = out(a, k)
+    p.m.paint(long || r.chance(0.03) ? r.pick(TWIG) : r.pick(PRIVET))
+    ivyLeaf(p.m, c, unit([o[0] + r.range(-0.7, 0.7), o[1] + r.range(-0.7, 0.7), o[2] + r.range(-0.3, 0.8)]), r() * TURN, r.range(0.055, 0.095), (0.55 + 0.45 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.8, 1))
+  }
+  return p
+}
 /** Ivy that climbs a trunk of `R` metres to `h`, thick at the foot and thinner above, and leaves the side at `bare` free. */
 export function climber(seed: string, R: number, h: number, bare: number): Part {
   const p = new Part(),
     r = random(seed),
-    n = Math.round(h * 190)
+    n = Math.round(h * 250)
   for (let i = 0; i < n; i++) {
     const k = r() ** 1.35,
       z = k * h,
       a = r() * TURN
     if (Math.cos(a - bare) > 0.97 - k * 0.85 && r.chance(0.9)) continue
     const q = R * (1.12 - 0.07 * Math.min(4, z)) + r.range(0.02, 0.12) * (1.2 - k)
-    p.m.paint(r.pick(IVY))
+    p.m.paint(r.pick(SHADED))
     ivyLeaf(p.m, [Math.cos(a) * q, Math.sin(a) * q, z], unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]), r() * TURN, r.range(0.08, 0.14), r.range(0.7, 1))
   }
   return p
