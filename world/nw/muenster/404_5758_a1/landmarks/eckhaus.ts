@@ -1,28 +1,29 @@
-// Hittorfstraße 57, the clinker house on the corner of Rottendorffweg: three storeys under level eaves, a part of four storeys beside the neighbour, a
-// bay with a balcony on top, two flat dormers. The survey's roof slopes along its eaves, so this one follows the height model. The street fronts were
-// read from two street pictures, one of them with a solved camera; the garden side from an aerial photo.
+// Hittorfstraße 57, the clinker house on the corner of Rottendorffweg: three storeys under level eaves, a part of four storeys beside the neighbour
+// with a steep skirt of tiles, a bay with a balcony on top, two flat dormers. The survey's roof slopes along its eaves, so this one follows the height
+// model. The street fronts were unrolled from street pictures with solved cameras; the garden side was read from an aerial photo.
 //
 // The house is drawn straight: zero is its north-eastern corner on the pavement, x runs east, y north. The west side lies at x = -14.5.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, Face, prism, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, prism, sweep, tube } from '../../../../../kit/shapes.ts'
 import { DARK, far, PANE, plain, quad, side } from './bauteile.ts'
 
 /** Where it stands in the block, and how far it is turned (radians). */
 export const CORNER: { at: V2; z: number; turn: number } = { at: [79.62, 15.26], z: 62.29, turn: -0.1369 }
 
-const CLINKER: Paint = { mat: 'brick', tint: '#66534c', uv: 1.27 },
-  ROLL: Paint = { mat: 'brick', tint: '#574640', uv: 1.27 },
+const CLINKER: Paint = { mat: 'brick', tint: '#5a4741', uv: 1.27 },
+  ROLL: Paint = { mat: 'brick', tint: '#4e3d38', uv: 1.27 },
   WHITE: Paint = { mat: 'paint', tint: '#d9dad5' },
   LIME: Paint = { mat: 'plaster', tint: '#cfccc2', uv: 1.6 },
   TILE: Paint = { mat: 'roof-tile', tint: '#97543f' },
-  GUTTER: Paint = { mat: 'metal', tint: '#4b4c4c' },
+  GUTTER: Paint = { mat: 'metal', tint: '#3a3b3b' },
   LEAD: Paint = { mat: 'metal', tint: '#74777a' },
   SLATE: Paint = { mat: 'roof-flat', tint: '#55534f' },
   CAST: Paint = { mat: 'concrete', tint: '#a5a29a' }
 const FRAME = '#e6e7e3',
   /** Floors of the four storeys. */ FLOOR = [1, 4.17, 7.34, 10.51],
   SOFFIT = 10.5,
+  /** The boards under the eaves rise from the wall to the gutter. */ [LIP, TRIM] = [10.3, 10.62],
   EAVE = 10.75,
   /** The roof planes: height over the eaves, a metre further in. */ [NORTH, EAST] = [1.3168, 1.031],
   OUT = 0.65
@@ -32,7 +33,7 @@ function framed(w: number, h: number, sashes: number, fine: boolean): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
-    b = 0.19
+    b = 0.18
   if (!fine) {
     m.face(quad(f, 0, 0, w, h, 0.02), WHITE)
     p.panes.add(f, b, b, w - b, h - b, 0.04, { ...PANE, sashes, frame: FRAME, fw: 0.09, room: 'home' }, 0.4)
@@ -44,8 +45,8 @@ function framed(w: number, h: number, sashes: number, fine: boolean): Part {
     [b, h - b, w - b, h],
     [b, 0, w - b, b * 0.8],
   ])
-    f.block(m, u0, v0, u1, v1, -0.17, 0.045, WHITE)
-  p.panes.add(f, b, b * 0.8, w - b, h - b, -0.15, { ...PANE, sashes, frame: FRAME, fw: 0.065, room: 'home' }, 0.4)
+    f.block(m, u0, v0, u1, v1, -0.24, 0.045, WHITE)
+  p.panes.add(f, b, b * 0.8, w - b, h - b, -0.22, { ...PANE, sashes, frame: FRAME, fw: 0.065, room: 'home' }, 0.4)
   p.stain('sill', f, 0, -0.75, w, -0.02, 0.45)
   return p
 }
@@ -68,57 +69,55 @@ export function corner(fine: boolean): Part {
   }
 
   // ---- the street front, from the south: four storeys, the bay with its balcony, three storeys
-  const tall = front(
-    [0, -12.58],
-    [0, -8.42],
-    -0.5,
-    13.3,
-    CLINKER,
-    FLOOR.map((z): Hole => [2.08, z + 0.85, big(2.1, 2.1), 2.1, 2.1]),
-  )
-  front([0, -8.42], [0, -4.07], 7.2, SOFFIT, CLINKER, [[2.17, 7.38, big(1.95, 2.35), 1.95, 2.35]])
+  const [S, N] = [-12.58, -8.42],
+    tall = front(
+      [0, S],
+      [0, N],
+      -0.5,
+      13.46,
+      CLINKER,
+      FLOOR.map((z): Hole => [2.1, z + 0.95, big(2.07, 1.93), 2.07, 1.93]),
+    )
+  front([0, N], [0, -4.07], 7.2, SOFFIT, CLINKER, [[2.19, 7.4, big(2.25, 2.77), 2.25, 2.77]])
   const last = front(
     [0, -4.07],
     [0, 0],
     -0.5,
     SOFFIT,
     CLINKER,
-    FLOOR.slice(0, 3).map((z): Hole => [2.0, z + 0.85, big(2.1, 2.1), 2.1, 2.1]),
+    FLOOR.slice(0, 3).map((z): Hole => [2.02, z + 0.95, big(2.07, 1.93), 2.07, 1.93]),
   )
   const B = 1.04
   for (const [a, b, w, n] of [
-    [[0, -8.42], [B, -8.42], 0.62, 1],
-    [[B, -8.42], [B, -4.07], 1.95, 2],
+    [[0, N], [B, N], 0.62, 1],
+    [[B, N], [B, -4.07], 2.12, 2],
     [[B, -4.07], [0, -4.07], 0.62, 1],
   ] as [V2, V2, number, number][])
     front(
       a,
       b,
       -0.5,
-      7.2,
+      8.15,
       CLINKER,
-      FLOOR.slice(0, 2).map((z): Hole => [far(a, b) / 2, z + 0.85, big(w, 2.05, n), w, 2.05]),
+      FLOOR.slice(0, 2).map((z): Hole => [far(a, b) / 2, z + 0.95, big(w, 1.9, n), w, 1.9]),
     )
-  box(m, [B / 2 + 0.03, -6.245, 7.2], B + 0.12, 4.47, 0.16, 0, WHITE)
-  const rail = (a: V3, b: V3) => {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      n = Math.max(1, Math.round(L / 1.05))
-    for (const h of [0.34, 0.62, 0.9]) tube(m, [[a[0], a[1], a[2] + h], [b[0], b[1], b[2] + h]], h > 0.8 ? 0.024 : 0.014, 5, WHITE)
-    for (let i = 0; i <= n; i++) {
-      const t = i / n
-      tube(m, [[a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2]], [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + 0.9]], 0.016, 5, WHITE)
+  // the balcony on it stands behind a parapet of clinker with a white coping and a low rail
+  const edge: V2[] = [[0, N], [B, N], [B, -4.07], [0, -4.07]],
+    inner: V2[] = [[0, N + 0.24], [B - 0.24, N + 0.24], [B - 0.24, -4.31], [0, -4.31]]
+  m.face([...inner].map(([x, y]): V3 => [x, y, 7.3]), SLATE)
+  for (let i = 0; i < 3; i++) front(inner[i + 1], inner[i], 7.3, 8.15, CLINKER)
+  sweep(m, edge, [[0, 8.15], [0.05, 8.15], [0.05, 8.28], [-0.29, 8.28], [-0.29, 8.15], [-0.24, 8.15]], 0, WHITE)
+  if (fine)
+    for (let i = 0; i < 3; i++) {
+      const k = 0.1,
+        [a, b] = [edge[i], edge[i + 1]].map(([x, y]): V2 => [x === B ? B - k : x, y === N ? N + k : -4.07 - k]),
+        n = Math.max(1, Math.round(far(a, b) / 1.05))
+      for (const z of [8.36, 8.47]) tube(m, [[...a, z], [...b, z]], 0.014, 5, WHITE)
+      for (let j = i ? 1 : 0; j <= n; j++) {
+        const q: V2 = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]
+        tube(m, [[...q, 8.28], [...q, 8.47]], 0.014, 5, WHITE)
+      }
     }
-  }
-  if (fine) {
-    rail([B + 0.02, -8.38, 7.36], [B + 0.02, -4.11, 7.36])
-    rail([0.04, -8.38, 7.36], [B + 0.02, -8.38, 7.36])
-    rail([B + 0.02, -4.11, 7.36], [0.04, -4.11, 7.36])
-    // boxes of flowers on the rail
-    for (const y of [-7.6, -6.55, -5.5]) {
-      box(m, [B + 0.14, y, 8.0], 0.17, 0.92, 0.17, 0, { mat: 'paint', tint: '#5d4a3c' })
-      box(m, [B + 0.14, y, 8.15], 0.24, 0.88, 0.17, 0, { mat: 'foliage', tint: '#43552a' })
-    }
-  }
 
   // ---- the front to Rottendorffweg, from the corner: a blank wall, the staircase that stands out a hand, the rest
   front([0, 0], [-4.33, 0], -0.5, SOFFIT, CLINKER)
@@ -126,7 +125,7 @@ export function corner(fine: boolean): Part {
   if (fine) for (const [a, b] of [[[e, 0], [e, 0.2]], [[w, 0.2], [w, 0]]] as [V2, V2][]) front(a, b, -0.5, SOFFIT, CLINKER)
   const stair = front([e, 0.2], [w, 0.2], -0.5, SOFFIT, CLINKER, [
     ...FLOOR.slice(0, 3).map((z): Hole => [1.6, z + 0.9, bare(0.95, 1.72), 0.95, 1.72]),
-    [4.35, 0.75, keep('door', () => door(fine)), 1.05, 2.1],
+    [4.2, 0.75, keep('door', () => door(fine)), 1.05, 2.1],
   ])
   const rest = front([w, 0], [-14.5, 0], -0.5, SOFFIT, CLINKER, [
     ...FLOOR.slice(0, 3).map((z): Hole => [1.55, z + 1.15, bare(0.82, 1.3), 0.82, 1.3]),
@@ -139,11 +138,12 @@ export function corner(fine: boolean): Part {
       rest.block(m, 1.05, z + 2.45, 2.05, z + 2.69, 0, 0.004, ROLL)
     }
     out.stain('ledge', last, 0, SOFFIT - 1, 4.07, SOFFIT, 0.3)
-    out.stain('ledge', tall, 0, 12.3, 4.16, 13.3, 0.4)
+    out.stain('ledge', tall, 0, 12.5, 4.16, 13.46, 0.4)
   }
   // the roof over the door, and the steps up to it
-  box(m, [-8.85, 0.72, 3.02], 2.75, 1.1, 0.12, 0, CAST)
-  if (fine) for (const [i, z] of [0.56, 0.38, 0.2].entries()) box(m, [-8.68, 0.5 + 0.3 * i, -0.4], 1.5, 0.62 + 0.3 * i - 0.2, z + 0.4, 0, CAST)
+  box(m, [-8.75, 0.72, 3.02], 2.75, 1.1, 0.12, 0, CAST, true)
+  for (const [i, z] of [0.56, 0.38, 0.2].entries())
+    for (const o of fine ? [m, out.hit] : [out.hit]) box(o, [-8.53, 0.5 + 0.3 * i, -0.4], 1.5, 0.62 + 0.3 * i - 0.2, z + 0.4, 0, o === m ? CAST : undefined)
 
   // ---- the garden side, white: the gable of the wing, balconies between it and the neighbour
   const gable = side([-14.5, 0], [-14.5, -6.1])
@@ -154,10 +154,12 @@ export function corner(fine: boolean): Part {
   m.face(quad(court, 0, -0.5, 6.48, SOFFIT), LIME)
   for (const z of FLOOR.slice(0, 3)) for (const u of [0.7, 3.7]) out.on(court, keep('balcony', () => plain(2.1, 2.15, { frame: FRAME, fw: 0.08, sashes: 2, room: 'home', deep: 0.03 }, false, LIME)), u, z + 0.05, 0.01)
   for (const z of FLOOR.slice(1, 3)) {
-    box(m, [-13.2, -9.35, z - 0.2], 2.55, 6.35, 0.2, 0, WHITE)
+    box(m, [-13.2, -9.35, z - 0.2], 2.55, 6.35, 0.2, 0, WHITE, true)
     box(m, [-14.42, -9.35, z], 0.1, 6.35, 0.98, 0, WHITE)
     box(m, [-13.2, -12.46, z], 2.55, 0.1, 0.98, 0, WHITE)
   }
+  // a pipe right in the corner of the court
+  tube(m, [[-11.97, -6.15, SOFFIT], [-11.97, -6.15, -0.1]], 0.07, 8, { mat: 'paint', tint: '#a5a298' })
 
   // ---- the roof
   const roof = (...ring: V3[]) => m.face(ring, TILE)
@@ -177,33 +179,49 @@ export function corner(fine: boolean): Part {
   roof(Q2, C, D, V, H)
   roof(D, S2, S1, P, V)
   // the main slope to the street, cut out where the higher part goes through it
-  const K: V3 = [-4.44, -10.38, 16]
-  roof([OUT, -8.42, EAVE], A, P, S1, [-1.87, -12.58, 13.35], K, [-1.87, -8.42, 13.35])
-  // that part has a hipped roof of its own
-  const T: V3 = [-2.4, -10.38, 16],
-    [se, ne]: V3[] = [[0.35, -12.58, 13.35], [0.35, -8.12, 13.35]]
-  roof(se, ne, T)
-  roof(ne, [-1.87, -8.12, 13.35], K, T)
-  roof([-1.87, -12.58, 13.35], se, T, K)
-  const cheek = side([0, -8.42], [-1.87, -8.42])
-  m.face([cheek.at(0, EAVE + 0.65 * EAST, 0), cheek.at(1.87, 13.3, 0), cheek.at(0, 13.3, 0)], CLINKER)
-  // eaves: white boards below, a gutter in front
-  m.face([[0, -8.42, SOFFIT], [0, 0, SOFFIT], [-14.65, 0, SOFFIT], [-14.65, OUT, SOFFIT], [OUT, OUT, SOFFIT], [OUT, -8.42, SOFFIT]], WHITE)
-  for (const [a, b, z0, z1] of [
-    [[OUT, -8.42], [OUT, OUT], SOFFIT, EAVE],
-    [[OUT, OUT], [-14.65, OUT], SOFFIT, EAVE],
-    [[-14.65, -6.76], [-12.45, -6.76], SOFFIT, EAVE],
-    [[-12.45, -6.76], [-12.45, -12.58], SOFFIT, EAVE],
-    [[0.35, -12.58], [0.35, -8.12], 13.17, 13.35],
-    [[0.35, -8.12], [-1.87, -8.12], 13.17, 13.35],
-  ] as [V2, V2, number, number][])
-    m.face(quad(side(a, b), 0, z0, far(a, b), z1), WHITE)
+  const down = (z: number) => OUT - (z - EAVE) / EAST,
+    mid = (S + N) / 2,
+    K: V3 = [down(16), mid, 16],
+    T: V3 = [-2.4, mid, 16],
+    HIGH = 13.46
+  roof([OUT, N, EAVE], A, P, S1, [down(HIGH), S, HIGH], K, [down(HIGH), N, HIGH])
+  // that part: boxed eaves, a steep skirt of tiles on three sides, and a flat hipped cap that stands out over it. Hoops run from the south round the
+  // front to the north and end in the main slope
+  const hoop = (o: number, z: number): V3[] => [[down(z) - 0.1, S - o, z], [o, S - o, z], [o, N + o, z], [down(z) - 0.1, N + o, z]],
+    skin = (a: V3[], b: V3[], p: Paint) => [0, 1, 2].forEach(i => m.face([a[i], a[i + 1], b[i + 1], b[i]], p))
+  skin(hoop(0, HIGH), hoop(0.26, 13.55), WHITE)
+  skin(hoop(0.26, 13.55), hoop(0.32, 13.6), GUTTER)
+  skin(hoop(0.32, 13.6), hoop(0.32, 13.8), GUTTER)
+  skin(hoop(0.32, 13.8), hoop(-0.26, 15), TILE)
+  skin(hoop(-0.26, 15), hoop(-0.1, 15.02), WHITE)
+  skin(hoop(-0.1, 15.02), hoop(-0.1, 15.17), WHITE)
+  skin(hoop(-0.07, 15.17), hoop(-0.07, 15.23), GUTTER)
+  const cap = hoop(-0.07, 15.23)
+  roof(cap[1], cap[2], T)
+  roof(cap[2], cap[3], K, T)
+  roof(cap[0], cap[1], T, K)
+  const cheek = side([0, N], [-3, N])
+  m.face([cheek.at(0, EAVE + OUT * EAST, 0), cheek.at(-down(HIGH), HIGH, 0), cheek.at(0, HIGH, 0)], CLINKER)
+  // the wall to the neighbour, above his roof
+  m.face([[-11.2, S, 12], [0, S, 12], [0, S, HIGH], [down(HIGH), S, HIGH], S1], LIME)
+  // eaves: white boards rise from the wall to the gutter; to the street they run on a little before the higher part
+  const [e0, e1] = [-9.23, -8.86]
+  m.face([[0, e0, LIP], [0, 0, LIP], [OUT, OUT, TRIM], [OUT, e1, TRIM]], WHITE)
+  m.face([[0, 0, LIP], [-14.65, 0, LIP], [-14.65, OUT, TRIM], [OUT, OUT, TRIM]], WHITE)
+  roof([OUT, e1, EAVE], [OUT, N, EAVE], [0, N, EAVE + OUT * EAST], [0, e0, EAVE + OUT * EAST])
+  m.face([[0, e0, LIP], [OUT, e1, TRIM], [OUT, e1, EAVE], [0, e0, EAVE + OUT * EAST]], GUTTER)
+  for (const [a, b, z0, z1, p] of [
+    [[OUT, e1], [OUT, OUT], TRIM, EAVE, GUTTER],
+    [[OUT, OUT], [-14.65, OUT], TRIM, EAVE, GUTTER],
+    [[-14.65, -6.76], [-12.45, -6.76], SOFFIT, EAVE, WHITE],
+    [[-12.45, -6.76], [-12.45, -12.58], SOFFIT, EAVE, WHITE],
+  ] as [V2, V2, number, number, Paint][])
+    m.face(quad(side(a, b), 0, z0, far(a, b), z1), p)
   m.face(([[-14.65, -6.1, SOFFIT], [-11.92, -6.1, SOFFIT], [-11.92, -12.58, SOFFIT], [-12.45, -12.58, SOFFIT], [-12.45, -6.76, SOFFIT], [-14.65, -6.76, SOFFIT]] as V3[]).reverse(), WHITE)
-  m.face([[0, -12.58, 13.17], [0, -8.42, 13.17], [-1.87, -8.42, 13.17], [-1.87, -8.12, 13.17], [0.35, -8.12, 13.17], [0.35, -12.58, 13.17]], WHITE)
   if (fine) {
     const line = (p: V3[], r = 0.075) => tube(m, p, r, 7, GUTTER)
-    line([[OUT + 0.07, -8.42, EAVE - 0.04], [OUT + 0.07, OUT + 0.07, EAVE - 0.04], [-14.65, OUT + 0.07, EAVE - 0.04]])
-    line([[0.42, -12.58, 13.31], [0.42, -8.05, 13.31], [-1.8, -8.05, 13.31]], 0.06)
+    line([[0, e0, EAVE - 0.08], [OUT + 0.07, e1, EAVE - 0.04], [OUT + 0.07, OUT + 0.07, EAVE - 0.04], [-14.65, OUT + 0.07, EAVE - 0.04]])
+    line(hoop(0.38, 13.74), 0.06)
     // the pipes bend back under the eaves and run down beside the bay and the staircase
     for (const p of [
       [[OUT + 0.05, -3.86, EAVE - 0.1], [0.4, -3.86, 10.2], [0.1, -3.86, 9.85], [0.1, -3.86, 0]],
@@ -215,7 +233,7 @@ export function corner(fine: boolean): Part {
 
   // ---- flat dormers: three windows side by side to either street
   for (const [f, half, k, n, ww] of [
-    [side([0.05, -8.15], [0.05, -3.75]), 2.2, EAST, 3, 1.18],
+    [side([0.05, N], [0.05, -4.62]), 1.9, EAST, 3, 0.95],
     [side([-4.5, 0.05], [-9, 0.05]), 2.25, NORTH, 3, 1.05],
   ] as [Face, number, number, number, number][]) {
     const foot = EAVE + 0.6 * k,

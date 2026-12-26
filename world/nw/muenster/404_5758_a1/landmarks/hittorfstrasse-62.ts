@@ -5,6 +5,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random } from '../../../../../kit/shapes.ts'
 import { ALU, coping, DARK, far, inset, lid, PANE, quad, SEAM, side, soffit, STEEL } from './bauteile.ts'
+import { deck } from './nachbar.ts'
 
 const O: V2 = [160, 80],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -156,6 +157,7 @@ export default landmark({
     prism(out.hit, SLAB_, -1, EDGE)
     prism(out.hit, tower, -1, 22.3)
     halls(out, fine)
+    deck(out, at, 62.2, fine)
     return out
   },
 })
