@@ -246,6 +246,18 @@ export function noStopping(): Part {
     flat(p.m, oblong(-w / 2, 2.4 - i * 0.09, w / 2, 2.44 - i * 0.09), 0.0545, paint('#3c4042'))
   return p
 }
+/** Wide blue-green board of the university on two posts. What it says cannot be read on any photo, so there are only lines. */
+export function info(): Part {
+  const p = new Part(),
+    m = p.m
+  for (const x of [-0.52, 0.52]) box(m, [x, 0.035, -0.3], 0.06, 0.06, 3.5, 0, paint('#7d8284'))
+  box(m, [0, -0.01, 2.15], 1.3, 0.03, 1, 0, paint('#8a9496'), true)
+  flat(m, oblong(-0.635, 2.165, 0.635, 3.135), 0.0265, paint('#2c5562'))
+  for (const [i, w] of [0.86, 0.5, 0.72, 0.4, 0.8, 0.66, 0.74].entries())
+    flat(m, oblong(-w / 2, 2.98 - i * 0.115, w / 2, 3.015 - i * 0.115), 0.028, paint('#a8b9bd'))
+  box(p.hit, [0, 0.03, 0], 1.3, 0.12, 3.2)
+  return p
+}
 /** Dark notice on a pole that leans, a white one below it. */
 export function notice(): Part {
   const p = new Part(),

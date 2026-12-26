@@ -665,6 +665,12 @@ export default landmark({
       }
     }
     for (const [x, y] of [[89.3, 132.32], [69, 129.6], [109.6, 139.3], [146.3, 153.5], [186, 171.4], [226.4, 192.2], [48.4, 120.3]]) cover(x, y) // prettier-ignore
+    // in the red lane of Hittorfstraße the covers were painted over with it: only the iron rim shows, 0.76 m wide
+    for (const [x, y] of [[91.05, 18.27], [92.28, 19.04], [94.05, 54.92], [95.08, 55.68], [92.6, 91.05], [93.5, 91.9], [87.95, 109.85]])
+      for (let i = 0; i < 24; i++) {
+        const q = (k: number, R: number) => on(x + Math.cos((k / 24) * 6.2832) * R, y + Math.sin((k / 24) * 6.2832) * R, -0.05)
+        m.face([q(i, 0.27), q(i, 0.38), q(i + 1, 0.38), q(i + 1, 0.27)], { mat: 'asphalt', tint: '#6e3b3c' })
+      } // prettier-ignore
 
     // ---- two bottle banks on the south side, faceted like boats turned over, and a bank for old clothes with a gable
     /** Rings of eight corners one above the other: half width, half depth, height. */

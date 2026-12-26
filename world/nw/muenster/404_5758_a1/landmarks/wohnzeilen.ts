@@ -12,7 +12,7 @@ import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
 import { garages } from './garagen.ts'
 import { neighbour, row } from './nachbar.ts'
-import { cycleStreet, cycleStreetLamp, cycleStreetNorth, giveWay, names, noStopping, notice, overBlue, priority } from './schilder.ts'
+import { cycleStreet, cycleStreetLamp, cycleStreetNorth, giveWay, names, noStopping, info, notice, overBlue, priority } from './schilder.ts'
 
 const O: V2 = [45, 60],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -92,7 +92,8 @@ function pane(w: number, h: number, shut: number, gap: number | null, fine: bool
   return p
 }
 /** A round window in a white ring; its zero is the middle. */
-const circle = (f: Face, u: number, v: number, r: number, d = 0) => Array.from({ length: 20 }, (_, i) => f.at(u + r * Math.cos((i * Math.PI) / 10), v + r * Math.sin((i * Math.PI) / 10), d))
+const circle = (f: Face, u: number, v: number, r: number, d = 0) =>
+  Array.from({ length: 20 }, (_, i) => f.at(u + r * Math.cos((i * Math.PI) / 10), v + r * Math.sin((i * Math.PI) / 10), d))
 function round(r: number, fine: boolean): Part {
   const p = new Part(),
     f = new Face([0, 0, 0], [0, -1, 0]),
@@ -198,11 +199,22 @@ function shelf(w: number, top: boolean, fine: boolean): Part {
       f.block(m, u, 0, u + 0.1, H, 0, REACH, PARAPET)
       continue
     }
-    const line: V2[] = [[0, 0], [REACH, 0], [REACH, 1.45], [0.62, 2.18], [0, 2.18]],
+    const line: V2[] = [
+        [0, 0],
+        [REACH, 0],
+        [REACH, 1.45],
+        [0.62, 2.18],
+        [0, 2.18],
+      ],
       [l, r] = [line.map(([d, v]) => f.at(u, v, d)), line.map(([d, v]) => f.at(u + 0.1, v, d))]
     m.face(l, PARAPET)
     m.face([...r].reverse(), PARAPET)
-    for (const [i, j] of [[1, 2], [2, 3], [3, 4]]) m.face([l[i], r[i], r[j], l[j]], PARAPET)
+    for (const [i, j] of [
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ])
+      m.face([l[i], r[i], r[j], l[j]], PARAPET)
   }
   return p
 }
@@ -211,77 +223,296 @@ const HOUSES: House[] = [
   // Hittorfstraße 65, 63, 61
   {
     ring: [at(80.48, 66.84), at(79.3, 89.37), at(69.83, 88.87), at(71.01, 66.35)],
-    z: 62.32, eaves: 71.91, ridge: 75.22, wall: '#c08a48', ends: 'sn', shelf: false,
-    sills: [2, 4.83, 7.7], flights: [3.25, 5.92], step: 9.95,
-    small: [5.85, 7.85, 13.85, 15.8], wide: [2.1, 18.2], stairs: 10.9, pipe: [21.5, '#4a3c33'],
-    west: [[5.8, 2.2], [9.6, 2.2], [13.6, 2.2], [16.2, 1]], balconies: [[0.9, 4.4], [18.9, 22.3]],
-    stacks: [[0.19, 1.25], [0.66, 0.95], [0.835, 1.25]], flue: 0.34,
-    lights: [[77.5, 84.4], [72.5, 79], [78.3, 68.9]], vents: [[77.7, 82.6], [78.7, 82.6], [77.7, 74.2], [78.3, 74.2], [79.8, 74]],
+    z: 62.32,
+    eaves: 71.91,
+    ridge: 75.22,
+    wall: '#c08a48',
+    ends: 'sn',
+    shelf: false,
+    sills: [2, 4.83, 7.7],
+    flights: [3.25, 5.92],
+    step: 9.95,
+    small: [5.85, 7.85, 13.85, 15.8],
+    wide: [2.1, 18.2],
+    stairs: 10.9,
+    pipe: [21.5, '#4a3c33'],
+    west: [
+      [5.8, 2.2],
+      [9.6, 2.2],
+      [13.6, 2.2],
+      [16.2, 1],
+    ],
+    balconies: [
+      [0.9, 4.4],
+      [18.9, 22.3],
+    ],
+    stacks: [
+      [0.19, 1.25],
+      [0.66, 0.95],
+      [0.835, 1.25],
+    ],
+    flue: 0.34,
+    lights: [
+      [77.5, 84.4],
+      [72.5, 79],
+      [78.3, 68.9],
+    ],
+    vents: [
+      [77.7, 82.6],
+      [78.7, 82.6],
+      [77.7, 74.2],
+      [78.3, 74.2],
+      [79.8, 74],
+    ],
   },
   {
     ring: [at(82.74, 52.12), at(81.97, 66.92), at(72.57, 66.43), at(73.34, 51.63)],
-    z: 62.38, eaves: 71.93, ridge: 75.21, wall: '#cebea2', ends: 'n', shelf: true,
-    sills: [1.9, 4.7, 7.5], flights: [3.12, 5.6],
-    small: [0.55, 2.55, 7.45, 9.45], wide: [11.8], stairs: 4.97, pipe: [14.35, '#a39c8c'],
-    west: [[1.5, 0.9], [8, 1.9]], balconies: [[3.65, 7.1], [11.3, 14.8]],
-    stacks: [[0.16, 1.25], [0.28, 0.9], [0.56, 1.25], [0.78, 1.25]],
-    lights: [[80.6, 53.3], [75.2, 56.6], [79.7, 64.7]], vents: [[80.35, 60.2], [80.6, 54.6]],
+    z: 62.38,
+    eaves: 71.93,
+    ridge: 75.21,
+    wall: '#cebea2',
+    ends: 'n',
+    shelf: true,
+    sills: [1.9, 4.7, 7.5],
+    flights: [3.12, 5.6],
+    small: [0.55, 2.55, 7.45, 9.45],
+    wide: [11.8],
+    stairs: 4.97,
+    pipe: [14.35, '#a39c8c'],
+    west: [
+      [1.5, 0.9],
+      [8, 1.9],
+    ],
+    balconies: [
+      [3.65, 7.1],
+      [11.3, 14.8],
+    ],
+    stacks: [
+      [0.16, 1.25],
+      [0.28, 0.9],
+      [0.56, 1.25],
+      [0.78, 1.25],
+    ],
+    lights: [
+      [80.6, 53.3],
+      [75.2, 56.6],
+      [79.7, 64.7],
+    ],
+    vents: [
+      [80.35, 60.2],
+      [80.6, 54.6],
+    ],
   },
   {
     ring: [at(83.53, 36.96), at(82.74, 52.12), at(73.34, 51.63), at(74.22, 36.57)],
-    z: 62.38, eaves: 71.93, ridge: 75.2, wall: '#cebea2', ends: 's', shelf: true,
-    sills: [1.9, 4.7, 7.5], flights: [3.12, 5.6],
-    small: [4.95, 6.98, 11.7, 13.68], wide: [1.6], stairs: 9.4, pipe: [0.95, '#b7ac97'],
-    west: [[4.65, 1.9], [12.4, 0.9]], balconies: [[0.05, 3.85], [8.15, 11.55]],
-    gable: [[2.38, 1.4]], stacks: [[0.22, 1.25], [0.45, 1.25], [0.74, 0.9], [0.85, 1.25]],
-    lights: [[81.3, 41.3], [75.7, 46.1]], vents: [[80.9, 49.2]],
+    z: 62.38,
+    eaves: 71.93,
+    ridge: 75.2,
+    wall: '#cebea2',
+    ends: 's',
+    shelf: true,
+    sills: [1.9, 4.7, 7.5],
+    flights: [3.12, 5.6],
+    small: [4.95, 6.98, 11.7, 13.68],
+    wide: [1.6],
+    stairs: 9.4,
+    pipe: [0.95, '#b7ac97'],
+    west: [
+      [4.65, 1.9],
+      [12.4, 0.9],
+    ],
+    balconies: [
+      [0.05, 3.85],
+      [8.15, 11.55],
+    ],
+    gable: [[2.38, 1.4]],
+    stacks: [
+      [0.22, 1.25],
+      [0.45, 1.25],
+      [0.74, 0.9],
+      [0.85, 1.25],
+    ],
+    lights: [
+      [81.3, 41.3],
+      [75.7, 46.1],
+    ],
+    vents: [[80.9, 49.2]],
   },
   // Rottendorffweg 46, 44, 42
   {
     ring: [at(42.74, 64.06), at(41.3, 83.19), at(31.9, 82.48), at(33.35, 63.35)],
-    z: 62.57, eaves: 72.14, ridge: 75.47, wall: '#c08a76', ends: 'sn', shelf: false,
-    sills: [2, 4.83, 7.7], flights: [3.25, 5.92],
-    small: [4, 6, 11.8, 13.8], wide: [1.1, 15.7], stairs: 9, pipe: [0.8, '#4a3c33'],
-    west: [[6, 2.7], [10.8, 2.7]], balconies: [[0.8, 4.2], [15.1, 18.6]],
-    stacks: [[0.21, 1.25], [0.3, 1], [0.7, 1], [0.79, 1.25]],
-    lights: [[39.7, 75.75], [34.7, 73.2], [40.25, 71], [40.5, 66.2]], vents: [[39.8, 79.6], [41.1, 77.6]],
+    z: 62.57,
+    eaves: 72.14,
+    ridge: 75.47,
+    wall: '#c08a76',
+    ends: 'sn',
+    shelf: false,
+    sills: [2, 4.83, 7.7],
+    flights: [3.25, 5.92],
+    small: [4, 6, 11.8, 13.8],
+    wide: [1.1, 15.7],
+    stairs: 9,
+    pipe: [0.8, '#4a3c33'],
+    west: [
+      [6, 2.7],
+      [10.8, 2.7],
+    ],
+    balconies: [
+      [0.8, 4.2],
+      [15.1, 18.6],
+    ],
+    stacks: [
+      [0.21, 1.25],
+      [0.3, 1],
+      [0.7, 1],
+      [0.79, 1.25],
+    ],
+    lights: [
+      [39.7, 75.75],
+      [34.7, 73.2],
+      [40.25, 71],
+      [40.5, 66.2],
+    ],
+    vents: [
+      [39.8, 79.6],
+      [41.1, 77.6],
+    ],
   },
   {
     ring: [at(45.38, 49.44), at(44.21, 64.17), at(34.93, 63.47), at(36.1, 48.71)],
-    z: 62.6, eaves: 72.17, ridge: 75.46, wall: '#caa673', ends: 'n', shelf: true,
-    sills: [2.2, 4.98, 7.67], flights: [3.4, 5.85],
-    small: [0.55, 2.55, 7.45, 9.45], wide: [11.8], stairs: 5.07, pipe: [14.3, '#b7ac97'],
-    west: [[1.15, 0.9], [7.65, 1.9]], balconies: [[3.5, 7], [11.5, 14.8]],
-    stacks: [[0.168, 1.25], [0.286, 0.9], [0.575, 1.25], [0.805, 1.25]],
-    lights: [[42.4, 61.8], [42.7, 57], [37.7, 54.35], [43.2, 50.65]], vents: [[42.9, 52]],
+    z: 62.6,
+    eaves: 72.17,
+    ridge: 75.46,
+    wall: '#caa673',
+    ends: 'n',
+    shelf: true,
+    sills: [2.2, 4.98, 7.67],
+    flights: [3.4, 5.85],
+    small: [0.55, 2.55, 7.45, 9.45],
+    wide: [11.8],
+    stairs: 5.07,
+    pipe: [14.3, '#b7ac97'],
+    west: [
+      [1.15, 0.9],
+      [7.65, 1.9],
+    ],
+    balconies: [
+      [3.5, 7],
+      [11.5, 14.8],
+    ],
+    stacks: [
+      [0.168, 1.25],
+      [0.286, 0.9],
+      [0.575, 1.25],
+      [0.805, 1.25],
+    ],
+    lights: [
+      [42.4, 61.8],
+      [42.7, 57],
+      [37.7, 54.35],
+      [43.2, 50.65],
+    ],
+    vents: [[42.9, 52]],
   },
   {
     ring: [at(46.18, 39.32), at(45.38, 49.44), at(36.1, 48.71), at(36.82, 38.55)],
-    z: 62.66, eaves: 72.14, ridge: 75.43, wall: '#caa673', ends: 's', shelf: true,
+    z: 62.66,
+    eaves: 72.14,
+    ridge: 75.43,
+    wall: '#caa673',
+    ends: 's',
+    shelf: true,
     sills: [2.15, 4.93, 7.62],
-    small: [3.65, 5.8, 8.05], wide: [], door: 5.7, pipe: [0.65, '#c3bcab'],
-    west: [[0.6, 1.9]], balconies: [[4.7, 8.1]],
-    gable: [[2.6, 1.07], [4.8, 1.07]], stacks: [[0.53, 1.25], [0.716, 0.9]],
-    lights: [[43.5, 46.45], [38.5, 43.1], [43.7, 43.5]], vents: [[43.4, 44.85]],
+    small: [3.65, 5.8, 8.05],
+    wide: [],
+    door: 5.7,
+    pipe: [0.65, '#c3bcab'],
+    west: [[0.6, 1.9]],
+    balconies: [[4.7, 8.1]],
+    gable: [
+      [2.6, 1.07],
+      [4.8, 1.07],
+    ],
+    stacks: [
+      [0.53, 1.25],
+      [0.716, 0.9],
+    ],
+    lights: [
+      [43.5, 46.45],
+      [38.5, 43.1],
+      [43.7, 43.5],
+    ],
+    vents: [[43.4, 44.85]],
   },
   // Rottendorffweg 52, 50
   {
     ring: [at(6.39, 62.16), at(4.9, 75.76), at(-4.04, 74.78), at(-2.54, 61.18)],
-    z: 62.81, eaves: 72.58, ridge: 75.72, wall: '#b56c64', ends: 'sn', shelf: false,
-    sills: [2.2, 5.03, 7.9], flights: [3.45, 6.1],
-    small: [3.4, 5.5], wide: [10.2], stairs: 7.8, pipe: [0.8, '#4a3c33'],
-    west: [[6.5, 2.7], [10.7, 2.2]], balconies: [[1.5, 5]],
-    stacks: [[0.05, 1.7], [0.29, 1.4], [0.704, 1.25]],
-    lights: [[-1, 68.05], [3.9, 70.76], [4.5, 66]], vents: [[5.25, 71.6]],
+    z: 62.81,
+    eaves: 72.58,
+    ridge: 75.72,
+    wall: '#b56c64',
+    ends: 'sn',
+    shelf: false,
+    sills: [2.2, 5.03, 7.9],
+    flights: [3.45, 6.1],
+    small: [3.4, 5.5],
+    wide: [10.2],
+    stairs: 7.8,
+    pipe: [0.8, '#4a3c33'],
+    west: [
+      [6.5, 2.7],
+      [10.7, 2.2],
+    ],
+    balconies: [[1.5, 5]],
+    stacks: [
+      [0.05, 1.7],
+      [0.29, 1.4],
+      [0.704, 1.25],
+    ],
+    lights: [
+      [-1, 68.05],
+      [3.9, 70.76],
+      [4.5, 66],
+    ],
+    vents: [[5.25, 71.6]],
   },
   {
     ring: [at(10.99, 39.8), at(8.5, 62.39), at(-0.66, 61.39), at(1.85, 38.73)],
-    z: 62.83, eaves: 72.5, ridge: 75.76, wall: '#c08a76', ends: 'sn', shelf: false,
-    sills: [2.1, 4.93, 7.78], flights: [3.35, 6],
-    small: [5.88, 7.88, 14.46, 16.46], wide: [2.13, 19.2], stairs: 11.26, pipe: [0.9, '#4a3c33'],
-    west: [[1.6, 2], [8.1, 2.3], [12, 2]], balconies: [[4, 7.7], [14.8, 19]],
-    gable: [[1.95, 1.45]], stacks: [[0.18, 1.25], [0.35, 2], [0.655, 2], [0.825, 1.25]],
-    lights: [[2.4, 50.95], [7.5, 53.8], [8.6, 43.3], [6.65, 60]], vents: [[8.4, 53.4]],
+    z: 62.83,
+    eaves: 72.5,
+    ridge: 75.76,
+    wall: '#c08a76',
+    ends: 'sn',
+    shelf: false,
+    sills: [2.1, 4.93, 7.78],
+    flights: [3.35, 6],
+    small: [5.88, 7.88, 14.46, 16.46],
+    wide: [2.13, 19.2],
+    stairs: 11.26,
+    pipe: [0.9, '#4a3c33'],
+    west: [
+      [1.6, 2],
+      [8.1, 2.3],
+      [12, 2],
+    ],
+    balconies: [
+      [4, 7.7],
+      [14.8, 19],
+    ],
+    gable: [[1.95, 1.45]],
+    stacks: [
+      [0.18, 1.25],
+      [0.35, 2],
+      [0.655, 2],
+      [0.825, 1.25],
+    ],
+    lights: [
+      [2.4, 50.95],
+      [7.5, 53.8],
+      [8.6, 43.3],
+      [6.65, 60],
+    ],
+    vents: [[8.4, 53.4]],
   },
 ]
 
@@ -290,18 +521,70 @@ const on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x
 /** The white wall of the garden at the bend, 1.75 m high, with a grey foot and a cap of tiles, and the steps beside it. */
 function garden(out: Part, fine: boolean) {
   const m = out.m,
-    path = ([[36.24, 13.6], [35.75, 10], [35.12, 6], [34.75, 2.6]] as V2[]).map(q => on(...q)),
+    path = (
+      [
+        [36.24, 13.6],
+        [35.75, 10],
+        [35.12, 6],
+        [34.75, 2.6],
+      ] as V2[]
+    ).map(q => on(...q)),
     h = 1.75
-  sweep(m, path, [[0.12, 0.3], [0.12, h], [-0.12, h], [-0.12, 0.3]], 0, { mat: 'plaster', tint: '#cbc8bf', uv: 1.4 }, false)
-  sweep(m, path, [[0.14, -0.4], [0.14, 0.32], [-0.14, 0.32], [-0.14, -0.4]], 0, { mat: 'concrete', tint: '#8b8a86' }, false)
-  sweep(m, path, [[0.19, h - 0.01], [0.19, h + 0.04], [0, h + 0.13], [-0.19, h + 0.04], [-0.19, h - 0.01]], 0, { mat: 'roof-tile', tint: '#b9b2a6' }, false)
+  sweep(
+    m,
+    path,
+    [
+      [0.12, 0.3],
+      [0.12, h],
+      [-0.12, h],
+      [-0.12, 0.3],
+    ],
+    0,
+    { mat: 'plaster', tint: '#cbc8bf', uv: 1.4 },
+    false,
+  )
+  sweep(
+    m,
+    path,
+    [
+      [0.14, -0.4],
+      [0.14, 0.32],
+      [-0.14, 0.32],
+      [-0.14, -0.4],
+    ],
+    0,
+    { mat: 'concrete', tint: '#8b8a86' },
+    false,
+  )
+  sweep(
+    m,
+    path,
+    [
+      [0.19, h - 0.01],
+      [0.19, h + 0.04],
+      [0, h + 0.13],
+      [-0.19, h + 0.04],
+      [-0.19, h - 0.01],
+    ],
+    0,
+    { mat: 'roof-tile', tint: '#b9b2a6' },
+    false,
+  )
   for (let i = 0; i + 1 < path.length; i++) {
     const [a, b] = [path[i], path[i + 1]]
-    box(out.hit, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2]) - 0.3], Math.hypot(b[0] - a[0], b[1] - a[1]), 0.26, h + 0.4, Math.atan2(b[1] - a[1], b[0] - a[0]))
+    box(
+      out.hit,
+      [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2]) - 0.3],
+      Math.hypot(b[0] - a[0], b[1] - a[1]),
+      0.26,
+      h + 0.4,
+      Math.atan2(b[1] - a[1], b[0] - a[0]),
+    )
   }
   for (let i = 0; i < 3; i++) {
     const q = on(35.98 - i * 0.32, 15.52)
-    for (const o of [m, out.hit]) box(o, [q[0], q[1], q[2] - 0.3], 0.36, 1.3, 0.3 + 0.16 * (i + 1), 0, o === m ? { mat: 'brick', tint: '#6d4a3e' } : undefined)
+    for (const o of [m, out.hit])
+      box(o, [q[0], q[1], q[2] - 0.3], 0.36, 1.3, 0.3 + 0.16 * (i + 1), 0, o === m ? { mat: 'brick', tint: '#6d4a3e' } : undefined)
   }
   if (!fine) return
   // white paint runs grey under the cap and green over the foot
@@ -318,7 +601,14 @@ function fence(out: Part, fine: boolean) {
     line = (y: number): V2 => [82.98 + (y - 3.2) * 0.125, y],
     PIER: Paint = { mat: 'brick', tint: '#5f4b44' },
     turn = Math.atan2(1, 0.125)
-  const spots: [y: number, w: number, h: number][] = [[16.45, 0.6, 1.3], [13.35, 0.4, 1.25], [10.75, 0.4, 1.05], [8.15, 0.4, 1.05], [5.55, 0.4, 1.05], [2.55, 0.4, 1.05]]
+  const spots: [y: number, w: number, h: number][] = [
+    [16.45, 0.6, 1.3],
+    [13.35, 0.4, 1.25],
+    [10.75, 0.4, 1.05],
+    [8.15, 0.4, 1.05],
+    [5.55, 0.4, 1.05],
+    [2.55, 0.4, 1.05],
+  ]
   for (const [y, w, h] of spots) {
     const q = on(...line(y))
     box(m, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn, PIER)
@@ -342,7 +632,10 @@ function fence(out: Part, fine: boolean) {
     box(out.hit, [mid[0], mid[1], mid[2] - 0.3], L, 0.3, 1.4, turn)
   }
   // more fence out of sight of the solved picture: the wall runs on to the neighbour
-  for (const [y, w, h] of spots) { const q = on(...line(y)); box(out.hit, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn) }
+  for (const [y, w, h] of spots) {
+    const q = on(...line(y))
+    box(out.hit, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn)
+  }
 }
 
 /** One house: walls with their openings, balconies, roof, and what stands and lies on it. */
@@ -354,7 +647,12 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     R = o.ridge - BASE,
     wall: Paint = { mat: 'plaster', tint: o.wall, uv: 1.6 },
     late = o.sills[2] < 7.55 ? 0.15 : 0,
-    /** A window; the box of its shutter sits higher where the eaves come down on it. */ window = (w: number, h: number, i: number, box = true) => {
+    /** A window; the box of its shutter sits higher where the eaves come down on it. */ window = (
+      w: number,
+      h: number,
+      i: number,
+      box = true,
+    ) => {
       const s = shut(),
         gap = box ? (i === 2 ? late : 0) : null
       return keep(`${w} ${h} ${s} ${gap}`, () => pane(w, h, s, gap, fine))
@@ -364,13 +662,53 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     const F = g + foot,
       doors = fine ? list.filter(q => q.v < F).sort((p, q) => p.u - q.u) : [],
       at = (u: number, v: number, k = 0) => f.at(u, v, d + k)
-    m.face([at(u0, g - 1.3, -0.03), at(u1, g - 1.3, -0.03), at(u1, F, -0.03), ...[...doors].reverse().flatMap(q => [[q.u + q.w, F], [q.u + q.w, q.v], [q.u, q.v], [q.u, F]].map(([u, v]) => at(u, v, -0.03))), at(u0, F, -0.03)], PLINTH)
+    m.face(
+      [
+        at(u0, g - 1.3, -0.03),
+        at(u1, g - 1.3, -0.03),
+        at(u1, F, -0.03),
+        ...[...doors].reverse().flatMap(q =>
+          [
+            [q.u + q.w, F],
+            [q.u + q.w, q.v],
+            [q.u, q.v],
+            [q.u, F],
+          ].map(([u, v]) => at(u, v, -0.03)),
+        ),
+        at(u0, F, -0.03),
+      ],
+      PLINTH,
+    )
     const holes = fine ? list.filter(q => q.v >= F).map(q => q.ring ?? quad(f, q.u, q.v, q.u + q.w, q.v + q.h, d)) : []
-    m.face([at(u0, F), ...doors.flatMap(q => [[q.u, F], [q.u, q.v + q.h], [q.u + q.w, q.v + q.h], [q.u + q.w, F]].map(([u, v]) => at(u, v))), at(u1, F), at(u1, e), at(u0, e)], wall, holes)
+    m.face(
+      [
+        at(u0, F),
+        ...doors.flatMap(q =>
+          [
+            [q.u, F],
+            [q.u, q.v + q.h],
+            [q.u + q.w, q.v + q.h],
+            [q.u + q.w, F],
+          ].map(([u, v]) => at(u, v)),
+        ),
+        at(u1, F),
+        at(u1, e),
+        at(u0, e),
+      ],
+      wall,
+      holes,
+    )
     for (const q of list) out.on(f, q.part, q.ring ? q.u + q.w / 2 : q.u, q.ring ? q.v + q.h / 2 : q.v, d + (q.d ?? 0))
     if (fine) out.stain('ledge', f, u0, e - 0.7, u1, e, 0.35, d + 0.004)
   }
-  const hole = (f: Face, u: number, v: number, r: number, d = 0): Hole => ({ u: u - r, v: v - r, w: 2 * r, h: 2 * r, ring: circle(f, u, v, r, d), part: keep(`round ${r}`, () => round(r, fine)) }),
+  const hole = (f: Face, u: number, v: number, r: number, d = 0): Hole => ({
+      u: u - r,
+      v: v - r,
+      w: 2 * r,
+      h: 2 * r,
+      ring: circle(f, u, v, r, d),
+      part: keep(`round ${r}`, () => round(r, fine)),
+    }),
     soffit = E - 0.53
 
   // ---- east: windows, staircase, door
@@ -395,13 +733,29 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     for (const u of o.wide) east.push({ u, v: g + v - 0.1, w: 1.85, h: 1.35, part: window(1.85, 1.35, i) })
   }
   if (o.stairs !== undefined) {
-    for (const v of o.flights!) east.push({ u: o.stairs, v: g + v, w: 0.72, h: 1.6, part: keep('stairs', () => pane(0.72, 1.6, 0, null, fine, 0.35, 0.33)) })
+    for (const v of o.flights!)
+      east.push({ u: o.stairs, v: g + v, w: 0.72, h: 1.6, part: keep('stairs', () => pane(0.72, 1.6, 0, null, fine, 0.35, 0.33)) })
     if (o.shelf) east.push(hole(fe, o.stairs + 0.36, E - 1, 0.3))
     else east.push({ u: o.stairs + 0.12, v: E - 0.97, w: 0.48, h: 0.42, part: keep('attic', () => pane(0.48, 0.42, 0, null, fine)) })
   }
-  front(fe, 0, step, soffit + 0.01, 0.5, east.filter(q => q.u < step))
+  front(
+    fe,
+    0,
+    step,
+    soffit + 0.01,
+    0.5,
+    east.filter(q => q.u < step),
+  )
   if (o.step) {
-    front(fe, step, LE, soffit + 0.01, 0.5, east.filter(q => q.u >= step), 0.4)
+    front(
+      fe,
+      step,
+      LE,
+      soffit + 0.01,
+      0.5,
+      east.filter(q => q.u >= step),
+      0.4,
+    )
     m.face([fe.at(step, g - 1.3, 0), fe.at(step, g - 1.3, 0.4), fe.at(step, soffit, 0.4), fe.at(step, soffit, 0)], wall)
     m.face([fe.at(LE, g - 1.3, 0.4), fe.at(LE, g - 1.3, 0), fe.at(LE, soffit, 0), fe.at(LE, soffit, 0.4)], wall)
   }
@@ -414,7 +768,13 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     for (const [u, w] of o.west) west.push({ u, v: v - 0.05, w, h: w > 1 ? 1.35 : 1.1, part: window(w, w > 1 ? 1.35 : 1.1, i, false) })
     for (const [p, q] of o.balconies) {
       const w = +(q - p).toFixed(2)
-      if (o.shelf) out.on(fw, keep(`shelf ${w} ${i === 2}`, () => shelf(w, i === 2, fine)), p, v - 0.85)
+      if (o.shelf)
+        out.on(
+          fw,
+          keep(`shelf ${w} ${i === 2}`, () => shelf(w, i === 2, fine)),
+          p,
+          v - 0.85,
+        )
       else west.push({ u: p, v: v - 0.85, w, h: Math.min(2.5, soffit - v + 0.84), part: keep(`niche ${w}`, () => niche(w, fine)) })
       // the lowest one stands in the way of whoever walks along the house
       if (!i) fw.block(out.hit, p, g - 0.6, q, v + 0.1, 0, o.shelf ? REACH : 0.55)
@@ -422,12 +782,21 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
   }
   front(fw, 0, LW, soffit + 0.01, o.shelf ? 0.75 : 1, west)
   // ---- gables, but not where the next house goes on
-  for (const [f, L, south] of [[side(d, a), far(d, a), true], [side(b, c), far(b, c), false]] as [Face, number, boolean][]) {
+  for (const [f, L, south] of [
+    [side(d, a), far(d, a), true],
+    [side(b, c), far(b, c), false],
+  ] as [Face, number, boolean][]) {
     if (!o.ends.includes(south ? 's' : 'n')) continue
     const list: Hole[] = [hole(f, L / 2, R - 2, 0.3)]
-    if (south) for (const [i, v] of o.sills.entries()) for (const [u, w] of o.gable ?? []) list.push({ u, v: g + v, w, h: 1.25, part: window(w, 1.25, i) })
+    if (south)
+      for (const [i, v] of o.sills.entries())
+        for (const [u, w] of o.gable ?? []) list.push({ u, v: g + v, w, h: 1.25, part: window(w, 1.25, i) })
     m.face(quad(f, 0, g - 1.3, L, g + 0.5, -0.03), PLINTH)
-    m.face([f.at(0, g + 0.5), f.at(L, g + 0.5), f.at(L, E - 0.04), f.at(L / 2, R - 0.04), f.at(0, E - 0.04)], wall, fine ? list.map(q => q.ring ?? quad(f, q.u, q.v, q.u + q.w, q.v + q.h)) : [])
+    m.face(
+      [f.at(0, g + 0.5), f.at(L, g + 0.5), f.at(L, E - 0.04), f.at(L / 2, R - 0.04), f.at(0, E - 0.04)],
+      wall,
+      fine ? list.map(q => q.ring ?? quad(f, q.u, q.v, q.u + q.w, q.v + q.h)) : [],
+    )
     for (const q of list) out.on(f, q.part, q.ring ? q.u + q.w / 2 : q.u, q.ring ? q.v + q.h / 2 : q.v)
   }
 
@@ -439,11 +808,11 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     k = (R - E) / half,
     along: V2 = [(n[0] - s[0]) / len, (n[1] - s[1]) / len],
     [v0, v1] = [o.ends.includes('s') ? VERGE : 0, o.ends.includes('n') ? VERGE : 0],
-    /** A point `l` metres along the ridge from the southern gable, `t` metres east of it, `up` over the tiles. */ p3 = (l: number, t: number, up = 0): V3 => [
-      s[0] + along[0] * l + along[1] * t,
-      s[1] + along[1] * l - along[0] * t,
-      R + 0.11 - k * Math.abs(t) + up,
-    ],
+    /** A point `l` metres along the ridge from the southern gable, `t` metres east of it, `up` over the tiles. */ p3 = (
+      l: number,
+      t: number,
+      up = 0,
+    ): V3 => [s[0] + along[0] * l + along[1] * t, s[1] + along[1] * l - along[0] * t, R + 0.11 - k * Math.abs(t) + up],
     on = (l: number, t: number, z: number): V3 => {
       const q = p3(l, t)
       return [q[0], q[1], z]
@@ -462,7 +831,10 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     // the board along the eaves, and the boards under them
     m.face(flip([on(l0, e * T, low), on(l1, e * T, low), on(l1, e * T, rim), on(l0, e * T, rim)]), BOARD)
     m.face(flip([on(l0, e * half, soffit), on(l1, e * half, soffit), on(l1, e * T, soffit), on(l0, e * T, soffit)]), BOARD)
-    for (const [l, free, q] of [[l0, v0, -1], [l1, v1, 1]] as [number, number, number][]) {
+    for (const [l, free, q] of [
+      [l0, v0, -1],
+      [l1, v1, 1],
+    ] as [number, number, number][]) {
       if (!free) continue
       const turn = (r: V3[]) => (e * q < 0 ? r : r.reverse())
       m.face(turn([p3(l, 0, -THICK), p3(l, e * T, -THICK), p3(l, e * T), p3(l, 0)]), EDGE)
@@ -475,10 +847,18 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
       const t = e * (T + 0.08)
       tube(m, [on(l0, t, E - 0.46), on(l1, t, E - 0.46)], 0.075, 7, GUTTER, true)
       // little hooks that hold the snow
-      for (let i = 0, c = Math.floor((len - 0.6) / 1.25); i <= c; i++) box(m, p3((len - c * 1.25) / 2 + i * 1.25, e * (half - 0.3), -0.03), 0.05, 0.1, 0.11, Math.atan2(along[1], along[0]), EDGE)
+      for (let i = 0, c = Math.floor((len - 0.6) / 1.25); i <= c; i++)
+        box(m, p3((len - c * 1.25) / 2 + i * 1.25, e * (half - 0.3), -0.03), 0.05, 0.1, 0.11, Math.atan2(along[1], along[0]), EDGE)
     }
     // the pipe bends back under the eaves and runs down the wall
-    const drop = (f: Face, u: number, paint: Paint, d = 0) => tube(m, [f.at(u, E - 0.5, OVER + 0.08), f.at(u, E - 0.68, OVER + 0.04), f.at(u, E - 1.12, d + 0.08), f.at(u, g - 0.2, d + 0.08)], 0.048, 7, paint)
+    const drop = (f: Face, u: number, paint: Paint, d = 0) =>
+      tube(
+        m,
+        [f.at(u, E - 0.5, OVER + 0.08), f.at(u, E - 0.68, OVER + 0.04), f.at(u, E - 1.12, d + 0.08), f.at(u, g - 0.2, d + 0.08)],
+        0.048,
+        7,
+        paint,
+      )
     drop(fe, o.pipe[0], { mat: 'metal', tint: o.pipe[1] }, out4(o.pipe[0]))
     drop(fw, 0.35, { mat: 'metal', tint: '#8a857a' })
     // dark vents between the bathrooms, over the lintels
@@ -497,11 +877,36 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     box(m, [foot[0], foot[1], R + 1.25], w - 0.24, D - 0.24, 0.06, turn, DARK)
     // lead round its foot, a broad apron to the south
     for (const e of [1, -1]) {
-      const lie = (q: [number, number][]) => m.face((e > 0 ? q : [...q].reverse()).map(([x, t]) => p3(x, e * t, 0.025)), LEAD),
+      const lie = (q: [number, number][]) =>
+          m.face(
+            (e > 0 ? q : [...q].reverse()).map(([x, t]) => p3(x, e * t, 0.025)),
+            LEAD,
+          ),
         W = w / 2
-      lie([[l - D / 2 - 0.34, 0], [l - D / 2 - 0.34, W + 0.14], [l - D / 2, W + 0.14], [l - D / 2, 0]].reverse() as [number, number][])
-      lie([[l + D / 2, 0], [l + D / 2, W + 0.14], [l + D / 2 + 0.12, W + 0.14], [l + D / 2 + 0.12, 0]].reverse() as [number, number][])
-      lie([[l - D / 2, W], [l - D / 2, W + 0.14], [l + D / 2, W + 0.14], [l + D / 2, W]].reverse() as [number, number][])
+      lie(
+        [
+          [l - D / 2 - 0.34, 0],
+          [l - D / 2 - 0.34, W + 0.14],
+          [l - D / 2, W + 0.14],
+          [l - D / 2, 0],
+        ].reverse() as [number, number][],
+      )
+      lie(
+        [
+          [l + D / 2, 0],
+          [l + D / 2, W + 0.14],
+          [l + D / 2 + 0.12, W + 0.14],
+          [l + D / 2 + 0.12, 0],
+        ].reverse() as [number, number][],
+      )
+      lie(
+        [
+          [l - D / 2, W],
+          [l - D / 2, W + 0.14],
+          [l + D / 2, W + 0.14],
+          [l + D / 2, W],
+        ].reverse() as [number, number][],
+      )
     }
   }
   if (!fine) return
@@ -548,7 +953,15 @@ export default landmark({
       r = random('rows'),
       kept = new Map<string, Part>(),
       keep = (key: string, make: () => Part) => kept.get(key) ?? (kept.set(key, make()), kept.get(key)!),
-      shut = () => (fine ? r.weighted([[0, 7], [0.35, 2], [0.7, 1], [1, 2]] as const) : 0)
+      shut = () =>
+        fine
+          ? r.weighted([
+              [0, 7],
+              [0.35, 2],
+              [0.7, 1],
+              [1, 2],
+            ] as const)
+          : 0
     // insulated and painted not long ago
     out.m.wear = 0.55
     for (const o of HOUSES) {
@@ -563,7 +976,23 @@ export default landmark({
           return [q[0], q[1]]
         },
         d = o.step ? 0.4 : 0
-      prism(out.hit, [a, ...(o.step ? [e(o.step, 0), e(o.step, d)] : []), e(u, d), e(u, d - DD), e(u + DW, d - DD), e(u + DW, d), ...(o.step ? [e(L, d)] : []), b, o.ring[2], o.ring[3]], o.z - BASE - 1.3, o.eaves - BASE)
+      prism(
+        out.hit,
+        [
+          a,
+          ...(o.step ? [e(o.step, 0), e(o.step, d)] : []),
+          e(u, d),
+          e(u, d - DD),
+          e(u + DW, d - DD),
+          e(u + DW, d),
+          ...(o.step ? [e(L, d)] : []),
+          b,
+          o.ring[2],
+          o.ring[3],
+        ],
+        o.z - BASE - 1.3,
+        o.eaves - BASE,
+      )
     }
     out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
     neighbour(out, at, on, BASE, fine)
@@ -576,9 +1005,19 @@ export default landmark({
       out.put(priority(), on(87.55, 31.7), facing(8))
       out.put(giveWay(), on(84.8, 18.4), facing(276))
       out.put(notice(), on(103.1, 38.9), facing(222))
+      out.put(info(), on(102.9, 10), facing(230))
       out.put(noStopping(), on(58, 27.9), facing(105))
       overBlue(out, at, BASE, 'south')
-      out.put(names([['Rottendorffweg', 186, 2.86], ['Rottendorffweg', 276, 2.6]], 3.06), on(35.95, 20.45))
+      out.put(
+        names(
+          [
+            ['Rottendorffweg', 186, 2.86],
+            ['Rottendorffweg', 276, 2.6],
+          ],
+          3.06,
+        ),
+        on(35.95, 20.45),
+      )
       out.put(cycleStreetNorth(), on(86.2, 12.3), facing(8))
       out.put(cycleStreetLamp(), on(90.75, 68.6), facing(3))
     }
