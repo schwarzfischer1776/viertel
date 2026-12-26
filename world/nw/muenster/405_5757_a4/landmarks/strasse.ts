@@ -1130,24 +1130,34 @@ export function manhole(m: Mesh, x: number, y: number, rings: number) {
       m.face([at(a, s), at(b, s), at(b, t), at(a, t)], { mat: 'stone', tint: '#77736b', k: q.range(0.75, 1.15) })
     }
   }
-  m.face(ring(0.4, 26, 0.012), { mat: 'concrete', tint: '#4b4540' })
-  m.face(ring(0.25, 24, 0.016), { mat: 'concrete', tint: '#726e67' })
-  for (const [u, v] of [
-    [0, 0],
-    [0.17, 0.02],
-    [-0.17, -0.02],
-    [0.02, 0.17],
-    [-0.02, -0.17],
-  ])
-    m.face(
-      [
-        [-0.03, -0.012],
-        [0.03, -0.012],
-        [0.03, 0.012],
-        [-0.03, 0.012],
-      ].map(([a, b]): V3 => on(x + u + a, y + v + b, 0.02)),
-      { mat: 'concrete', tint: '#4a4743' },
-    )
+  // the frame with a notched edge, the lid with a circle of slots round a plate of concrete. They lie beside each other, not on top: layers this thin would flicker
+  const IRON: Paint = { mat: 'concrete', tint: '#6b6662' },
+    SLOT: Paint = { mat: 'concrete', tint: '#2b2927' },
+    turn = q() * 6,
+    piece = (r0: number, r1: number, a: number, b: number, p: Paint) => {
+      const at = (r: number, w: number): V3 => on(x + Math.cos(w + turn) * r, y + Math.sin(w + turn) * r, 0.013)
+      m.face([at(r0, a), at(r1, a), at(r1, b), at(r0, b)], p)
+    },
+    /** A circle of `n` pieces, of which `share` is iron and the rest open. */
+    circle = (r0: number, r1: number, n: number, p: Paint, share = 1) => {
+      for (let i = 0; i < n; i++) {
+        const [a, b, c] = [(i / n) * 6.2832, ((i + share) / n) * 6.2832, ((i + 1) / n) * 6.2832]
+        piece(r0, r1, a, b, p)
+        if (share < 1) piece(r0, r1, b, c, SLOT)
+      }
+    }
+  m.face(
+    Array.from({ length: 24 }, (_, k) =>
+      on(x + Math.cos((k / 24) * 6.2832 + turn) * 0.225, y + Math.sin((k / 24) * 6.2832 + turn) * 0.225, 0.013),
+    ),
+    { mat: 'concrete', tint: '#77726c' },
+  )
+  circle(0.225, 0.24, 24, IRON)
+  circle(0.24, 0.283, 18, IRON, 0.5)
+  circle(0.283, 0.318, 24, IRON)
+  circle(0.318, 0.325, 24, SLOT)
+  circle(0.325, 0.382, 24, { mat: 'concrete', tint: '#65605c' })
+  circle(0.382, 0.4, 44, IRON, 0.55)
 }
 /** A seam in the asphalt filled with tar, as uneven as the hand that poured it. */
 export function tar(m: Mesh, line: readonly V2[]) {
