@@ -4,7 +4,8 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { DARK, far, PANE, quad, side } from './bauteile.ts'
+import { coping, core, DARK, far, inset, PANE, quad, side } from './bauteile.ts'
+import { afar } from './ferne.ts'
 import { slabs } from './platten.ts'
 
 /** Where the plinth ends, the lower edges of the sandstone frames, where the wall ends. Read off street pictures whose cameras were solved against the
@@ -18,11 +19,47 @@ const WEST: Levels = { foot: 2.35, rows: [3.15, 6.15, 9.65], top: 12.72 },
   PLASTER: Paint = { mat: 'plaster', tint: '#ccc8b4', uv: 1.3 },
   PLINTH: Paint = { mat: 'brick', tint: '#5b3f3a', uv: 1.2 },
   SAND: Paint = { mat: 'stone', tint: '#a59b85' },
-  TILE: Paint = { mat: 'roof-shingle', tint: '#554d45' },
+  TILE: Paint = { mat: 'roof-slate', tint: '#736a61' },
   EAVE: Paint = { mat: 'paint', tint: '#8f8773' },
   LEAD: Paint = { mat: 'metal', tint: '#5f5d58' },
+  STRIP: Paint = { mat: 'plaster', tint: '#a59b85', uv: 1.3 },
   /** Downpipes painted like the wall. */ PIPE: Paint = { mat: 'paint', tint: '#b5b09c' },
-  SPACE = 3.03
+  SPACE = 3.03,
+  /** Lids, boards and slates of the dormers, light sheet round their feet. */ LID: Paint = { mat: 'roof-flat', tint: '#5f6461' },
+  BOARD: Paint = { mat: 'paint', tint: '#6a6258' },
+  SLATE: Paint = { mat: 'roof-slate', tint: '#5f6364' },
+  SHEET: Paint = { mat: 'paint', tint: '#a9afad' },
+  GUTTER: Paint = { mat: 'metal', tint: '#8a867b' },
+  /** The low fence that holds the snow. */ GRID: Paint = { mat: 'paint', tint: '#8d918f' }
+
+/** How a roof climbs behind its wall, each point as metres behind the wall and height: a flatter foot, then the main slope up to the ridge. Medians of the
+ *  official surface model along every wing; two street pictures of the eastern wing say the same within 5 cm. */
+type Slope = readonly [V2, V2, V2]
+const EASTERN: Slope = [[-0.55, 12.36], [2, 13.91], [8.29, 18.87]], // prettier-ignore
+  GABLE: Slope = [[-0.55, 12.36], [0.9, 13.26], [5.45, 18.87]], // prettier-ignore
+  WESTERN: Slope = [[-0.55, 12.59], [1.6, 14.03], [7.03, 18.63]], // prettier-ignore
+  WHIP: Slope = [[-0.55, 12.59], [1.6, 14.03], [7.2, 18.63]], // prettier-ignore
+  SOUTHERN: Slope = [[-0.5, 12.61], [1, 13.66], [4.37, 17.05]], // prettier-ignore
+  climb = (s: Slope, y: number) => {
+    const [a, b] = y < s[1][0] ? [s[0], s[1]] : [s[1], s[2]]
+    return a[1] + ((b[1] - a[1]) * (y - a[0])) / (b[0] - a[0])
+  },
+  /** The way back: how far behind the wall a slope reaches a height. */
+  behind = (s: Slope, z: number) => {
+    const [a, b] = z < s[1][1] ? [s[0], s[1]] : [s[1], s[2]]
+    return a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])
+  }
+/** A dormer under a level lid: how wide the lid is, how far its front edge stands behind the wall, how high it lies. With `cut` the roof before it is
+ *  cut out down to the gutter, so that one can climb out of a tall window. Read off the orthophoto, the surface model and two street pictures. */
+type Kind = { w: number; front: number; top: number; cut?: boolean }
+const PLAIN: Kind = { w: 2.3, front: 0.95, top: 14.93 },
+  ESCAPE: Kind = { ...PLAIN, cut: true },
+  GABLED: Kind = { w: 2.2, front: 0.5, top: 14.66, cut: true },
+  SOUTH: Kind = { w: 2.1, front: 0.42, top: 14.96 },
+  NORTH: Kind = { w: 2.1, front: 0.9, top: 14.75 },
+  WEST_: Kind = { w: 1.65, front: 0.49, top: 14.45 },
+  /** Where a cut ends before the gutter, and how far the body of a dormer stands behind the edges of its lid. */ LIP = -0.42,
+  body = (k: Kind): V2 => [k.w / 2 - 0.08, k.front + 0.12]
 
 /** A window with its frame, 1.35 by 2.25 m over all if nothing else is said: white casements with a bar across. Zero is the lower left corner of the frame. */
 function window(fine: boolean, W = 1.35, H = 2.25, sashes = 2): Part {
@@ -65,40 +102,63 @@ function window(fine: boolean, W = 1.35, H = 2.25, sashes = 2): Part {
   p.stain('sill', f, 0, -0.8, W, -0.02, 0.5)
   return p
 }
-/** A dormer with a flat lid that slopes a little to the front. Zero is on the slope of the roof, at the foot of its window. */
-function dormer(slope: number, fine: boolean): Part {
+/** A dormer on its slope. Zero is on the wall below its middle, y runs into the house. */
+function dormer(s: Slope, k: Kind, fine: boolean): Part {
   const p = new Part(),
     m = p.m,
-    f = new Face([-0.75, 0, 0], [0, -1, 0]),
-    [W, H] = [1.5, 1.15],
-    /** How far back until the roof has climbed to height h. */ back = (h: number) => h / slope
-  m.face(quad(f, 0, -0.1, W, H), LEAD)
-  p.panes.add(f, 0.28, 0.12, W - 0.28, H - 0.1, 0.02, { ...PANE, sashes: 2, transom: 0.6, frame: '#e6e6e0', fw: 0.08, room: 'dark' }, 0.3)
-  // a narrow light sill, and lead dressed over the tiles below it
-  f.block(m, 0.16, 0, W - 0.16, 0.1, 0, 0.1, { mat: 'paint', tint: '#c9c8bf' })
-  m.face([[-0.8, -0.3, 0.03 - 0.3 * slope], [0.8, -0.3, 0.03 - 0.3 * slope], [0.8, 0.02, 0.03 + 0.02 * slope], [-0.8, 0.02, 0.03 + 0.02 * slope]], LEAD) // prettier-ignore
-  const b = back(H + 0.12)
-  for (const s of [-1, 1]) {
-    const x = 0.75 * s,
-      e: V3[] = [
-        [x, 0, -0.1],
-        [x, 0, H],
-        [x, back(H), H],
-      ]
-    m.face(s > 0 ? [e[0], e[2], e[1]] : e, LEAD)
+    [b, y] = body(k),
+    [h, top, under] = [k.w / 2, k.top, k.top - 0.26],
+    low = k.cut ? climb(s, LIP) + 0.02 : climb(s, y),
+    f = new Face([-b, y, 0], [0, -1, 0]),
+    /** One side of something, and its mirror image on the other. */
+    both = (x: number, e: V2[], paint: Paint) => {
+      m.face(e.map(([q, z]) => [x, q, z] as V3), paint) // prettier-ignore
+      m.face(e.map(([q, z]) => [-x, q, z] as V3).reverse(), paint) // prettier-ignore
+    },
+    onRoof = (x0: number, x1: number, y0: number, y1: number, up: number) =>
+      m.face([[x0, y0, climb(s, y0) + up], [x1, y0, climb(s, y0) + up], [x1, y1, climb(s, y1) + up], [x0, y1, climb(s, y1) + up]], SHEET) // prettier-ignore
+  m.face(quad(f, 0, low - 0.05, 2 * b, under), SLATE)
+  const W = k.cut ? 1.2 : k.w > 2 ? 1.1 : 0.9,
+    sill = low + (k.cut ? 0.2 : 0.13),
+    head = Math.min(sill + 1.45, under - 0.14)
+  p.panes.add(
+    f,
+    b - W / 2,
+    sill,
+    b + W / 2,
+    head,
+    0.02,
+    { ...PANE, sashes: 2, transom: k.cut ? 0.5 : 0, frame: '#dcdcd6', fw: 0.07, room: 'dark' },
+    0.3,
+  )
+  // the cheeks, slated as well
+  const e = behind(s, under)
+  both(b, [[y, climb(s, y)], ...(y < s[1][0] && s[1][0] < e ? [s[1]] : []), [e, under], [y, under]], SLATE)
+  // the lid with boards round it
+  const end = behind(s, top)
+  m.face([[-h, k.front, top], [h, k.front, top], [h, end, top], [-h, end, top]], LID) // prettier-ignore
+  m.face([[-h, k.front, under], [h, k.front, under], [h, k.front, top], [-h, k.front, top]], BOARD) // prettier-ignore
+  both(h, [[k.front, under], [e, under], [end, top], [k.front, top]], BOARD) // prettier-ignore
+  if (!fine) {
+    onRoof(-b, b, k.cut ? LIP : y - 0.3, y, 0.03)
+    return p
   }
-  const [x, y0] = [1.18, -0.36],
-    lid = (z: number): V3[] => [
-      [-x, y0, H - 0.02 + z],
-      [x, y0, H - 0.02 + z],
-      [x, b, H + 0.14 + z],
-      [-x, b, H + 0.14 + z],
-    ]
-  m.face(lid(0.09), { mat: 'roof-flat', tint: '#6f6a62' })
-  if (!fine) return p
-  m.face([...lid(0)].reverse(), LEAD)
-  const [l, h] = [lid(0), lid(0.09)]
-  for (let i = 0; i < 4; i++) if (i !== 2) m.face([l[i], l[(i + 1) % 4], h[(i + 1) % 4], h[i]], LEAD)
+  m.face([[-h, k.front, under], [-h, e, under], [h, e, under], [h, k.front, under]], BOARD) // prettier-ignore
+  if (k.cut) {
+    // the floor of the cut, its sides, and the sheet dressed over the slates along them
+    m.face([[-b, LIP, low], [b, LIP, low], [b, y, low], [-b, y, low]], SHEET) // prettier-ignore
+    both(
+      -b,
+      [
+        [LIP, low],
+        [y, low],
+        [y, climb(s, y)],
+      ],
+      SHEET,
+    )
+    onRoof(-b - 0.17, -b, LIP, y, 0.015)
+    onRoof(b, b + 0.17, LIP, y, 0.015)
+  } else onRoof(-b, b, y - 0.3, y, 0.015)
   return p
 }
 
@@ -119,6 +179,8 @@ export default landmark({
       m = out.m,
       r = random('barracks'),
       win = window(fine)
+    /** The corners of the houses that stand free. */
+    const posts = new Set<V2>()
     /** One front with its windows at `us` (left edges of the frames) on every floor but where `skip` says no. */
     const front = (
       a: V2,
@@ -140,10 +202,13 @@ export default landmark({
         PLASTER,
         fine ? [...list.map(([u, z]) => hole(u, z, 1.35, 2.25)), ...more.map(([u, z, w, h]) => hole(u, z, w, h))] : [],
       )
+      // strips of sandstone up both sides of a free corner, 34 cm wide in the street picture
+      for (const [q, u] of [[a, -0.02], [b, L - 0.34]] as [V2, number][]) if (posts.has(q)) f.block(m, u, FOOT, u + 0.36, top - 0.33, 0, 0.02, STRIP) // prettier-ignore
       for (const [u, z] of list) out.on(f, win, u, z)
       for (const [u, z, , , p] of more) out.on(f, p, u, z)
       if (fine) {
-        f.block(m, 0, top - 0.32, L, top - 0.14, 0, 0.07, EAVE)
+        // the cornice in two steps
+        for (const [lo, hi, d] of [[0.32, 0.14, 0.07], [0.41, 0.32, 0.035]]) f.block(m, posts.has(a) ? -d : 0, top - lo, posts.has(b) ? L + d : L, top - hi, 0, d, EAVE) // prettier-ignore
         out.stain('ledge', f, 0, top - 0.75, L, top - 0.32, 0.12)
         // slits of the basement in the plinth
         for (const u of us) if (r() < 0.6) f.block(m, u + 0.3, FOOT - 0.62, u + 1.05, FOOT - 0.22, 0.05, 0.07, DARK)
@@ -153,62 +218,70 @@ export default landmark({
     /** A downpipe that bends out to the gutter. */
     const spout = (f: Face, u: number, top: number) =>
       tube(m, [f.at(u, 0.2, 0.12), f.at(u, top - 1.05, 0.12), f.at(u, top - 0.9, 0.15), f.at(u, top - 0.4, 0.44), f.at(u, top - 0.2, 0.5), f.at(u, top - 0.04, 0.5)], 0.055, 7, PIPE) // prettier-ignore
-    /** A hipped roof over a rectangle a b c d (counter-clockwise, a b a long side), `hip` metres long at either end; 0 leaves a gable out. */
-    const roof = (q: [V2, V2, V2, V2], ridge: number, hips: [number, number], over = 0.55, WALL = WEST.top) => {
-      const [a, b, c, d] = q,
-        mid = (p: V2, s: V2): V2 => [(p[0] + s[0]) / 2, (p[1] + s[1]) / 2],
-        [e0, e1] = [mid(d, a), mid(b, c)],
-        L = far(e0, e1),
-        u: V2 = [(e1[0] - e0[0]) / L, (e1[1] - e0[1]) / L],
-        n: V2 = [u[1], -u[0]],
+    /** A roof over a rectangle a b c d (counter-clockwise, a b a long side), with a hip at either end where there is a slope for it. `cuts`: the openings
+     *  before the dormers over a b, over c d and over d a. `bare` leaves the hips to the roof next to it. */
+    const roof = (q: [V2, V2, V2, V2], sides: Slope, ends: [Slope?, Slope?], cuts: V3[][][] = [], bare = [false, false]) => {
+      const [a, b, , d] = q,
         half = far(a, d) / 2,
-        rise = (ridge - WALL) / (half + over),
-        out3 = (p: V2, k: number, s: number, z: number): V3 => [p[0] + u[0] * k + n[0] * s, p[1] + u[1] * k + n[1] * s, z],
-        [k0, k1] = hips.map(h => (h ? over : 0)),
-        low = WALL - 0.02,
-        [A, B, C, D] = [out3(a, -k0, over, low), out3(b, k1, over, low), out3(c, k1, -over, low), out3(d, -k0, -over, low)],
-        R0 = out3(e0, hips[0], 0, ridge),
-        R1 = out3(e1, -hips[1], 0, ridge)
-      m.face([A, B, R1, R0], TILE)
-      m.face([C, D, R0, R1], TILE)
-      if (hips[0]) m.face([D, A, R0], TILE)
-      if (hips[1]) m.face([B, C, R1], TILE)
-      const ring = [A, B, C, D]
+        [low, ridge] = [sides[0][1], sides[2][1]],
+        run: Slope = [sides[0], sides[1], [half, ridge]],
+        e0: V2 = [(a[0] + d[0]) / 2, (a[1] + d[1]) / 2],
+        L = far(a, b),
+        u: V2 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
+        // every height at which one of the slopes bends: there the hips bend as well
+        zs = [...new Set([run, ...ends].flatMap(s => (s ? s.map(p => p[1]) : [])))].sort((p, s) => p - s),
+        from = (z: number) => (ends[0] ? behind(ends[0], z) : 0),
+        to = (z: number) => L - (ends[1] ? behind(ends[1], z) : 0),
+        /** The corner of the roof at a height: at the end of a or of b, on the side of a b or across. */
+        P = (far: boolean, across: boolean, z: number): V3 => {
+          const [k, s] = [far ? to(z) : from(z), (half - behind(run, z)) * (across ? -1 : 1)]
+          return [e0[0] + u[0] * k + u[1] * s, e0[1] + u[1] * k - u[0] * s, z]
+        },
+        slope = (s: Slope, l: [boolean, boolean], r: [boolean, boolean], holes: V3[][] = []) => {
+          for (const i of [0, 1]) {
+            const own = zs.filter(z => z > s[i][1] - 1e-6 && z < s[i + 1][1] + 1e-6),
+              ring = [P(...l, own[0]), ...own.map(z => P(...r, z)), ...own.slice(1).reverse().map(z => P(...l, z))] // prettier-ignore
+            m.face(ring.filter((p, j) => p.some((v, n) => Math.abs(v - ring[(j + 1) % ring.length][n]) > 1e-4)), TILE, i ? [] : holes) // prettier-ignore
+          }
+        }
+      slope(run, [false, false], [true, false], cuts[0])
+      slope(run, [true, true], [false, true], cuts[1])
+      if (ends[0] && !bare[0]) slope(ends[0], [false, true], [false, false], cuts[2])
+      if (ends[1] && !bare[1]) slope(ends[1], [true, false], [true, true])
+      const ring = [P(false, false, low), P(true, false, low), P(true, true, low), P(false, true, low)],
+        down = ([x, y, z]: V3): V3 => [x, y, z - 0.16]
       for (let i = 0; i < 4; i++) {
         const [p, s] = [ring[i], ring[(i + 1) % 4]]
-        if ((i === 1 && !hips[1]) || (i === 3 && !hips[0])) continue
-        m.face([[p[0], p[1], p[2] - 0.16], [s[0], s[1], s[2] - 0.16], s, p], LEAD)
+        if ((i === 1 && (!ends[1] || bare[1])) || (i === 3 && (!ends[0] || bare[0]))) continue
+        m.face([down(p), down(s), s, p], LEAD)
+        if (!fine) continue
+        // the gutter, half a pipe wide before the edge
+        const l = Math.hypot(s[0] - p[0], s[1] - p[1]),
+          [x, y] = [((s[0] - p[0]) / l) * 0.05, ((s[1] - p[1]) / l) * 0.05]
+        tube(m, [[p[0] - x * 0.12 + y * 0.05, p[1] - y * 0.12 - x * 0.05, low - 0.05], [s[0] + x * 0.12 + y * 0.05, s[1] + y * 0.12 - x * 0.05, low - 0.05]], 0.075, 7, GUTTER) // prettier-ignore
       }
-      m.face(
-        [...ring].reverse().map(([x, y, z]) => [x, y, z - 0.16] as V3),
-        EAVE,
-      )
-      if (fine)
-        tube(
-          m,
-          [
-            [R0[0], R0[1], ridge + 0.02],
-            [R1[0], R1[1], ridge + 0.02],
-          ],
-          0.11,
-          6,
-          TILE,
-        )
-      return { rise, over }
+      m.face([...ring].reverse().map(down), EAVE) // prettier-ignore
+      if (!fine) return
+      const cap = (l: V3[], r: number) => tube(m, l.map(([x, y, z]) => [x, y, z + 0.02] as V3), r, 6, TILE) // prettier-ignore
+      cap([P(false, false, ridge), P(true, false, ridge)], 0.11)
+      for (const far of [false, true]) if (ends[+far] && !bare[+far]) for (const across of [false, true]) cap(zs.map(z => P(far, across, z)), 0.08) // prettier-ignore
     }
-    /** Dormers along one eaves line, `us` being their middles. */
-    const dormers = (f: Face, us: number[], rise: number, over: number, WALL = WEST.top) => {
-      const p = dormer(rise, fine),
-        up = 0.95,
-        d = over - up / rise
-      for (const u of us) out.on(f, p, u, WALL + up, d)
+    /** Dormers along one eaves line, `us` being their middles and `plain` the numbers of those one cannot climb out of. Gives the openings in the roof before these. */
+    const dormers = (f: Face, us: number[], s: Slope, k: Kind, plain: readonly number[] = []): V3[][] => {
+      const [p, simple] = [k, { ...k, cut: false }].map(q => dormer(s, q, fine)),
+        [b, y] = body(k)
+      us.forEach((u, i) => out.on(f, plain.includes(i) ? simple : p, u, 0))
+      return k.cut && fine
+        ? us.filter((_, i) => !plain.includes(i)).map(u => [[-b, LIP], [b, LIP], [b, y], [-b, y]].map(([x, q]) => f.at(u + x, climb(s, q), -q))) // prettier-ignore
+        : []
     }
     const every = (from: number, step: number, n: number) => Array.from({ length: n }, (_, i) => from + step * i)
 
     // ---- the western wing
     const [wa, wb, wc, wd] = [at(123.38, 175.32), at(136.82, 179.48), at(120.08, 233.57), at(106.64, 229.41)],
-      axes = every(3.2 - 0.675, SPACE, 17),
-      west = front(wd, wa, axes),
+      axes = every(3.2 - 0.675, SPACE, 17)
+    for (const q of [wa, wb, wc, wd]) posts.add(q)
+    const west = front(wd, wa, axes),
       L = far(wb, wc)
     // in the east the other wing meets it
     const east = front(
@@ -218,25 +291,17 @@ export default landmark({
     )
     front(wa, wb, [4.2, 6.95, 9.5])
     front(wc, wd, [3.3, 6.2, 9.2])
-    const a = roof([wb, wc, wd, wa], 18.63, [7.2, 7.2])
-    dormers(west, every(5.0, 5.155, 10), a.rise, a.over)
-    dormers(
-      east,
-      every(5.2, 5.155, 10).filter(u => u < 31 || u > 44.5),
-      a.rise,
-      a.over,
-    )
-    for (const [s, f] of [
-      [7, side(wa, wb)],
-      [7, side(wc, wd)],
-    ] as const)
-      dormers(f, [s], a.rise, a.over)
+    roof([wb, wc, wd, wa], WESTERN, [WHIP, WHIP])
+    dormers(west, every(5.45, 5.087, 10), WESTERN, WEST_)
+    dormers(east, [...every(6.2, 5.17, 6), 46, 51.2], WESTERN, WEST_)
+    for (const f of [side(wa, wb), side(wc, wd)]) dormers(f, [7], WHIP, WEST_)
     prism(out.hit, [wa, wb, wc, wd], -1, WEST.top)
 
     // ---- the southern wing, a little lower, with a middle that stands forward and holds the staircase
     const [sa, sb, sc, sd] = [at(126.83, 211.76), at(175.84, 226.92), at(173.26, 235.26), at(124.25, 220.11)],
       S = far(sa, sb),
       us = every(5.0, 2.93, 16).filter(u => u + 1.4 < S)
+    posts.add(sb)
     const south = front(sa, sb, us, u => u > 18.6 && u < 27.2),
       north = front(
         sc,
@@ -244,14 +309,19 @@ export default landmark({
         us.map(u => u + 0.4),
       )
     front(sb, sc, [2.2, 5.1])
-    const b = roof([sa, sb, sc, sd], 17.05, [0, 4.6], 0.5)
-    dormers(
-      south,
-      every(6.3, 5.2, 9).filter(u => u < S - 3),
-      b.rise,
-      b.over,
-    )
-    dormers(north, every(4.5, 5.2, 8), b.rise, b.over)
+    // its roof turns the corner: the slope to the east goes on over the short wing behind, whose ridge meets the long one there
+    // In the west it runs into the slope of the other wing: 5.4 m reach until it has vanished under it, light sheet lines the valley.
+    const [ux, uy] = [(sb[0] - sa[0]) / S, (sb[1] - sa[1]) / S],
+      deeper = (p: V2): V2 => [p[0] - ux * 5.4, p[1] - uy * 5.4]
+    roof([deeper(sa), sb, sc, deeper(sd)], SOUTHERN, [undefined, SOUTHERN], [], [false, true])
+    if (fine)
+      for (const f of [south, new Face(north.at(S, 0), north.n)]) {
+        const w = f === south ? 0.2 : -0.2,
+          P = (z: number, e: number) => f.at((f === south ? -1 : 1) * behind(WESTERN, z) + e, z + 0.02, -behind(SOUTHERN, z))
+        for (const [z, y] of [[12.7, 13.66], [13.66, 14.03], [14.03, 17.03]]) m.face(w > 0 ? [P(z, 0), P(z, w), P(y, w), P(y, 0)] : [P(z, w), P(z, 0), P(y, 0), P(y, w)], SHEET) // prettier-ignore
+      }
+    dormers(south, every(2.5, 5.36, 9), SOUTHERN, SOUTH)
+    dormers(north, [12.5, 18.8, 30.3, 42.6, 47.2], SOUTHERN, NORTH)
     prism(out.hit, [sa, sb, sc, sd], -1, WEST.top)
     // five tall slits of glass between piers of sandstone, the door below
     south.block(m, 19.2, -0.5, 26.8, 10.1, 0, 0.45, PLASTER)
@@ -280,28 +350,30 @@ export default landmark({
 
     // ---- behind it a short wing and a lower house with a flat roof and a tall chimney
     const [ta, tb, tc, td] = [at(173.26, 235.26), at(171.66, 240.44), at(163.41, 237.89), at(165.01, 232.71)]
+    const tongue = side(sb, tb)
+    posts.add(tb).add(tc)
     front(ta, tb, [2.0])
     front(tb, tc, [2.0, 5.2])
     front(tc, td, [2.0])
-    const ridge = 17.05
-    const mid = (p: V2, q: V2): V2 => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2],
-      [m0, m1] = [mid(tb, tc), mid(ta, td)],
-      up = (p: V2, z: number): V3 => [p[0], p[1], z],
-      deep: V2 = [m1[0] + (m1[0] - m0[0]) * 0.75, m1[1] + (m1[1] - m0[1]) * 0.75]
-    m.face([up(ta, WEST.top), up(tb, WEST.top), up(m0, ridge - 0.1), up(deep, ridge - 0.1)], TILE)
-    m.face([up(tc, WEST.top), up(td, WEST.top), up(deep, ridge - 0.1), up(m0, ridge - 0.1)], TILE)
-    m.face([up(tb, WEST.top), up(tc, WEST.top), up(m0, ridge - 0.1)], PLASTER)
+    roof([sb, tb, tc, [sb[0] + tc[0] - tb[0], sb[1] + tc[1] - tb[1]]], SOUTHERN, [SOUTHERN, SOUTHERN], [], [true, false])
+    dormers(tongue, [5.1, 9.5], SOUTHERN, SOUTH)
     prism(out.hit, [ta, tb, tc, td], -1, WEST.top)
     const flat = [at(153.09, 229.03), at(151.49, 234.2), at(134.62, 228.98), at(136.22, 223.81)]
-    front(flat[1], flat[2], [2.4, 6.2, 10, 13.8], undefined, { ...WEST, top: 13.4 })
-    for (const i of [0, 2]) m.face(quad(side(flat[i], flat[(i + 1) % 4]), 0, -0.9, far(flat[i], flat[(i + 1) % 4]), 13.4), PLASTER)
-    m.face(flat.map(p => up(p, 13.4)), { mat: 'roof-flat', tint: '#8b867c' }) // prettier-ignore
+    // its short sides have the plinth as well, so that it closes round both corners
+    for (const [i, us] of [[], [2.4, 6.2, 10, 13.8], []].entries()) front(flat[i], flat[i + 1], us, undefined, { ...WEST, top: 13.4 })
+    m.face(flat.map(p => [p[0], p[1], 13.4] as V3), { mat: 'roof-flat', tint: '#565a5c' }) // prettier-ignore
+    // a light edge of sheet round it
+    coping(m, flat, 13.36, 13.5, { mat: 'metal', tint: '#a9aaa6' }, 0.05, 0.22, 13.4)
     prism(out.hit, flat, -1, 13.4)
-    box(m, [...at(149, 227.5), 13.2], 1.3, 1.1, 5.4, 0.3, { mat: 'brick', tint: '#7a4a3c' })
+    // the chimney of four flues stands on the wall between the two; its shadow on the flat roof is more than 6 m long at a sun 27° high
+    box(m, [...at(138.99, 224.75), 11], 2.5, 0.83, 6.45, 0.3, { mat: 'brick', tint: '#7a4a3c' })
+    box(m, [...at(138.99, 224.75), 17.45], 2.62, 0.95, 0.15, 0.3, { mat: 'stone', tint: '#b9aa9f' }, true)
+    if (fine) for (const s of [-0.87, -0.29, 0.29, 0.87]) box(m, [139 - O[0] - 0.01 + s * 0.955, 224.75 - O[1] + s * 0.295, 17.52], 0.3, 0.42, 0.09, 0.3, DARK) // prettier-ignore
     // ---- the eastern wing beside the drive. Its axes were read off the solved aerial photo: 2.9 m apart, three of them staircases with
     // windows between the floors, fourteen dormers. What leads into the house on the side of the yard is left out on purpose (spec/RULES.md). The front to the street has five axes, the middle one wide, and two blind ones on the ground floor
-    const [ea, eb, ec, ed] = [at(208.27, 206.22), at(224.47, 209.79), at(207.72, 285.84), at(191.53, 282.28)],
-      E = far(ed, ea),
+    const [ea, eb, ec, ed] = [at(208.27, 206.22), at(224.47, 209.79), at(207.72, 285.84), at(191.53, 282.28)]
+    posts.add(ea).add(eb).add(ec).add(ed)
+    const E = far(ed, ea),
       stairs = [6.2, 20.7, 55.4],
       row = every(3.35, 2.896, 25).map(u => u - 0.675),
       free = (u: number) => stairs.every(s => Math.abs(u + 0.675 - s) > 1),
@@ -317,31 +389,46 @@ export default landmark({
       undefined,
       EAST,
     )
-    const c = roof([eb, ec, ed, ea], 18.87, [5.45, 5.3], 0.55, EAST.top),
-      axes14 = every(5.95, 4.92, 14)
-    dormers(yard, axes14, c.rise, c.over, EAST.top)
-    dormers(
-      garden,
-      axes14.map(u => E - u),
-      c.rise,
-      c.over,
-      EAST.top,
-    )
-    dormers(gable, [8.3], c.rise, c.over, EAST.top)
+    // fourteen dormers on either side; from all but three on each one can climb out
+    const holes = [
+      dormers(garden, every(7.69, 4.83, 14), EASTERN, ESCAPE, [3, 4, 13]),
+      dormers(yard, every(7.4, 4.84, 14), EASTERN, ESCAPE, [0, 3, 10]),
+      dormers(gable, [8.15], GABLE, GABLED),
+    ]
+    roof([eb, ec, ed, ea], EASTERN, [GABLE, GABLE], holes)
     prism(out.hit, [ea, eb, ec, ed], -1, EAST.top)
+    // cores that nobody sees: the sun would find its way under and between the thin walls to the shaded side
+    if (fine)
+      for (const [ring, top] of [
+        [[wa, wb, wc, wd], WEST.top],
+        [[sa, sb, sc, sd], WEST.top],
+        [[ta, tb, tc, td], WEST.top],
+        [flat, 13.4],
+        [[ea, eb, ec, ed], EAST.top],
+      ] as [V2[], number][])
+      // prettier-ignore
+      {
+ core(m, ring, 0.28, -1, top - 0.35)
+ prism(m, inset(ring, 0.06), -1, 0.7, DARK, false)
+ }
     if (fine) {
       // bars that hold the snow, on the slope just over the gutter
-      for (const f of [yard, gable]) for (const v of [0.38, 0.52]) tube(m, [f.at(0.4, EAST.top + v, 0.55 - v / c.rise), f.at((f === yard ? E : far(ea, eb)) - 0.4, EAST.top + v, 0.55 - v / c.rise)], 0.018, 4, LEAD) // prettier-ignore
+      for (const [f, s, l] of [
+        [yard, EASTERN, E],
+        [gable, GABLE, far(ea, eb)],
+      ] as [Face, Slope, number][]) {
+        const z = climb(s, -0.33)
+        for (const v of [0.05, 0.27]) tube(m, [f.at(0.3, z + v, 0.33), f.at(l - 0.3, z + v, 0.33)], 0.014, 4, GRID) // prettier-ignore
+        for (let u = 0.3; u < l; u += f === gable ? 0.11 : 0.9) for (const d of [0, 1]) m.face(d ? quad(f, u + 0.012, z, u, z + 0.27, 0.33) : quad(f, u, z, u + 0.012, z + 0.27, 0.33), GRID) // prettier-ignore
+      }
       for (const [f, u] of [
         [yard, 0.25],
         [yard, 22.2],
         [yard, 48.4],
         [yard, 71.4],
-        [yard, E - 0.25],
-        [gable, 16.35],
       ] as [Face, number][])
         spout(f, u, EAST.top)
-      box(m, [...at(212.75, 231.4), 16.9], 0.95, 2.1, 1.35, 0.217, { mat: 'metal', tint: '#c3bfb2' })
+      box(m, [...at(212.75, 231.4), 16.9], 0.95, 2.1, 2.2, 0.217, { mat: 'metal', tint: '#c3bfb2' })
       for (const [x, y, z] of [[211.3, 231, 18.8], [208.9, 241.8, 18.8], [214.1, 219.9, 18.3], [216.2, 217.8, 17.2], [207.1, 249.6, 18.8]]) lathe(m, [...at(x, y), z - 0.7] as V3, [[0.13, 0], [0.13, 0.75], [0.2, 0.8], [0.18, 1.0], [0, 1.08]], 8, { mat: 'metal', tint: '#8d8f8c' }) // prettier-ignore
     }
 
@@ -359,14 +446,15 @@ export default landmark({
       ] as [Face, number][])
         spout(f, u, WEST.top)
       // on the ridge of the western wing three hoods, a chimney with two flues and small vents, each on the slope it stands on (orthophoto)
-      const [e0, e1] = [mid(wa, wb), mid(wc, wd)],
+      const mid = (p: V2, s: V2): V2 => [(p[0] + s[0]) / 2, (p[1] + s[1]) / 2],
+        [e0, e1] = [mid(wa, wb), mid(wc, wd)],
         l = far(e0, e1),
         ax: V2 = [(e1[0] - e0[0]) / l, (e1[1] - e0[1]) / l],
         slopeAt = (x: number, y: number): V3 => {
           const [px, py] = at(x, y),
             [dx, dy] = [px - e0[0], py - e0[1]],
             [along, off] = [dx * ax[0] + dy * ax[1], Math.abs(dx * ax[1] - dy * ax[0])]
-          return [px, py, Math.min(18.63 - off * a.rise, WEST.top + ((along + 0.55) * (18.63 - WEST.top)) / 7.75)]
+          return [px, py, Math.min(climb(WESTERN, WESTERN[2][0] - off), climb(WHIP, along))]
         },
         HOOD: Paint = { mat: 'metal', tint: '#9a9d9b' }
       for (const [x, y] of [
@@ -398,6 +486,6 @@ export default landmark({
       // the pavement and the parking bay before the barracks
       slabs(m, out.hit, (x, y, h) => [x - O[0], y - O[1], h - Z], true)
     }
-    return out
+    return fine ? out : afar(out)
   },
 })

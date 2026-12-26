@@ -4,7 +4,7 @@
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { DARK, far, quad, side } from './bauteile.ts'
+import { DARK, far, inset, quad, side } from './bauteile.ts'
 
 type Coat = Exclude<Paint, string>
 type Row = {
@@ -88,7 +88,7 @@ function row(out: Part, o: Row, at: (x: number, y: number) => V2, base: number, 
     m.face([f.at(g0, TOP, -IN), f.at(g1, TOP, -IN), f.at(g1, TOP, 0), f.at(g0, TOP, 0)], CLINKER)
     for (let k = 1, ribs = 15; k < ribs; k++) {
       const u = g0 + 0.07 + ((g1 - g0 - 0.14) * k) / ribs
-      m.face(quad(f, u - 0.011, 0.06, u + 0.011, TOP - 0.07, -IN + 0.033), RIB)
+      m.face(quad(f, u - 0.011, 0.06, u + 0.011, TOP - 0.07, -IN + 0.037), RIB)
     }
     for (const [x0, y0, x1, y1] of [
       [g0, -0.1, g0 + 0.05, TOP],
@@ -121,6 +121,8 @@ function row(out: Part, o: Row, at: (x: number, y: number) => V2, base: number, 
   rim(-0.12, OVER - 0.2, L + 0.12, OVER)
   rim(-0.12, -o.deep - 0.12, 0.1, OVER - 0.2)
   rim(L - 0.1, -o.deep - 0.12, L + 0.12, OVER - 0.2)
+  // a core that nobody sees keeps the sun from shining through to the doors
+  if (fine) prism(m, inset([a, b, c, d], 0.5), o.z - base - 0.4, o.z - base + 1.95, DARK, false)
   prism(out.hit, [a, b, c, d], o.z - base - 0.5, o.z - base + BACK)
 }
 /** A refuse container on four wheels, 1100 litres: a tub that widens to the top, a lid that hangs over. */
@@ -146,6 +148,49 @@ function container(tint: string, lid: string): Part {
   box(p.hit, [0, 0, 0], 1.36, 1.06, 1.3)
   return p
 }
+/** The open shelter behind the northern row of flats: steel posts, boards at the back, and a light sheet that falls to the north, where the leaves stay on it.
+ *  Outline from the aerial picture, heights from the surface model; what it is used for no picture shows. */
+function shelter(out: Part, at: (x: number, y: number) => V2, z: number, fine: boolean) {
+  const m = out.m,
+    [p, q] = [at(56.7, 92.8), at(66.3, 94.4)],
+    f = side(p, q, z),
+    L = far(p, q),
+    [HIGH, LOW, D, T] = [2.5, 1.62, 3.3, 0.05],
+    /** Underside of the sheet, `d` behind its front edge. */ under = (d: number) => HIGH - T - ((HIGH - LOW) * d) / D,
+    sheet = [f.at(-0.1, HIGH, 0.1), f.at(L + 0.1, HIGH, 0.1), f.at(L + 0.1, LOW, -D - 0.1), f.at(-0.1, LOW, -D - 0.1)],
+    TIN: Coat = { mat: 'metal', tint: '#a9b3b5' },
+    POST: Paint = { mat: 'paint', tint: '#4b5152' }
+  m.face(sheet, TIN)
+  m.face([...sheet].reverse().map(([x, y, h]): V3 => [x, y, h - T]), { mat: 'metal', tint: '#7d8587' }) // prettier-ignore
+  for (let i = 0; i < 4; i++) {
+    const [a, b] = [sheet[i], sheet[(i + 1) % 4]]
+    m.face([[a[0], a[1], a[2] - T], [b[0], b[1], b[2] - T], b, a], TIN) // prettier-ignore
+  }
+  out.hit.face(sheet)
+  // nobody stands upright under the low end
+  f.block(out.hit, 0, -0.4, L, LOW - 0.1, -D, -D + 0.8)
+  for (let i = 0; i < 5; i++) {
+    const u = 0.08 + ((L - 0.16) * i) / 4
+    f.block(out.hit, u - 0.05, -0.4, u + 0.05, under(0.15), -0.2, -0.1)
+    if (fine) f.block(m, u - 0.035, -0.4, u + 0.035, under(0.15), -0.185, -0.115, POST)
+    if (fine) f.block(m, u - 0.035, -0.4, u + 0.035, under(D - 0.1), -D + 0.06, -D + 0.13, POST)
+  }
+  f.block(m, 0, 0.1, L, LOW - 0.16, -D + 0.02, -D + 0.055, { mat: 'wood', tint: '#5d5245' })
+  m.face(quad(side(q, p, z), 0, 0.1, L, LOW - 0.16, D - 0.02), { mat: 'wood', tint: '#5d5245' })
+  if (!fine) return
+  f.block(m, 0, under(0.15) - 0.12, L, under(0.15), -0.175, -0.125, POST)
+  for (let i = 1; i < 9; i++) f.block(m, 0, 0.1 + i * 0.152, L, 0.112 + i * 0.152, -D + 0.05, -D + 0.058, DARK)
+  // folds of the sheet, and last year's leaves on its lower third
+  for (let i = 1; i < 32; i++) {
+    const u = (L * i) / 32
+    m.face([f.at(u - 0.02, HIGH + 0.012, 0.1), f.at(u + 0.02, HIGH + 0.012, 0.1), f.at(u + 0.02, LOW + 0.012, -D - 0.1), f.at(u - 0.02, LOW + 0.012, -D - 0.1)], { mat: 'metal', tint: '#929c9e' }) // prettier-ignore
+  }
+  const r = random('leaves'),
+    n = 16,
+    d = Array.from({ length: n + 1 }, () => r.range(2.05, 2.75)),
+    on = (i: number, t: number) => f.at((L * i) / n, under(t) + T + 0.018, -t)
+  for (let i = 0; i < n; i++) m.face([on(i, D + 0.08), on(i, d[i]), on(i + 1, d[i + 1]), on(i + 1, D + 0.08)], { mat: 'soil', tint: '#6b4a38', k: r.range(0.85, 1.15) }) // prettier-ignore
+}
 /** All rows, seen from the origin `at` maps to, `base` metres above sea level. */
 export function garages(
   out: Part,
@@ -155,6 +200,7 @@ export function garages(
   fine: boolean,
 ) {
   for (const o of ROWS) row(out, o, at, base, fine)
+  shelter(out, at, on(61.5, 95)[2], fine)
   if (!fine) return
   const [yellow, blue, black] = [container('#b58f2c', '#c79d2a'), container('#2f3235', '#2b5c93'), container('#34373a', '#3b3f42')],
     r = random('containers')

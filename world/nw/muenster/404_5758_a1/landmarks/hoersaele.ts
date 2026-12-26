@@ -29,6 +29,7 @@ import {
   soffit,
   STEEL,
 } from './bauteile.ts'
+import { afar } from './ferne.ts'
 
 const O: V2 = [6, 169],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -314,7 +315,7 @@ export default landmark({
     walls(fs, 16.9, LS)
     // east: four bays of glass from the corner to the bridge, the main doors under it, then lecture hall M1
     const fe = side(ce, cn)
-    fe.block(m, 0, -0.9, 0.29, UNDER, -0.3, -0.02, RECESS)
+    fe.block(m, 0.02, -0.9, 0.29, UNDER, -0.3, -0.02, RECESS)
     for (const [i, first] of [true, true, false, true].entries()) bay(fe, 0.29 + i * BAY, first, i === 3)
     doors(fe, 33.05, 4)
     walls(fe, 36.85, 44)
@@ -428,7 +429,7 @@ export default landmark({
         prism(out.hit, [c(-0.25, -0.25), c(0.25, -0.25), c(0.25, k ? BACK - 0.6 : 0.25), c(-0.25, k ? BACK - 0.6 : 0.25)], -1, UNDER)
       }
     }
-    return out
+    return fine ? out : afar(out)
   },
 })
 

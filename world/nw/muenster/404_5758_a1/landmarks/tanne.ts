@@ -10,7 +10,8 @@ const TOP = 28.3,
   LOW = 3.35,
   BARK: Paint = { mat: 'bark', tint: '#4b4038' },
   GREENS = ['#75966a', '#6b8b63', '#80a16c', '#70906c', '#799964'],
-  /** This year's shoots. */ FRESH = '#a0bd76'
+  /** This year's shoots. */ FRESH = '#a0bd76',
+  /** How far the lowest boughs over the pavement sink: people walk under them. */ FLAT = 0.05
 /** How far the boughs reach whose tips are this high (laser model: 7.3 m near the ground, 5 m at 18 m, 3.2 m at 24 m). */
 const reach = (z: number) => 7.35 * Math.max(0, 1 - (z - 2) / (TOP - 2)) ** 0.44
 
@@ -75,7 +76,7 @@ function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
         full = s < 0.36 ? 0.3 + (0.7 * (s - 0.12)) / 0.24 : 1 - ((s - 0.36) / 0.64) ** 1.4 * 0.8,
         w = Math.max(0.22, l * 0.34 * full * r.range(0.82, 1.15)),
         a = side * r.range(0.8, 1.05) * (1 - 0.35 * s),
-        tilt = drop < 0.1 ? r.range(-0.6, 0.35) : r.range(-0.5, 0.04),
+        tilt = drop === FLAT ? r.range(-0.16, 0.3) : drop < 0.1 ? r.range(-0.6, 0.35) : r.range(-0.5, 0.04),
         slope = 2 * drop * (1.25 * s - 1),
         d = unit([Math.cos(a), Math.sin(a), slope * Math.cos(a) + tilt]),
         up = unit([-d[2] * d[0], -d[2] * d[1], 1 - d[2] * d[2]]),
@@ -121,7 +122,7 @@ export function fir(fine: boolean, path: number): Part {
   const p = new Part(),
     r = random('fir')
   if (!fine) {
-    // from afar: a trunk and a dozen skirts with ragged hems
+    // from afar: a trunk and a dozen skirts with ragged hems, darker than the needles because no bough shades another here
     lathe(p.m, [0, 0, -0.3], [[0.62, 0], [0.45, 4], [0.05, TOP - 1]], 6, BARK) // prettier-ignore
     const N = 13
     for (let i = 0; i < N; i++) {
@@ -135,10 +136,11 @@ export function fir(fine: boolean, path: number): Part {
         p.m.face([q(a[0], R * 0.72, 0.5), q(a[1], rim, 0), q(a[2], R * 0.72, 0.5), q(a[1], R * 0.12, h)], {
           mat: 'foliage',
           tint: GREENS[(i + k) % 5],
+          k: 0.48,
         })
       }
     }
-    lathe(p.m, [0, 0, TOP - 3.6], [[0.9, 0], [0, 3.6]], 6, { mat: 'foliage', tint: GREENS[0] }) // prettier-ignore
+    lathe(p.m, [0, 0, TOP - 3.6], [[0.9, 0], [0, 3.6]], 6, { mat: 'foliage', tint: GREENS[0], k: 0.48 }) // prettier-ignore
     return p
   }
   lathe(p.m, [0, 0, -0.35], [[1.02, 0], [0.86, 0.4], [0.7, 0.9], [0.62, 2], [0.55, 4.5], [0.42, 11], [0.24, 19], [0.09, 26], [0.02, TOP + 0.3]], 16, BARK) // prettier-ignore
@@ -158,7 +160,7 @@ export function fir(fine: boolean, path: number): Part {
       const a = turn + ((k + r.range(-0.2, 0.2)) / n) * Math.PI * 2,
         over = Math.cos(a - path) > 0.2,
         // the lowest ones sink most, those near the top rise
-        drop = z < 5 && over ? 0.08 : up < 0.4 ? 0.16 : up < 0.7 ? 0.08 : up < 0.88 ? -0.1 : -0.4,
+        drop = z < 5 && over ? FLAT : up < 0.4 ? 0.16 : up < 0.7 ? 0.08 : up < 0.88 ? -0.1 : -0.4,
         l = (reach(z - drop * 4) + up * 0.35) * r.range(0.84, 1.08)
       p.put(of(l, drop, z < 6 ? 0 : z < 15 ? 1 : 2), [0, 0, z + r.range(-0.18, 0.18)], a)
     }

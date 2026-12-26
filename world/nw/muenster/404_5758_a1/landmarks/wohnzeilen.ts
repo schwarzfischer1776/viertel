@@ -7,9 +7,10 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
-import { DARK, far, PANE, quad, side } from './bauteile.ts'
+import { DARK, far, inset, PANE, quad, side } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
+import { afar } from './ferne.ts'
 import { garages } from './garagen.ts'
 import { bend, gable, lights } from './knick.ts'
 import { neighbour, row } from './nachbar.ts'
@@ -174,13 +175,15 @@ function niche(w: number, fine: boolean): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
-    [H, D, OUT] = [2.5, 1.05, 0.55]
+    [H, D, OUT] = [2.5, 1.05, 0.55],
+    back: Paint = { mat: 'plaster', tint: '#9d978a' }
   if (!fine) {
-    m.face(quad(f, 0, 0.95, w, H, 0.01), DARK)
-    m.face(quad(f, 0, -0.12, w, 0.95, 0.35), PARAPET)
+    m.face(quad(f, 0, 0.95, w, H, 0.01), { mat: 'plaster', tint: '#7d786d' })
+    p.panes.add(f, 0.25, 0.95, 1.15, 2.2, 0.03, { ...PANE, frame: FRAME, fw: 0.09, room: 'home' }, 0.2)
+    p.panes.add(f, 1.35, 0.95, w - 0.3, 2.2, 0.03, { ...PANE, sashes: 2, frame: FRAME, fw: 0.08, room: 'home' }, 0.7)
+    f.block(m, -0.05, -0.16, w + 0.05, 0.95, 0, OUT, PARAPET)
     return p
   }
-  const back: Paint = { mat: 'plaster', tint: '#9d978a' }
   m.face(quad(f, 0, 0, w, H, -D), back)
   m.face([f.at(0, 0, 0), f.at(0, 0, -D), f.at(0, H, -D), f.at(0, H, 0)], back)
   m.face([f.at(w, 0, -D), f.at(w, 0, 0), f.at(w, H, 0), f.at(w, H, -D)], back)
@@ -205,16 +208,13 @@ function shelf(w: number, top: boolean, fine: boolean): Part {
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
     H = 2.62
-  if (!fine) {
-    m.face(quad(f, 0, 0, w, 2.3, 0.02), DARK)
-    f.block(m, 0, -0.16, w, 0.95, 0, REACH, PARAPET)
-    return p
-  }
   m.face(quad(f, 0, 0, w, top ? 2.25 : H, 0.015), WHITE)
   furnish(p, f, w, 0.03)
-  f.block(m, 0, -0.16, w, 0, 0, REACH, PARAPET)
-  f.block(m, 0.1, 0, w - 0.1, 0.95, REACH - 0.07, REACH, PARAPET)
-  f.block(m, 0.1, 0.95, w - 0.1, 0.99, REACH - 0.09, REACH + 0.01, LEAD)
+  if (fine) {
+    f.block(m, 0, -0.16, w, 0, 0, REACH, PARAPET)
+    f.block(m, 0.1, 0, w - 0.1, 0.95, REACH - 0.07, REACH, PARAPET)
+    f.block(m, 0.1, 0.95, w - 0.1, 0.99, REACH - 0.09, REACH + 0.01, LEAD)
+  } else f.block(m, 0.1, -0.16, w - 0.1, 0.99, REACH - 0.07, REACH, PARAPET)
   for (const u of [0, w - 0.1]) {
     if (!top) {
       f.block(m, u, 0, u + 0.1, H, 0, REACH, PARAPET)
@@ -541,35 +541,46 @@ const HOUSES: House[] = [
 /** A point on the ground, or `up` metres above it. */
 const on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x, y) - BASE + up]
 /** One wing of the white garden gate, from its hinge in the direction `turn`. */
-function wing(out: Part, hinge: V3, turn: number, L: number, fine: boolean) {
+function wing(out: Part, hinge: V3, turn: number, L: number, fine: boolean, ball = false) {
   const m = out.m,
     at = (t: number, up: number): V3 => [hinge[0] + Math.cos(turn) * L * t, hinge[1] + Math.sin(turn) * L * t, hinge[2] + up]
-  box(m, at(0.5, 0.05), L, 0.035, 0.34, turn, WHITE)
-  for (const z of [0.39, 1.14]) box(m, at(0.5, z), L, 0.03, 0.03, turn, WHITE)
+  box(m, at(0.5, 0.05), L, 0.035, 0.29, turn, WHITE)
+  for (const z of [0.34, 1.02]) box(m, at(0.5, z), L, 0.03, 0.03, turn, WHITE)
   if (fine) {
-    for (const t of [0.012, 0.988]) box(m, at(t, 0.05), 0.035, 0.035, 1.12, turn, WHITE)
-    for (let k = 1, n = Math.round(L / 0.12); k < n; k++) tube(m, [at(k / n, 0.39), at(k / n, 1.14)], 0.011, 4, WHITE)
+    for (const t of [0.012, 0.988]) box(m, at(t, 0.05), 0.035, 0.035, 1, turn, WHITE)
+    for (let k = 1, n = Math.round(L / 0.113); k < n; k++) tube(m, [at(k / n, 0.34), at(k / n, 1.02)], 0.011, 4, WHITE)
+    // a small ball where the wings meet
+    if (ball)
+      tube(
+        m,
+        [0, 0.012, 0.035, 0.058, 0.07].map(z => at(0.988, 1.05 + z)),
+        (i: number) => [0.012, 0.027, 0.035, 0.027, 0.006][i],
+        8,
+        WHITE,
+        true,
+      )
   }
-  box(out.hit, at(0.5, -0.3), L, 0.06, 1.47, turn)
+  box(out.hit, at(0.5, -0.3), L, 0.06, 1.35, turn)
 }
-/** Piers of clinker with a white fence between them, and a gate at the corner. */
+/** Piers of clinker with a white fence between them, and a gate at the corner. Seen from the air the fence is a white line with a dark gap at every
+ *  pier; heights and bars come from a street picture of 2016. */
 function fence(out: Part, fine: boolean) {
   const m = out.m,
-    line = (y: number): V2 => [82.98 + (y - 3.2) * 0.125, y],
-    PIER: Paint = { mat: 'brick', tint: '#5f4b44' },
-    turn = Math.atan2(1, 0.125)
-  const spots: [y: number, w: number, h: number][] = [
-    [16.45, 0.6, 1.3],
-    [13.35, 0.4, 1.25],
-    [10.75, 0.4, 1.05],
-    [8.15, 0.4, 1.05],
-    [5.55, 0.4, 1.05],
-    [2.55, 0.4, 1.05],
+    line = (y: number): V2 => [82.98 + (y - 3.2) * 0.1307, y],
+    PIER: Paint = { mat: 'brick', tint: '#5a4741', uv: 1.27 },
+    turn = Math.atan2(1, 0.1307),
+    H = 1.13
+  const spots: [y: number, w: number][] = [
+    [17.3, 0.5],
+    [14.4, 0.5],
+    [11.45, 0.5],
+    [8.6, 0.5],
+    [5.55, 0.5],
+    [2.6, 0.5],
   ]
-  for (const [y, w, h] of spots) {
+  for (const [y, w] of spots) {
     const q = on(...line(y))
-    box(m, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn, PIER)
-    box(m, [q[0], q[1], q[2] + h], w + 0.07, 0.47, 0.05, turn, { mat: 'concrete', tint: '#77716a' })
+    box(m, [q[0], q[1], q[2] - 0.3], w, 0.4, H + 0.3, turn, PIER)
   }
   for (let i = 0; i + 1 < spots.length; i++) {
     const [y1, w1] = spots[i],
@@ -582,21 +593,21 @@ function fence(out: Part, fine: boolean) {
       at = (t: number, up: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + up]
     if (gate) {
       // two wings; the one before the front door stands open, towards the garden
-      wing(out, a, turn, L / 2 - 0.01, fine)
+      wing(out, a, turn, L / 2 - 0.01, fine, true)
       wing(out, b, turn + Math.PI - 1.35, L / 2 - 0.01, fine)
       continue
     }
     box(m, [mid[0], mid[1], mid[2] - 0.3], L, 0.24, 0.62, turn, PIER)
-    const [lo, hi] = [0.38, 0.98]
+    const [lo, hi] = [0.33, 1.02]
     box(m, [mid[0], mid[1], mid[2] + lo], L, 0.03, 0.03, turn, WHITE)
     box(m, [mid[0], mid[1], mid[2] + hi], L, 0.03, 0.03, turn, WHITE)
-    if (fine) for (let k = 1, n = Math.round(L / 0.12); k < n; k++) tube(m, [at(k / n, lo), at(k / n, hi)], 0.011, 4, WHITE)
+    if (fine) for (let k = 1, n = Math.round(L / 0.19); k < n; k++) tube(m, [at(k / n, lo), at(k / n, hi)], 0.011, 4, WHITE)
     box(out.hit, [mid[0], mid[1], mid[2] - 0.3], L, 0.3, 1.4, turn)
   }
   // more fence out of sight of the solved picture: the wall runs on to the neighbour
-  for (const [y, w, h] of spots) {
+  for (const [y, w] of spots) {
     const q = on(...line(y))
-    box(out.hit, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn)
+    box(out.hit, [q[0], q[1], q[2] - 0.3], w, 0.4, H + 0.3, turn)
   }
 }
 
@@ -760,6 +771,12 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
       fine ? list.map(q => q.ring ?? quad(f, q.u, q.v, q.u + q.w, q.v + q.h)) : [],
     )
     for (const q of list) out.on(f, q.part, q.ring ? q.u + q.w / 2 : q.u, q.ring ? q.v + q.h / 2 : q.v)
+  }
+
+  // a core that nobody sees, behind the loggias, and a sheet behind the northern gable: the sun would shine through the thin walls on the foot of the shaded side
+  if (fine) {
+    prism(m, inset(o.ring, 1.12), g - 1.3, soffit - 0.2, DARK, false)
+    if (o.ends.includes('n')) m.face(quad(side(b, c), 0.3, g - 1.3, far(b, c) - 0.3, E - 0.3, -0.3), DARK)
   }
 
   // ---- roof: two planes that reach out over boxed eaves
@@ -993,10 +1010,10 @@ export default landmark({
       out.put(cycleStreetSouth(), on(84.86, 2.78), facing(6))
       out.put(deadEnd(), on(29.9, 31.55), facing(100))
       out.put(shortPost(), on(87.88, 29.47))
-      out.put(cabinet(), on(82.42, 18.15), facing(20))
+      out.put(cabinet(), on(82.6, 18.15), facing(8))
       out.put(gully(), on(89.297, 30.513), facing(97))
       out.put(gully(), on(83.476, 20.124), facing(10))
     }
-    return out
+    return fine ? out : afar(out)
   },
 })

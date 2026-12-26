@@ -3,7 +3,26 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { ALU, coping, DARK, far, FOOT, inset, lid, PANE, plain, quad, railing, SEAM, side, soffit, STEEL } from './bauteile.ts'
+import {
+  ALU,
+  coping,
+  core,
+  DARK,
+  doorway,
+  far,
+  FOOT,
+  inset,
+  lid,
+  PANE,
+  plain,
+  quad,
+  railing,
+  SEAM,
+  side,
+  soffit,
+  STEEL,
+} from './bauteile.ts'
+import { afar } from './ferne.ts'
 
 const O: V2 = [40, 228],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -14,7 +33,7 @@ const PALE: Paint = { mat: 'paint', tint: '#aeb2b2' },
   RIB: Paint = { mat: 'paint', tint: '#8d9195' },
   LEAD: Paint = { mat: 'metal', tint: '#6e7578' },
   WHITE: Paint = { mat: 'paint', tint: '#cfd2d0' },
-  GRAVEL: Paint = { mat: 'roof-flat', tint: '#b3a78f' },
+  GRAVEL: Paint = { mat: 'roof-flat', tint: '#a09b93' },
   SHEET: Paint = { mat: 'roof-flat', tint: '#c9c6bb' }
 
 // ---- Seminarraumzentrum
@@ -72,7 +91,7 @@ function seminar(out: Part, fine: boolean) {
           m.face(quad(f, a + (fine && k ? 0.012 : 0), z0, b, z1), PALE)
           if (fine && k && cuts[k] > u0) m.face(quad(f, cuts[k], z0, cuts[k] + 0.012, z1), RIB)
         }
-        if (fine) for (let v = z0 + 0.34; v < z1 - 0.1; v += 0.36) f.block(m, u0, v, u1, v + 0.02, 0, 0.012, RIB)
+        if (fine) for (let v = z0 + 0.34; v < z1 - 0.1; v += 0.36) f.block(m, u0, v, u1, v + 0.02, 0, 0.018, RIB)
       }
     // on the ground the eastern strip is open: only what stands west of it has walls there
     const ground = i === 0 ? ([0, OPEN] as const) : i === 1 ? undefined : i === 2 ? ([L - OPEN, L] as const) : ([0, L] as const)
@@ -120,6 +139,12 @@ function seminar(out: Part, fine: boolean) {
         }
     }
     if (fine) out.stain('ledge', f, 0, 14.9, L, EDGE - 0.15, 0.4)
+  }
+  // cores that nobody sees: without them the sun reaches the ledges and the foot of the shaded side through the thin walls
+  if (fine) {
+    const inner = [S[0], at(0.62 + OPEN, 219.95), at(0.9 + OPEN, 250.76), S[3]]
+    core(m, S, 0.26, ROWS[0] + HIGH + 0.1, EDGE - 0.7)
+    core(m, inner, 0.26, -1, ROWS[0] + HIGH)
   }
   // the open strip: ceiling, inner wall of glass and clinker, two slim columns
   const e0 = at(0.62 + OPEN, 219.95),
@@ -217,12 +242,13 @@ function offices(out: Part, fine: boolean) {
     m.face(quad(f, 0, -0.8, L, ROOF), SILVER, holes)
     for (const [p, u, z] of list) out.on(f, p, u, z)
     if (fine) {
-      // sheets of ribbed metal: a level line every hand's breadth would shimmer, so only every fourth is there
+      // sheets of ribbed metal between smooth strips at the corners: a level line every hand's breadth would shimmer, so only every fourth is there
+      for (const u of [0.11, L - 0.12]) m.face(quad(f, u, 0, u + 0.01, ROOF, 0.01), RIB)
       for (let v = 0.35; v < ROOF - 0.2; v += 0.445) {
         const gaps = list.filter(([, , z, , h]) => v > z - 0.06 && v < z + h + 0.03).sort((p, q) => p[1] - q[1])
-        let u = 0
-        for (const [, g, , w] of [...gaps, [wide, L, 0, 0]] as [Part, number, number, number][]) {
-          if (g - u > 0.05) f.block(m, u, v, g, v + 0.016, 0, 0.01, RIB)
+        let u = 0.12
+        for (const [, g, , w] of [...gaps, [wide, L - 0.12, 0, 0]] as [Part, number, number, number][]) {
+          if (g - u > 0.05) f.block(m, u, v, g, v + 0.016, 0, 0.016, RIB)
           u = g + w
         }
       }
@@ -265,10 +291,16 @@ function offices(out: Part, fine: boolean) {
       [small, 33.1, 7.12, 1.3, 1.45],
       [small, 33.1, 3.45, 1.3, 1.45],
       [small, 27.95, 5.3, 1.3, 1.45],
+      // the main door, in the photo of 2014 up to 3.2 m
+      [doorway(2.1, 2.78, 2.1, fine, RIB, '10'), 27.65, 0.42, 2.1, 2.78],
     ],
     // where the bridge comes in there are no windows
     (u, k) => u > 23 && k === 3,
   )
+  if (fine) {
+    core(m, T, 0.26, -1, ROOF - 0.3)
+    prism(m, inset(T, 0.06), -1, 0.38, DARK, false)
+  }
   coping(m, T, ROOF, ROOF + 0.16, WHITE, 0.05, 0.4, ROOF - 0.15)
   lid(m, inset(T, 0.4), ROOF - 0.15, SHEET)
   if (fine) {
@@ -291,10 +323,18 @@ function offices(out: Part, fine: boolean) {
     ])
       box(m, [...at(x, y), ROOF - 0.15], w, d, h, 0, LEAD)
   }
-  // main door under a small roof in the west
-  const u = 27.5
-  out.panes.add(fw, u, 0.42, u + 2, 2.85, 0.03, { ...PANE, sashes: 2, frame: '#3f4449', fw: 0.09, room: 'hall' }, 0.5)
-  fw.block(m, u - 0.3, 2.95, u + 2.3, 3.08, 0, 1.25, LEAD)
+  // the main door has a small roof, beside it stands a grey box; further on a blue sign with a pale one next to it
+  fw.block(m, 27.3, 3.36, 30, 3.48, 0, 1.1, LEAD)
+  if (fine) {
+    fw.block(m, 30.3, -0.2, 30.75, 1.42, 0.1, 0.4, { mat: 'paint', tint: '#85898a' })
+    const sign = (u0: number, v0: number, u1: number, v1: number, d: number, tint: string) => fw.block(m, u0, v0, u1, v1, 0, d, { mat: 'paint', tint }) // prettier-ignore
+    sign(33.15, 1.86, 33.6, 2.52, 0.02, '#1d4f8c')
+    // a wheelchair, as far as one can tell
+    const ring = Array.from({ length: 10 }, (_, i) => [33.36 + Math.cos(i * 0.6283) * 0.095, 2.07 + Math.sin(i * 0.6283) * 0.095])
+    ring.forEach(([a, c], i) => { const [e, g] = ring[(i + 1) % 10]; tube(m, [fw.at(a, c, 0.022), fw.at(e, g, 0.022)], 0.011, 4, WHITE) }) // prettier-ignore
+    for (const [a, c, e, g] of [[33.35, 2.36, 33.37, 2.17], [33.37, 2.17, 33.47, 2.15], [33.47, 2.15, 33.52, 1.99]]) tube(m, [fw.at(a, c, 0.022), fw.at(e, g, 0.022)], 0.016, 4, WHITE) // prettier-ignore
+    sign(33.66, 2.06, 34.1, 2.34, 0.02, '#a58a4a')
+  }
   prism(out.hit, T, -1, ROOF)
   fireStairs(out, fe, fine)
 }
@@ -429,6 +469,6 @@ export default landmark({
     seminar(out, fine)
     offices(out, fine)
     bridge(out, fine)
-    return out
+    return fine ? out : afar(out)
   },
 })

@@ -2,7 +2,7 @@
 // windows with blind boxes and louvres, plain sheets of metal. Lengths along a wall count from its left end, seen from outside.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { Face, random, sweep, type Random } from '../../../../../kit/shapes.ts'
+import { Face, random, sweep, prism, tube, type Random } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 
 type Coat = Exclude<Paint, string>
@@ -30,7 +30,7 @@ export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
   LOUVRE: Paint = { mat: 'paint', tint: '#5c5f5e' },
   DARK: Paint = { mat: 'paint', tint: '#2d3032' },
   STEEL: Paint = { mat: 'metal', tint: '#8d9496' },
-  TAR: Paint = { mat: 'roof-flat', tint: '#3d3d3e' },
+  TAR: Paint = { mat: 'roof-flat', tint: '#29292c' },
   CREAM: Paint = { mat: 'plaster', tint: '#d8d3bb' }
 
 export const far = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -137,6 +137,19 @@ export function inset(ring: readonly V2[], d: number): V2[] {
       [nx, ny, mx, my] = [-ay / la, ax / la, -by / lb, bx / lb],
       k = 1 + nx * mx + ny * my
     return [q[0] + ((nx + mx) * d) / k, q[1] + ((ny + my) * d) / k]
+  })
+}
+/** A dark body that nobody sees, `d` behind the walls of a house. Walls have one side only, and the shadow map holds only what looks away from the sun: without
+ *  it the sun shines through a house on ledges and on the foot of the shaded side. Fins shut the gap between it and the corners. */
+export function core(m: Mesh, ring: readonly V2[], d: number, low: number, high: number) {
+  const q = inset(ring, d)
+  prism(m, q, low, high, DARK, false)
+  inset(ring, 0.012).forEach((p, i) => {
+    for (const [a, b] of [
+      [p, q[i]],
+      [q[i], p],
+    ])
+      m.face([[...a, low], [...b, low], [...b, high], [...a, high]], DARK) // prettier-ignore
   })
 }
 export const lid = (m: Mesh, ring: readonly V2[], z: number, p: Paint) =>
@@ -332,6 +345,56 @@ export function plain(w: number, h: number, look: Partial<WindowLook>, fine: boo
   p.panes.add(f, 0, 0, w, h, -d, { ...PANE, ...look, w, h }, seed)
   f.block(m, -0.03, -0.03, w + 0.03, 0.012, -d, 0.05, STEEL)
   p.stain('sill', f, -0.05, -0.85, w + 0.05, -0.04, 0.4)
+  return p
+}
+/** A pair of glass doors set back in a wall: dark metal frames, bars to pull, a closer over each leaf, panes above `head`, on request a fixed pane `fixed` metres
+ *  wide on the left, and the number of the house over the doors. Behind the glass lies a hall without light. Zero is the lower left corner of the opening. */
+export function doorway(w: number, h: number, head: number, fine: boolean, reveal: Paint, number = '', fixed = 0): Part {
+  const p = new Part(),
+    m = p.m,
+    f = new Face([0, 0, 0], [0, -1, 0]),
+    d = 0.18,
+    FRAME: Paint = { mat: 'paint', tint: '#3a3f42' },
+    mid = (fixed + w) / 2
+  if (!fine) {
+    night(p, f, 0, 0, w, h, 0.02, false)
+    return p
+  }
+  m.paint(reveal)
+  m.face([f.at(0, 0, 0), f.at(0, 0, -d), f.at(0, h, -d), f.at(0, h, 0)])
+  m.face([f.at(w, 0, -d), f.at(w, 0, 0), f.at(w, h, 0), f.at(w, h, -d)])
+  m.face([f.at(0, h, -d), f.at(w, h, -d), f.at(w, h, 0), f.at(0, h, 0)])
+  f.block(m, 0, -0.02, w, 0.03, -d, 0.03, STEEL)
+  if (fixed) night(p, f, 0, 0.03, fixed, head, -d, true, 0.05, FRAME)
+  for (const [a, c] of [
+    [fixed, mid - 0.004],
+    [mid + 0.004, w],
+  ]) {
+    // prettier-ignore
+    night(p, f, a, 0.03, c, head, -d, true, 0.08, FRAME)
+    // the bottom rail takes the kicks and is wider
+    m.face(quad(f, a + 0.08, 0.11, c - 0.08, 0.24, 0.012 - d), FRAME)
+    const s = a === fixed ? mid - 0.11 : mid + 0.11
+    tube(m, [f.at(s, 0.8, 0.065 - d), f.at(s, 1.5, 0.065 - d)], 0.015, 7, STEEL, true)
+    for (const v of [0.92, 1.38]) f.block(m, s - 0.008, v - 0.008, s + 0.008, v + 0.008, 0.012 - d, 0.055 - d, STEEL)
+    const k = a === fixed ? a + 0.05 : c - 0.4
+    f.block(m, k, head - 0.075, k + 0.35, head - 0.01, 0.012 - d, 0.07 - d, STEEL)
+  }
+  for (const [a, c] of [[0, w / 2], [w / 2, w]]) night(p, f, a, head, c, h, -d, true, 0.06, FRAME) // prettier-ignore
+  // a sheet with the opening hours, too small to read
+  m.face(quad(f, fixed + 0.2, 1.32, fixed + 0.41, 1.62, 0.002 - d), { mat: 'paint', tint: '#c2c5c1' })
+  for (let i = 0; i < 5; i++)
+    m.face(quad(f, fixed + 0.23, 1.55 - i * 0.04, fixed + 0.36 - (i % 2) * 0.04, 1.56 - i * 0.04, 0.004 - d), DARK)
+  if (number)
+    p.signs.push({
+      text: number,
+      at: [w / 2 + 0.3, d - 0.005, (head + h) / 2],
+      bearing: 180,
+      w: 0.5,
+      h: 0.3,
+      kind: 'letters',
+      fg: '#d9dcda',
+    })
   return p
 }
 /** A handrail with posts along a path: `h` high, with level bars between. */

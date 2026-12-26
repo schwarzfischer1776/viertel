@@ -254,7 +254,7 @@ const PAVED: [n: number, from: number, to: number, mat: MatName, tint: string, a
   [2, 0, 26, 'grass', '#445329'],
   [2, 26, 90, 'paving', '#706d69'],
   [3, 0, 20, 'paving', '#6a6661'],
-  [3, 20, 161, 'paving-red', '#61635f'],
+  [3, 20, 161, 'paving-red', '#64615c'],
   [3, 161, 189, 'paving-red', '#65625b', true],
   [3, 189, 190, 'paving-red', '#65625b'],
   [3, 190, 191, 'paving-red', '#716c64', true],

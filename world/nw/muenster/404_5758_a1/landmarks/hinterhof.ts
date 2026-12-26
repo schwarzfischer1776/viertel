@@ -263,6 +263,8 @@ function sheds(out: Part, at: At, z: number, fine: boolean) {
   lid(m, inset(ring, 0.25), z + 2.52, MOSS)
   prism(out.hit, ring, z - 1, z + 2.6)
   if (fine) out.stain('damp', f, 0.05, 0, L - 0.05, 0.6, 0.6)
+  // cores that nobody sees, in the shed and in the kit's garages opposite: they keep the sun from shining through to the gates on the shaded side
+  if (fine) for (const q of [ring, [at(196.47, 116.68), at(206.31, 117.54), at(204.2, 141.55), at(194.36, 140.69)]]) prism(m, inset(q, 0.5), z - 0.5, z + 2.2, DARK, false) // prettier-ignore
   // ---- the raised part on the roof of the hut: sheet metal with upright ribs
   const up = [at(195.95, 122.4), at(199.5, 122.7), at(198.55, 133.6), at(195.0, 133.3)]
   prism(m, up, z + 2.7, z + 4.5, { mat: 'metal', tint: '#7f8483' }, { mat: 'metal', tint: '#8d918f' })

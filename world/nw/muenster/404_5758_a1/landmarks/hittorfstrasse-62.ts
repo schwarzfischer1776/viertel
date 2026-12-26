@@ -6,6 +6,7 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { ALU, coping, DARK, far, inset, lid, PANE, quad, SEAM, side, soffit, STEEL } from './bauteile.ts'
 import { groundAt } from './boden.ts'
+import { afar } from './ferne.ts'
 import { glazed, SLATE, yard } from './hinterhof.ts'
 import { deck } from './nachbar.ts'
 import { rules, yardLamp } from './schilder.ts'
@@ -191,9 +192,22 @@ export default landmark({
           continue
         }
         if (k || i) m.face(quad(f, end, z, L, z + HIGH), RED)
+        /** What hangs in every bay, the same from near and from afar. */
+        const shut = Array.from({ length: n }, () =>
+          r.weighted([
+            [0, 5],
+            [1, 3],
+            [2, k === 0 ? 7 : 3],
+          ] as const),
+        )
         if (!fine) {
           m.face(quad(f, from, z, end, z + HIGH), WHITE)
-          out.panes.add(f, from, z + 0.6, end, z + 1.85, 0.02, { ...PANE, sashes: n, frame: FRAME, fw: 0.6 }, 0.4)
+          for (const [j, s] of shut.entries()) {
+            const u = from + j * BAY
+            m.face(quad(f, u + 0.3, z + 0.4, u + 1.36, z + 0.53, 0.012), DARK)
+            if (s < 2)
+              out.panes.add(f, u + 0.3, z + 0.62, u + 1.36, z + (s ? 1.28 : 1.82), 0.012, { ...PANE, frame: FRAME, fw: 0.035 }, 0.4)
+          }
           continue
         }
         // white sheet with the holes for the panes, a hand behind the clinker
@@ -203,20 +217,7 @@ export default landmark({
         m.face([f.at(from, z, 0), f.at(from, z, -0.05), f.at(from, z + HIGH, -0.05), f.at(from, z + HIGH, 0)], RED)
         m.face([f.at(end, z, -0.05), f.at(end, z, 0), f.at(end, z + HIGH, 0), f.at(end, z + HIGH, -0.05)], RED)
         f.block(m, from, z - 0.04, end, z + 0.02, -0.05, 0.05, ALU)
-        for (let j = 0; j < n; j++)
-          out.on(
-            f,
-            kinds[
-              r.weighted([
-                [0, 5],
-                [1, 3],
-                [2, k === 0 ? 7 : 3],
-              ] as const)
-            ],
-            from + j * BAY,
-            z,
-            -0.05,
-          )
+        for (let j = 0; j < n; j++) out.on(f, kinds[shut[j]], from + j * BAY, z, -0.05)
         out.stain('sill', f, from, z - 0.9, end, z - 0.05, 0.5)
       }
       if (!i) entrance(out, f, from + last * BAY, L, fine)
@@ -294,7 +295,7 @@ export default landmark({
     halls(out, fine)
     yard(out, at, 62.2, fine)
     deck(out, at, 62.2, fine)
-    return out
+    return fine ? out : afar(out)
   },
 })
 
@@ -316,7 +317,7 @@ function entrance(out: Part, f: Face, from: number, L: number, fine: boolean) {
   ].entries())
     // prettier-ignore
     out.panes.add(f, a, LAND + 0.1, b, BANDS[0] + HIGH, -0.05, { ...GLASS, sashes: k > 1 ? 2 : 1, room: k ? 'hall' : 'dark' }, 0.15 + 0.23 * k)
-  f.block(m, from, -0.8, from + 0.07, BANDS[0] + HIGH, -0.12, 0.03, WHITE)
+  f.block(m, from + 0.004, -0.8, from + 0.07, BANDS[0] + HIGH, -0.12, 0.03, WHITE)
   if (fine)
     m.face(
       [f.at(from, BANDS[0] + HIGH, -0.05), f.at(n, BANDS[0] + HIGH, -0.05), f.at(n, BANDS[0] + HIGH, 0), f.at(from, BANDS[0] + HIGH, 0)],
@@ -493,7 +494,7 @@ function halls(out: Part, fine: boolean) {
     [133.2, 104.5],
     [135.9, 88.9],
     [142.4, 75.9],
-    [149, 95.2],
+    [147.6, 95.2],
   ] as const)
     lathe(
       m,

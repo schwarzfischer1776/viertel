@@ -117,6 +117,14 @@ function waves(m: Mesh, a: V3, b: V3, w: number, fine: boolean) {
     m.face(s > 0 ? q.reverse() : q)
   }
 }
+/** A line, a little longer at both ends. */
+function longer(path: V3[], by: number): V3[] {
+  const on = (p: V3, q: V3): V3 => {
+    const k = by / Math.hypot(p[0] - q[0], p[1] - q[1])
+    return [p[0] + (p[0] - q[0]) * k, p[1] + (p[1] - q[1]) * k, p[2]]
+  }
+  return [on(path[0], path[1]), ...path.slice(1, -1), on(path.at(-1)!, path.at(-2)!)]
+}
 /** A white wall 24 cm thick along a line, its top `h` over the line, on a grey foot. Its first piece may rise by `more`. */
 function white(out: Part, path: V3[], h: number, ground: V3[], fine: boolean, more = 0) {
   const m = out.m
@@ -134,7 +142,7 @@ function white(out: Part, path: V3[], h: number, ground: V3[], fine: boolean, mo
   )
   sweep(
     m,
-    ground,
+    longer(ground, 0.015),
     [
       [0.135, -0.4],
       [0.135, 0.32],
@@ -420,7 +428,7 @@ export function bend(out: Part, on: On, base: number, fine: boolean) {
       { mat: 'bark', tint: '#6d6559' },
     )
     out.put(bush('olive', 0.25, 0.46), [p[0] - 0.02, p[1] + 0.01, z + 0.86])
-    box(out.hit, [p[0], p[1], z - 0.2], 0.36, 0.36, 0.9, 0.06)
+    box(out.hit, [p[0], p[1], z - 0.2], 0.36, 0.36, 0.545, 0.06)
   }
 }
 

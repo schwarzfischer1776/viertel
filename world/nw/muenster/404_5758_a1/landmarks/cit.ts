@@ -28,6 +28,7 @@ import {
   STEEL,
   steps,
 } from './bauteile.ts'
+import { afar } from './ferne.ts'
 
 const O: V2 = [80, 180],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -241,7 +242,7 @@ export default landmark({
     link(out, fine)
     porch(out, fine)
     server(out, fine)
-    return out
+    return fine ? out : afar(out)
   },
 })
 
@@ -290,7 +291,8 @@ function porch(out: Part, fine: boolean) {
     for (const u of [2.4, 2.6]) tube(m, [f.at(u, DECK + 0.8, 0.1), f.at(u, DECK + 1.4, 0.1)], 0.015, 5, ZINC)
     // a small plate on the door, and the post with the button that opens it
     m.face(quad(f, 2.86, 2.86, 3.12, 2.95, 0.06), { mat: 'paint', tint: '#b9bcb8' })
-    box(m, f.at(1.42, DECK, 0.45), 0.17, 0.11, 1.2, 0, { mat: 'paint', tint: '#53585b' })
+    for (const o of [m, out.hit])
+      box(o, f.at(1.42, DECK, 0.45), 0.17, 0.11, 1.2, 0, o === m ? { mat: 'paint', tint: '#53585b' } : undefined)
     const [x, y] = f.at(0.65, 0, 0.05),
       [p, q] = f.at(2.5, 0, 0.05)
     out.signs.push({ text: '60', at: [x, y, 4.28], bearing: 180.5, w: 0.62, h: 0.42, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
@@ -500,8 +502,8 @@ function passage(out: Part, fine: boolean) {
     )
     m.face(quad(f, 0, -0.8, L, 0.62, -0.04), FOOT)
     if (!fine) continue
-    for (let i = 0; i <= 5; i++) m.face(quad(f, Math.max(0, i * w - 0.007), 0.62, Math.min(L, i * w + 0.007), H, 0.003), SEAM)
-    m.face(quad(f, 0, 5.05, L, 5.07, 0.003), SEAM)
+    for (let i = 0; i <= 5; i++) m.face(quad(f, Math.max(0, i * w - 0.007), 0.62, Math.min(L, i * w + 0.007), H, 0.008), SEAM)
+    m.face(quad(f, 0, 5.05, L, 5.07, 0.008), SEAM)
     f.block(m, 0, 0.58, L, 0.63, -0.04, 0.03, SKIN)
     for (const [a, b, c, d] of panes) {
       for (const e of [

@@ -18,6 +18,7 @@ import {
   inset,
   lid,
   PANE,
+  doorway,
   plain,
   POST,
   quad,
@@ -30,6 +31,7 @@ import {
   STEEL,
   TAR,
 } from './bauteile.ts'
+import { afar } from './ferne.ts'
 
 const O: V2 = [49, 187.8],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -317,7 +319,7 @@ function westBridge(out: Part, fine: boolean) {
     out.stain('ledge', f, 0, HI - 0.9, L, HI, 0.7)
   }
   coping(m, ring, HI, HI + 0.16, CAP, 0.04, 0.25, HI - 0.2)
-  lid(m, inset(ring, 0.25), HI - 0.2, { mat: 'roof-flat', tint: '#9a9082' })
+  lid(m, inset(ring, 0.25), HI - 0.2, { mat: 'roof-flat', tint: '#756d62' })
   soffit(m, ring, LO, { mat: 'concrete', tint: '#a8a49a' })
   if (fine) {
     const lamp = new Part()
@@ -499,12 +501,7 @@ export default landmark({
         course(m, west, usW.slice(28), z + GAP, z + 1.05, SLAB, r, fine)
         out.on(west, twentySix, 0.25, z)
         out.on(west, two, usW[28], z)
-        out.on(
-          west,
-          plain(2.4966, 2.87, { sashes: 2, transom: 0.8, frame: '#5d6263', fw: 0.09, room: 'hall', deep: 0.18 }, fine, SEAM, 0.7),
-          usW[26],
-          z + 0.08,
-        )
+        out.on(west, doorway(2.4866, 2.87, 2.2, fine, SEAM, '62', 0.55), usW[26] + 0.005, z + 0.08)
       }
       course(m, west, usW, z + 2.95, z + 3.6, SLAB, r, fine)
       courses(m, west, [0, 0.25], [z + GAP, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
@@ -530,7 +527,7 @@ export default landmark({
     westBridge(out, fine)
     entrance(out, fine)
     northBridge(out, fine)
-    return out
+    return fine ? out : afar(out)
 
     /** From the last groove to the edge of the roof, with the slots through which the roof space breathes. */
     function head(out: Part, f: Face, us: number[], L: number, slots: number[][]) {
@@ -577,7 +574,7 @@ function northBridge(out: Part, fine: boolean) {
     for (const u of at3) out.on(f, win, u, 6.7)
   }
   coping(m, ring, HI, HI + 0.12, CAP, 0.04, 0.25, HI - 0.15)
-  lid(m, inset(ring, 0.25), HI - 0.15, { mat: 'roof-flat', tint: '#a69c8e' })
+  lid(m, inset(ring, 0.25), HI - 0.15, { mat: 'roof-flat', tint: '#7e766c' })
   soffit(m, ring, LO, { mat: 'concrete', tint: '#a39f96' })
   prism(out.hit, ring, LO, HI)
 }

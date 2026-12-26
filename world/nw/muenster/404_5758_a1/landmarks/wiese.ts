@@ -248,6 +248,11 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
         q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
       p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
     }
+  // a second skin inside, which nobody sees: the shadow of the outer one begins a hand behind it and would leave a bright line at the foot
+  for (let i = 0; i < N; i++) {
+    const [a, b] = [(i / N) * TURN, ((i + 1) / N) * TURN]
+    p.m.face([at(a, 0, -0.24), at(b, 0, -0.24), at(b, 0.44, -0.24), at(a, 0.44, -0.24)], PRIVET_BODY)
+  }
   // leaves lie in flat sprays one over the other, with dark gaps between them: five rows up the side, then rings on the top
   const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, PRIVET, TWIG, 66, 0.9)),
     top = kinds(1, 1),
@@ -315,6 +320,11 @@ export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: nu
       const [a, b] = [i / N, (i + 1) / N]
       p.m.face([at(a, K[j], -0.06), at(b, K[j], -0.06), at(b, K[j + 1], -0.06), at(a, K[j + 1], -0.06)], HEDGE_BODY)
     }
+  // the skin inside, for the shadow at the foot
+  for (let i = 0; i < N; i++) {
+    const [a, b] = [i / N, (i + 1) / N]
+    p.m.face([at(a, 0, -0.24), at(b, 0, -0.24), at(b, 0.4, -0.24), at(a, 0.4, -0.24)], HEDGE_BODY)
+  }
   // four rows of sprays up the sides, the last on the shoulder, and two rings on the top
   const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, EVERGREEN, FRESH, 78, 1)),
     rows: [k: number, reach: number, kinds: Part[]][] = [
