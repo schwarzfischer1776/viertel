@@ -8,7 +8,8 @@ import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { facing, mitres, random, tube } from '../../../../../kit/shapes.ts'
 import { gutter, wall } from './baeckergasse-strasse.ts'
 import { bond, clinker } from './fronts.ts'
-import { circle, cycle, flat, kerb, leaves, led, looks, manhole, oblong, post, road, stickers, stones, walk, weeds } from './strasse.ts'
+import { cycle } from './raeder.ts'
+import { circle, flat, kerb, leaves, led, looks, manhole, oblong, post, road, stickers, stones, walk, weeds } from './strasse.ts'
 
 const POLE: Paint = { mat: 'paint', tint: '#8c9191' },
   WHITE: Paint = { mat: 'paint', tint: '#e2e1da' },

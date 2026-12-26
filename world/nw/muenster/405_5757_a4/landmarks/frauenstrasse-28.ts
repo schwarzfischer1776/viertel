@@ -31,6 +31,7 @@ import {
   windows,
   ZINC,
   type Grid,
+  flame,
 } from './fronts.ts'
 import { PLANS } from './plans.ts'
 
@@ -174,7 +175,7 @@ function no28(fine: boolean) {
     goods,
     stage: 1.6,
     wall: '#4a4340',
-    ...(goods === 'stoves' && { flames: '#a8342b' }),
+    ...(goods === 'stoves' && { flames: '#a8342b', behind: [{ print: [0.42, 0.8, 0.46] as const }] }),
     seed,
   })
   const shops: V2[] = [
@@ -214,6 +215,12 @@ function no28(fine: boolean) {
     // the way into the shop: a dark wall with a glow of embers, and a glass door at a right angle to it
     skin(out, back.f, rect(0, -0.4, B, 3.2), BLACK, [], fine, 0, 0)
     letters(out, back.f, B / 2 - 0.1, 2.45, 1.5, 0.3, 'Ofenstube', '#ddd8cc', 0.03)
+    for (const [k, h, d, tint] of [
+      [1, 1.55, 0.012, '#a8391c'],
+      [0.78, 1.12, 0.022, '#dd7d22'],
+      [0.52, 0.66, 0.032, '#f0c456'],
+    ] as const)
+      flame(m, back.f, B * 0.16 + (1 - k) * 0.3, 0.12, 1.15 * k, h, d, { mat: 'plain', tint }, 0.02)
     out.on(
       inner.f,
       grid(
@@ -349,7 +356,7 @@ function no28(fine: boolean) {
     0,
     0.6,
   )
-  const plain = (width: number, h: number, goods: Grid['goods'], n: number, seed: number): Grid => ({
+  const plain = (width: number, h: number, goods: Grid['goods'], n: number, seed: number, behind: Grid['behind']): Grid => ({
     w: width,
     h,
     cols: Array.from({ length: n }, () => [
@@ -368,6 +375,7 @@ function no28(fine: boolean) {
     goods,
     stage: 1.2,
     ...(goods === 'stoves' && { wall: '#4a4340', flames: '#a8342b' }),
+    behind,
     seed,
   })
   skin(
@@ -376,9 +384,9 @@ function no28(fine: boolean) {
     rect(CUT, -0.4, L, 3.8),
     CREAM,
     [
-      gridAt(plain(4.81, 2.3, 'stoves', 2, 21), fine)(5.09, 0.9),
+      gridAt(plain(4.81, 2.3, 'stoves', 2, 21, [{ print: [0.5, 0.84, 0.42] }, null]), fine)(5.09, 0.9),
       gap(10.15, -0.1, 11.55, 3.2),
-      gridAt(plain(4.9, 2.3, 'books', 2, 22), fine)(11.9, 0.9),
+      gridAt(plain(4.9, 2.3, 'books', 2, 22, [{ blind: 0.33 }, { blind: 0.36 }]), fine)(11.9, 0.9),
       gridAt(
         {
           w: 3.13,
@@ -406,6 +414,7 @@ function no28(fine: boolean) {
           side: CREAM,
           goods: 'books',
           stage: 1.4,
+          behind: [{ sheets: [1, 2, 0.12, 0.6] }, { sheets: [1, 2, 0.08, 0.36] }],
           seed: 23,
         },
         fine,

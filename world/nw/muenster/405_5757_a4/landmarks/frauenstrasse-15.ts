@@ -455,6 +455,8 @@ function no14(fine: boolean) {
           sill: LIGHT,
           ledge: [0.08, 0.06, 0.02],
           goods: 'food',
+          lamps: true,
+          behind: [{ print: [0.2, 0.82, 0.55] }, null, { sheets: [1, 2, 0.3, 0.8] }],
           stage: 0.9,
           seed: 14,
         },

@@ -332,6 +332,16 @@ export function windows(o: Win, fine: boolean) {
 /** What fills one field of a shopfront or a door: a window into a room, a real shop window, a closed panel, a glazed or a closed door
  *  leaf, glass with a white curtain hanging close behind it, or nothing, where one can look or walk through. */
 export type Field = 'glass' | 'show' | 'solid' | 'leaf' | 'wood' | 'bare' | 'drape'
+/** What hangs behind the panes of one column of a shop window: a white roller blind let down by this share of the height, sheets of paper
+ *  (columns, rows, from and to which share of the width), small print (left, top and width as shares), half a curtain on a rod as high as this
+ *  share, or a cloth of this colour over everything while the shop is empty. */
+export type Behind = {
+  blind?: number
+  sheets?: readonly [number, number, number, number]
+  print?: readonly [number, number, number]
+  cafe?: number
+  cloth?: string
+}
 export type Goods = 'books' | 'pots' | 'plants' | 'food' | 'cloth' | 'stoves' | 'none'
 export type Grid = {
   w: number
@@ -352,6 +362,8 @@ export type Grid = {
   /** Depth of the shop window. */ stage?: number
   /** Colour of the walls behind the goods. */ wall?: string
   /** Tongues of flame in this colour, stuck on the glass along its lower edge. */ flames?: string
+  /** What hangs behind the panes, column by column. */ behind?: readonly (Behind | null)[]
+  /** A rail of small lamps under the ceiling. */ lamps?: boolean
   /** On which side the leaf has its handle: 1 right, −1 left. */ hand?: 1 | -1
   seed?: number
 }
@@ -415,7 +427,8 @@ export function grid(o: Grid, fine: boolean): Part {
     const [out, th, more] = o.ledge ?? [0.05, 0.05, 0.03]
     sill(m, f, -more, w + more, -deep - 0.01, out, th, o.sill)
   }
-  const shown: [number, number, number, number][] = []
+  const shown: [number, number, number, number][] = [],
+    /** Column, pane, and the depth at which something may hang. */ glazed: [number, number, number, number, number, number][] = []
   let u = 0
   o.cols.forEach(([, col], i) => {
     const hs = shares(
@@ -439,6 +452,7 @@ export function grid(o: Grid, fine: boolean): Part {
       else if (kind === 'show') {
         p.clear.face([f.at(A, B, back), f.at(C, B, back), f.at(C, D, back), f.at(A, D, back)], 'plain')
         shown.push([a, B, c, d])
+        glazed.push([i, A, B, C, D, back - 0.02])
       } else if (kind === 'drape') {
         p.clear.face([f.at(A, B, back), f.at(C, B, back), f.at(C, D, back), f.at(A, D, back)], 'plain')
         const n = Math.max(4, Math.round((c - a) / 0.07)),
@@ -457,6 +471,8 @@ export function grid(o: Grid, fine: boolean): Part {
         rim(m, f, A, B, C, D, [0.085, 0.16, 0.085, 0.085], -deep - 0.012, -deep - 0.045)
         p.panes.add(f, A + 0.07, B + 0.14, C - 0.07, D - 0.07, -deep - 0.045, look(0.004), seed)
         pull(m, f, o.hand === -1 ? A + 0.1 : C - 0.1, B, -deep - 0.012)
+        // a door has no shop window behind it: paper sticks on its outside
+        glazed.push([i, A + 0.09, B + 0.16, C - 0.09, D - 0.09, -deep - 0.036])
       } else if (kind === 'wood') {
         const q = o.door ?? o.frame,
           W = C - A,
@@ -482,32 +498,119 @@ export function grid(o: Grid, fine: boolean): Part {
   if (shown.length) {
     ;(p as Inset).open = true
     const [a, b, c, d] = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...shown.map(q => q[k])))
-    stage(p, f, a + 0.02, b, c - 0.02, d - 0.03, -deep - 0.06, o.stage ?? 0.9, o.goods ?? 'none', r, o.wall)
+    stage(p, f, a + 0.02, b, c - 0.02, d - 0.03, -deep - 0.06, o.stage ?? 0.9, o.goods ?? 'none', r, o.wall, o.lamps)
     if (o.flames) {
       // one big fire at the left edge and a low band from there
-      const tongues: V2[] = [
-        [0, 0.5],
-        [0.07, 0.78],
-        [0.1, 0.62],
-        [0.2, 0.98],
-        [0.27, 0.66],
-        [0.33, 0.52],
-        [0.42, 0.72],
-        [0.47, 0.44],
-        [0.56, 0.3],
-        [0.62, 0.4],
-        [0.68, 0.2],
-        [0.85, 0.13],
-      ]
-      m.face(
-        [[a, b], [c, b], [c, b + 0.11], ...[...tongues].reverse().map(([x, y]) => [a + x * Math.min(1, c - a - 0.2), b + y])].map(q =>
-          f.at(q[0], q[1], -deep + 0.012),
-        ),
-        { mat: 'plain', tint: o.flames },
-      )
+      const W = Math.min(1.05, c - a - 0.2)
+      flame(m, f, a, b, W, 0.98, -deep + 0.012, { mat: 'plain', tint: o.flames }, 0.11)
+      f.panel(m, a + W, b, c, b + 0.11, -deep + 0.012)
     }
   }
+  o.behind?.forEach((q, i) => {
+    const l = glazed.filter(s => s[0] === i)
+    if (!q || !l.length) return
+    const [a, b, c, d] = [1, 2, 3, 4].map(k => (k < 3 ? Math.min : Math.max)(...l.map(s => s[k])))
+    hang(m, f, a, b, c, d, l[0][5], q, r)
+  })
   return p
+}
+/** Tongues of fire, cut from foil: `w` wide and `h` high, running out to the right at the height `rest`. */
+export function flame(m: Mesh, f: Face, u: number, v: number, w: number, h: number, d: number, p: Paint, rest = 0) {
+  const EDGE: V2[] = [
+    [0, 0.44],
+    [0.03, 0.6],
+    [0.1, 0.76],
+    [0.13, 1],
+    [0.22, 0.87],
+    [0.26, 0.72],
+    [0.24, 0.57],
+    [0.28, 0.47],
+    [0.34, 0.6],
+    [0.35, 0.8],
+    [0.44, 0.67],
+    [0.47, 0.52],
+    [0.44, 0.38],
+    [0.49, 0.28],
+    [0.55, 0.38],
+    [0.56, 0.52],
+    [0.64, 0.4],
+    [0.65, 0.27],
+    [0.71, 0.18],
+    [0.83, 0.13],
+  ]
+  m.face(
+    [[0, 0], [1, 0], [1, rest / h], ...[...EDGE].reverse()].map(q => f.at(u + q[0] * w, v + q[1] * h, d)),
+    p,
+  )
+}
+/** Hangs what a shop has behind its glass into the pane from a, b to c, d; `w` is the depth just behind the glass. */
+function hang(m: Mesh, f: Face, a: number, b: number, c: number, d: number, w: number, o: Behind, r: ReturnType<typeof random>) {
+  const [W, H] = [c - a, d - b]
+  if (o.cloth) {
+    // a wide cloth, nailed to a lath a hand's breadth below the top: it sags between the nails and lies in shallow waves
+    const cols = Math.max(4, Math.round(W / 0.24)),
+      rows = Math.max(4, Math.round(H / 0.24)),
+      top = d - 0.13
+    m.paint({ mat: 'plain', tint: o.cloth })
+    const q = Array.from({ length: rows + 1 }, (_, j) =>
+      Array.from({ length: cols + 1 }, (_, i) => {
+        const t = j / rows,
+          wave = Math.sin(i * 1.9 + j * 0.7) * 0.016 + Math.sin(j * 2.3 + i * 0.35) * 0.02 * t + r.range(-0.008, 0.008),
+          sag = j ? 0 : Math.abs(Math.sin(i * 1.3)) * 0.05,
+          p = f.at(a - 0.03 + (i * (W + 0.06)) / cols, top - sag - t * (top - b + 0.03), w - 0.09 + wave)
+        return m.vert(...p, f.n[0], f.n[1], f.n[2] + 0.12 * Math.sin(j * 2.3 + i * 0.35), p[0], p[2], (0.86 + wave * 4) * (1 - 0.1 * t))
+      }),
+    )
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < cols; i++) {
+        m.tri(q[j][i], q[j + 1][i], q[j + 1][i + 1])
+        m.tri(q[j][i], q[j + 1][i + 1], q[j][i + 1])
+      }
+  }
+  if (o.blind) {
+    const v = d - H * o.blind
+    f.panel(m, a + 0.02, v, c - 0.02, d, w - 0.04, { mat: 'plain', tint: '#d6d9d3', k: 0.92 })
+    f.block(m, a + 0.02, v - 0.03, c - 0.02, v, w - 0.05, w - 0.03, { mat: 'paint', tint: '#c4c6c2' })
+  }
+  if (o.cafe) {
+    const n = Math.max(6, Math.round(W / 0.09)),
+      v = b + H * o.cafe
+    m.paint({ mat: 'plain', tint: '#d9d2c2', k: 0.8 })
+    const q = Array.from({ length: n + 1 }, (_, j) => [a + (W * j) / n, w - 0.07 - (j % 2 ? 0.035 : 0) - r.range(0, 0.012)])
+    for (let j = 0; j < n; j++)
+      m.face([f.at(q[j][0], b, q[j][1]), f.at(q[j + 1][0], b, q[j + 1][1]), f.at(q[j + 1][0], v, q[j + 1][1]), f.at(q[j][0], v, q[j][1])])
+    f.block(m, a, v - 0.005, c, v + 0.012, w - 0.085, w - 0.065, { mat: 'metal', tint: '#a08a55' })
+  }
+  if (o.sheets) {
+    // offers and notices: a picture, a few lines that nobody can read from the street
+    const [n, rows, from, to] = o.sheets,
+      [x0, x1] = [a + W * from, a + W * to],
+      sw = Math.min(0.3, ((x1 - x0) / n) * 0.86),
+      sh = Math.min(sw * 1.38, (H / rows) * 0.84)
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < rows; j++) {
+        if (n * rows > 3 && r.chance(0.12)) continue
+        const u = x0 + ((i + 0.5) * (x1 - x0)) / n - sw / 2 + r.range(-0.008, 0.008),
+          v = b + H * 0.5 + (j - (rows - 1) / 2) * sh * 1.13 - sh / 2 + r.range(-0.006, 0.006),
+          cut = v + sh * r.range(0.4, 0.62)
+        f.panel(m, u, cut, u + sw, v + sh, w, { mat: 'plain', tint: r.pick(TINTS), k: 0.95 })
+        f.panel(m, u, v, u + sw, cut - 0.05, w, { mat: 'plain', tint: '#e0ded6', k: 0.95 })
+        f.panel(m, u, cut - 0.028, u + sw, cut, w)
+        f.panel(m, u, cut - 0.05, u + sw * r.range(0.45, 0.85), cut - 0.028, w, { mat: 'plain', tint: '#4d4f52' })
+      }
+  }
+  if (o.print) {
+    // a heading and a few lines below it, in letters too small to be read from the street
+    const [x, y, l] = o.print,
+      paint: Paint = { mat: 'plain', tint: '#d3d8d0', k: 0.9 }
+    for (let j = 0; j < 7; j++)
+      for (let u = a + W * x, end = a + W * (x + l) * (j ? r.range(0.72, 1) : 0.8); u < end - 0.03;) {
+        const e = Math.min(end - u, j ? r.range(0.025, 0.1) : r.range(0.09, 0.2)),
+          v = b + H * y - (j ? 0.05 + j * 0.052 : 0)
+        f.panel(m, u, v, u + e, v + (j ? 0.015 : 0.05), w, paint)
+        u += e + (j ? 0.014 : 0.03)
+      }
+  }
 }
 /** The upright bar of a shop door. */
 function pull(m: Mesh, f: Face, u: number, v: number, d: number) {
@@ -536,6 +639,7 @@ function stage(
   goods: Goods,
   r: ReturnType<typeof random>,
   wall = '#cfc8ba',
+  lamps = false,
 ) {
   const m = p.m,
     B = d - depth,
@@ -543,7 +647,7 @@ function stage(
     back = goods === 'none' ? v0 : v0 + (v1 - v0) * r.range(0.3, 0.5),
     at = (u: number, v: number, w: number) => f.at(u, v, w),
     dim = (k: number): Paint => ({ mat: 'plain', tint: wall, k }),
-    light = dim(0.55),
+    light = dim(0.44),
     /** One stretch of floor, sides and ceiling between two depths. */
     tunnel = (a: number, b: number, foot: number, boards: Paint, walls: Paint, top: Paint) => {
       m.face([at(u0, foot, a), at(u1, foot, a), at(u1, foot, b), at(u0, foot, b)], boards)
@@ -551,10 +655,10 @@ function stage(
       m.face([at(u1, v1, a), at(u1, v1, b), at(u1, foot, b), at(u1, foot, a)], walls)
       m.face([at(u0, v1, b), at(u1, v1, b), at(u1, v1, a), at(u0, v1, a)], top)
     }
-  tunnel(d, B, v0, { mat: 'wood', tint: '#8d7355', k: 0.6 }, light, dim(0.42))
-  if (back > v0) m.face([at(u0, v0, B), at(u1, v0, B), at(u1, back, B), at(u0, back, B)], dim(0.5))
-  tunnel(B, E, back, dim(0.12), dim(0.3), dim(0.24))
-  m.face([at(u0, back, E), at(u1, back, E), at(u1, v1, E), at(u0, v1, E)], dim(0.27))
+  tunnel(d, B, v0, { mat: 'wood', tint: '#8d7355', k: 0.52 }, light, dim(0.3))
+  if (back > v0) m.face([at(u0, v0, B), at(u1, v0, B), at(u1, back, B), at(u0, back, B)], dim(0.34))
+  tunnel(B, E, back, dim(0.1), dim(0.22), dim(0.17))
+  m.face([at(u0, back, E), at(u1, back, E), at(u1, v1, E), at(u0, v1, E)], dim(0.2))
   // shelves along the far wall, or a door that stands open into the dark
   for (let u = u0 + r.range(0.1, 0.4); u < u1 - 0.5; u += r.range(1, 1.7)) {
     const w = Math.min(r.range(0.6, 0.95), u1 - 0.05 - u)
@@ -582,10 +686,10 @@ function stage(
   m.face([at(u0 - 0.3, v1 + 0.3, E - 0.3), at(u1 + 0.3, v1 + 0.3, E - 0.3), at(u1 + 0.3, v1 + 0.3, d), at(u0 - 0.3, v1 + 0.3, d)])
   // a rail of lamps under the ceiling
   const n = Math.max(1, Math.round((u1 - u0) / 0.8))
-  for (let i = 0; i < n; i++) {
-    const u = u0 + ((i + 0.5) * (u1 - u0)) / n
-    f.block(m, u - 0.05, v1 - 0.12, u + 0.05, v1 - 0.03, d - 0.42, d - 0.3, DARK)
-    f.panel(m, u - 0.035, v1 - 0.105, u + 0.035, v1 - 0.045, d - 0.298, { mat: 'glow', tint: '#ffe9c2' })
+  for (let i = 0; i < n && lamps; i++) {
+    const u = u0 + ((i + 0.5 + r.range(-0.2, 0.2)) * (u1 - u0)) / n
+    f.block(m, u - 0.04, v1 - 0.13, u + 0.04, v1 - 0.03, d - 0.42, d - 0.3, DARK)
+    f.panel(m, u - 0.02, v1 - 0.1, u + 0.02, v1 - 0.06, d - 0.298, { mat: 'glow', tint: '#ffd9a0', k: 0.7 })
   }
   if (goods === 'none') return
   if (goods === 'stoves') {

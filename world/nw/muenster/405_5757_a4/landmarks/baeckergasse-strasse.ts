@@ -8,11 +8,11 @@ import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
 import { frond } from './fronts.ts'
 import { land } from './plans.ts'
+import { cycle } from './raeder.ts'
 import {
   bin,
   chair,
   circle,
-  cycle,
   flat,
   kerb,
   leaves,

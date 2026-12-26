@@ -38,6 +38,7 @@ import {
   WHITE,
   windows,
   ZINC,
+  type Behind,
 } from './fronts.ts'
 import { flat, sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
@@ -475,9 +476,22 @@ function no33(fine: boolean) {
     one = windows({ ...base, w: 0.88, h: 1.6, sashes: [1] }, fine),
     slim = windows({ ...base, w: 0.58, h: 1.65, sashes: [1], shutter: undefined }, fine),
     french = windows({ ...base, w: 1.05, h: 2.2, sashes: [0.5, 0.5], shutter: undefined }, fine),
-    show = (w: number, h: number, seed: number) =>
+    show = (w: number, h: number, seed: number, behind: Behind) =>
       gridAt(
-        { w, h, cols: [[0, [[0, 'show']]]], frame: WHITE, e: 0.05, deep: 0.16, side: LIME, sill: GREY, goods: 'plants', stage: 1.3, seed },
+        {
+          w,
+          h,
+          cols: [[0, [[0, 'show']]]],
+          frame: WHITE,
+          e: 0.05,
+          deep: 0.16,
+          side: LIME,
+          sill: GREY,
+          goods: 'plants',
+          stage: 1.3,
+          behind: [behind],
+          seed,
+        },
         fine,
       )
   skin(
@@ -492,8 +506,8 @@ function no33(fine: boolean) {
       two(2.25, 7.55),
       one(4.78, 7.55),
       two(7.65, 7.55),
-      show(1.8, 1.85, 41)(1.1, 1.1),
-      show(1.7, 1.85, 42)(3.6, 1.1),
+      show(1.8, 1.85, 41, { print: [0.14, 0.66, 0.6] })(1.1, 1.1),
+      show(1.7, 1.85, 42, { sheets: [2, 1, 0.1, 0.62] })(3.6, 1.1),
       slim(7.2, 1.5),
       slim(8.22, 1.5),
     ],
@@ -527,6 +541,7 @@ function no33(fine: boolean) {
           side: LIME,
           sill: GREY,
           room: 'shop',
+          behind: [{ sheets: [1, 3, 0.1, 0.9] }],
           seed: 43,
         },
         fine,
@@ -543,7 +558,7 @@ function no33(fine: boolean) {
     LANE,
     [
       ...[1.7, 4.8, 8].flatMap((u, i) => [two(u, 4.42, i === 2 ? 0.42 : 0), two(u, 7.55, i === 2 ? 0.5 : i ? 0.25 : 0)]),
-      show(2.3, 1.85, 44)(6.75, 1.1),
+      show(2.3, 1.85, 44, { print: [0.3, 0.6, 0.5] })(6.75, 1.1),
       two(1.7, 1.35),
       two(4.6, 1.35),
     ],

@@ -36,6 +36,7 @@ import {
   windows,
   ZINC,
   type Grid,
+  type Behind,
 } from './fronts.ts'
 import { sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
@@ -550,6 +551,7 @@ function no26(fine: boolean) {
       sill: CLAD,
       goods,
       stage: 1.5,
+      behind: [{ cafe: 0.42 }, { cafe: 0.42 }],
       seed,
     })
   out.put(annexe, [0, 0, 0])
@@ -699,7 +701,7 @@ function no25(fine: boolean) {
       [0.5, 0, 0, 0],
       [0, 0.25, 0, 0.7],
     ],
-    show = (w: number, h: number, seed: number): Grid => ({
+    show = (w: number, h: number, seed: number, sheets: Behind['sheets']): Grid => ({
       w,
       h,
       cols: [[0, [[0, 'show']]]],
@@ -710,6 +712,7 @@ function no25(fine: boolean) {
       sill: ZINC,
       goods: 'books',
       stage: 1.1,
+      behind: [{ sheets }],
       seed,
     })
   skin(
@@ -729,7 +732,7 @@ function no25(fine: boolean) {
     PLASTER,
     [
       gap(0.85, -0.05, 2.15, 3.2),
-      gridAt(show(1.42, 2.4, 41), fine)(2.8, 1.02),
+      gridAt(show(1.42, 2.4, 41, [1, 2, 0.1, 0.5]), fine)(2.8, 1.02),
       gridAt(
         {
           w: 1.02,
@@ -751,7 +754,7 @@ function no25(fine: boolean) {
         },
         fine,
       )(4.92, 0.15),
-      gridAt(show(1.45, 2.4, 43), fine)(6.1, 1.02),
+      gridAt(show(1.45, 2.4, 43, [2, 4, 0.5, 0.97]), fine)(6.1, 1.02),
     ],
     fine,
     0.03,

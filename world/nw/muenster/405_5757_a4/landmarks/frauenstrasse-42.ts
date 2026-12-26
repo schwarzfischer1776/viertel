@@ -252,6 +252,7 @@ function no42(fine: boolean) {
           sill: ALU,
           ledge: [0.06, 0.05, 0.02],
           goods,
+          behind: [{ cloth: '#b4ccbe' }],
           stage: 1.6,
           wall: '#4a4640',
           seed,
@@ -291,7 +292,7 @@ function no42(fine: boolean) {
         fine,
       )(7.03, 0.56),
       pane(2.88, 421, LOWER)(8.45, 1),
-      pane(2.93, 422, MANY, 'plants')(11.63, 1),
+      pane(2.93, 422, MANY)(11.63, 1),
       pane(2.93, 423, MANY)(14.82, 1),
       gap(18.3, 0.2, 20.2, 3.75),
       pane(1.7, 424, MANY)(20.42, 1),
@@ -407,7 +408,6 @@ function no42(fine: boolean) {
     [18.3, 2.7, 1.05, 1.1],
   ])
     roofWindow(out, f, u, s, EAVE, 1, w, h)
-  letters(out, f, 13.1, 3.28, 1.9, 0.2, 'Kleine Rösterei', '#e9e5da', 0.01)
   number(out, f, U - 0.45, 2.4, '42')
   pipe(out, f, 4.52, EAVE - OVER - 0.05, 0.75, OVER + 0.05, { mat: 'paint', tint: '#b9bab4' })
   foot(out, f, U, 0.6)

@@ -1,7 +1,7 @@
 // What stands and lies on Frauenstraße and at its mouth, and what the kit has no piece for: kerbs of dark granite, signals on bent masts, tall
 // thin lamps full of old stickers, signs, planters of weathered boards, manholes in a ring of setts, red folding chairs and bicycles that lean
 // on whatever there is. The places are crossed from two photos each or read from the aerial picture; the ground itself is in recipe.json.
-import { bikeModel, type BikeKind } from '../../../../../kit/bikes.ts'
+import type { BikeKind } from '../../../../../kit/bikes.ts'
 import { lump } from '../../../../../kit/classical.ts'
 import { landmark, Part, type Context } from '../../../../../kit/landmark.ts'
 import { Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
@@ -10,6 +10,7 @@ import { frond } from './fronts.ts'
 import { floor, lay, lines, onRoad, skin } from './fahrbahn.ts'
 import { KERBS, kerb, rise, road, stones, walk } from './kerbs.ts'
 import { ground, land } from './plans.ts'
+import { cycle } from './raeder.ts'
 
 export { kerb, rise, road, stones, walk }
 
@@ -759,28 +760,6 @@ export function sandwich(text: string): Part {
   }
   return out
 }
-/** A bicycle in its own colour that leans to its left by `lean` radians. */
-export function cycle(kind: BikeKind, tint: string, basket: boolean, lean: number, fine: boolean): Part {
-  const out = new Part(),
-    b = bikeModel(kind, fine ? 2 : 0, basket),
-    dip = (t: string) => new Mesh().paint({ mat: 'lacquer', tint: t }),
-    [from, to] = [dip('#ffffff'), dip(tint)].map(m => (m.vert(0, 0, 0, 0, 0, 1, 0, 0), m.col.slice(0, 4))),
-    [c, s] = [Math.cos(lean), Math.sin(lean)]
-  for (let i = 0; i < b.verts; i++) {
-    if ([0, 1, 2, 3].every(k => b.col[i * 4 + k] === from[k])) b.col.set(to, i * 4)
-    for (const [a, w] of [
-      [b.pos, 3],
-      [b.nor, 4],
-    ] as const) {
-      const [x, z] = [a[i * w], a[i * w + 2]]
-      a[i * w] = x * c + z * s
-      a[i * w + 2] = z * c - x * s
-    }
-  }
-  out.m.append(b)
-  return out
-}
-
 // ---- the two young trees in the planters: a thin stem, few branches, leaves that let the sky through
 const UP: V3 = [0, -0.35, 0.937]
 
@@ -1560,24 +1539,6 @@ function build({ fine }: Context): Part {
     [49, 91.15, 172, 'holland', '#a3262b', true, -0.08],
   ]
   for (const [x, y, b, k, tint, basket, lean] of BIKES) all.put(cycle(k, tint, basket, lean, fine), at(x, y), facing(b))
-
-  // between the two planters before no. 9 they stand side by side on the road, every one a neighbour's handlebar apart
-  const kinds = (
-    [
-      ['holland', '#1f2224', true],
-      ['trekking', '#4a5a6c', false],
-      ['holland', '#2f5a3c', false],
-      ['diamond', '#7f8688', false],
-      ['trekking', '#6b2a2c', true],
-      ['holland', '#5f8f3a', true],
-    ] as [BikeKind, string, boolean][]
-  ).map(([k, tint, basket], i) => cycle(k, tint, basket, i % 2 ? 0.07 : -0.05, fine))
-  for (let i = 0; i < 17; i++) {
-    const u = 1.35 + i * 0.43 + q.range(-0.06, 0.06),
-      d = 0.92 + q.range(-0.08, 0.1),
-      [x, y] = [240.05 + u * 0.919 - d * 0.394, 136.18 + u * 0.394 + d * 0.919]
-    all.put(kinds[(i * 5 + (i >> 2)) % 6], at(x, y), facing((i % 3 === 1 ? 157 : 337) + q.range(-7, 7)))
-  }
 
   // edges, last because they are many
   const r = random('kerbs')
