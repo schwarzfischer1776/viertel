@@ -251,7 +251,7 @@ const HOUSES: House[] = [
     z: 62.32,
     eaves: 71.91,
     ridge: 75.22,
-    wall: '#c08a48',
+    wall: '#c5803a',
     ends: 'sn',
     shelf: false,
     sills: [2, 4.83, 7.7],

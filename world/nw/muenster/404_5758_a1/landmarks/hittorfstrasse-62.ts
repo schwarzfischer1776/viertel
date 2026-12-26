@@ -26,7 +26,10 @@ const O: V2 = [160, 80],
   GRAVEL: Paint = { mat: 'roof-flat', tint: '#5d5850' },
   GREEN: Paint = { mat: 'roof-flat', tint: '#909d93' },
   BLUE: Paint = { mat: 'roof-flat', tint: '#606d79' },
-  BLIND: Paint = { mat: 'paint', tint: '#b9bdbd' },
+  /** The box round every window, and the sheet between the boxes: in the street picture they are .40 and .15 bright, a shutter .21, the clinker .03. */
+  BOXED: Paint = { mat: 'paint', tint: '#dcdedc' },
+  BETWEEN: Paint = { mat: 'paint', tint: '#8f9291' },
+  BLIND: Paint = { mat: 'paint', tint: '#a7abae' },
   /** Clinker under the roof's edge, bleached and grimy. */ WORN: Paint = { mat: 'brick', tint: '#6d584d', uv: 1.27 },
   /** The wall round the top storey. */ GREY: Paint = { mat: 'concrete', tint: '#56524d' },
   SHEET: Paint = { mat: 'paint', tint: '#cbc8ba' },
@@ -38,6 +41,7 @@ const SLAB_ = [at(134.9, 74.2), at(150.0, 75.5), at(146.7, 112.7), at(131.6, 111
   BANDS = [1.75, 5.24, 8.72, 12.21, 15.69, 19.18],
   HIGH = 2.12,
   BAY = 1.652,
+  /** From where to where the box round a window stands in its bay. */ BOX = [0.126, 1.526],
   /** The ground before the entrance. */ LAND = 0.32,
   /** The gravel behind that edge. */ ROOF = EDGE - 0.12,
   /** The glazed porch under the canopy: from, to along the west front, how far it stands out, its height. */ PORCH = [
@@ -118,20 +122,24 @@ function bay(shut: number, fine: boolean): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
-    [a, b, lo, hi] = [0.3, 1.36, 0.62, 1.82]
+    [a, b] = BOX,
+    [u0, u1] = [a + 0.135, b - 0.135],
+    low = shut < 1 ? 0.45 : 0.02,
+    down = 1.79 - (1.79 - 0.45) * shut
   if (!fine) return p
-  // the raised frame round the pane
-  for (const [u0, v0, u1, v1] of [
-    [a - 0.13, lo - 0.32, a, hi + 0.13],
-    [b, lo - 0.32, b + 0.13, hi + 0.13],
-    [a, hi, b, hi + 0.13],
-    [a, lo - 0.09, b, lo],
-    [a, lo - 0.32, b, lo - 0.22],
+  // the box stands out from the sheet as far as the clinker; a shutter that is down covers the lower light and both bars with it
+  for (const [l, v0, r, v1] of [
+    [a, 0.02, u0, 1.97],
+    [u1, 0.02, b, 1.97],
+    [u0, 1.79, u1, 1.97],
+    ...(shut < 1 ? [[u0, 0.02, u1, 0.12], [u0, 0.31, u1, 0.45]] : []), // prettier-ignore
   ])
-    f.block(m, u0, v0, u1, v1, -0.09, 0.015, WHITE)
-  m.face(quad(f, a, lo - 0.22, b, lo - 0.09, -0.08), DARK)
-  if (shut < 1) p.panes.add(f, a, lo, b, hi - (hi - lo) * shut, -0.075, { ...PANE, frame: FRAME, fw: 0.035 }, 0.4)
-  if (shut > 0) m.face(quad(f, a, hi - (hi - lo) * shut, b, hi, -0.055), BLIND)
+    f.block(m, l, v0, r, v1, -0.09, 0.045, BOXED)
+  if (shut < 1) {
+    m.face(quad(f, u0, 0.12, u1, 0.31, -0.06), DARK)
+    p.panes.add(f, u0, low, u1, shut ? down : 1.79, -0.055, { ...PANE, frame: '#a9aeae', fw: 0.07 }, 0.4)
+  }
+  if (shut > 0) m.face(quad(f, u0, shut < 1 ? down : low, u1, 1.79, -0.02), BLIND)
   return p
 }
 
@@ -213,7 +221,7 @@ export default landmark({
     // ---- the two long fronts
     for (const [i, f] of [side(NW, SW), side(SE, NE)].entries()) {
       const L = far(NW, SW),
-        from = 0.96,
+        from = 0.5,
         to = from + 22 * BAY,
         /** In the west the ground floor's band ends at the glass beside the entrance, in the east the halls lean on it. */ last = i
           ? 0
@@ -237,28 +245,40 @@ export default landmark({
         /** What hangs in every bay, the same from near and from afar. */
         const shut = Array.from({ length: n }, () =>
           r.weighted([
-            [0, 5],
-            [1, 3],
-            [2, k === 0 ? 7 : 3],
+            [0, k ? 5 : 1],
+            [1, 1],
+            [2, k ? (k < 3 ? 6 : 3) : 9],
           ] as const),
         )
         if (!fine) {
-          m.face(quad(f, from, z, end, z + HIGH), WHITE)
+          // the same colours laid side by side, nothing on top of anything
+          const [a, b] = BOX
+          m.face(quad(f, from, z + 1.97, end, z + HIGH), BETWEEN)
+          m.face(quad(f, from, z + 1.79, end, z + 1.97), BOXED)
           for (const [j, s] of shut.entries()) {
-            const u = from + j * BAY
-            m.face(quad(f, u + 0.3, z + 0.4, u + 1.36, z + 0.53, 0.012), DARK)
-            if (s < 2)
-              out.panes.add(f, u + 0.3, z + 0.62, u + 1.36, z + (s ? 1.28 : 1.82), 0.012, { ...PANE, frame: FRAME, fw: 0.035 }, 0.4)
+            const u = from + j * BAY,
+              [l, h] = [u + a + 0.135, u + b - 0.135],
+              top = z + (s === 1 ? 1.19 : 1.79)
+            m.face(quad(f, j ? u - BAY + b : u, z, u + a, z + 1.79), BETWEEN)
+            m.face(quad(f, u + a, z, l, z + 1.79), BOXED)
+            m.face(quad(f, h, z, u + b, z + 1.79), BOXED)
+            if (s) m.face(quad(f, l, s === 1 ? top : z, h, z + 1.79), BLIND)
+            if (s === 2) continue
+            m.face(quad(f, l, z, h, z + 0.45), { ...BOXED, k: 0.66 })
+            out.panes.add(f, l, z + 0.45, h, top, 0, { ...PANE, frame: '#a9aeae', fw: 0.07 }, 0.4)
           }
+          m.face(quad(f, end - BAY + b, z, end, z + 1.79), BETWEEN)
           continue
         }
-        // white sheet with the holes for the panes, a hand behind the clinker
-        const holes = Array.from({ length: n }, (_, j) => quad(f, from + j * BAY + 0.3, z + 0.4, from + j * BAY + 1.36, z + 1.82, -0.05))
-        m.face(quad(f, from, z, end, z + HIGH, -0.05), WHITE, holes)
+        // grey sheet with the holes for the windows, a hand behind the clinker
+        const holes = Array.from({ length: n }, (_, j) =>
+          quad(f, from + j * BAY + BOX[0] + 0.1, z + 0.05, from + j * BAY + BOX[1] - 0.1, z + 1.9, -0.05),
+        )
+        m.face(quad(f, from, z, end, z + HIGH, -0.05), BETWEEN, holes)
         m.face([f.at(from, z + HIGH, -0.05), f.at(end, z + HIGH, -0.05), f.at(end, z + HIGH, 0), f.at(from, z + HIGH, 0)], SEAM)
         m.face([f.at(from, z, 0), f.at(from, z, -0.05), f.at(from, z + HIGH, -0.05), f.at(from, z + HIGH, 0)], RED)
         m.face([f.at(end, z, -0.05), f.at(end, z, 0), f.at(end, z + HIGH, 0), f.at(end, z + HIGH, -0.05)], RED)
-        f.block(m, from, z - 0.04, end, z + 0.02, -0.05, 0.05, ALU)
+        f.block(m, from, z - 0.04, end, z + 0.02, -0.05, 0.03, { mat: 'paint', tint: '#6d7170' })
         for (let j = 0; j < n; j++) out.on(f, kinds[shut[j]], from + j * BAY, z, -0.05)
         out.stain('sill', f, from, z - 0.9, end, z - 0.05, 0.5)
       }
@@ -468,7 +488,7 @@ function halls(out: Part, fine: boolean) {
         band = bands.find(b => b[0] === i),
         pairs = glass.find(g => g[0] === i)
       if (pairs) {
-        glazed(out, side(p, q, 0.08), L, pairs[1], pairs[2], h - edge - 0.08, wall, fine)
+        glazed(out, side(p, q, 0.08), L, pairs[1], pairs[2], h - edge - 0.08, wall, fine, i === 5)
         continue
       }
       if (!band) {
@@ -518,7 +538,7 @@ function halls(out: Part, fine: boolean) {
     [],
     [
       [0, 15.6, 8],
-      [5, 1.3, 10],
+      [5, 0.47, 10],
     ],
   )
   house(middle, 7.75, { mat: 'concrete', tint: '#8f8b83' }, GRAVEL, RIM, [])

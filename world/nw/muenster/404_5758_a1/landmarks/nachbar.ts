@@ -337,7 +337,7 @@ export function row(out: Part, at: (x: number, y: number) => V2, base: number, f
   // two wide dormers with flat roofs, one edged in white: front from the west end to the east end, its foot, the roof's height, depth
   for (const [a, b, lo, hi, deep, top] of [
     [at(11.95, 9.98), at(16.5, 10.36), 69.5, 71.05, 2.3, '#5c6167'],
-    [at(18.95, 10.55), at(22.9, 10.88), 69.7, 71.15, 2.2, '#7d5a4e'],
+    [at(18.95, 10.55), at(22.9, 10.88), 69.7, 71.15, 2.2, '#7f6f67'],
   ] as [V2, V2, number, number, number, string][]) {
     const f = side(a, b),
       L = far(a, b),

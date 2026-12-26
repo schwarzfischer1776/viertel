@@ -22,6 +22,7 @@ import {
   plain,
   POST,
   quad,
+  RAIL,
   railing,
   ribbon,
   SEAM,
@@ -52,7 +53,9 @@ const ORANGE: Paint = { mat: 'wood', tint: '#40231a' },
   /** Slabs without the grey of fifty years. */ CLEAN = { ...SLAB, tint: '#a5a39e' },
   GRID: Paint = { mat: 'paint', tint: '#747a7c' },
   STAIR: Paint = { mat: 'concrete', tint: '#2f302f' },
-  TURQUOISE: Paint = { mat: 'paint', tint: '#a4d0cd' }
+  TURQUOISE: Paint = { mat: 'paint', tint: '#a4d0cd' },
+  /** The beams the lift of the window cleaners runs on. */ TRACK: Paint = { mat: 'paint', tint: '#54575b' },
+  PAD: Paint = { mat: 'roof-flat', tint: '#50524f' }
 
 /** The tall window at the end of every corridor, with the radiator behind it. Zero is its lower left corner. `high`: up there the pane mirrors the sky. */
 function corridorEnd(fine: boolean, high: boolean): Part {
@@ -172,103 +175,123 @@ function staircase(fine: boolean, storey: Part): Part {
   return p
 }
 
-/** What stands on the roof: extract fans under turquoise hoods, a dark plant deck, aerials, the rail for the window cleaners. */
+/** What stands on the roof: the plant deck, extract fans under open hoops, the rails and the siding of the lift for the window cleaners, a mast and a panel aerial.
+ *  Places from the orthophoto, heights from a photo taken from a roof in the west; the mast stands in two photos, its top is 105.77 m above the sea. */
 function roof(out: Part, fine: boolean) {
   const m = out.m,
-    Z0 = 35.82
+    Z0 = 36.3,
+    q = (x: number, y: number, z: number): V3 => [...at(x, y), z],
+    block = (x: number, y: number, w: number, d: number, h: number, p: Paint, z = Z0) => box(m, q(x, y, z), w, d, h, -0.012, p),
+    rod = (r: number, p: Paint, ...path: V3[]) => tube(m, path, r, r > 0.03 ? 6 : 4, p)
   lid(m, inset(HOUSE, 0.25), Z0, TAR)
+  block(46.75, 169.35, 5.3, 6.2, 0.88, TAR)
   if (!fine) return
-  for (const d of [1.35, 1.75]) {
-    const r = inset(HOUSE, d)
-    sweep(
-      m,
-      r,
-      [
-        [0.05, 0],
-        [0.05, 0.1],
-        [-0.05, 0.1],
-        [-0.05, 0],
-      ],
-      Z0,
-      FOOT,
-      true,
-    )
+  // the lift runs on two rails round the whole roof. Their beams lie a hand above it and show from below as a dark line over the edge
+  const track = (d: number, r: number): V2[] => {
+    const c = inset(HOUSE, d)
+    return c.flatMap((e, i) => {
+      const to = (o: V2): V2 => [e[0] + ((o[0] - e[0]) * r) / far(e, o), e[1] + ((o[1] - e[1]) * r) / far(e, o)],
+        [u, v] = [to(c[(i + 3) % 4]), to(c[(i + 1) % 4])]
+      const bend = (t: number, k: 0 | 1) => (1 - t) ** 2 * u[k] + 2 * t * (1 - t) * e[k] + t * t * v[k]
+      return [0, 0.25, 0.5, 0.75, 1].map((t): V2 => [bend(t, 0), bend(t, 1)])
+    })
   }
-  const fan = new Part()
-  lathe(
-    fan.m,
-    [0, 0, 0],
-    [
-      [1.3, 0],
-      [1.36, 0.35],
-      [1.3, 0.5],
-      [0.85, 0.55],
-      [0.8, 0.3],
-    ],
-    20,
-    TURQUOISE,
-  )
-  lathe(
-    fan.m,
-    [0, 0, 0],
-    [
-      [0.8, 0.28],
-      [0, 0.28],
-    ],
-    20,
-    DARK,
-  )
-  lathe(
-    fan.m,
-    [0, 0, 0],
-    [
-      [0.3, 0.28],
-      [0.3, 0.62],
-      [0, 0.7],
-    ],
-    10,
-    STEEL,
-  )
-  for (const [x, y] of [
-    [49.1, 198.2],
-    [49.2, 190.8],
-    [49.1, 183.5],
+  for (const [d, r] of [
+    [0.95, 1.15],
+    [1.75, 0.55],
   ]) {
-    const [a, b] = at(x, y)
-    out.put(fan, [a, b, Z0])
+    const ring = track(d, r)
+    sweep(m, ring, [[0.1, 0.27], [0.1, 0.5], [-0.1, 0.5], [-0.1, 0.27]], Z0, TRACK, true) // prettier-ignore
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length],
+        n = Math.round(far(a, b) / 2.1)
+      for (let k = 0; k < n; k++)
+        box(m, [a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, a[1] + ((b[1] - a[1]) * (k + 0.5)) / n, Z0], 0.12, 0.12, 0.27, 0, FOOT)
+    })
   }
+  for (const y of [173.95, 174.95]) block(52.5, y, 6.2, 0.12, 0.42, TRACK)
+  block(55, 174.45, 0.9, 0.7, 0.5, BOX)
+  // ---- fans: a wide pale collar, the wheel in it, and over the two large ones a hoop one can hold on to
+  const fan = (k: number, hoop: boolean): Part => {
+    const p = new Part(),
+      hub: V3 = [0, 0, 0]
+    lathe(p.m, hub, [[1.3 * k, 0], [1.36 * k, 0.4], [1.3 * k, 0.62], [0.85 * k, 0.75], [0.8 * k, 0.4]], 20, TURQUOISE) // prettier-ignore
+    lathe(p.m, hub, [[0.8 * k, 0.38], [0, 0.38]], 20, DARK) // prettier-ignore
+    lathe(p.m, hub, [[0.3 * k, 0.38], [0.3 * k, 0.72], [0, 0.8]], 10, STEEL) // prettier-ignore
+    if (!hoop) return p
+    const on = (i: number, z: number): V3 => [0.885 * Math.cos((i * Math.PI) / 9), 0.885 * Math.sin((i * Math.PI) / 9), z]
+    for (const z of [1.5, 1.75]) tube(p.m, Array.from({ length: 19 }, (_, i) => on(i, z)), 0.022, 4, RAIL) // prettier-ignore
+    for (let i = 0; i < 18; i += 3) tube(p.m, [on(i, 0.7), on(i, 1.75)], 0.018, 4, RAIL)
+    return p
+  }
+  const [large, small] = [fan(1, true), fan(0.79, false)]
+  out.put(large, q(49.15, 198.35, Z0))
+  out.put(large, q(49.2, 190.85, Z0))
+  out.put(small, q(49, 183.6, Z0))
+  // ---- lids and boxes, and the railing at the pale pad
   for (const [x, y, w, d, h, p] of [
-    [47.6, 172.6, 3.6, 4.2, 0.25, TAR],
-    [50.9, 170.2, 5.4, 6, 0.5, TAR],
-    [50, 169.2, 1.3, 2.9, 0.9, BOX],
-    [52.4, 168.4, 0.9, 1, 0.8, BOX],
-    [48.9, 207.5, 0.8, 0.8, 0.7, BOX],
-    [48.8, 204, 0.8, 0.8, 0.7, BOX],
-    [50.7, 205.6, 2.2, 1.8, 0.6, STEEL],
+    [47.45, 175.5, 3.5, 4.3, 0.2, PAD],
+    [50, 169.2, 1.4, 2.85, 0.9, BOX],
+    [52.35, 167.9, 0.95, 1, 0.8, BOX],
+    [45.35, 181.2, 0.95, 0.95, 0.95, BOX],
+    [48.9, 207.5, 0.75, 0.65, 0.7, BOX],
+    [48.8, 204, 0.8, 0.75, 0.7, BOX],
     [50.1, 201.7, 0.7, 0.7, 0.9, BOX],
-    [47.5, 178.2, 1, 0.9, 0.5, BOX],
-  ] as [number, number, number, number, number, Paint][]) {
-    const [a, b] = at(x, y)
-    box(m, [a, b, Z0], w, d, h, -0.012, p)
-  }
-  for (const [x, y, h] of [
-    [43.6, 201.2, 4.6],
-    [43.4, 199.2, 1.5],
-    [50.7, 205.6, 3.1],
+    [44.4, 209.2, 0.6, 0.6, 0.15, BOX],
+    [46.5, 209.1, 0.3, 0.35, 0.35, BOX],
+    [51.3, 198, 0.3, 0.4, 0.5, BOX],
+    [51.3, 190.6, 0.3, 0.35, 0.5, BOX],
+    [51.2, 183.5, 0.3, 0.3, 0.5, BOX],
+    [50, 178.5, 0.3, 0.3, 0.4, BOX],
+  ] as [number, number, number, number, number, Paint][])
+    block(x, y, w, d, h, p)
+  railing(m, [q(45.6, 177.55, Z0), q(45.6, 172.95, Z0)], 0.98, 1, RAIL, true, 2.3)
+  // ---- the mast: a pipe in a cage of four legs on a ballasted frame, with arms, whips and a post beside it
+  for (const [x, y, w, d, h, p] of [
+    [50.55, 204.5, 1.7, 0.3, 0.25, BOX],
+    [50.8, 206.1, 1.8, 0.3, 0.25, STEEL],
+    [49.8, 206.1, 0.5, 0.55, 0.45, BOX],
+    [51.6, 206.2, 0.55, 0.7, 0.45, BOX],
+    [51.6, 204.15, 0.7, 0.3, 0.35, BOX],
+    [51.9, 203.7, 0.35, 0.5, 0.35, BOX],
+  ] as [number, number, number, number, number, Paint][])
+    block(x, y, w, d, h, p)
+  const [mx, my] = [50.69, 205.58]
+  rod(0.034, { mat: 'paint', tint: '#c6cacc' }, q(mx, my, Z0), q(mx, my, 43.98))
+  for (const [u, v] of [
+    [-0.21, -0.21],
+    [0.21, -0.21],
+    [0.21, 0.21],
+    [-0.21, 0.21],
   ]) {
-    const [a, b] = at(x, y)
-    tube(
-      m,
-      [
-        [a, b, Z0],
-        [a, b, Z0 + h * 0.6],
-        [a, b, Z0 + h],
-      ],
-      i => [0.045, 0.03, 0.012][i],
-      5,
-      STEEL,
-    )
-    if (h < 2) for (const t of [0, 2.1, 4.2]) box(m, [a + 0.16 * Math.cos(t), b + 0.16 * Math.sin(t), Z0 + 0.7], 0.12, 0.07, 0.75, t, BOX)
+    rod(0.018, STEEL, q(mx + u, my + v, Z0), q(mx + u, my + v, 39.67))
+    rod(0.015, STEEL, q(mx + u, my + v, 38.97), q(mx - v, my + u, 38.97))
+  }
+  box(m, q(mx, my, 39.66), 0.68, 0.68, 0.04, 0, STEEL, true)
+  for (const [z, lo, hi, tip] of [
+    [43.24, 42.39, 43.3, 43.8],
+    [40.3, 39.5, 40.3, 40.87],
+  ]) {
+    rod(0.022, STEEL, q(mx, my, z), q(51.3, 205.17, z - 0.05))
+    rod(0.016, STEEL, q(51.3, 205.17, lo), q(51.3, 205.17, hi))
+    rod(0.008, STEEL, q(51.3, 205.17, hi), q(51.3, 205.17, tip))
+  }
+  rod(0.012, STEEL, q(50.07, 205.53, 42.9), q(50.07, 205.53, 43.97))
+  rod(0.008, STEEL, q(50.07, 205.53, 43.97), q(50.07, 205.53, 45.97))
+  for (const z of [42.94, 43.95]) rod(0.009, STEEL, q(mx, my, z), q(50.07, 205.53, z))
+  rod(0.045, DARK, q(mx - 0.07, my, 40.42), q(mx - 0.07, my, 41.3))
+  rod(0.025, STEEL, q(50.96, 204.88, Z0), q(50.96, 204.88, 39.44))
+  for (const z of [38.7, 38.82]) rod(0.015, STEEL, q(mx + 0.15, my - 0.21, z), q(50.96, 204.88, z))
+  // the panels of a mobile phone aerial, three round one pole
+  rod(0.045, STEEL, q(49.2, 202.75, Z0), q(49.2, 202.75, 39.7))
+  for (const t of [0.35, 2.44, 4.54]) {
+    const [c, s] = [Math.cos(t), Math.sin(t)]
+    box(m, q(49.2 + 0.33 * c, 202.75 + 0.33 * s, 38.58), 0.07, 0.16, 1.24, t, BOX, true)
+    for (const [z, h] of [
+      [38.34, 0.72],
+      [39.2, 0.4],
+    ])
+      box(m, q(49.2 + 0.19 * Math.cos(t + 1.05), 202.75 + 0.19 * Math.sin(t + 1.05), z), 0.12, 0.2, h, t + 1.05, DARK, true)
   }
   // two hoops over the eastern edge, where one climbs on to the ladder
   const e = side(SE, NE)
@@ -517,7 +540,7 @@ export default landmark({
     }
     // from afar one dark box behind all slabs does the same. Without it the sky shines through the joints
     else prism(m, inset(HOUSE, 0.12), LOW, TOP - 0.2, SEAM, false)
-    coping(m, HOUSE, 36.28, TOP, CAP, 0.04, 0.25, 35.82, { mat: 'concrete', tint: '#77746d' })
+    coping(m, HOUSE, 36.28, TOP, { mat: 'paint', tint: '#302e2f' }, 0.04, 0.25, 35.82, { mat: 'concrete', tint: '#77746d' })
     roof(out, fine)
     // the foot stands back, so the house seems to float a hand above the lawn
     soffit(m, HOUSE, LOW, RECESS)

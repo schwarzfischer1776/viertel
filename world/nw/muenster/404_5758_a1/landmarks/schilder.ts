@@ -255,6 +255,30 @@ export function stop(): Part {
   p.signs.push({ text: 'STOP', at: [0, -0.053, z], bearing: 180, w: 0.72, h: 0.3, kind: 'letters', fg: '#ecedea' })
   return p
 }
+/** The plate with a red rim that tells the fire brigade where to look for a hydrant, on a thin post. Its figures cannot be read in the photo, so they are only marks. */
+export function hydrant(): Part {
+  const p = new Part(),
+    z = 1.62,
+    INK = paint('#2b2c2d')
+  tube(p.m, [[0, 0, -0.3], [0, 0, 2]], 0.024, 8, { mat: 'paint', tint: '#a9aaa8' }, true) // prettier-ignore
+  box(p.hit, [0, 0, 0], 0.1, 0.1, 2)
+  p.m.face([...oblong(-0.15, z - 0.12, 0.15, z + 0.12)].reverse().map(([x, y]): V3 => [x, -0.028, y]), BACK) // prettier-ignore
+  flat(p.m, oblong(-0.15, z - 0.12, 0.15, z + 0.12), 0.032, paint('#a3392f'))
+  flat(p.m, oblong(-0.13, z - 0.1, 0.13, z + 0.1), 0.036, WHITE)
+  for (const [x, y, w, h] of [[-0.085, 0.04, 0.03, 0.04], [0, 0.045, 0.035, 0.03], [0.085, 0.04, 0.03, 0.04], [-0.06, -0.055, 0.02, 0.07], [-0.02, -0.055, 0.02, 0.07], [0.02, -0.055, 0.02, 0.07], [0.06, -0.055, 0.02, 0.07]]) flat(p.m, oblong(x - w / 2, z + y - h / 2, x + w / 2, z + y + h / 2), 0.04, INK) // prettier-ignore
+  return p
+}
+/** A grey post with a box, dark in front and of light metal at the sides, and a smaller yellow one behind it. Seen in three street pictures; what it is for they do not tell. */
+export function boxes(): Part {
+  const p = new Part(),
+    SIDE: Paint = { mat: 'paint', tint: '#9b9ea0' }
+  tube(p.m, [[0, 0, -0.3], [0, 0, 1.75]], 0.052, 10, { mat: 'paint', tint: '#7d8285' }, true) // prettier-ignore
+  box(p.hit, [0, 0, 0], 0.4, 0.4, 2.9)
+  box(p.m, [0, 0, 1.7], 0.34, 0.16, 1.23, 0, SIDE, true)
+  flat(p.m, oblong(-0.162, 1.71, 0.162, 2.92), 0.084, paint('#1b1c1e'))
+  box(p.m, [0.06, 0.13, 1.13], 0.15, 0.15, 0.55, 0, paint('#a57c30'), true)
+  return p
+}
 /** No stopping, with the hours on a plate below. */
 export function noStopping(): Part {
   const p = new Part(),

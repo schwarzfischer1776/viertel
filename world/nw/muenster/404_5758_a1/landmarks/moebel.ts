@@ -17,7 +17,7 @@ const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   LINE = paint('#8f9394'),
   BLUE = paint('#17396e'),
   SIGN = paint('#b4b7b6'),
-  WIRE = paint('#5b6062')
+  WIRE = paint('#474b4c')
 
 /** The bumper of a car climbs what only reaches to the knee. Four upright faces round the top of such a thing, up to `HOLD` over the ground, stop it,
  *  and a foot still comes down between them, on the thing itself. Any lower and a heavy car climbs over; a hand inside the outline, so that nobody who lands
@@ -205,7 +205,7 @@ export function column(old = false): Part {
     m = p.m,
     DARK = paint('#25282a'),
     [Z0, H, R, T] = old ? [1.63, 1.24, 0.14, 0.12] : [1.76, 1.3, 0.14, 0.12]
-  tube(m, [[0, 0, old ? 1.17 : -0.2], [0, 0, Z0 + 0.04]], 0.041, 8, STEEL) // prettier-ignore
+  tube(m, [[0, 0, old ? 1.17 : -0.2], [0, 0, Z0 + 0.04]], 0.041, 8, old ? STEEL : paint('#3b3f41')) // prettier-ignore
   if (old) {
     lathe(m, [0, 0, -0.2], [[0.058, 0], [0.058, 0.78], [0.044, 0.785], [0.044, 1.365], [0.041, 1.37]], 10, paint('#34373a')) // prettier-ignore
     for (const [z, y, h] of [[1.23, -0.042, 0.06], [1.36, -0.042, 0.05], [1.47, -0.042, 0.07]]) box(m, [0, y, z], 0.045, 0.004, h, 0, WHITE, true) // prettier-ignore
@@ -271,9 +271,9 @@ export function mesh(out: Part, a: V3, b: V3, h: number, posts: readonly number[
       out.m.face([...q].reverse(), WIRE)
     }
   for (const s of posts) box(out.m, at(s, -0.3), 0.06, 0.05, h + 0.32, turn, STEEL)
-  for (let s = 0.05; s < L; s += 0.1) strip(s - 0.004, 0.05, s + 0.004, h)
-  for (let z = 0.05; z < h; z += 0.2) strip(0, z - 0.004, L, z + 0.004)
-  box(out.m, at(L / 2, h - 0.02), L, 0.03, 0.035, turn, STEEL, true)
+  for (let s = 0.05; s < L; s += 0.1) strip(s - 0.0025, 0.05, s + 0.0025, h)
+  for (let z = 0.05; z < h; z += 0.2) strip(0, z - 0.0025, L, z + 0.0025)
+  box(out.m, at(L / 2, h - 0.02), L, 0.03, 0.03, turn, STEEL, true)
   const m = at(L / 2, -0.1)
   box(out.hit, m, L, 0.08, h + 0.1, turn)
 }

@@ -434,12 +434,48 @@ export function bend(out: Part, on: On, base: number, fine: boolean) {
 
 /** The windows in the slope to the north, from the air: [x, y, z, width, length]. */
 const LIGHTS = [
+  [1.9, 15.5, 71.05, 0.45, 1.05],
+  [5.3, 16.25, 70.67, 0.7, 1.15],
+  [7.25, 16.35, 70.7, 0.6, 1.25],
+  [8.9, 16.5, 70.68, 0.65, 1.15],
+  [12.2, 16.6, 70.88, 1, 1.15],
+  [14.5, 18.4, 69.84, 0.4, 0.45],
+  [14.9, 16.5, 71.07, 0.45, 0.8],
   [17.8, 17, 71.09, 0.5, 0.7],
-  [20, 17.2, 71.06, 0.8, 1.15],
-  [22.7, 17.6, 70.92, 0.8, 1.15],
+  [20, 17.15, 71.09, 1.3, 0.8],
+  [22.65, 17.55, 70.95, 1.1, 0.95],
   [26.2, 17.9, 70.49, 0.5, 0.7],
   [28.7, 17.9, 70.64, 0.5, 0.7],
 ]
+/** Its chimneys: middle, the roof there, their tops (surface model), width and depth, and whether sheet-metal hoods lie on them. */
+const STACKS: [number, number, number, number, number, number, boolean][] = [
+  [0.4, 14.45, 71.7, 72.8, 0.8, 0.6, false],
+  [6.4, 14.85, 71.7, 72.75, 0.95, 0.95, false],
+  [14.2, 15.45, 71.7, 73.2, 1.3, 0.85, true],
+  [20, 15.95, 71.9, 73.2, 1.3, 0.85, true],
+  [24.2, 15.85, 71.8, 73, 0.75, 1.3, false],
+  [28.55, 14.95, 72.2, 73, 0.6, 0.6, false],
+]
+function stacks(out: Part, at: At, base: number, fine: boolean) {
+  const TURN = 0.075,
+    BODY: Paint = { mat: 'plaster', tint: '#98938a' }
+  for (const [x, y, roof, top, w, d, hoods] of STACKS) {
+    const up = (z: number, dy = 0) => [...at(x - dy * TURN, y + dy), z - base] as V3
+    box(out.m, up(roof - 0.5), w, d, top - roof + (hoods ? 0.22 : 0.44), TURN, BODY)
+    if (hoods) {
+      // two hoods side by side over a dark gap
+      if (fine) box(out.m, up(top - 0.28), w - 0.12, d - 0.12, 0.16, TURN, BLACK)
+      for (const s of [-1, 1]) box(out.m, up(top - 0.12, s * 0.27), w + 0.2, 0.46, 0.1, TURN, { mat: 'metal', tint: '#c9cac7' }, true)
+      continue
+    }
+    if (!fine) continue
+    box(out.m, up(top - 0.06), w + 0.1, d + 0.1, 0.06, TURN, { mat: 'concrete', tint: '#8d8981' }, true)
+    const n = d > 1 ? [-0.32, 0.32] : [0]
+    for (const s of n) box(out.m, up(top, s), 0.34, 0.34, 0.012, TURN, BLACK)
+  }
+  // the board the sweep walks on
+  box(out.m, [...at(5.2, 14.4), 72.06 - base] as V3, 1.65, 0.25, 0.04, TURN, { mat: 'metal', tint: '#8b8e8e' }, true)
+}
 export function lights(out: Part, at: At, base: number, fine: boolean) {
   for (const [x, y, z, w, l] of LIGHTS) {
     const f = new Face([...at(x, y), z - base] as V3, [-0.04, 0.56, 0.827])
@@ -448,6 +484,5 @@ export function lights(out: Part, at: At, base: number, fine: boolean) {
     if (fine) out.panes.add(f, -w / 2 + 0.05, -l / 2 + 0.05, w / 2 - 0.05, l / 2 - 0.05, 0.198, { ...LOOK, frame: '#5d6163', fw: 0.03 }, 0)
     else out.m.face(quad(f, -w / 2 + 0.07, -l / 2 + 0.07, w / 2 - 0.07, l / 2 - 0.07, 0.21), BLACK)
   }
-  box(out.m, [...at(20, 16.1), 71.2 - base] as V3, 0.62, 0.42, 1.95, 0.084, { mat: 'plaster', tint: '#a9a49a' })
-  box(out.m, [...at(20, 16.1), 73.15 - base] as V3, 0.72, 0.52, 0.07, 0.084, { mat: 'concrete', tint: '#77746d' }, true)
+  stacks(out, at, base, fine)
 }

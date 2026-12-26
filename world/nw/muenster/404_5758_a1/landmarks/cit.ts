@@ -29,6 +29,7 @@ import {
   steps,
 } from './bauteile.ts'
 import { groundAt } from './boden.ts'
+import { EDGING, WELLS } from './deckel.ts'
 import { afar } from './ferne.ts'
 import { court } from './rueckseiten.ts'
 
@@ -47,12 +48,12 @@ const STONE = { ...SLAB, tint: '#8e8b84' },
   BARE = { ...SLAB, tint: '#83807a' },
   METAL: Paint = { mat: 'paint', tint: '#42454a' },
   SASH: Paint = { mat: 'paint', tint: '#40464a' },
-  HUE = { r: '#64222c', g: '#4f8f68', y: '#c4740e', b: '#284676', n: '#4f5259' },
+  HUE = { r: '#662c2a', g: '#588663', y: '#c87f0c', b: '#284676', n: '#4f5259' },
   /** Felt, on the air photo of 2014 a third as bright as concrete in the sun. */ ROOF: Paint = { mat: 'copper', tint: '#434b4a' },
   EDGE: Paint = { mat: 'metal', tint: '#3c4346' },
   GALVANISED: Paint = { mat: 'metal', tint: '#9aa3a5' },
   /** Steel of the porch, and the lighter zinc of deck and rails. */ PORCH: Paint = { mat: 'paint', tint: '#3a4143' },
-  ZINC: Paint = { mat: 'paint', tint: '#737a7b' },
+  ZINC: Paint = { mat: 'paint', tint: '#666d6f' },
   BOARD: Paint = { mat: 'paint', tint: '#1f272c' }
 /** What the panes mirror on the photo of April 2025: above the crowns across the street with sky between them, below their shade; on the bridge the pale
  *  tower; and one window stands ajar and shows nothing but sky. */
@@ -246,6 +247,7 @@ export default landmark({
     server(out, fine)
     court(out, (x, y, up = 0) => p3(x, y, groundAt(x, y) - 61.83 + up), fine)
     if (fine) well(out)
+    shafts(out, fine)
     return fine ? out : afar(out)
   },
 })
@@ -291,6 +293,44 @@ function well(out: Part) {
   prism(out.hit, [at(94.75, 191.9), at(95.2, 191.9), at(95.2, 198.3), at(94.75, 198.3)], 0, 1.05)
 }
 
+/** Two more light wells beside the porch, under gratings that lie level with the bed (orthophoto and April photo), and the edging stone before them. */
+function shafts(out: Part, fine: boolean) {
+  const m = out.m,
+    DARK: Paint = { mat: 'paint', tint: '#131412' },
+    IRON: Paint = { mat: 'metal', tint: '#4b4e4d' },
+    RIM: Paint = { mat: 'concrete', tint: '#8f8b80' }
+  for (const [a, b, c, d] of WELLS) {
+    const on = (u: number, v: number, up: number): V3 => {
+        const w = (i: 0 | 1 | 2) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v
+        return p3(w(0), w(1), w(2) - 61.83 + up)
+      },
+      flat = (u0: number, v0: number, u1: number, v1: number, up: number, p: Paint) =>
+        m.face([on(u0, v0, up), on(u1, v0, up), on(u1, v1, up), on(u0, v1, up)], p),
+      L = b[0] - a[0],
+      W = d[1] - a[1],
+      n = Math.round(W / 0.1),
+      k = Math.round(L / 0.95)
+    flat(0, 0, 1, 1, 0.01, DARK)
+    if (!fine) continue
+    for (let i = 0; i < n; i++) flat(0, (i + 0.3) / n, 1, (i + 0.55) / n, 0.016, IRON)
+    for (let i = 0; i <= k; i++) flat(Math.max(0, i / k - 0.02 / L), 0, Math.min(1, i / k + 0.02 / L), 1, 0.02, IRON)
+    // a rim of concrete at the end that turns away from the porch, and a narrow one in front
+    const out1 = a[0] > 80
+    flat(out1 ? 1 : -0.13 / L, -0.06 / W, out1 ? 1 + 0.13 / L : 0, 1, 0.022, RIM)
+    flat(0, -0.06 / W, 1, 0, 0.022, RIM)
+  }
+  if (!fine) return
+  // the edging stone stands two fingers over the paving
+  EDGING.slice(1).forEach(([x1, y1, z1], i) => {
+    const [x0, y0, z0] = EDGING[i],
+      q = (x: number, y: number, z: number, d: number, up: number): V3 => p3(x, y + d, z - 61.83 + up),
+      [s, h] = [0.04, 0.028]
+    m.face([q(x0, y0, z0, -s, h), q(x1 - 0.012, y1, z1, -s, h), q(x1 - 0.012, y1, z1, s, h), q(x0, y0, z0, s, h)], RIM)
+    m.face([q(x0, y0, z0, -s, -0.1), q(x1 - 0.012, y1, z1, -s, -0.1), q(x1 - 0.012, y1, z1, -s, h), q(x0, y0, z0, -s, h)], RIM)
+    m.face([q(x1 - 0.012, y1, z1, s, -0.1), q(x0, y0, z0, s, -0.1), q(x0, y0, z0, s, h), q(x1 - 0.012, y1, z1, s, h)], RIM)
+  })
+}
+
 /** The bridge to the tower. The light path to the courtyard runs through under it. */
 function link(out: Part, fine: boolean) {
   const m = out.m,
@@ -316,38 +356,48 @@ function link(out: Part, fine: boolean) {
   prism(out.hit, ring, 4.93, 9.3)
 }
 
-/** Entrance: an open frame of steel with a glass roof on a steel deck, five treads in front with darkness behind them, and a ramp that goes round a bed of evergreens. */
+/** Entrance: an open frame of steel with a glass roof on a steel deck, five free treads in front with darkness behind them, and a ramp that goes round a bed
+ *  of evergreens. Its details come from the April photo, 35 m away: 109 pixels to the metre. */
 function porch(out: Part, fine: boolean) {
   const m = out.m,
     DECK = 1.62,
     /** The paving at the foot of the steps. */ FOOTING = 0.59,
     f = side(at(78.75, 172.97), at(82.75, 172.94)),
     W = 4
-  // the dark portal in the front, with number and name
-  m.face(quad(f, 0, 1.6, W, 4.75, 0.03), BOARD)
-  m.face([f.at(0, 4.75, 0.03), f.at(W, 4.75, 0.03), f.at(W, 4.75, -0.05), f.at(0, 4.75, -0.05)], BOARD)
+  // the portal in the front: frames as grey as those of the windows, a dark panel with the number, and a navy board with the name over the doors
+  m.face(quad(f, 0, 1.6, W, 4.75, 0.03), fine ? METAL : BOARD)
+  m.face([f.at(0, 4.75, 0.03), f.at(W, 4.75, 0.03), f.at(W, 4.75, -0.05), f.at(0, 4.75, -0.05)], METAL)
   if (fine) {
-    mirror(out, f, 0.25, DECK + 0.06, 1.05, 3.82, 0.045, fine, SHADE, 3, 0.05, BOARD)
-    for (const u of [1.4, 2.5]) {
-      mirror(out, f, u, DECK + 0.06, u + 1.1, 3.82, 0.045, fine, SHADE, 3, 0.09, SASH)
-      m.face(quad(f, u + 0.09, DECK + 0.98, u + 1.01, DECK + 1.06, 0.06), SASH)
-      m.face(quad(f, u + 0.09, DECK + 0.15, u + 1.01, DECK + 0.24, 0.06), SASH)
+    m.face(quad(f, 0.42, 3.74, 1.28, 4.5, 0.04), { mat: 'paint', tint: '#33363c' })
+    f.block(m, 1.34, 3.86, 3.68, 4.52, 0.03, 0.06, BOARD)
+    mirror(out, f, 0.5, DECK + 0.04, 1.18, 3.7, 0.045, fine, SHADE, 3, 0.05, SASH)
+    // the leaf one goes through is wider than the other
+    for (const [u0, u1] of [
+      [1.4, 2.4],
+      [2.4, 3.6],
+    ]) {
+      mirror(out, f, u0, DECK + 0.06, u1, 3.82, 0.045, fine, SHADE, 3, 0.09, SASH)
+      m.face(quad(f, u0 + 0.09, DECK + 0.98, u1 - 0.09, DECK + 1.06, 0.06), SASH)
+      m.face(quad(f, u0 + 0.09, DECK + 0.15, u1 - 0.09, DECK + 0.24, 0.06), SASH)
     }
-    for (const u of [2.4, 2.6]) tube(m, [f.at(u, DECK + 0.8, 0.1), f.at(u, DECK + 1.4, 0.1)], 0.015, 5, ZINC)
+    f.block(m, 3.36, 3.74, 3.56, 3.82, 0.05, 0.11, { mat: 'paint', tint: '#8f9596' })
+    // a loop to pull at the leaf that opens, and three hinges on either side
+    tube(m, [[2.46, 0.145, 0.06], [2.53, 0.145, 0.12], [2.62, 0.12, 0.12], [2.68, 0.06, 0.12], [2.695, 0, 0.12], [2.68, -0.06, 0.12], [2.62, -0.12, 0.12], [2.53, -0.145, 0.12], [2.46, -0.145, 0.06]].map(([u, v, d]) => f.at(u, DECK + 1.02 + v, d)), 0.013, 5, { mat: 'metal', tint: '#c3c8cb' }) // prettier-ignore
+    for (const u of [1.4, 3.6]) for (const v of [0.22, 1.02, 1.82]) f.block(m, u - 0.016, DECK + v, u + 0.016, DECK + v + 0.17, 0.05, 0.085, { mat: 'paint', tint: '#aeb2b3' }) // prettier-ignore
     // a small plate on the door, and the post with the button that opens it
-    m.face(quad(f, 2.86, 2.86, 3.12, 2.95, 0.06), { mat: 'paint', tint: '#b9bcb8' })
+    m.face(quad(f, 2.51, 2.82, 2.76, 2.92, 0.06), { mat: 'paint', tint: '#b9bcb8' })
     for (const o of [m, out.hit])
-      box(o, f.at(1.42, DECK, 0.45), 0.17, 0.11, 1.2, 0, o === m ? { mat: 'paint', tint: '#53585b' } : undefined)
-    const [x, y] = f.at(0.65, 0, 0.05),
-      [p, q] = f.at(2.5, 0, 0.05)
-    out.signs.push({ text: '60', at: [x, y, 4.28], bearing: 180.5, w: 0.62, h: 0.42, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
-    out.signs.push({ text: 'CIT', at: [p, q, 4.36], bearing: 180.5, w: 0.62, h: 0.3, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
+      box(o, f.at(1.24, DECK, 0.45), 0.17, 0.11, 1.2, 0, o === m ? { mat: 'paint', tint: '#53585b' } : undefined)
+    const [x, y] = f.at(0.8, 0, 0.06),
+      [p, q] = f.at(2.36, 0, 0.08)
+    out.signs.push({ text: '60', at: [x, y, 4.13], bearing: 180.5, w: 0.59, h: 0.4, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
+    out.signs.push({ text: 'CIT', at: [p, q, 4.22], bearing: 180.5, w: 0.5, h: 0.26, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
     out.signs.push({
       text: 'Service und Beratung',
-      at: [p, q, 4.12],
+      at: [p, q, 4.05],
       bearing: 180.5,
-      w: 1.1,
-      h: 0.11,
+      w: 0.83,
+      h: 0.09,
       kind: 'letters',
       fg: '#c9cdcb',
       bg: '#1f272c',
@@ -357,7 +407,8 @@ function porch(out: Part, fine: boolean) {
   const x0 = 78.72,
     x1 = 82.82,
     y0 = 171.28,
-    H = 4.86
+    H = 4.86,
+    /** The columns end a hand below the deck, on a beam that sticks out of the wall. */ FOOT = DECK - 0.27
   for (const [x, y] of [
     [x0, y0],
     [x1, y0],
@@ -365,8 +416,9 @@ function porch(out: Part, fine: boolean) {
     [x1, 172.75],
   ]) {
     const [a, b] = at(x, y)
-    box(m, [a, b, fine ? 0.3 : 0.5], 0.1, 0.1, H - 0.3, 0, PORCH)
+    box(m, [a, b, FOOT], 0.1, 0.1, H - FOOT, 0, PORCH)
   }
+  for (const x of [x0, x1]) box(m, [...at(x, 172.06), FOOT - 0.09], 0.12, 1.78, 0.09, 0, SASH, true)
   const bar = (a: V2, b: V2, z: number, h: number) => {
     const [cx, cy] = at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
       dx = b[0] - a[0],
@@ -399,14 +451,28 @@ function porch(out: Part, fine: boolean) {
     down = (i: number) => DECK - ((DECK - FOOTING) * (i + 1)) / n
   // the sixth step down is the paving
   for (let i = 0; i < n - 1; i++) slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, down(i), 0.07)
-  // no light gets under the deck: what shows between the treads is black
-  box(m, [...at((sx0 + sx1) / 2, 171.15), 0.2], sx1 - sx0 - 0.04, 3.5, DECK - 0.3, 0, { mat: 'paint', tint: '#0b0c0c' })
-  if (fine) box(m, [...at(sx0 - 0.2, 169.72), DECK - 0.72], 0.3, 0.05, 0.56, 0, ZINC)
-  for (const x of [sx0, sx1]) {
-    const e = [p3(x, 167.6, FOOTING - 0.1), p3(x, 169.12, DECK - 0.24), p3(x, 169.12, DECK), p3(x, 167.6, FOOTING + 0.14)]
-    m.face(e, ZINC)
-    m.face([...e].reverse(), ZINC)
+  // one looks through between them, on dark stringers that stand well inside the ends, and on the foot of the wall
+  const TARRED: Paint = { mat: 'paint', tint: '#26282a' }
+  for (const x of fine ? [sx0 + 0.65, sx0 + 2.1, sx0 + 3.2] : []) {
+    const e: V2[] = [[167.72, FOOTING - 0.14], [168.04, FOOTING - 0.14], [169.35, DECK - 0.5], [169.35, DECK - 0.17]] // prettier-ignore
+    m.face(e.map(([y, z]) => p3(x + 0.03, y, z)), TARRED) // prettier-ignore
+    m.face([...e].reverse().map(([y, z]) => p3(x - 0.03, y, z)), TARRED) // prettier-ignore
+    m.face([p3(x - 0.03, ...e[0]), p3(x + 0.03, ...e[0]), p3(x + 0.03, ...e[3]), p3(x - 0.03, ...e[3])], TARRED)
   }
+  if (fine) {
+    // below the free edge hangs a stained sheet with three ribs; a dark post carries the corner, and rain water runs down a thin pipe beside the column
+    box(m, [...at(x1 + 0.03, 170.2), DECK - 0.3], 0.02, 2, 0.22, 0, { mat: 'metal', tint: '#565b5d' }, true)
+    for (const y of [169.24, 170.2, 171.12]) box(m, [...at(x1 + 0.045, y), DECK - 0.3], 0.03, 0.05, 0.22, 0, TARRED, true)
+    box(m, [...at(x1 - 0.4, 169.35), 0.2], 0.1, 0.1, DECK - 0.28, 0, TARRED)
+    // the light grid of the game does not know how dark it is under there: the wall is black behind the steps and turns grey towards the open side
+    for (const [a, b, tint] of [[78.68, 81.8, '#1b1a18'], [81.8, 82.3, '#2b2927'], [82.3, 82.8, '#413e3a']] as const) box(m, [...at((a + b) / 2, 172.92), 0.2], b - a, 0.03, DECK - 0.29, 0, { mat: 'paint', tint }) // prettier-ignore
+    for (const x of [x0, x1]) railing(m, [p3(x, 171.34, DECK), p3(x, 172.7, DECK)], 0.95, 2, ZINC, true, 0.7)
+    tube(m, [p3(x1 + 0.1, 171.47, H - 0.05), p3(x1 + 0.1, 171.47, 0.45)], 0.024, 6, { mat: 'paint', tint: '#5d6466' })
+    box(out.hit, [...at(x1 + 0.1, 171.47), 0.2], 0.3, 0.3, 2)
+    // a dark plate at the foot of the rail
+    box(m, [...at(sx1 - 0.14, 167.53), FOOTING - 0.03], 0.2, 0.025, 1.04, 0, { mat: 'paint', tint: '#232a30' })
+  }
+  if (fine) box(m, [...at(sx0 - 0.2, 169.72), DECK - 0.72], 0.3, 0.05, 0.56, 0, ZINC)
   // the ramp: along the front to the west, round the corner, back east to the yard
   const Z = [DECK, 1.19, 0.95, LAND + 0.02],
     legs: [V2, V2, V2, V2, number, number][] = [
@@ -469,7 +535,7 @@ function porch(out: Part, fine: boolean) {
       [p3(sx1, 167.6, FOOTING + 0.1), p3(sx1, 169.12, DECK), p3(sx1 + 0.15, 171.2, DECK)],
     ]
   for (const path of [outer, inner, ...stair]) {
-    railing(m, path, 0.95, 3, ZINC, fine, 1.25)
+    railing(m, path, 0.95, 2, ZINC, fine, 1.25)
     for (let i = 0; i + 1 < path.length; i++) {
       const [a, b] = [path[i], path[i + 1]],
         e = [a, b, [b[0], b[1], b[2] + 0.95] as V3, [a[0], a[1], a[2] + 0.95] as V3]

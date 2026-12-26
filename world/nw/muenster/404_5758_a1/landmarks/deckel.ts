@@ -32,15 +32,84 @@ export const PLATES: readonly (readonly [corners: readonly V3[], rusty: boolean]
     true,
   ],
 ]
-/** Four corners of the gully beside the parking strip. */
-export const GRATE: readonly V3[] = [
-  [94.57, 139.493, 61.837],
-  [95.087, 139.65, 61.832],
-  [94.93, 140.167, 61.854],
-  [94.413, 140.01, 61.857],
+/** Four corners of each grating: the gully beside the parking strip, red with rust, and three drains in the forecourt of the lecture halls. */
+export const GRATES: readonly (readonly [corners: readonly V3[], rusty: boolean])[] = [
+  [
+    [
+      [94.57, 139.493, 61.837],
+      [95.087, 139.65, 61.832],
+      [94.93, 140.167, 61.854],
+      [94.413, 140.01, 61.857],
+    ],
+    true,
+  ],
+  [
+    [
+      [22.5, 172.85, 62.271],
+      [23, 172.85, 62.276],
+      [23, 173.19, 62.278],
+      [22.5, 173.19, 62.271],
+    ],
+    false,
+  ],
+  [
+    [
+      [22.49, 163.09, 62.254],
+      [22.95, 163.09, 62.258],
+      [22.95, 163.41, 62.259],
+      [22.49, 163.41, 62.255],
+    ],
+    false,
+  ],
+  [
+    [
+      [22.44, 154.36, 62.242],
+      [22.86, 154.36, 62.249],
+      [22.86, 154.78, 62.249],
+      [22.44, 154.78, 62.243],
+    ],
+    false,
+  ],
 ]
-/** Middle and height of the round lid in the cycle path. */
-export const DISK: V3 = [73.8, 138.12, 62.259]
+/** Corners of the gratings over the two light wells beside the porch of the IT centre, and the line of the edging stone before them. */
+export const WELLS: readonly (readonly V3[])[] = [
+  [
+    [82.95, 171.6, 62.405],
+    [88.65, 171.6, 62.369],
+    [88.65, 172.9, 62.339],
+    [82.95, 172.9, 62.333],
+  ],
+  [
+    [72.705, 171.9, 62.316],
+    [78.455, 171.9, 62.318],
+    [78.455, 172.9, 62.346],
+    [72.705, 172.9, 62.34],
+  ],
+]
+export const EDGING: readonly V3[] = [
+  [82.95, 171.17, 62.404],
+  [84.35, 171.148, 62.393],
+  [85.75, 171.126, 62.379],
+  [87.15, 171.104, 62.367],
+  [88.55, 171.082, 62.353],
+  [89.95, 171.06, 62.34],
+  [91.35, 171.038, 62.327],
+  [92.75, 171.016, 62.314],
+  [94.15, 170.994, 62.312],
+  [95.55, 170.972, 62.313],
+  [96.95, 170.95, 62.313],
+]
+/** Middle and height of the round lids in the forecourt. */
+export const HATCHES: readonly V3[] = [
+  [46.45, 161.95, 62.206],
+  [64.1, 161.5, 62.296],
+  [80.75, 161.2, 62.396],
+  [89.3, 169.7, 62.33],
+  [23.5, 171.5, 62.293],
+  [23.2, 164.67, 62.263],
+]
+/** Middle and height of the cap over a valve in the cycle path. */
+export const DISK: V3 = [73.8, 138.2, 62.252]
 /** Middle, height, length and direction of each narrow stone. */
 export const NARROW: readonly (readonly [x: number, y: number, z: number, long: number, turn: number])[] = [
   [28.313, 131.912, 62.445, 1.125, 0.022],

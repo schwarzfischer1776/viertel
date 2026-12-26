@@ -22,42 +22,75 @@ const BRICK: Paint = { mat: 'brick', tint: '#6b3c35', uv: 1.27 },
   PALE: Paint = { mat: 'paint', tint: '#a9aaa4' }
 /** The sheets and frames of the halls: grey with some blue in it. */
 export const SLATE: Paint = { mat: 'paint', tint: '#66727c' }
-const LOOK = { ...PANE, frame: '#66727c', fw: 0.06 },
+const LOOK = { ...PANE, frame: '#c6c9c6', fw: 0.04 },
+  SASH: Paint = { mat: 'paint', tint: '#cdd0cd' },
   /** Two panes between broad posts. */ PAIR = 3.275
 
-/** Two panes side by side as they go round the halls: a broad post, a thin one, and in every pane a small light above and one below. Zero is the ground
- *  floor at the left post, windows stand from 0.95 to 3.8. */
-export function pair(fine: boolean, seed: number): Part {
+/** Rows of a window of the halls, measured in the street picture 905301775380242: a low light, the pane, a light under the roof. */
+const ROWS = [0.89, 1.35, 1.47, 2.97, 3.09, 3.54] as const,
+  [FOOT_, HEAD] = [0.79, 3.62]
+/** Two windows in white sashes between broad slate posts as they go round the halls. Zero is the ground floor at the left post. */
+function pair(fine: boolean, seed: number): Part {
   const p = new Part(),
     f = new Face([0, 0, 0], [0, -1, 0])
   if (!fine) return p
-  const m = p.m
-  m.paint(SLATE)
-  for (const [a, b] of [[0, 0.21], [1.56, 1.71], [PAIR - 0.21, PAIR]]) f.block(m, a, 0.95, b, 3.86, -0.14, 0) // prettier-ignore
-  for (const [k, a] of [0.21, 1.71].entries()) {
-    const b = a + 1.35
-    for (const [lo, hi] of [[0.95, 1.12], [1.5, 1.62], [3.3, 3.4], [3.78, 3.86]]) f.block(m, a, lo, b, hi, -0.13, -0.03) // prettier-ignore
-    for (const [i, [lo, hi]] of [[1.12, 1.5], [1.62, 3.3], [3.4, 3.78]].entries()) p.panes.add(f, a, lo, b, hi, -0.09, LOOK, (seed + k * 0.37 + i * 0.03) % 1) // prettier-ignore
-  }
-  f.block(m, -0.02, 0.88, PAIR + 0.02, 0.96, -0.12, 0.05, PALE)
+  const m = p.m,
+    [a, b, c, d] = [0.29, 1.51, 1.76, PAIR - 0.29]
+  for (const u of [0, PAIR - 0.21]) f.block(m, u, FOOT_, u + 0.21, HEAD, -0.14, 0, SLATE)
+  for (const [u, w] of [[0.21, a], [b, c], [d, PAIR - 0.21]]) f.block(m, u, FOOT_, w, HEAD, -0.13, -0.03, SASH) // prettier-ignore
+  for (const [k, [u, w]] of [[a, b], [c, d]].entries()) sashes(p, f, u, w, FOOT_, ROWS, (seed + k * 0.37) % 1) // prettier-ignore
+  f.block(m, -0.02, FOOT_ - 0.08, PAIR + 0.02, FOOT_ + 0.01, -0.12, 0.04, PALE)
   return p
 }
-/** A wall of the halls, glazed from `u0` on with whole pairs, brick below them and at the ends. `h` is the height of the wall. */
-export function glazed(out: Part, f: Face, L: number, u0: number, n: number, h: number, wall: Paint, fine: boolean) {
+/** Bars and panes between two posts, from the foot up. */
+function sashes(p: Part, f: Face, u: number, w: number, foot: number, rows: readonly number[], seed: number) {
+  for (let i = 0; i <= rows.length; i += 2) f.block(p.m, u, i ? rows[i - 1] : foot, w, rows[i] ?? HEAD, -0.12, -0.04, SASH)
+  for (let i = 0; i < rows.length; i += 2) p.panes.add(f, u, rows[i], w, rows[i + 1], -0.09, LOOK, (seed + i * 0.03) % 1)
+}
+/** The bay with the way out beside the tower: a glazed leaf in a white frame, then two windows over painted boards. */
+function exit(fine: boolean): Part {
+  const p = new Part(),
+    f = new Face([0, 0, 0], [0, -1, 0])
+  if (!fine) return p
+  const m = p.m,
+    BOARD_: Paint = { mat: 'paint', tint: '#b3b5b0' }
+  for (const u of [0, PAIR - 0.21]) f.block(m, u, 0.1, u + 0.21, HEAD, -0.14, 0, SLATE)
+  for (const [u, w] of [[0.21, 0.3], [1.03, 1.2], [2.25, 2.37], [PAIR - 0.27, PAIR - 0.21]]) f.block(m, u, 0.1, w, HEAD, -0.13, -0.02, SASH) // prettier-ignore
+  sashes(p, f, 0.3, 1.03, 0.1, [0.32, 1.35, 1.44, 2.97, 3.09, 3.54], 0.3)
+  for (const [k, [u, w]] of [
+    [1.2, 2.25],
+    [2.37, PAIR - 0.27],
+  ].entries()) {
+    sashes(p, f, u, w, 1.5, [1.58, 2.97, 3.09, 3.54], 0.55 + k * 0.3) // prettier-ignore
+    m.face(quad(f, u, 0.1, w, 1.5, -0.06), BOARD_)
+  }
+  // the handle
+  f.block(m, 0.93, 1.05, 0.99, 1.09, -0.04, 0.03, SLATE)
+  f.block(m, 0.84, 1.055, 0.99, 1.085, 0.01, 0.03, SLATE)
+  return p
+}
+/** A wall of the halls, glazed from `u0` on with whole pairs, brick below them and at the ends. `h` is the height of the wall. Beside the tower the
+ *  second bay is a way out and the parapets are painted boards. */
+export function glazed(out: Part, f: Face, L: number, u0: number, n: number, h: number, wall: Paint, fine: boolean, street = false) {
   const m = out.m,
-    u1 = u0 + n * PAIR
-  m.face(quad(f, 0, -0.8, L, 0.95), wall)
-  m.face(quad(f, 0, 0.95, u0, h), wall)
-  m.face(quad(f, u1, 0.95, L, h), wall)
-  if (h > 3.87) m.face(quad(f, u0, 3.86, u1, h), wall)
+    u1 = u0 + n * PAIR,
+    under: Paint = street ? { mat: 'paint', tint: '#737a77' } : wall
+  m.face(quad(f, 0, -0.8, u0, h), wall)
+  m.face(quad(f, u1, -0.8, L, h), wall)
+  m.face(quad(f, u0, -0.8, u1, FOOT_), under, street && fine ? [quad(f, u0 + PAIR + 0.01, 0.1, u0 + 2 * PAIR - 0.01, FOOT_ - 0.001)] : [])
+  if (h > HEAD) m.face(quad(f, u0, HEAD, u1, h), SLATE)
   if (!fine) {
-    m.face(quad(f, u0, 0.95, u1, 3.86), SLATE)
-    out.panes.add(f, u0, 1.05, u1, 3.82, 0.02, { ...LOOK, sashes: 2 * n, transom: 0.84, fw: 0.16 }, 0.4)
+    m.face(quad(f, u0, FOOT_, u1, HEAD), SLATE)
+    out.panes.add(f, u0, FOOT_ + 0.05, u1, HEAD - 0.05, 0.02, { ...LOOK, sashes: 2 * n, transom: 0.84, fw: 0.16 }, 0.4)
     return
   }
-  const kinds = [pair(fine, 0.12), pair(fine, 0.45), pair(fine, 0.71)]
-  for (let i = 0; i < n; i++) out.on(f, kinds[(i * 2 + (i >> 1)) % 3], u0 + i * PAIR, 0, 0)
-  out.stain('sill', f, u0, 0.1, u1, 0.88, 0.5)
+  const kinds = [pair(fine, 0.12), pair(fine, 0.45), pair(fine, 0.71)],
+    way = street ? exit(fine) : undefined
+  for (let i = 0; i < n; i++) out.on(f, way && i === 1 ? way : kinds[(i * 2 + (i >> 1)) % 3], u0 + i * PAIR, 0, 0)
+  if (way) out.m.face(quad(f, u0 + PAIR, 0.02, u0 + 2 * PAIR, 0.1, 0.02), PALE)
+  // the underside of the strip above the windows: without it the sky shines through the joint
+  m.face([f.at(u0, HEAD, -0.14), f.at(u1, HEAD, -0.14), f.at(u1, HEAD, 0), f.at(u0, HEAD, 0)], SLATE)
+  out.stain('sill', f, u0, 0.1, u1, FOOT_ - 0.1, 0.5)
 }
 
 export function yard(out: Part, at: At, base: number, fine: boolean) {

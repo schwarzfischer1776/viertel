@@ -6,7 +6,6 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { coping, core, DARK, far, inset, PANE, quad, side } from './bauteile.ts'
 import { groundAt } from './boden.ts'
-import { yew } from './eibe.ts'
 import { hedgerow } from './wiese.ts'
 import { afar } from './ferne.ts'
 import { slabs } from './platten.ts'
@@ -333,29 +332,17 @@ export default landmark({
     dormers(south, every(2.5, 5.36, 9), SOUTHERN, SOUTH)
     dormers(north, [12.5, 18.8, 30.3, 42.6, 47.2], SOUTHERN, NORTH)
     prism(out.hit, [sa, sb, sc, sd], -1, WEST.top)
-    // five tall slits of glass between piers of sandstone, the door below
+    // five tall slits of glass between piers of sandstone. What leads into the house is left out on purpose here too (spec/RULES.md)
     south.block(m, 19.2, -0.5, 26.8, 10.1, 0, 0.45, PLASTER)
     south.block(m, 19.0, 10.1, 27.0, 10.35, 0, 0.75, SAND)
-    south.block(m, 19.2, -0.5, 26.8, WEST.foot, 0.45, 0.5, PLINTH)
+    // the plinth goes round it, with its ledge
+    south.block(m, 19.15, -0.9, 26.85, WEST.foot, 0, 0.5, PLINTH)
+    south.block(m, 19.17, WEST.foot, 26.83, WEST.foot + 0.05, 0, 0.48, SAND)
     for (let i = 0; i < 5; i++) {
       const u = 20.35 + i * 1.14
       south.block(m, u - 0.12, 5.1, u + 0.86, 9.4, 0.45, 0.5, SAND)
       out.panes.add(south, u, 5.25, u + 0.74, 9.25, 0.515, { ...PANE, bars: [2, 6], frame: '#dcdcd6', fw: 0.05, room: 'hall' }, i * 0.2)
     }
-    south.block(m, 21.7, 0.6, 24.3, 4.1, 0.5, 0.62, SAND)
-    out.panes.add(
-      south,
-      22.0,
-      0.95,
-      24.0,
-      3.85,
-      0.63,
-      { ...PANE, sashes: 2, transom: 0.74, bars: [2, 3], frame: '#5a4a38', fw: 0.09, room: 'hall' },
-      0.5,
-    )
-    for (let i = 0; i < 3; i++)
-      for (const o of fine ? [m, out.hit] : [out.hit])
-        south.block(o, 21.2 - i * 0.3, -0.4, 24.8 + i * 0.3, 0.92 - i * 0.17, 0.5, 1.5 + i * 0.32, o === m ? SAND : undefined)
     south.block(out.hit, 19.2, -1, 26.8, 10.35, -0.2, 0.5)
 
     // ---- behind it a short wing and a lower house with a flat roof and a tall chimney
@@ -442,7 +429,6 @@ export default landmark({
       for (const [x, y, z] of [[211.3, 231, 18.8], [208.9, 241.8, 18.8], [214.1, 219.9, 18.3], [216.2, 217.8, 17.2], [207.1, 249.6, 18.8]]) lathe(m, [...at(x, y), z - 0.7] as V3, [[0.13, 0], [0.13, 0.75], [0.2, 0.8], [0.18, 1.0], [0, 1.08]], 8, { mat: 'metal', tint: '#8d8f8c' }) // prettier-ignore
     }
 
-    out.put(yew(fine), [...at(170.3, 182.6), groundAt(170.3, 182.6) - Z], 0)
     // three lamps in the garden beside the drive, 28 m apart: a thin mast with one long flat head. Two photos and the orthophoto agree on places and height
     const lamp = new Part(),
       ZINC: Paint = { mat: 'metal', tint: '#8c908e' }

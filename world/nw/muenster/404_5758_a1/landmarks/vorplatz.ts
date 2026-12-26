@@ -10,10 +10,10 @@ import { afar } from './ferne.ts'
 import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared, stele, table } from './moebel.ts'
 import { yards } from './hof.ts'
 import { seams } from './naht.ts'
-import { DISK, GRATE, NARROW, PLATES } from './deckel.ts'
+import { DISK, GRATES, HATCHES, NARROW, PLATES } from './deckel.ts'
 import { corner as paved } from './ecke.ts'
 import { slabs } from './platten.ts'
-import { directions, lantern, names, overBlue, stop as stopSign } from './schilder.ts'
+import { boxes, directions, hydrant, lantern, names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, hay, hedgerow, ivy, meadow, weeds } from './wiese.ts'
 
 const DAMP = '#39362e'
@@ -484,6 +484,9 @@ export default landmark({
     stroke(halt.m, 2.965, [0.01, 0], [0.09, 0], 0.03, NIGHT)
     box(halt.hit, [0, 0, 0], 0.1, 0.1, 2.4)
     out.put(halt, on(70.44, 138.0), facing(118))
+    // in the bed before the lecture halls the plate for a hydrant and a post with two boxes
+    out.put(hydrant(), on(23.77, 133.8), facing(112))
+    out.put(boxes(), on(20.77, 134.38), facing(188))
     // the mouth of Hittorfstraße: STOP with the names of both streets on top, behind the lime a larger blue disc for those who come from the west
     const plates: V2 = [87.1, 124.2]
     out.put(stopSign(), on(...plates), facing(195))
@@ -606,12 +609,25 @@ export default landmark({
     out.put(pale, on(36.2, 134.55))
     // a row of narrow stones, a finger higher than the ground, parts the footpath from the court
     for (const [x, y, z, long, turn] of NARROW) box(m, [x - O[0], y - O[1], z - Z - 0.09], long - 0.006, 0.085, 0.105 + r.range(-0.004, 0.004), turn, { mat: 'concrete', tint: '#7d7970', k: r.range(0.88, 1.08) }) // prettier-ignore
-    // two at the porch of the IT centre are taped from top to bottom
-    const striped = new Part()
-    for (let i = 0; i < 8; i++) tube(striped.m, [[0, 0, i * 0.121 - (i ? 0 : 0.2)], [0, 0, (i + 1) * 0.121]], 0.057, 10, i % 2 ? WHITE : RED) // prettier-ignore
-    lathe(striped.m, [0, 0, 0.968], [[0.057, 0], [0.05, 0.03], [0, 0.04]], 10, { mat: 'paint', tint: '#75695f' }) // prettier-ignore
-    box(striped.hit, [0, 0, 0], 0.4, 0.4, 1)
-    for (const [x, y] of [[83.9, 166.3], [85.1, 166.7]]) out.put(striped, on(x, y)) // prettier-ignore
+    // two at the porch of the IT centre are white with three red rings; the second one stands in a loose foot of concrete (April photo)
+    const ringed = new Part(),
+      RINGS = [-0.2, 0.267, 0.354, 0.529, 0.616, 0.791, 0.878, 0.94]
+    for (let i = 0; i < 7; i++)
+      tube(
+        ringed.m,
+        [
+          [0, 0, RINGS[i]],
+          [0, 0, RINGS[i + 1]],
+        ],
+        0.055,
+        10,
+        i % 2 ? RED : WHITE,
+      )
+    lathe(ringed.m, [0, 0, 0.94], [[0.055, 0], [0.047, 0.016], [0, 0.022]], 10, WHITE) // prettier-ignore
+    box(ringed.hit, [0, 0, 0], 0.4, 0.4, 1)
+    out.put(ringed, on(83.56, 166.91))
+    out.put(ringed, on(84.44, 167.89, -0.2))
+    box(m, on(84.31, 167.84, -0.1), 0.58, 0.25, 0.23, 0.3, { mat: 'concrete', tint: '#5f5c54' })
 
     // and along the feet of the walls, where nobody sweeps
     for (const [a, b, d] of [[WALL[0], WALL[1], 0.23], [[74.45, 141.6], [75.72, 141.98], 0.26], [[78.14, 142.95], [78.22, 149.55], -0.2], [[41.6, 151.6], [41.6, 159.8], 0.22], [[38.2, 142], [38.2, 149.3], 0.22]] as [V2, V2, number][]) {
@@ -757,20 +773,20 @@ export default landmark({
       }
     }
     for (const [x, y] of [[89.3, 132.32], [69, 129.6], [109.6, 139.3], [146.3, 153.5], [186, 171.4], [226.4, 192.2], [48.4, 120.3]]) cover(x, y) // prettier-ignore
-    // a gully beside the parking strip, red with rust, two rows of ten slots: seen in the photo of April 2025 and as a brown spot from the air
-    {
-      const [a, b, c, d] = GRATE,
-        /** From 0 to 1 along and across it. */ q = (u: number, v: number, up: number): V3 => {
+    // a gully beside the parking strip, red with rust, two rows of ten slots: seen in the photo of April 2025 and as a brown spot from the air. Three smaller ones in
+    // the pale strip before the lecture halls only show from the air: their bars are a guess
+    for (const [[a, b, c, d], rusty] of GRATES) {
+      const /** From 0 to 1 along and across it. */ q = (u: number, v: number, up: number): V3 => {
           const [X, Y, H] = [0, 1, 2].map(k => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v)
           return [X - O[0], Y - O[1], H - Z + up]
         },
         flat = (u0: number, v0: number, u1: number, v1: number, up: number, p: Paint) => m.face([q(u0, v0, up), q(u1, v0, up), q(u1, v1, up), q(u0, v1, up)], p), // prettier-ignore
-        RUST: Paint = { mat: 'metal', tint: '#5d4335' }
+        RUST: Paint = { mat: 'metal', tint: rusty ? '#5d4335' : '#51483d' }
       flat(0, 0, 1, 1, 0.003, { mat: 'paint', tint: '#100e0c' })
       for (let i = 0; i <= 10; i++) flat(i * 0.0945, 0, i * 0.0945 + 0.055, 1, 0.007, RUST)
       for (const v of [0, 0.45, 0.9]) flat(0, v, 1, v + 0.1, 0.009, RUST)
     }
-    // in the footpath plates of concrete in a frame of steel, the largest one red with rust; and a round one among setts in the cycle path
+    // in the footpath plates of concrete in a frame of steel, the largest one red with rust; and the cap over a valve in the cycle path
     for (const [c, rusty] of PLATES) {
       const mid = [0, 1].map(k => c.reduce((a, q) => a + q[k] / 4, 0)),
         plate = (k: number, up: number, p: Paint) => m.face(c.map(([x, y, z]): V3 => [mid[0] + (x - mid[0]) * k - O[0], mid[1] + (y - mid[1]) * k - O[1], z - Z + up]), p)
@@ -794,10 +810,28 @@ export default landmark({
       for (const [u, v] of [[0.46, 0.7], [0.55, 0.16]]) patch(u, v, u + 0.025, v + 0.14, 0.0235, { mat: 'metal', tint: '#2f2a26' })
     } // prettier-ignore
     {
+      // a hand wide, with raised rings, in a square of small setts (street picture of February 2026)
       const [x, y, z] = DISK,
-        disk = (R: number, up: number, p: Paint) => m.face(Array.from({ length: 24 }, (_, i): V3 => [x - O[0] + Math.cos((i / 24) * 6.2832) * R, y - O[1] + Math.sin((i / 24) * 6.2832) * R, z - Z + up]), p) // prettier-ignore
-      disk(0.47, 0.004, { mat: 'concrete', tint: '#4d4a46' })
-      disk(0.34, 0.008, { mat: 'metal', tint: '#3f4140' })
+        [c, s] = [Math.cos(0.297), Math.sin(0.297)],
+        square = (u: number, v: number, h: number, up: number, p: Paint) =>
+          m.face([[-h, -h], [h, -h], [h, h], [-h, h]].map(([a, b]): V3 => [x - O[0] + (u + a) * c - (v + b) * s, y - O[1] + (u + a) * s + (v + b) * c, z - Z + up]), p) // prettier-ignore
+      square(0, 0, 0.165, 0.014, { mat: 'soil', tint: '#37342f' })
+      for (let i = 0; i < 16; i++) {
+        const [u, v] = [(i % 4) - 1.5, (i >> 2) - 1.5]
+        if (Math.abs(u) > 1 || Math.abs(v) > 1) square(u * 0.083, v * 0.083, 0.037, 0.018, { mat: 'concrete', tint: ['#55534f', '#4a4947', '#5f5b55', '#504e4b'][(i * 7) % 4] }) // prettier-ignore
+      }
+      const RINGS: V2[] = [[0.086, 0], [0.086, 0.007], [0.072, 0.007], [0.07, 0.003], [0.056, 0.003], [0.054, 0.007], [0.04, 0.007], [0.038, 0.003], [0.024, 0.003], [0.022, 0.007], [0, 0.007]] // prettier-ignore
+      lathe(m, [x - O[0], y - O[1], z - Z + 0.014], RINGS, 16, { mat: 'metal', tint: '#3b3d3c' })
+    }
+    // five round lids of iron in the forecourt, brown with rust. From the air one sees no more than their colour and size, ring and ribs are a guess
+    for (const [x, y, z] of HATCHES) {
+      const at: V3 = [x - O[0], y - O[1], z - Z + 0.001],
+        IRON: Paint = { mat: 'metal', tint: '#6a5f4d' },
+        ribs: V2[] = [[0.36, 0], [0.36, 0.009], [0.325, 0.009], [0.322, 0.003], [0.312, 0.003]] // prettier-ignore
+      for (const r of [0.31, 0.25, 0.19, 0.13]) ribs.push([r, 0.009], [r - 0.03, 0.009], [r - 0.032, 0.005], [r - 0.058, 0.005])
+      ribs.push([0.07, 0.009], [0, 0.009])
+      lathe(m, at, ribs, 24, IRON)
+      for (const s of [-1, 1]) box(m, [at[0] + s * 0.265, at[1], at[2] + 0.006], 0.022, 0.05, 0.0045, 0, { mat: 'paint', tint: '#1b1814' })
     }
     // gutters, gullies and lids in the yards of the north
     if (fine) yards(m, O, Z)
