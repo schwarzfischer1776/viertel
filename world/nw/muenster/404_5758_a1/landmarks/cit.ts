@@ -31,6 +31,8 @@ import {
 import { groundAt } from './boden.ts'
 import { EDGING, WELLS } from './deckel.ts'
 import { afar } from './ferne.ts'
+import { slabs } from './platten.ts'
+import { hem } from './saum.ts'
 import { court } from './rueckseiten.ts'
 
 const O: V2 = [80, 180],
@@ -248,6 +250,8 @@ export default landmark({
     court(out, (x, y, up = 0) => p3(x, y, groundAt(x, y) - 61.83 + up), fine)
     if (fine) well(out)
     shafts(out, fine)
+    if (fine) slabs(out.m, out.hit, (x, y, z) => p3(x, y, z - 61.83), 'court')
+    if (fine) hem(out, (x, y, up = 0) => p3(x, y, groundAt(x, y) - 61.77 + up))
     return fine ? out : afar(out)
   },
 })

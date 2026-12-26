@@ -229,8 +229,9 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
   }
   return p
 }
-const PRIVET = ['#434f22', '#4c5927', '#55612c', '#3c491d', '#5c6732'].map(leaf),
-  TWIG = ['#55532c', '#5b4f30'].map(leaf),
+const PRIVET = ['#434f22', '#4c5927', '#52602b', '#3e4b1f', '#566330'].map(leaf),
+  // brownish, but still more green than red: the game shows such leaves half as bright as others
+  TWIG = ['#555630', '#5e5f36'].map(leaf),
   PRIVET_BODY = leaf('#2c3819'),
   EVERGREEN = ['#33442a', '#3c4e30', '#455833', '#2e3e25', '#52643b'].map(leaf),
   FRESH = ['#64763f', '#5b6d39'].map(leaf),
@@ -371,7 +372,8 @@ function spray(seed: string, tip: number, shade: number, main: readonly Paint[],
     ivyLeaf(
       p.m,
       [x, s * up - c * d, c * up + s * d],
-      unit([r.range(-0.6, 0.6), -c + r.range(-0.6, 0.6), s * 2 + r.range(0.3, 1.4)]),
+      // leaves of one spray lie much alike, else each sparkles for itself
+      unit([r.range(-0.38, 0.38), -c + r.range(-0.38, 0.38), s * 2 + r.range(0.5, 1.2)]),
       r() * TURN,
       size * r.range(0.046, 0.074),
       shade * r.range(0.85, 1),

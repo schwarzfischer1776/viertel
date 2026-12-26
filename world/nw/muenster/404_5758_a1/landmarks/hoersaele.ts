@@ -32,6 +32,7 @@ import {
 } from './bauteile.ts'
 import { afar } from './ferne.ts'
 import { hallsRoof, SHEET } from './hallendach.ts'
+import { slabs } from './platten.ts'
 
 const O: V2 = [6, 169],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -448,6 +449,7 @@ export default landmark({
       }
     }
     landing(out, fe, 12.8, 14.13, fine)
+    if (fine) slabs(out.m, out.hit, (x, y, z) => [x - 6, y - 169, z - 61.45], 'hall')
     doors(fe, 33.32, 4, true, 1.7)
     walls(fe, 36.72, 44)
     glass(fe, 44, LE - 1.2, 2.9)

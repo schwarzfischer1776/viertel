@@ -277,6 +277,39 @@ export default landmark({
     wall(out, [74.3, 141.55], [75.72, 141.98], 0.42, 0.44, fine, WET)
     wall(out, WALL[0], WALL[1], 0.36, 1, fine, CAST)
     wall(out, [78.14, 142.95], [78.22, 149.55], 0.3, 0.3, fine, WET)
+    // black where the rain runs over its edge and down in places, nearly twice as light below, with spots of lichen (April photo)
+    if (fine) {
+      const top = Math.max(groundAt(78.14, 142.95), groundAt(78.22, 149.55)) + 0.3 - Z,
+        s = random('runs'),
+        face = (y: number, up: number, d: number): V3 => [78.29 + (y - 142.95) * 0.0121 + d - O[0], y - O[1], top + up],
+        runs = [143.5, 144.26, 145.08, 145.62, 146.2, 147.19, 147.66, 148.1, 148.64, 149.2].map(y => [
+          y,
+          s.range(0.03, 0.13),
+          s.range(0.03, 0.09),
+        ]),
+        low = Array.from(
+          { length: 89 },
+          (_, i) =>
+            0.09 +
+            s.range(0, 0.035) +
+            0.025 * Math.sin(i * 0.31) +
+            Math.max(...runs.map(([y, deep, wide]) => deep * Math.exp(-(((142.97 + i * 0.0745 - y) / wide) ** 2)))),
+        )
+      for (let i = 0; i + 1 < low.length; i++) {
+        const [a, b] = [142.97 + i * 0.0745, 143.0445 + i * 0.0745]
+        m.face([face(a, -0.5, 0.004), face(b, -0.5, 0.004), face(b, -low[i + 1], 0.004), face(a, -low[i], 0.004)], {
+          mat: 'concrete',
+          tint: '#403d34',
+        })
+      }
+      for (let i = 0; i < 26; i++) {
+        const [y, up, w] = [s.range(143, 149.5), -s.range(0.03, 0.27), s.range(0.004, 0.011)]
+        m.face(
+          [0, 1, 2, 3, 4].map(k => face(y + Math.cos(k * 1.257) * w, up + Math.sin(k * 1.257) * w, 0.009)),
+          { mat: 'paint', tint: '#77756b' },
+        )
+      }
+    }
     // this one is built from hollow blocks half a metre long: from above a row of eleven dark squares of earth
     if (fine)
       for (let i = 0; i < 11; i++) box(m, on(78.15 + i * 0.006, 144.33 + i * 0.507, Math.max(groundAt(78.14, 142.95), groundAt(78.22, 149.55)) - groundAt(78.15 + i * 0.006, 144.33 + i * 0.507) + 0.28), 0.2, 0.3, 0.026, 0, { mat: 'soil', tint: '#1f1d15' }) // prettier-ignore
@@ -823,15 +856,15 @@ export default landmark({
       const RINGS: V2[] = [[0.086, 0], [0.086, 0.007], [0.072, 0.007], [0.07, 0.003], [0.056, 0.003], [0.054, 0.007], [0.04, 0.007], [0.038, 0.003], [0.024, 0.003], [0.022, 0.007], [0, 0.007]] // prettier-ignore
       lathe(m, [x - O[0], y - O[1], z - Z + 0.014], RINGS, 16, { mat: 'metal', tint: '#3b3d3c' })
     }
-    // five round lids of iron in the forecourt, brown with rust. From the air one sees no more than their colour and size, ring and ribs are a guess
+    // six round lids in the forecourt, rusty and hardly half as dark as the paving. From the air one sees no more than their colour and size: that they are
+    // filled with concrete in a ring of iron fits both
     for (const [x, y, z] of HATCHES) {
       const at: V3 = [x - O[0], y - O[1], z - Z + 0.001],
-        IRON: Paint = { mat: 'metal', tint: '#6a5f4d' },
-        ribs: V2[] = [[0.36, 0], [0.36, 0.009], [0.325, 0.009], [0.322, 0.003], [0.312, 0.003]] // prettier-ignore
-      for (const r of [0.31, 0.25, 0.19, 0.13]) ribs.push([r, 0.009], [r - 0.03, 0.009], [r - 0.032, 0.005], [r - 0.058, 0.005])
-      ribs.push([0.07, 0.009], [0, 0.009])
-      lathe(m, at, ribs, 24, IRON)
-      for (const s of [-1, 1]) box(m, [at[0] + s * 0.265, at[1], at[2] + 0.006], 0.022, 0.05, 0.0045, 0, { mat: 'paint', tint: '#1b1814' })
+        ring = (a: number, b: number, up: number, p: Paint) => lathe(m, [at[0], at[1], at[2] + up], [[b, 0], [a, 0]], 24, p) // prettier-ignore
+      ring(0, 0.37, 0.002, { mat: 'soil', tint: '#4b4238' })
+      ring(0.318, 0.36, 0.009, { mat: 'paint', tint: '#6b523f' })
+      ring(0, 0.306, 0.0075, { mat: 'asphalt', tint: '#83745f' })
+      for (const s of [-1, 1]) box(m, [at[0] + s * 0.235, at[1], at[2] + 0.006], 0.03, 0.06, 0.004, 0, { mat: 'paint', tint: '#1b1814' })
     }
     // gutters, gullies and lids in the yards of the north
     if (fine) yards(m, O, Z)
@@ -891,7 +924,7 @@ export default landmark({
     for (const [x, y] of [[153.72, 148.82], [154.92, 149.36]]) out.put(clothes, on(x, y), facing(336)) // prettier-ignore
 
     // ---- the meadow behind the low blocks, and what grows round the posts
-    meadow(out, [[59.9, 139], [66.5, 140.6], [72.4, 142.5], [72.9, 146.6], [62, 147.3], [54.9, 146.9], [54.8, 142.4], [57.5, 140.3]], (x, y) => on(x, y)) // prettier-ignore
+    meadow(out, [[59.6, 139.2], [62.5, 139.7], [66.5, 140.6], [71, 142], [72.6, 143], [73, 144.6], [72.3, 146], [70, 146.7], [66.5, 146.8], [62, 147.3], [57.5, 147.1], [55.4, 146.5], [54.7, 144.8], [55, 142.9], [56.2, 141.3], [57.8, 140]], (x, y) => on(x, y)) // prettier-ignore
     // an evergreen hedge leans over the wall and the row of blocks: chest-high at its western end, higher and round in the east
     const middle = ([[0.75, 1.42], [4, 1.5], [7, 1.55], [9.9, 1.6]] as V2[]).map(([s, d]): V2 => {
         const [x, y] = beside(s, d)
