@@ -54,7 +54,7 @@ const FASCIA: Paint = { mat: 'paint', tint: '#919a9e' },
   /** Above their glass a strip of grey board closes the gap to the ceiling. */ LINTEL = UNDER - 0.38,
   /** Along the east front everything repeats with the columns. */ BAY = 7.557
 /** What the panes above mirror, on the photo of April 2025: the dark side of the tower and a little sky. */
-const HALL: Opposite = { dark: [13, 15, 16], leaf: [28, 32, 33], sky: [62, 71, 79], gaps: 0.2 },
+const HALL: Opposite = { dark: [9, 11, 11], leaf: [21, 24, 25], sky: [50, 58, 65], gaps: 0.2 },
   CURTAIN: Opposite = { dark: [27, 32, 36], leaf: [43, 50, 56], sky: [70, 80, 88], gaps: 0.3 }
 /** Posts of the glass band, narrow and wide panes in turn, from either end. */
 const POSTS = (L: number) => {
@@ -128,8 +128,8 @@ export default landmark({
         f.block(m, Math.max(a, u - 0.03), 7.05, Math.min(b, u + 0.03), 9.38, 0.02, 0.04, CAP)
         if (i + 1 === posts.length) break
         const v = posts[i + 1]
-        // a light is on behind one pane in six, the others show the tower and the sky; narrow ones have a pale curtain
-        if (r() < 0.16) {
+        // by day the panes show little more than the crowns before them, narrow ones have a pale curtain; in the west a light is on behind some
+        if (f !== east && r() < 0.12) {
           out.panes.add(f, u + 0.03, 7.05, v - 0.03, 9.38, -0.2, { ...PANE, fw: 0.03, frame: '#33393b', room: 'hall' }, r())
           out.clear.face(quad(f, u + 0.05, 7.08, v - 0.05, 9.35, -0.18), 'plain')
         } else mirror(out, f, u + 0.03, 7.05, v - 0.03, 9.38, -0.2, fine, i % 2 || r() < 0.4 ? HALL : CURTAIN, 7, 0.03, FLANK)
