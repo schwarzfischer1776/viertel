@@ -79,7 +79,15 @@ export function stones(out: Part, on: On, fine: boolean) {
     edge(out, at[0], at[1], at[2] + h, w, d, turn, h)
   }
   for (const [x, y, R, H, n] of HEAPS) {
-    if (H > 0.1) prism(out.hit, Array.from({ length: 8 }, (_, i): V2 => [on(x, y)[0] + Math.cos((i * Math.PI) / 4) * R * 0.7, on(x, y)[1] + Math.sin((i * Math.PI) / 4) * R * 0.7]), on(x, y)[2] - 0.2, on(x, y)[2] + H * 0.8) // prettier-ignore
+    if (H > 0.1) {
+      // upright faces inside its outline: a car would climb a body as low as the heap itself (see edge() in moebel.ts)
+      const [a, b, z] = on(x, y),
+        ring = Array.from({ length: 8 }, (_, i): V2 => [
+          a + Math.cos((i * Math.PI) / 4) * R * 0.75,
+          b + Math.sin((i * Math.PI) / 4) * R * 0.75,
+        ])
+      prism(out.hit, ring, z - 0.2, z + 0.75, undefined, false)
+    }
     if (!fine) continue
     for (let i = 0; i < n; i++) {
       // the sunflower's way of filling a circle evenly
@@ -131,7 +139,15 @@ export function gardens(out: Part, on: On, fine: boolean) {
     ['#a39d8b', [19.2, 6.3], [24.3, 6.45], [24.5, 10.6], [18.95, 10.2]],
     ['#8b8777', [26.4, 7.6], [31.6, 7.7], [31.6, 11.2], [26.2, 10.8]],
   ] as [string, ...V2[]][]) {
-    const level = Math.max(...ring.map(([x, y]) => on(x, y)[2])) + 0.085,
+    // over the highest point of the lawn below, not only over its corners
+    const level =
+        Math.max(
+          ...Array.from({ length: 49 }, (_, k) => {
+            const [s, t] = [(k % 7) / 6, Math.floor(k / 7) / 6],
+              mix = (v: 0 | 1) => (ring[0][v] * (1 - s) + ring[1][v] * s) * (1 - t) + (ring[3][v] * (1 - s) + ring[2][v] * s) * t
+            return on(mix(0), mix(1))[2]
+          }),
+        ) + 0.11,
       low = Math.min(...ring.map(([x, y]) => on(x, y)[2])) - 0.1,
       p = ring.map(([x, y]): V2 => [on(x, y)[0], on(x, y)[1]])
     prism(m, p, low, level, { mat: 'concrete', tint }, { mat: 'paving', tint })

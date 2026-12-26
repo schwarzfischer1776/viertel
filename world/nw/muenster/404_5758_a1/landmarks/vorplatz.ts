@@ -341,7 +341,7 @@ export default landmark({
       box(lamp.m, [0, -0.38, 9.93], 0.12, 0.46, 0.035, 0, CUBE)
       box(lamp.m, [0, -0.36, 9.845], 0.14, 0.46, 0.015, 0, { mat: 'paint', tint: '#cfd3d2' }, true)
     }
-    box(lamp.hit, [0, 0, 0], 0.22, 0.22, 3)
+    box(lamp.hit, [0, 0, 0], 0.4, 0.4, 3)
     for (const [x, y, b] of [
       [5.05, 120.5, 164],
       [36.05, 127.35, 162],
@@ -485,7 +485,8 @@ export default landmark({
     const post = new Part(),
       taped = new Part()
     lathe(post.m, [0, 0, -0.2], [[0.0295, 0], [0.0295, 1.065], [0.027, 1.07], [0, 1.072]], 10, POST) // prettier-ignore
-    box(post.hit, [0, 0, 0], 0.22, 0.22, 0.95)
+    // a car is ten balls 80 cm wide with gaps between them: what is slimmer than 40 cm slips through
+    box(post.hit, [0, 0, 0], 0.4, 0.4, 0.95)
     // the bands sit a hand's width below the head; the posts are plain steel
     {
       const STEEL: Paint = { mat: 'paint', tint: '#5f615d' },
@@ -496,7 +497,7 @@ export default landmark({
       lathe(p.m, [0, 0, 0.79], [[0.035, 0], [0.035, 0.085], [0.032, 0.09], [0, 0.092]], 10, STEEL)
       // a scrap of white is left on one side of the head
       box(p.m, [0.034, 0, 0.79], 0.006, 0.026, 0.08, 0, { mat: 'paint', tint: '#a7a8a2' })
-      box(p.hit, [0, 0, 0], 0.22, 0.22, 0.95)
+      box(p.hit, [0, 0, 0], 0.4, 0.4, 0.95)
     } // prettier-ignore
     const r = random('posts'),
       tufts = ['a', 'b', 'c'].map(k => weeds(`weeds ${k}`))
@@ -581,7 +582,7 @@ export default landmark({
         )
       }
     lathe(pale.m, [0, 0, 0.98], [[0.0345, 0], [0.031, 0.012], [0, 0.014]], 9, { mat: 'paint', tint: '#7f7d79' }) // prettier-ignore
-    box(pale.hit, [0, 0, 0], 0.22, 0.22, 1)
+    box(pale.hit, [0, 0, 0], 0.4, 0.4, 1)
     out.put(pale, on(36.2, 134.55))
     // a row of narrow stones, a finger higher than the ground, parts the footpath from the court
     for (const [x, y, z, long, turn] of NARROW) box(m, [x - O[0], y - O[1], z - Z - 0.09], long - 0.006, 0.085, 0.105 + r.range(-0.004, 0.004), turn, { mat: 'concrete', tint: '#7d7970', k: r.range(0.88, 1.08) }) // prettier-ignore

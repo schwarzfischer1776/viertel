@@ -314,7 +314,7 @@ export function lantern(fine: boolean, slim = false): Part {
     lathe(p.m, [0, 0, 4.61], [[0.098, 0], [0.122, 0.06], [0.135, 0.16], [0.147, 0.35]], fine ? 14 : 5, { mat: 'glow', tint: '#c4c6bd', k: 0.6 }) // prettier-ignore
     lathe(p.m, [0, 0, 4.95], [[0.147, 0], [0.308, 0.012], [0.316, 0.026], [0.3, 0.044], [0.15, 0.078], [0, 0.09]], round, HAT) // prettier-ignore
   }
-  box(p.hit, [0, 0, 0], 0.22, 0.22, 2.6)
+  box(p.hit, [0, 0, 0], 0.4, 0.4, 2.6)
   return p
 }
 /** The lamps round Hittorfstraße 62: a flat oval head of pale plastic with a dark band, beside the top of a steel pole. Three in the yard carry two.
@@ -330,7 +330,7 @@ export function yardLamp(fine: boolean, two = false): Part {
     lathe(p.m, [s, 0, 3.97], [[0.262, 0.195], [0.225, 0.27], [0.12, 0.325], [0, 0.34]], n, paint('#b9b6ab')) // prettier-ignore
   }
   box(p.m, [0, 0, 4.07], 0.13, 0.1, 0.16, 0, DIM, true)
-  box(p.hit, [0, 0, 0], 0.22, 0.22, 2.6)
+  box(p.hit, [0, 0, 0], 0.4, 0.4, 2.6)
   return p
 }
 /** A white board on a lamp, with the rules of the yard in small print. */
@@ -350,7 +350,7 @@ export function shortPost(): Part {
   bit(0.55, 0.64, '#a5282c')
   bit(0.64, 0.73, '#d9dad6')
   bit(0.73, 0.83, '#8f8d88', true)
-  box(p.hit, [0.03, 0, 0], 0.22, 0.22, 1.05)
+  box(p.hit, [0.03, 0, 0], 0.4, 0.4, 1.05)
   return p
 }
 /** A gully in the kerb: a dark mouth in an iron frame, facing south, and its lid in the pavement behind. */

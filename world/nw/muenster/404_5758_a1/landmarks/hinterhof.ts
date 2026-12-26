@@ -16,8 +16,8 @@ const BRICK: Paint = { mat: 'brick', tint: '#6b3c35', uv: 1.27 },
   EDGE: Paint = { mat: 'concrete', tint: '#8f8b7e' },
   SHEET: Paint = { mat: 'roof-flat', tint: '#a8a295' },
   FOOT: Paint = { mat: 'concrete', tint: '#77736a' },
-  MOSS: Paint = { mat: 'roof-flat', tint: '#6a5f48' },
-  FELT: Paint = { mat: 'roof-flat', tint: '#6f6851' },
+  MOSS: Paint = { mat: 'roof-flat', tint: '#514a3d' },
+  FELT: Paint = { mat: 'roof-flat', tint: '#545144' },
   DOOR: Paint = { mat: 'wood', tint: '#4d463c' },
   PALE: Paint = { mat: 'paint', tint: '#a9aaa4' }
 /** The sheets and frames of the halls: grey with some blue in it. */
@@ -280,7 +280,7 @@ function sheds(out: Part, at: At, z: number, fine: boolean) {
   const lean = [at(198.78, 93.75), at(204.55, 94.25), at(204.3, 96.95), at(198.52, 96.45)]
   prism(m, lean, z - 0.4, z + 2.42, BRICK, false)
   coping(m, lean, z + 2.4, z + 2.58, PALE, 0.08, 0.1, z + 2.55)
-  lid(m, inset(lean, 0.1), z + 2.55, MOSS)
+  lid(m, inset(lean, 0.1), z + 2.55, { mat: 'roof-flat', tint: '#5a3633' })
   prism(out.hit, lean, z - 1, z + 2.58)
   const g = side(lean[0], lean[1], z)
   m.face(quad(g, 2.2, 0.05, 4.1, 2.1, 0.02), { mat: 'metal', tint: '#6b6f6d' })

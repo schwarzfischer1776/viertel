@@ -161,7 +161,7 @@ export default landmark({
     else prism(m, inset(HOUSE, 0.12), UNDER, 12.1, SEAM, false)
     // ---- roof: a sheet of aluminium round the edge, pale gravel, two boxes, domes and fans
     coping(m, HOUSE, 12.12, TOP, FASCIA, 0.07, 0.35, 12.02)
-    lid(m, inset(HOUSE, 0.35), 12.02, { mat: 'roof-flat', tint: '#827c74' })
+    lid(m, inset(HOUSE, 0.35), 12.02, { mat: 'roof-flat', tint: '#797a79' })
     if (fine) {
       const fan = new Part(),
         dome = new Part()

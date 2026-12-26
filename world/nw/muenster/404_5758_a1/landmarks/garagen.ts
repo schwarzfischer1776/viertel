@@ -23,10 +23,10 @@ const CLINKER: Coat = { mat: 'brick', tint: '#5c443a' },
   EDGE: Paint = { mat: 'paint', tint: '#b6b8b5' },
   [FRONT, BACK, THICK, OVER] = [2.66, 2.24, 0.2, 0.45]
 const ROWS: Row[] = [
-  { a: [52.54, 34.43], b: [70.36, 32.89], deep: 6.12, z: 62.5, doors: 5, roof: '#6d7065', store: 2.95 },
-  { a: [17.71, 36.37], b: [32.73, 35.75], deep: 6.24, z: 62.72, doors: 5, roof: '#5c5b55' },
-  { a: [65.13, 84.16], b: [49.16, 83.39], deep: 6.1, z: 62.44, doors: 5, roof: '#6d7166' },
-  { a: [59.59, 19.26], b: [50.23, 20.48], deep: 5.55, z: 62.55, doors: 3, roof: '#5f5d57' },
+  { a: [52.54, 34.43], b: [70.36, 32.89], deep: 6.12, z: 62.5, doors: 5, roof: '#4d544d', store: 2.95 },
+  { a: [17.71, 36.37], b: [32.73, 35.75], deep: 6.24, z: 62.72, doors: 5, roof: '#383c3c' },
+  { a: [65.13, 84.16], b: [49.16, 83.39], deep: 6.1, z: 62.44, doors: 5, roof: '#474e46' },
+  { a: [59.59, 19.26], b: [50.23, 20.48], deep: 5.55, z: 62.55, doors: 3, roof: '#3a3d3d' },
 ]
 function row(out: Part, o: Row, at: (x: number, y: number) => V2, base: number, fine: boolean) {
   const m = out.m,

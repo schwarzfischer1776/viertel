@@ -195,7 +195,7 @@ function seminar(out: Part, fine: boolean) {
   const top = [at(4.45, 229.25), at(26.3, 229.05), at(26.42, 241.75), at(4.56, 241.95)]
   prism(m, top, EDGE - 0.6, 19.75, PALE, false)
   coping(m, top, 19.75, 19.9, LEAD, 0.05, 0.25, 19.7)
-  lid(m, inset(top, 0.25), 19.7, { mat: 'roof-flat', tint: '#dcdad2' })
+  lid(m, inset(top, 0.25), 19.7, { mat: 'roof-flat', tint: '#cfcac6' })
   if (fine) {
     const f = side(top[0], top[1])
     f.block(m, 1.0, 17.4, 3.6, 18.75, 0, 0.06, RIB)

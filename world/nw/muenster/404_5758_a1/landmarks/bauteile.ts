@@ -30,7 +30,7 @@ export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
   LOUVRE: Paint = { mat: 'paint', tint: '#5c5f5e' },
   DARK: Paint = { mat: 'paint', tint: '#2d3032' },
   STEEL: Paint = { mat: 'metal', tint: '#8d9496' },
-  TAR: Paint = { mat: 'roof-flat', tint: '#29292c' },
+  TAR: Paint = { mat: 'roof-flat', tint: '#383838' },
   CREAM: Paint = { mat: 'plaster', tint: '#d8d3bb' }
 
 export const far = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1])

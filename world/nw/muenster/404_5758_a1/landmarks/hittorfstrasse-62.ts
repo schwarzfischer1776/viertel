@@ -21,9 +21,9 @@ const O: V2 = [160, 80],
   WHITE: Paint = { mat: 'paint', tint: '#c9ccca' },
   FRAME = '#d3d5d2',
   RIM: Paint = { mat: 'concrete', tint: '#a39c90' },
-  GRAVEL: Paint = { mat: 'roof-flat', tint: '#8d7a68' },
-  GREEN: Paint = { mat: 'roof-flat', tint: '#9fb5a4' },
-  BLUE: Paint = { mat: 'roof-flat', tint: '#77879a' },
+  GRAVEL: Paint = { mat: 'roof-flat', tint: '#5d5850' },
+  GREEN: Paint = { mat: 'roof-flat', tint: '#909d93' },
+  BLUE: Paint = { mat: 'roof-flat', tint: '#606d79' },
   BLIND: Paint = { mat: 'paint', tint: '#b9bdbd' },
   /** Clinker under the roof's edge, bleached and grimy. */ WORN: Paint = { mat: 'brick', tint: '#6d584d', uv: 1.27 },
   /** The wall round the top storey. */ GREY: Paint = { mat: 'concrete', tint: '#56524d' },
@@ -113,16 +113,29 @@ function bay(shut: number, fine: boolean): Part {
 }
 
 /** A roof light: a low kerb with a white dome. */
-function light(): Part {
+/** A rooflight 1.5 m wide: a white dome, or shut with a sheet (grey, pale, dark) or with the pale green felt of the roof round it. */
+function light(kind: string): Part {
   const p = new Part()
-  box(p.m, [0, 0, 0], 1.25, 1.25, 0.2, 0, ALU)
+  if (kind !== 'W') {
+    box(
+      p.m,
+      [0, 0, 0],
+      1.55,
+      1.55,
+      0.26,
+      0,
+      kind === 'M' ? GREEN : { mat: 'roof-flat', tint: kind === 'D' ? '#353230' : kind === 'P' ? '#8a8b85' : '#73746f' },
+    )
+    return p
+  }
+  box(p.m, [0, 0, 0], 1.55, 1.55, 0.2, 0, ALU)
   lathe(
     p.m,
     [0, 0, 0.2],
     [
-      [0.8, 0],
-      [0.55, 0.16],
-      [0, 0.22],
+      [1, 0],
+      [0.68, 0.2],
+      [0, 0.27],
     ],
     4,
     { mat: 'paint', tint: '#cdd2d0' },
@@ -377,14 +390,38 @@ function entrance(out: Part, f: Face, from: number, L: number, fine: boolean) {
   }
 }
 
-/** The halls: gravel in the north, a taller block in the middle, a roof of pale green sheets in the south, and the long low wing in the east. */
+/** Rooflights of the halls, twelve in a row and three by three: the first of each row, height of the roof, kinds from west to east. */
+const LIGHTS: readonly (readonly [number, number, number, string])[] = [
+    [149.77, 92.3, 4.3, 'GGGGWWWGWGDG'],
+    [150, 89.17, 4.3, 'GGGWWWPGGDPP'],
+    [150.33, 86, 4.3, 'WWGGWWGGGGPP'],
+    [150.7, 81.1, 4.3, 'GGGGGGGGGGGG'],
+    [152.4, 61.45, 4, 'WMWMWWWWWMWW'],
+    [152.9, 56.4, 4, 'WWWWMWWMWWGG'],
+    [153.1, 53.3, 4, 'WMWWWWWMWWWM'],
+    [153.3, 50.2, 4, 'WMWWWWMWMWWM'],
+    [150.1, 46.7, 4, 'W'],
+    [150.6, 43.6, 4, 'W'],
+    [154, 43.8, 4, 'WW'],
+  ],
+  /** How far the twelve are from the first. */ STEPS = [0, 2.6, 5.25, 8.42, 11.05, 13.68, 16.63, 19.2, 21.9, 25.06, 27.73, 30.35],
+  /** The halls stand five degrees off the grid. */ LEAN = 0.0945
+
+/** The halls: gravel in the north and along the eastern wing, a taller block with shoulders of sheet metal in the middle, a roof of pale green felt in the
+ *  south, and the long low wing in the east. Roofs, rooflights and lanterns are traced in the aerial picture, heights are from the surface model. */
 function halls(out: Part, fine: boolean) {
   const m = out.m,
-    dome = light(),
-    put = (x: number, y: number, z: number) => {
+    kinds = Object.fromEntries(['W', 'G', 'P', 'D', 'M'].map(k => [k, light(k)])),
+    put = (x: number, y: number, z: number, kind: string) => {
       const [a, b] = at(x, y)
-      if (fine) out.put(dome, [a, b, z], 0.087)
-      else m.face([[a - 0.55, b - 0.6, z + 0.35], [a + 0.6, b - 0.5, z + 0.35], [a + 0.5, b + 0.6, z + 0.35], [a - 0.6, b + 0.5, z + 0.35]], SHEET) // prettier-ignore
+      if (fine) out.put(kinds[kind], [a, b, z], 0.087)
+      else if (kind !== 'M') m.face([[a - 0.7, b - 0.76, z + 0.35], [a + 0.76, b - 0.7, z + 0.35], [a + 0.7, b + 0.76, z + 0.35], [a - 0.76, b + 0.7, z + 0.35]], kind === 'W' ? SHEET : { mat: 'roof-flat', tint: '#73746f' }) // prettier-ignore
+    },
+    /** A box on a roof with a roof of its own, middle, size and height. */
+    crate = (x: number, y: number, z: number, w: number, d: number, h: number, walls: Paint, top: Paint) => {
+      const [c, s] = [Math.cos(0.087), Math.sin(0.087)],
+        ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): V2 => at(x + (u * w * c - v * d * s) / 2, y + (u * w * s + v * d * c) / 2)) // prettier-ignore
+      prism(m, ring, z, z + h, walls, top)
     }
   const house = (
     ring: V2[],
@@ -439,9 +476,9 @@ function halls(out: Part, fine: boolean) {
     lid(m, inset(ring, 0.3), h - 0.3, roof)
     prism(out.hit, ring, -1, h)
   }
-  const north = [at(149.2, 81.0), at(185.95, 82.6), at(183.95, 104.4), at(147.35, 101.0)],
+  const north = [at(149.35, 79), at(186.1, 81.2), at(183.95, 104.4), at(147.35, 101.0)],
     south = [at(144.77, 40.79), at(188.9, 44.7), at(186.7, 69), at(151.6, 65.6), at(150.6, 75.6), at(141.8, 74.75)],
-    middle = [at(151.6, 62.6), at(183.6, 65.6), at(182.1, 82.3), at(150.0, 79.5)],
+    middle = [at(154.35, 63.1), at(180.95, 65.3), at(179.55, 82.1), at(152.95, 79.75)],
     east = [at(189.28, 44.26), at(202.73, 45.45), at(197.41, 105.67), at(183.93, 104.48)]
   house(north, 4.6, RED, GRAVEL, RIM, [[2, 1.0, 2.3]])
   house(
@@ -457,6 +494,27 @@ function halls(out: Part, fine: boolean) {
     ],
   )
   house(middle, 7.75, { mat: 'concrete', tint: '#8f8b83' }, GRAVEL, RIM, [])
+  // its shoulders: a ledge below the roof and a slope down to the flat roofs, both of sheet metal
+  for (const [p, q, wide, foot] of [
+    [middle[3], middle[0], 1.65, 2.95],
+    [middle[1], middle[2], 2.1, 4.1],
+  ] as [V2, V2, number, number][]) {
+    const f = side(p, q),
+      L = far(p, q),
+      end = (u: number): V3[] => [f.at(u, 4, 0), f.at(u, 4, foot), f.at(u, 6.2, wide), f.at(u, 6.3, 0)]
+    m.face([f.at(0, 6.2, wide), f.at(L, 6.2, wide), f.at(L, 6.3, 0), f.at(0, 6.3, 0)], { mat: 'metal', tint: '#5d615e' })
+    m.face([f.at(0, 4, foot), f.at(L, 4, foot), f.at(L, 6.2, wide), f.at(0, 6.2, wide)], { mat: 'metal', tint: '#4b4947' })
+    m.face(end(0).reverse(), { mat: 'metal', tint: '#5d615e' })
+    m.face(end(L), { mat: 'metal', tint: '#5d615e' })
+  }
+  // a broad pale parapet in the north, and new felt over the south-western corner of the gravel
+  side(middle[2], middle[3]).block(m, 0.1, 7.4, far(middle[2], middle[3]) - 0.1, 7.92, -1.15, -0.04, { mat: 'concrete', tint: '#a19b8b' })
+  lid(m, [at(154.75, 63.95), at(164.1, 64.7), at(163.55, 72.4), at(157, 71.85), at(154.2, 70.6)], 7.47, {
+    mat: 'roof-flat',
+    tint: '#59615d',
+  })
+  // the gravel goes on between the green roof and the eastern wing
+  prism(m, [at(185.35, 44.5), at(188.75, 44.8), at(186.2, 82), at(183, 81.8), at(184.55, 65.7), at(184.45, 61)], 3.8, 4.32, RIM, GRAVEL)
   house(east, 7.25, RED, BLUE, { mat: 'metal', tint: '#6f7f92' }, [
     [0, 4.1, 1.9],
     [1, 4.1, 1.9],
@@ -470,27 +528,25 @@ function halls(out: Part, fine: boolean) {
     for (let k = 0; k < n; k++)
       out.panes.add(f, 1.2 + k * 1.7, 0.95, 2.5 + k * 1.7, 2.6, 0.015, { ...PANE, frame: FRAME, fw: 0.09 }, (k * 0.41) % 1)
   else out.panes.add(f, 1.2, 0.95, 0.8 + n * 1.7, 2.6, 0.03, { ...PANE, sashes: n, frame: FRAME, fw: 0.4 }, 0.4)
-  // rooflights in rows, as counted in the orthophoto
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 11; i++) put(151.6 + i * 2.95 + j * 0.25, 92.4 - 3 * j + i * 0.28, 4.3)
-  for (let j = 0; j < 4; j++)
-    for (let i = 0; i < 11; i++) if (j || i < 10) put(153.2 + i * 2.85 + (3 - j) * 0.27, 61.8 - 3.1 * j - (j ? 1.6 : 0) + i * 0.24, 4.0)
-  for (const [x, y] of [
-    [171.4, 76.3],
-    [172.2, 67.6],
-  ])
-    put(x, y, 7.45)
-  for (const [x, y, w, d, h, z] of [
-    [153.8, 98.2, 4.2, 2.8, 1, 4.3],
-    [161.3, 98.9, 4.2, 2.8, 1, 4.3],
-    [167.8, 99.5, 4.2, 2.8, 1, 4.3],
-    [175.3, 100.2, 4.2, 2.8, 1, 4.3],
-    [158.1, 47.6, 4.2, 2.8, 1, 4.0],
-    [165.6, 48.2, 4.2, 2.8, 1, 4.0],
-    [172.1, 48.9, 4.2, 2.8, 1, 4.0],
-    [179.6, 49.5, 4.2, 2.8, 1, 4.0],
-  ])
-    box(m, [...at(x, y), z], w, d, h, 0.087, { mat: 'metal', tint: '#6e7773' })
-  box(m, [...at(193.2, 71.8), 6.95], 4.4, 15.4, 1.5, 0.087, { mat: 'paint', tint: '#5d5148' })
+  for (const [x, y, z, row] of LIGHTS) for (const [i, k] of [...row].entries()) put(x + STEPS[i], y + STEPS[i] * LEAN, z, k)
+  put(171.6, 76.4, 7.45, 'G')
+  put(172.3, 67.7, 7.45, 'G')
+  // lanterns over the halls, each with two pipes on its outer side
+  for (const [x, y, z, s] of [
+    [153.9, 96.75, 4.3, 1],
+    [161.45, 97.25, 4.3, 1],
+    [167.95, 97.95, 4.3, 1],
+    [175.4, 98.55, 4.3, 1],
+    [158.15, 46.5, 4, -1],
+    [165.75, 47.3, 4, -1],
+    [172.3, 47.8, 4, -1],
+    [179.75, 48.5, 4, -1],
+  ]) {
+    crate(x, y, z, 4.4, 1.35, 1.35, { mat: 'metal', tint: '#6e7773' }, { mat: 'roof-flat', tint: s > 0 ? '#666a5e' : '#5c665d' })
+    if (fine) for (const u of [-1.1, 1.1]) lathe(m, [...at(x + u, y + s * 0.8 + u * 0.09), z] as V3, [[0.08, 0], [0.08, 1.8], [0.15, 1.83], [0.15, 1.95], [0, 1.98]], 8, STEEL) // prettier-ignore
+  }
+  crate(190.1, 64.95, 6.95, 3.5, 3.4, 1.25, { mat: 'paint', tint: '#5d5148' }, GRAVEL)
+  crate(193.3, 71.7, 6.95, 4.5, 15.4, 1.5, { mat: 'paint', tint: '#5d5148' }, GRAVEL)
   box(m, [...at(194.9, 57.6), 6.95], 4.7, 12, 2.1, 0.087, { mat: 'paint', tint: '#cfcfc6' })
   if (!fine) return
   for (const [x, y] of [
