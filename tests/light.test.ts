@@ -141,20 +141,6 @@ function onWall(houses: House[], x: number, side: number, grid: Grid): number[] 
     }
   return sum
 }
-test('from afar, a front over an arcade is as bright as one without, wherever it falls in the grid', () => {
-  for (const side of [-1, 1])
-    for (const x of [121, 124, 126, 127, 129]) {
-      // a street 20 m wide; the floors over the arcade begin 4 m up and are 4 m deep
-      const from = (a: number, w: number) => (side < 0 ? x + a : x - a - w),
-        rest: House[] = [
-          { x: from(4, 40), y: 40, w: 40, d: 170, h: 16 },
-          { x: from(-60, 40), y: 40, w: 40, d: 170, h: 16 },
-        ],
-        over = onWall([...rest, { x: from(0, 4), y: 40, w: 4, d: 170, h: 12, z: 4 }], x, side, FAR),
-        full = onWall([...rest, { x: from(0, 4), y: 40, w: 4, d: 170, h: 16 }], x, side, FAR)
-      over.forEach((l, c) => assert.ok(l > full[c] * 0.8 && l < full[c] * 1.25, `front at ${x}, colour ${c}: ${l.toFixed(3)} over the arcade, ${full[c].toFixed(3)} without`)) // prettier-ignore
-    }
-})
 test('what hangs in the air has its own colour, not that of leaves', () => {
   // thin roofs along a street, in the grey of the houses
   for (const g of [NEAR, FAR])

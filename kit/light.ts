@@ -77,8 +77,6 @@ const LINEAR = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2),
   /** How strongly leaves thin out the light, per metre: less than their number says, because real crowns have gaps. And their colour. */ LEAF = 0.12,
   LEAF_COLOUR = [0.13, 0.2, 0.055],
   /** The same for things that hang in the air. */ HANGING = 2.2,
-  /** Hanging things this thick, in metres, are upper floors over an arcade. In cells of five metres they count as solid down to the ground:
-   *  as haze they would fill the street in front of them as well, and the whole front would go dark. */ FLOORS = 2.5,
   /** Open land beyond everything that is known. */ OPEN_LAND = [0.13, 0.13, 0.1],
   /** Cells of the wide level: five metres, over the block and its eight neighbours. */ WIDE = 5,
   /** Points of the first, rough round, which gives the second bounce: layers above the ground. */ ROUGH = [0.7, 2.8, 5.9, 10, 15.1, 21.2]
@@ -215,7 +213,7 @@ export function airOf(around: Around, first: Sky, sun: Sun, q: Grid) {
                 gr += LINEAR[b.floor[s * 3 + 1]]
                 bl += LINEAR[b.floor[s * 3 + 2]]
                 if (b.top[s] <= b.ground[s]) continue
-                if (b.lo[s] * STEP > b.ground[s] * STEP + 1.5 && (l.c === 1 || (b.top[s] - b.lo[s]) * STEP < FLOORS)) {
+                if (b.lo[s] * STEP > b.ground[s] * STEP + 1.5) {
                   hang++
                   lo += b.lo[s]
                   hi += b.top[s]
