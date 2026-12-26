@@ -37,9 +37,15 @@ const IVY: V2[][] = [
 const WALL: [V2, V2] = [[74.8, 142.1], [77.7, 143.45]] // prettier-ignore
 const angle = (a: V2, b: V2) => Math.atan2(b[1] - a[1], b[0] - a[0])
 
-/** A wall of shuttered concrete with a level top, in pieces of about two and a half metres as it was cast. `guard`: a knee-high one has to stop a car,
- *  whose bumper would climb an edge as low as that. */
-function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, p: Paint = RAW, guard = 0) {
+/** The bumper of a car climbs what only reaches to the knee. Four upright faces round the top of such a thing stop it, and a foot still comes
+ *  down between them, on the thing itself. */
+function edge(out: Part, x: number, y: number, z: number, w: number, d: number, turn = 0) {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)],
+    at = (u: number, v: number): V2 => [x + (u * w * c - v * d * s) / 2, y + (u * w * s + v * d * c) / 2]
+  prism(out.hit, [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], z, z + 0.33, undefined, false)
+}
+/** A wall of shuttered concrete with a level top, in pieces of about two and a half metres as it was cast. */
+function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, p: Paint = RAW) {
   const L = far(a, b),
     n = fine ? Math.max(1, Math.round(L / 2.5)) : 1,
     turn = angle(a, b),
@@ -50,7 +56,8 @@ function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, 
     box(out.m, [x, y, top - h - 0.5], L / n - (n > 1 ? 0.014 : 0), thick, h + 0.5, turn, p)
   }
   const [x, y] = q(0.5)
-  box(out.hit, [x, y, top - h - 0.5], L, thick, h + 0.5 + guard, turn)
+  box(out.hit, [x, y, top - h - 0.5], L, thick, h + 0.5, turn)
+  if (h > 0.3 && h < 0.8) edge(out, x, y, top, L, thick, turn)
 }
 /** Rows of heavy blocks, a metre long, no two quite level. */
 function blocks(out: Part, path: readonly V2[], h: number, fine: boolean, seed: string) {
@@ -75,6 +82,7 @@ function blocks(out: Part, path: readonly V2[], h: number, fine: boolean, seed: 
     }
     const m = on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
     box(out.hit, [m[0], m[1], m[2] - 0.3], L, 0.3, h + 0.3, turn)
+    edge(out, m[0], m[1], m[2] + h, L, 0.3, turn)
   }
 }
 /** A box of concrete full of earth, w by d, with something green that has not been cut lately. */
@@ -105,6 +113,7 @@ function planter(out: Part, x: number, y: number, w: number, d: number, h: numbe
     }
   } else box(m, [q[0], q[1], q[2] - 0.3], w, d, h + 0.3 + green * 0.7, 0, p)
   box(out.hit, [q[0], q[1], q[2] - 0.3], w, d, h + 0.3)
+  if (h > 0.3 && h < 0.8) edge(out, q[0], q[1], q[2] + h, w, d)
 }
 
 /** Bench of planks on two dark cubes; with a back it is for looking south. */
@@ -130,6 +139,7 @@ function bench(w: number, back: boolean): Part {
     box(m, [0, 0.262, 0.74], w, 0.035, 0.12, 0, WOOD, true)
   }
   box(p.hit, [0, back ? 0.05 : 0, 0], w, back ? 0.55 : 0.48, back ? 0.86 : 0.45)
+  if (!back) edge(p, 0, 0, 0.45, w, 0.48)
   return p
 }
 /** Table tennis in concrete: it stays out all winter. */
@@ -256,28 +266,23 @@ export default landmark({
       fine,
       'lawn',
     )
-    wall(out, [77.8, 143.6], [78.25, 149.7], 0.26, 0.4, fine, { mat: 'concrete', tint: '#58554b' }, 0.09)
+    wall(out, [77.8, 143.6], [78.25, 149.7], 0.26, 0.4, fine, { mat: 'concrete', tint: '#58554b' })
     wall(out, [73.5, 141.4], [74.95, 141.9], 0.45, 0.5, fine, CAST)
     wall(out, WALL[0], WALL[1], 0.5, 1.12, fine, { mat: 'concrete', tint: '#5a574e' })
 
     // two steps down from the terrace, four at the house of seminar rooms with a rail beside them, and its raised bed
     const flight = (x0: number, x1: number, ys: readonly number[], zs: readonly number[]) => {
       for (let i = 0; i < zs.length; i++)
-        box(m, [(x0 + x1) / 2 - O[0], (ys[i] + ys[i + 1]) / 2 - O[1], zs[i] - 0.5 - Z], x1 - x0, ys[i + 1] - ys[i], 0.5, 0, RAW)
-      const [a, b] = [ys[1] - O[1], ys[ys.length - 1] - O[1]],
-        [u, v] = [zs[0] - Z, zs[zs.length - 1] - Z]
-      out.hit.face([
-        [x0 - O[0], ys[0] - O[1], u],
-        [x1 - O[0], ys[0] - O[1], u],
-        [x1 - O[0], a, u],
-        [x0 - O[0], a, u],
-      ])
-      out.hit.face([
-        [x0 - O[0], a, u],
-        [x1 - O[0], a, u],
-        [x1 - O[0], b, v],
-        [x0 - O[0], b, v],
-      ])
+        for (const t of [m, out.hit])
+          box(
+            t,
+            [(x0 + x1) / 2 - O[0], (ys[i] + ys[i + 1]) / 2 - O[1], zs[i] - 0.5 - Z],
+            x1 - x0,
+            ys[i + 1] - ys[i],
+            0.5,
+            0,
+            t === m ? RAW : undefined,
+          )
     }
     flight(36.05, 39.7, [152.3, 153.1, 154, 154.7], [62.53, 62.39, 62.25])
     flight(27, 30.75, [197.3, 198.2, 199, 199.9, 200.7], [62.36, 62.25, 62.14, 62.03])
@@ -494,8 +499,8 @@ export default landmark({
     tube(taped.m, [[0, 0, 0.74], [0, 0, 0.84]], 0.077, 10, WHITE) // prettier-ignore
     tube(taped.m, [[0, 0, 0.84], [0, 0, 0.97]], 0.077, 10, RED) // prettier-ignore
     lathe(taped.m, [0, 0, 0.97], [[0.077, 0], [0.07, 0.05], [0, 0.06]], 10, { mat: 'paint', tint: '#75695f' }) // prettier-ignore
-    // wider than the post: the corners of a bumper lie a hand's breadth to its left and right
-    box(taped.hit, [0, 0, 0], 0.27, 0.27, 1)
+    // it keeps cars out. Their bumper is a row of balls with a gap of up to thirty centimetres in the middle, so it is wider for them than it looks
+    box(taped.hit, [0, 0, 0], 0.4, 0.4, 1)
     const r = random('posts'),
       tufts = ['a', 'b', 'c'].map(k => weeds(`weeds ${k}`))
     for (const [x, y] of [
@@ -610,6 +615,7 @@ export default landmark({
     // ---- grating over the light well at the foot of the tower, lids in the street
     const well = on(50.7, 163.65)
     box(m, [well[0], well[1], well[2] - 0.2], 6.1, 1.35, 0.27, 0, RAW)
+    box(out.hit, [well[0], well[1], well[2] - 0.2], 6.1, 1.35, 0.296)
     box(m, [well[0], well[1], well[2] + 0.07], 5.8, 1.05, 0.012, 0, { mat: 'metal', tint: '#2b2e2f' })
     for (let i = 0; i <= 28; i++) box(m, [well[0] - 2.9 + (i * 5.8) / 28, well[1], well[2] + 0.082], 0.02, 1.05, 0.014, 0, GALV)
     // each lid lies in the slope of its street

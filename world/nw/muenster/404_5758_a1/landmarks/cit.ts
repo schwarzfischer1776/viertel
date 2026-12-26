@@ -385,7 +385,10 @@ function porch(out: Part, fine: boolean) {
     }
   }
   // steps and deck as one walks on them; the glass box is open to the south
-  out.hit.face([p3(sx0, 167.35, LAND - 0.03), p3(sx1, 167.35, LAND - 0.03), p3(sx1, 169.1, DECK), p3(sx0, 169.1, DECK)])
+  for (let i = 0; i < n - 2; i++) {
+    const y = 169.1 - 0.29 * (i + 1)
+    box(out.hit, [...at((sx0 + sx1) / 2, (y + 169.1) / 2), LAND - 0.3], sx1 - sx0, 169.1 - y, 0.3 + (DECK - LAND) * (1 - (i + 1) / n), 0)
+  }
   out.hit.face([p3(x0 - 0.05, 169.1, DECK), p3(x1 + 0.05, 169.1, DECK), p3(x1 + 0.05, 172.95, DECK), p3(x0 - 0.05, 172.95, DECK)])
   for (const x of [x0, x1]) {
     const e = [p3(x, 171.25, -0.5), p3(x, 172.95, -0.5), p3(x, 172.95, H), p3(x, 171.25, H)]

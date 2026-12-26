@@ -350,8 +350,8 @@ function entrance(out: Part, fine: boolean) {
     }
   else m.face([flat(x0, y0, low), flat(x1, y0, high), flat(x1, y1, high), flat(x0, y1, low)].reverse(), CONCRETE)
   slab(m, x1, x2, low - 0.6, high, CONCRETE)
-  // what one walks on: a ramp over the steps, the landing, and rails on both sides
-  out.hit.face([flat(x0, y0, low - 0.02), flat(x1, y0, high), flat(x1, y1, high), flat(x0, y1, low - 0.02)])
+  // what one walks on: the steps themselves, so that a foot rests where one sees it, the landing, and rails on both sides
+  for (let i = 0; i < n; i++) slab(out.hit, x0 + ((x1 - x0) * i) / n, x1, low - 0.6, low + ((high - low) * (i + 1)) / n)
   slab(out.hit, x1, x2, low - 0.6, high)
   for (const y of [y0, y1]) {
     const v = y === y0 ? 1 : -1

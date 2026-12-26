@@ -335,7 +335,8 @@ const HOUSES: House[] = [
     small: [4.95, 6.98, 11.7, 13.68],
     wide: [1.6],
     stairs: 9.4,
-    pipe: [0.95, '#8b8882'],
+    pipe: [0.95, '#77726e'],
+    pane: '#5d666a',
     west: [
       [4.65, 1.9],
       [12.4, 0.9],
@@ -445,8 +446,7 @@ const HOUSES: House[] = [
     small: [3.65, 5.8, 8.05],
     wide: [],
     door: 5.7,
-    pane: '#5d666a',
-    pipe: [0.65, '#7b7672'],
+    pipe: [0.65, '#8e9394'],
     west: [[0.6, 1.9]],
     balconies: [[4.7, 8.1]],
     gable: [

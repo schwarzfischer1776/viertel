@@ -66,7 +66,8 @@ function row(out: Part, o: Row, at: (x: number, y: number) => V2, base: number, 
         [0.75, 2.05, 1.95, 2.05],
       ])
         m.face([f.at(u0, v0, 0), f.at(u0, v0, -0.12), f.at(u1, v1, -0.12), f.at(u1, v1, 0)], PLASTER)
-      for (let k = 1; k < 13; k++) m.face(quad(f, 0.75, 0.05 + k * 0.155, 1.95, 0.063 + k * 0.155, -0.117), { mat: 'paint', tint: '#5d656a' })
+      for (let k = 1; k < 13; k++)
+        m.face(quad(f, 0.75, 0.05 + k * 0.155, 1.95, 0.063 + k * 0.155, -0.117), { mat: 'paint', tint: '#5d656a' })
     }
   }
   // ---- doors between their piers, 35 cm back
@@ -98,9 +99,17 @@ function row(out: Part, o: Row, at: (x: number, y: number) => V2, base: number, 
     f.block(m, (g0 + g1) / 2 - 0.05, 0.92, (g0 + g1) / 2 + 0.05, 0.97, -IN, -IN + 0.075, DARK)
   }
   // ---- the roof, open to the gutter at the back, with a raised pale edge on the other three sides
-  const upper = [f.at(-0.12, FRONT, OVER), f.at(L + 0.12, FRONT, OVER), f.at(L + 0.12, BACK, -o.deep - 0.12), f.at(-0.12, BACK, -o.deep - 0.12)]
+  const upper = [
+    f.at(-0.12, FRONT, OVER),
+    f.at(L + 0.12, FRONT, OVER),
+    f.at(L + 0.12, BACK, -o.deep - 0.12),
+    f.at(-0.12, BACK, -o.deep - 0.12),
+  ]
   m.face(upper, { mat: 'roof-flat', tint: o.roof })
-  m.face([...upper].reverse().map(([x, y, z]) => [x, y, z - THICK] as V3), { mat: 'wood', tint: '#4b423b' })
+  m.face(
+    [...upper].reverse().map(([x, y, z]) => [x, y, z - THICK] as V3),
+    { mat: 'wood', tint: '#4b423b' },
+  )
   for (let i = 0; i < 4; i++) {
     const [p, q] = [upper[i], upper[(i + 1) % 4]]
     m.face([[p[0], p[1], p[2] - THICK], [q[0], q[1], q[2] - THICK], q, p], i === 2 ? { mat: 'metal', tint: '#6f7476' } : EDGE) // prettier-ignore
@@ -138,7 +147,13 @@ function container(tint: string, lid: string): Part {
   return p
 }
 /** All rows, seen from the origin `at` maps to, `base` metres above sea level. */
-export function garages(out: Part, at: (x: number, y: number) => V2, on: (x: number, y: number, up?: number) => V3, base: number, fine: boolean) {
+export function garages(
+  out: Part,
+  at: (x: number, y: number) => V2,
+  on: (x: number, y: number, up?: number) => V3,
+  base: number,
+  fine: boolean,
+) {
   for (const o of ROWS) row(out, o, at, base, fine)
   if (!fine) return
   const [yellow, blue, black] = [container('#b58f2c', '#c79d2a'), container('#2f3235', '#2b5c93'), container('#34373a', '#3b3f42')],

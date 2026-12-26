@@ -3,7 +3,28 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { ALU, BOX, coping, course, courses, DARK, far, FOOT, groove, inset, lid, PANE, POST, quad, railing, SEAM, side, SLAB, soffit, STEEL } from './bauteile.ts'
+import {
+  ALU,
+  BOX,
+  coping,
+  course,
+  courses,
+  DARK,
+  far,
+  FOOT,
+  groove,
+  inset,
+  lid,
+  PANE,
+  POST,
+  quad,
+  railing,
+  SEAM,
+  side,
+  SLAB,
+  soffit,
+  STEEL,
+} from './bauteile.ts'
 
 const O: V2 = [6, 169],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -92,9 +113,27 @@ export default landmark({
         if (i + 1 === posts.length) break
         const v = posts[i + 1]
         // the library is lit all day; one pane in four stays dark
-        out.panes.add(f, u + 0.045, 7.05, v - 0.045, 9.38, -0.2, { ...PANE, fw: 0.03, frame: '#6f7876', room: r() < 0.25 ? 'office' : 'hall' }, r())
+        out.panes.add(
+          f,
+          u + 0.045,
+          7.05,
+          v - 0.045,
+          9.38,
+          -0.2,
+          { ...PANE, fw: 0.03, frame: '#6f7876', room: r() < 0.25 ? 'office' : 'hall' },
+          r(),
+        )
         if (f === west) {
-          out.panes.add(f, u + 0.09, 9.72, v - 0.09, 10.42, -0.14, { ...PANE, sashes: i % 2 ? 4 : 2, fw: 0.04, frame: '#7d8785', room: 'office' }, r())
+          out.panes.add(
+            f,
+            u + 0.09,
+            9.72,
+            v - 0.09,
+            10.42,
+            -0.14,
+            { ...PANE, sashes: i % 2 ? 4 : 2, fw: 0.04, frame: '#7d8785', room: 'office' },
+            r(),
+          )
           f.block(m, u - 0.09, 9.66, u + 0.09, 10.5, -0.28, 0.0, FRAME)
         }
       }
@@ -109,14 +148,44 @@ export default landmark({
     if (fine) {
       const fan = new Part(),
         dome = new Part()
-      lathe(fan.m, [0, 0, 0], [[0.32, 0], [0.32, 0.3], [0.62, 0.34], [0.55, 0.5], [0, 0.62]], 12, { mat: 'metal', tint: '#7f8a90' })
+      lathe(
+        fan.m,
+        [0, 0, 0],
+        [
+          [0.32, 0],
+          [0.32, 0.3],
+          [0.62, 0.34],
+          [0.55, 0.5],
+          [0, 0.62],
+        ],
+        12,
+        { mat: 'metal', tint: '#7f8a90' },
+      )
       box(dome.m, [0, 0, 0], 1.25, 1.25, 0.22, 0, FASCIA)
-      lathe(dome.m, [0, 0, 0.22], [[0.56, 0], [0.42, 0.16], [0, 0.24]], 10, { mat: 'paint', tint: '#d6dcdc' })
+      lathe(
+        dome.m,
+        [0, 0, 0.22],
+        [
+          [0.56, 0],
+          [0.42, 0.16],
+          [0, 0.24],
+        ],
+        10,
+        { mat: 'paint', tint: '#d6dcdc' },
+      )
       const put = (p: Part, x: number, y: number) => {
         const [a, b] = at(x, y)
         out.put(p, [a, b, 12.02])
       }
-      for (const [x, y] of [[-2.3, 170], [13.3, 170.2], [15.8, 147.3], [1.9, 147.3], [-2.6, 189.5], [15.6, 188.8]]) put(fan, x, y)
+      for (const [x, y] of [
+        [-2.3, 170],
+        [13.3, 170.2],
+        [15.8, 147.3],
+        [1.9, 147.3],
+        [-2.6, 189.5],
+        [15.6, 188.8],
+      ])
+        put(fan, x, y)
       for (const x of [4.6, 6.7, 9.3, 11.4]) for (const y of [184.2, 186.4]) put(dome, x, y)
       for (const [x, y, w, d] of [
         [6.3, 177.9, 6.6, 3.4],
@@ -132,7 +201,16 @@ export default landmark({
     const core = inset(HOUSE, BACK),
       [cs, ce, cn, cw] = core,
       column = new Part()
-    lathe(column.m, [0, 0, -1], [[0.27, 0], [0.27, UNDER + 1]], fine ? 18 : 6, COLUMN)
+    lathe(
+      column.m,
+      [0, 0, -1],
+      [
+        [0.27, 0],
+        [0.27, UNDER + 1],
+      ],
+      fine ? 18 : 6,
+      COLUMN,
+    )
     const stand = inset(HOUSE, 0.62)
     for (let i = 0; i < 4; i++) {
       const [p, q] = [stand[i], stand[(i + 1) % 4]],
@@ -143,15 +221,42 @@ export default landmark({
       LE = far(ce, cn),
       walls = (f: Face, u0: number, u1: number) => {
         const n = Math.max(1, Math.round((u1 - u0) / 1.25))
-        courses(m, f, Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * i) / n), [-0.9, 2.9, UNDER], { ...SLAB, k: 0.97 }, r, fine)
+        courses(
+          m,
+          f,
+          Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * i) / n),
+          [-0.9, 2.9, UNDER],
+          { ...SLAB, k: 0.97 },
+          r,
+          fine,
+        )
       },
       glass = (f: Face, u0: number, u1: number, low: number, seed: number, room: 'hall' | 'office' = 'hall') => {
         if (low > -0.9) courses(m, f, [u0, u1], [-0.9, low], SLAB, r, fine)
         const n = Math.max(1, Math.round((u1 - u0) / 1.35)),
           w = (u1 - u0) / n
-        if (!fine) return out.panes.add(f, u0, low, u1, UNDER, 0, { ...PANE, sashes: n, transom: 0.7, fw: 0.1, frame: '#6f7876', room: 'dark' }, seed)
+        if (!fine)
+          return out.panes.add(
+            f,
+            u0,
+            low,
+            u1,
+            UNDER,
+            0,
+            { ...PANE, sashes: n, transom: 0.7, fw: 0.1, frame: '#6f7876', room: 'dark' },
+            seed,
+          )
         for (let i = 0; i < n; i++) {
-          out.panes.add(f, u0 + i * w, low, u0 + (i + 1) * w, UNDER, -0.06, { ...PANE, transom: 0.7, fw: 0.065, frame: '#6f7876', room }, r())
+          out.panes.add(
+            f,
+            u0 + i * w,
+            low,
+            u0 + (i + 1) * w,
+            UNDER,
+            -0.06,
+            { ...PANE, transom: 0.7, fw: 0.065, frame: '#6f7876', room },
+            r(),
+          )
         }
         f.block(m, u0, low - 0.05, u1, low + 0.03, -0.1, 0.05, STEEL)
       },
@@ -196,13 +301,70 @@ export default landmark({
     // ---- three shafts of concrete with ribbed caps
     const shaft = new Part(),
       s = shaft.m
-    lathe(s, [0, 0, 0], [[0.62, 0.2], [0.62, 4.05]], fine ? 24 : 8, COLUMN)
+    lathe(
+      s,
+      [0, 0, 0],
+      [
+        [0.62, 0.2],
+        [0.62, 4.05],
+      ],
+      fine ? 24 : 8,
+      COLUMN,
+    )
     if (fine) {
-      lathe(s, [0, 0, 0], [[0.52, 4.0], [0.52, 5.3]], 24, DARK)
-      for (let i = 0; i < 8; i++) lathe(s, [0, 0, 4.06 + i * 0.155], [[0.6, 0], [0.74, 0.02], [0.74, 0.075], [0.6, 0.1]], 24, { mat: 'metal', tint: '#6f7472' })
-    } else lathe(s, [0, 0, 0], [[0.74, 4.05], [0.74, 5.27]], 8, POST)
-    lathe(s, [0, 0, 0], [[0.6, 5.27], [0.73, 5.27], [0.73, 5.62], [0.55, 5.66], [0, 5.66]], fine ? 24 : 8, { mat: 'concrete', tint: '#b9b4a8' })
-    prism(shaft.hit, Array.from({ length: 8 }, (_, i) => [0.66 * Math.cos((i * Math.PI) / 4), 0.66 * Math.sin((i * Math.PI) / 4)] as V2), 0, 5.6)
+      lathe(
+        s,
+        [0, 0, 0],
+        [
+          [0.52, 4.0],
+          [0.52, 5.3],
+        ],
+        24,
+        DARK,
+      )
+      for (let i = 0; i < 8; i++)
+        lathe(
+          s,
+          [0, 0, 4.06 + i * 0.155],
+          [
+            [0.6, 0],
+            [0.74, 0.02],
+            [0.74, 0.075],
+            [0.6, 0.1],
+          ],
+          24,
+          { mat: 'metal', tint: '#6f7472' },
+        )
+    } else
+      lathe(
+        s,
+        [0, 0, 0],
+        [
+          [0.74, 4.05],
+          [0.74, 5.27],
+        ],
+        8,
+        POST,
+      )
+    lathe(
+      s,
+      [0, 0, 0],
+      [
+        [0.6, 5.27],
+        [0.73, 5.27],
+        [0.73, 5.62],
+        [0.55, 5.66],
+        [0, 5.66],
+      ],
+      fine ? 24 : 8,
+      { mat: 'concrete', tint: '#b9b4a8' },
+    )
+    prism(
+      shaft.hit,
+      Array.from({ length: 8 }, (_, i) => [0.66 * Math.cos((i * Math.PI) / 4), 0.66 * Math.sin((i * Math.PI) / 4)] as V2),
+      0,
+      5.6,
+    )
     for (const y of [149.72, 147.1, 144.45]) {
       const [a, b] = at(26.9, y)
       out.put(shaft, [a, b, 0])
@@ -228,8 +390,19 @@ function glassDoor(out: Part, f: Face, u: number, w: number, pairs: number, fine
   for (let i = 0; i < pairs; i++) {
     const a = u + (w * i) / pairs,
       b = u + (w * (i + 1)) / pairs
-    out.panes.add(f, a, base, b, base + H, -0.05, { ...PANE, sashes: 2, transom: 0, fw: 0.085, frame: '#5f6867', room: 'hall' }, 0.31 + i * 0.17)
-    if (fine) for (const s of [-0.1, 0.1]) tube(m, [f.at((a + b) / 2 + s, base + 0.85, 0.05), f.at((a + b) / 2 + s, base + 1.35, 0.05)], 0.014, 5, STEEL)
+    out.panes.add(
+      f,
+      a,
+      base,
+      b,
+      base + H,
+      -0.05,
+      { ...PANE, sashes: 2, transom: 0, fw: 0.085, frame: '#5f6867', room: 'hall' },
+      0.31 + i * 0.17,
+    )
+    if (fine)
+      for (const s of [-0.1, 0.1])
+        tube(m, [f.at((a + b) / 2 + s, base + 0.85, 0.05), f.at((a + b) / 2 + s, base + 1.35, 0.05)], 0.014, 5, STEEL)
   }
   out.panes.add(f, u, base + H, u + w, UNDER, -0.05, { ...PANE, sashes: pairs * 2, fw: 0.06, frame: '#5f6867', room: 'hall' }, 0.77)
 }
@@ -263,6 +436,16 @@ function steelStairs(out: Part, f: Face, fine: boolean) {
       }
     }
   }
-  if (fine) for (const d of [d0, d1]) railing(m, run.map(([u, v]) => f.at(u, v, d)), 1, 2, STEEL, true, 1.4)
+  if (fine)
+    for (const d of [d0, d1])
+      railing(
+        m,
+        run.map(([u, v]) => f.at(u, v, d)),
+        1,
+        2,
+        STEEL,
+        true,
+        1.4,
+      )
   for (const u of [40.75, 46.9]) f.block(m, u - 0.06, -0.6, u + 0.06, u < 42 ? 4.2 : 6.8, d1 - 0.12, d1, STEEL)
 }

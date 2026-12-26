@@ -57,7 +57,8 @@ export function corner(fine: boolean): Part {
     kept = new Map<string, Part>(),
     keep = (k: string, make: () => Part) => kept.get(k) ?? (kept.set(k, make()), kept.get(k)!),
     big = (w: number, h: number, sashes = 2) => keep(`f${w} ${h}`, () => framed(w, h, sashes, fine)),
-    bare = (w: number, h: number) => keep(`p${w} ${h}`, () => plain(w, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.13 }, fine, CLINKER))
+    bare = (w: number, h: number) =>
+      keep(`p${w} ${h}`, () => plain(w, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.13 }, fine, CLINKER))
   /** A wall with its holes; [middle, lower edge, part, width, height, whether the wall is cut open behind it]. */
   type Hole = [u: number, v: number, p: Part, w: number, h: number]
   const front = (a: V2, b: V2, v0: number, v1: number, p: Paint, holes: Hole[] = []) => {
@@ -102,27 +103,83 @@ export function corner(fine: boolean): Part {
       FLOOR.slice(0, 2).map((z): Hole => [far(a, b) / 2, z + 0.95, big(w, 1.9, n), w, 1.9]),
     )
   // the balcony on it stands behind a parapet of clinker with a white coping and a low rail
-  const edge: V2[] = [[0, N], [B, N], [B, -4.07], [0, -4.07]],
-    inner: V2[] = [[0, N + 0.24], [B - 0.24, N + 0.24], [B - 0.24, -4.31], [0, -4.31]]
-  m.face([...inner].map(([x, y]): V3 => [x, y, 7.3]), SLATE)
+  const edge: V2[] = [
+      [0, N],
+      [B, N],
+      [B, -4.07],
+      [0, -4.07],
+    ],
+    inner: V2[] = [
+      [0, N + 0.24],
+      [B - 0.24, N + 0.24],
+      [B - 0.24, -4.31],
+      [0, -4.31],
+    ]
+  m.face(
+    [...inner].map(([x, y]): V3 => [x, y, 7.3]),
+    SLATE,
+  )
   for (let i = 0; i < 3; i++) front(inner[i + 1], inner[i], 7.3, 8.15, CLINKER)
-  sweep(m, edge, [[0, 8.15], [0.05, 8.15], [0.05, 8.28], [-0.29, 8.28], [-0.29, 8.15], [-0.24, 8.15]], 0, WHITE)
+  sweep(
+    m,
+    edge,
+    [
+      [0, 8.15],
+      [0.05, 8.15],
+      [0.05, 8.28],
+      [-0.29, 8.28],
+      [-0.29, 8.15],
+      [-0.24, 8.15],
+    ],
+    0,
+    WHITE,
+  )
   if (fine)
     for (let i = 0; i < 3; i++) {
       const k = 0.1,
         [a, b] = [edge[i], edge[i + 1]].map(([x, y]): V2 => [x === B ? B - k : x, y === N ? N + k : -4.07 - k]),
         n = Math.max(1, Math.round(far(a, b) / 1.05))
-      for (const z of [8.36, 8.47]) tube(m, [[...a, z], [...b, z]], 0.014, 5, WHITE)
+      for (const z of [8.36, 8.47])
+        tube(
+          m,
+          [
+            [...a, z],
+            [...b, z],
+          ],
+          0.014,
+          5,
+          WHITE,
+        )
       for (let j = i ? 1 : 0; j <= n; j++) {
         const q: V2 = [a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]
-        tube(m, [[...q, 8.28], [...q, 8.47]], 0.014, 5, WHITE)
+        tube(
+          m,
+          [
+            [...q, 8.28],
+            [...q, 8.47],
+          ],
+          0.014,
+          5,
+          WHITE,
+        )
       }
     }
 
   // ---- the front to Rottendorffweg, from the corner: a blank wall, the staircase that stands out a hand, the rest
   front([0, 0], [-4.33, 0], -0.5, SOFFIT, CLINKER)
   const [e, w] = [-4.33, -9.2]
-  if (fine) for (const [a, b] of [[[e, 0], [e, 0.2]], [[w, 0.2], [w, 0]]] as [V2, V2][]) front(a, b, -0.5, SOFFIT, CLINKER)
+  if (fine)
+    for (const [a, b] of [
+      [
+        [e, 0],
+        [e, 0.2],
+      ],
+      [
+        [w, 0.2],
+        [w, 0],
+      ],
+    ] as [V2, V2][])
+      front(a, b, -0.5, SOFFIT, CLINKER)
   const stair = front([e, 0.2], [w, 0.2], -0.5, SOFFIT, CLINKER, [
     ...FLOOR.slice(0, 3).map((z): Hole => [1.6, z + 0.9, bare(0.95, 1.72), 0.95, 1.72]),
     [4.2, 0.75, keep('door', () => door(fine)), 1.05, 2.1],
@@ -143,16 +200,47 @@ export function corner(fine: boolean): Part {
   // the roof over the door, and the steps up to it
   box(m, [-8.75, 0.72, 3.02], 2.75, 1.1, 0.12, 0, CAST, true)
   for (const [i, z] of [0.56, 0.38, 0.2].entries())
-    for (const o of fine ? [m, out.hit] : [out.hit]) box(o, [-8.53, 0.5 + 0.3 * i, -0.4], 1.5, 0.62 + 0.3 * i - 0.2, z + 0.4, 0, o === m ? CAST : undefined)
+    for (const o of fine ? [m, out.hit] : [out.hit])
+      box(o, [-8.53, 0.5 + 0.3 * i, -0.4], 1.5, 0.62 + 0.3 * i - 0.2, z + 0.4, 0, o === m ? CAST : undefined)
 
   // ---- the garden side, white: the gable of the wing, balconies between it and the neighbour
   const gable = side([-14.5, 0], [-14.5, -6.1])
-  m.face([gable.at(0, -0.5, 0), gable.at(6.1, -0.5, 0), gable.at(6.1, 11.6, 0), gable.at(4.34, 13.9, 0), gable.at(1.74, 13.9, 0), gable.at(0, 11.6, 0)], LIME)
-  for (const [v, h] of [[2, 1.2], [5.2, 1.2], [8.4, 1.2], [11.5, 0.8]]) out.on(gable, keep(`w${h}`, () => plain(0.8, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.03 }, false, LIME)), 1.8, v, 0.01)
+  m.face(
+    [
+      gable.at(0, -0.5, 0),
+      gable.at(6.1, -0.5, 0),
+      gable.at(6.1, 11.6, 0),
+      gable.at(4.34, 13.9, 0),
+      gable.at(1.74, 13.9, 0),
+      gable.at(0, 11.6, 0),
+    ],
+    LIME,
+  )
+  for (const [v, h] of [
+    [2, 1.2],
+    [5.2, 1.2],
+    [8.4, 1.2],
+    [11.5, 0.8],
+  ])
+    out.on(
+      gable,
+      keep(`w${h}`, () => plain(0.8, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.03 }, false, LIME)),
+      1.8,
+      v,
+      0.01,
+    )
   front([-14.5, -6.1], [-11.92, -6.1], -0.5, SOFFIT, LIME)
   const court = side([-11.92, -6.1], [-11.92, -12.58])
   m.face(quad(court, 0, -0.5, 6.48, SOFFIT), LIME)
-  for (const z of FLOOR.slice(0, 3)) for (const u of [0.7, 3.7]) out.on(court, keep('balcony', () => plain(2.1, 2.15, { frame: FRAME, fw: 0.08, sashes: 2, room: 'home', deep: 0.03 }, false, LIME)), u, z + 0.05, 0.01)
+  for (const z of FLOOR.slice(0, 3))
+    for (const u of [0.7, 3.7])
+      out.on(
+        court,
+        keep('balcony', () => plain(2.1, 2.15, { frame: FRAME, fw: 0.08, sashes: 2, room: 'home', deep: 0.03 }, false, LIME)),
+        u,
+        z + 0.05,
+        0.01,
+      )
   for (const z of FLOOR.slice(1, 3)) {
     box(m, [-13.2, -9.35, z - 0.2], 2.55, 6.35, 0.2, 0, WHITE, true)
     box(m, [-14.42, -9.35, z], 0.1, 6.35, 0.98, 0, WHITE)
@@ -187,7 +275,12 @@ export function corner(fine: boolean): Part {
   roof([OUT, N, EAVE], A, P, S1, [down(HIGH), S, HIGH], K, [down(HIGH), N, HIGH])
   // that part: boxed eaves, a steep skirt of tiles on three sides, and a flat hipped cap that stands out over it. Hoops run from the south round the
   // front to the north and end in the main slope
-  const hoop = (o: number, z: number): V3[] => [[down(z) - 0.1, S - o, z], [o, S - o, z], [o, N + o, z], [down(z) - 0.1, N + o, z]],
+  const hoop = (o: number, z: number): V3[] => [
+      [down(z) - 0.1, S - o, z],
+      [o, S - o, z],
+      [o, N + o, z],
+      [down(z) - 0.1, N + o, z],
+    ],
     skin = (a: V3[], b: V3[], p: Paint) => [0, 1, 2].forEach(i => m.face([a[i], a[i + 1], b[i + 1], b[i]], p))
   skin(hoop(0, HIGH), hoop(0.26, 13.55), WHITE)
   skin(hoop(0.26, 13.55), hoop(0.32, 13.6), GUTTER)
@@ -206,10 +299,34 @@ export function corner(fine: boolean): Part {
   m.face([[-11.2, S, 12], [0, S, 12], [0, S, HIGH], [down(HIGH), S, HIGH], S1], LIME)
   // eaves: white boards rise from the wall to the gutter; to the street they run on a little before the higher part
   const [e0, e1] = [-9.23, -8.86]
-  m.face([[0, e0, LIP], [0, 0, LIP], [OUT, OUT, TRIM], [OUT, e1, TRIM]], WHITE)
-  m.face([[0, 0, LIP], [-14.65, 0, LIP], [-14.65, OUT, TRIM], [OUT, OUT, TRIM]], WHITE)
+  m.face(
+    [
+      [0, e0, LIP],
+      [0, 0, LIP],
+      [OUT, OUT, TRIM],
+      [OUT, e1, TRIM],
+    ],
+    WHITE,
+  )
+  m.face(
+    [
+      [0, 0, LIP],
+      [-14.65, 0, LIP],
+      [-14.65, OUT, TRIM],
+      [OUT, OUT, TRIM],
+    ],
+    WHITE,
+  )
   roof([OUT, e1, EAVE], [OUT, N, EAVE], [0, N, EAVE + OUT * EAST], [0, e0, EAVE + OUT * EAST])
-  m.face([[0, e0, LIP], [OUT, e1, TRIM], [OUT, e1, EAVE], [0, e0, EAVE + OUT * EAST]], GUTTER)
+  m.face(
+    [
+      [0, e0, LIP],
+      [OUT, e1, TRIM],
+      [OUT, e1, EAVE],
+      [0, e0, EAVE + OUT * EAST],
+    ],
+    GUTTER,
+  )
   for (const [a, b, z0, z1, p] of [
     [[OUT, e1], [OUT, OUT], TRIM, EAVE, GUTTER],
     [[OUT, OUT], [-14.65, OUT], TRIM, EAVE, GUTTER],
@@ -217,16 +334,47 @@ export function corner(fine: boolean): Part {
     [[-12.45, -6.76], [-12.45, -12.58], SOFFIT, EAVE, WHITE],
   ] as [V2, V2, number, number, Paint][])
     m.face(quad(side(a, b), 0, z0, far(a, b), z1), p)
-  m.face(([[-14.65, -6.1, SOFFIT], [-11.92, -6.1, SOFFIT], [-11.92, -12.58, SOFFIT], [-12.45, -12.58, SOFFIT], [-12.45, -6.76, SOFFIT], [-14.65, -6.76, SOFFIT]] as V3[]).reverse(), WHITE)
+  m.face(
+    (
+      [
+        [-14.65, -6.1, SOFFIT],
+        [-11.92, -6.1, SOFFIT],
+        [-11.92, -12.58, SOFFIT],
+        [-12.45, -12.58, SOFFIT],
+        [-12.45, -6.76, SOFFIT],
+        [-14.65, -6.76, SOFFIT],
+      ] as V3[]
+    ).reverse(),
+    WHITE,
+  )
   if (fine) {
     const line = (p: V3[], r = 0.075) => tube(m, p, r, 7, GUTTER)
-    line([[0, e0, EAVE - 0.08], [OUT + 0.07, e1, EAVE - 0.04], [OUT + 0.07, OUT + 0.07, EAVE - 0.04], [-14.65, OUT + 0.07, EAVE - 0.04]])
+    line([
+      [0, e0, EAVE - 0.08],
+      [OUT + 0.07, e1, EAVE - 0.04],
+      [OUT + 0.07, OUT + 0.07, EAVE - 0.04],
+      [-14.65, OUT + 0.07, EAVE - 0.04],
+    ])
     line(hoop(0.38, 13.74), 0.06)
     // the pipes bend back under the eaves and run down beside the bay and the staircase
     for (const p of [
-      [[OUT + 0.05, -3.86, EAVE - 0.1], [0.4, -3.86, 10.2], [0.1, -3.86, 9.85], [0.1, -3.86, 0]],
-      [[-4.18, OUT + 0.05, EAVE - 0.1], [-4.18, 0.4, 10.2], [-4.18, 0.1, 9.85], [-4.18, 0.1, 0]],
-      [[0.12, -12.4, 13.1], [0.09, -12.4, 12.8], [0.09, -12.4, 0]],
+      [
+        [OUT + 0.05, -3.86, EAVE - 0.1],
+        [0.4, -3.86, 10.2],
+        [0.1, -3.86, 9.85],
+        [0.1, -3.86, 0],
+      ],
+      [
+        [-4.18, OUT + 0.05, EAVE - 0.1],
+        [-4.18, 0.4, 10.2],
+        [-4.18, 0.1, 9.85],
+        [-4.18, 0.1, 0],
+      ],
+      [
+        [0.12, -12.4, 13.1],
+        [0.09, -12.4, 12.8],
+        [0.09, -12.4, 0],
+      ],
     ] as V3[][])
       line(p, 0.05)
   }
@@ -240,21 +388,39 @@ export function corner(fine: boolean): Part {
       top = 12.86,
       deep = (top - foot) / k,
       L = half * 2
-    m.face(quad(f, 0, foot - 0.05, L, top), WHITE, fine ? Array.from({ length: n }, (_, i) => quad(f, (L * (i + 0.5)) / n - ww / 2, foot + 0.12, (L * (i + 0.5)) / n + ww / 2, top - 0.1)) : [])
+    m.face(
+      quad(f, 0, foot - 0.05, L, top),
+      WHITE,
+      fine
+        ? Array.from({ length: n }, (_, i) => quad(f, (L * (i + 0.5)) / n - ww / 2, foot + 0.12, (L * (i + 0.5)) / n + ww / 2, top - 0.1))
+        : [],
+    )
     for (let i = 0; i < n; i++) p3(f, (L * (i + 0.5)) / n - ww / 2, foot + 0.12, ww, top - 0.22 - foot)
     m.face([f.at(L, foot, 0), f.at(L, top, -deep), f.at(L, top, 0)], LEAD)
     m.face([f.at(0, foot, 0), f.at(0, top, 0), f.at(0, top, -deep)], LEAD)
     f.block(m, -0.14, top, L + 0.14, top + 0.14, -deep - 0.1, 0.16, SLATE)
   }
   function p3(f: Face, u: number, v: number, wd: number, h: number) {
-    out.on(f, keep(`d${wd} ${h.toFixed(2)}`, () => plain(wd, h, { frame: FRAME, fw: 0.075, room: 'home', deep: 0.06 }, fine, WHITE)), u, v)
+    out.on(
+      f,
+      keep(`d${wd} ${h.toFixed(2)}`, () => plain(wd, h, { frame: FRAME, fw: 0.075, room: 'home', deep: 0.06 }, fine, WHITE)),
+      u,
+      v,
+    )
   }
   // chimneys and roof windows, as the aerial picture shows them
   box(m, [-7.35, -4.8, 14.5], 0.62, 0.8, 3.7, 0, ROLL)
   box(m, [-7.5, -7.3, 14.5], 1.3, 0.62, 2.7, 0, ROLL)
   if (fine)
-    for (const [x, y, W] of [[-7.35, -4.8, 0.74], [-7.5, -7.3, 1.42]]) box(m, [x, y, x === -7.35 ? 18.2 : 17.2], W, W > 1 ? 0.74 : 0.92, 0.08, 0, CAST)
-  for (const [x, y] of [[-4.1, -6.6], [-2.7, -1.6]] as V2[]) {
+    for (const [x, y, W] of [
+      [-7.35, -4.8, 0.74],
+      [-7.5, -7.3, 1.42],
+    ])
+      box(m, [x, y, x === -7.35 ? 18.2 : 17.2], W, W > 1 ? 0.74 : 0.92, 0.08, 0, CAST)
+  for (const [x, y] of [
+    [-4.1, -6.6],
+    [-2.7, -1.6],
+  ] as V2[]) {
     const n = y > -3,
       z = n ? EAVE + (OUT - y) * NORTH : EAVE + (OUT - x) * EAST,
       k = n ? NORTH : EAST,
@@ -264,7 +430,22 @@ export function corner(fine: boolean): Part {
   }
 
   // ---- what one bumps into
-  prism(out.hit, [[0, -12.58], [0, -8.42], [B, -8.42], [B, -4.07], [0, -4.07], [0, 0.1], [-14.5, 0.1], [-14.5, -6.1], [-14.45, -12.58]], -0.5, SOFFIT)
+  prism(
+    out.hit,
+    [
+      [0, -12.58],
+      [0, -8.42],
+      [B, -8.42],
+      [B, -4.07],
+      [0, -4.07],
+      [0, 0.1],
+      [-14.5, 0.1],
+      [-14.5, -6.1],
+      [-14.45, -12.58],
+    ],
+    -0.5,
+    SOFFIT,
+  )
   return out
 }
 
@@ -284,7 +465,8 @@ function door(fine: boolean): Part {
     p.m.face(r, WHITE)
   p.m.face(quad(f, 0, 0, 1.05, 2.1, -0.14), WHITE)
   p.panes.add(f, 0.16, 1.45, 0.89, 1.95, -0.125, { ...PANE, frame: FRAME, fw: 0.03, room: 'dark' }, 0.5)
-  for (let i = 0; i < 9; i++) f.block(p.m, 0.16, 0.22 + i * 0.13, 0.89, 0.22 + i * 0.13 + 0.05, -0.14, -0.115, { mat: 'paint', tint: '#b9bbb7' })
+  for (let i = 0; i < 9; i++)
+    f.block(p.m, 0.16, 0.22 + i * 0.13, 0.89, 0.22 + i * 0.13 + 0.05, -0.14, -0.115, { mat: 'paint', tint: '#b9bbb7' })
   f.block(p.m, 0.92, 1.0, 0.96, 1.12, -0.14, -0.08, DARK)
   return p
 }

@@ -47,21 +47,43 @@ function panel(w: number, h: number, wreath: boolean): Part {
     f = new Face([0, 0, 0], [0, -1, 0])
   f.block(p.m, -w / 2, -h / 2, w / 2, h / 2, 0, 0.025, WHITE)
   if (wreath) {
-    const ring = Array.from({ length: 13 }, (_, i): V3 => f.at(Math.cos((i * Math.PI) / 6) * h * 0.36, Math.sin((i * Math.PI) / 6) * h * 0.3, 0.03))
+    const ring = Array.from({ length: 13 }, (_, i): V3 =>
+      f.at(Math.cos((i * Math.PI) / 6) * h * 0.36, Math.sin((i * Math.PI) / 6) * h * 0.3, 0.03),
+    )
     tube(p.m, ring, 0.035, 5, WHITE)
     return p
   }
   const tip = f.at(0, 0, 0.075),
-    q = [[-w * 0.36, 0], [0, -h * 0.3], [w * 0.36, 0], [0, h * 0.3]].map(([u, v]) => f.at(u, v, 0.026))
+    q = [
+      [-w * 0.36, 0],
+      [0, -h * 0.3],
+      [w * 0.36, 0],
+      [0, h * 0.3],
+    ].map(([u, v]) => f.at(u, v, 0.026))
   for (let i = 0; i < 4; i++) p.m.face([q[i], q[(i + 1) % 4], tip], WHITE)
   return p
 }
 
 /** The bow in plan: along the front, and how far it stands out. */
-const BOW: V2[] = [[1.7, 0], [1.8, 0.15], [1.97, 0.25], [3, 0.42], [3.6, 0.42], [4.63, 0.25], [4.8, 0.15], [4.9, 0]]
+const BOW: V2[] = [
+  [1.7, 0],
+  [1.8, 0.15],
+  [1.97, 0.25],
+  [3, 0.42],
+  [3.6, 0.42],
+  [4.63, 0.25],
+  [4.8, 0.15],
+  [4.9, 0],
+]
 const [RIM, EAVE, TOP] = [4.72, 12.35, 15.45]
 
-export function neighbour(out: Part, at: (x: number, y: number) => V2, on: (x: number, y: number, up?: number) => V3, base: number, fine: boolean) {
+export function neighbour(
+  out: Part,
+  at: (x: number, y: number) => V2,
+  on: (x: number, y: number, up?: number) => V3,
+  base: number,
+  fine: boolean,
+) {
   const m = out.m,
     [a, b] = [at(76.68, -5.99), at(77.91, 2.8)],
     z = 62.32 - base,
@@ -81,27 +103,105 @@ export function neighbour(out: Part, at: (x: number, y: number) => V2, on: (x: n
       l = far(p, q),
       glazed = i === 2 || i === 4,
       [w, u] = [0.76, (l - 0.76) / 2],
-      rows = glazed ? [[5.62, 2.12], [9.37, 2.12]] : []
+      rows = glazed
+        ? [
+            [5.62, 2.12],
+            [9.37, 2.12],
+          ]
+        : []
     m.face(quad(g, 0, RIM, l, EAVE + 0.1), WALL, fine ? rows.map(([v, h]) => quad(g, u, v, u + w, v + h)) : [])
     for (const [v, h] of rows) {
-      out.on(g, keep('bow', () => sash(w, h, 1, true, fine)), u, v)
-      if (fine) out.on(g, keep(`w${v > 6}`, () => panel(0.86, v > 6 ? 0.7 : 0.48, true)), l / 2, v > 6 ? 8.47 : 5.24)
+      out.on(
+        g,
+        keep('bow', () => sash(w, h, 1, true, fine)),
+        u,
+        v,
+      )
+      if (fine)
+        out.on(
+          g,
+          keep(`w${v > 6}`, () => panel(0.86, v > 6 ? 0.7 : 0.48, true)),
+          l / 2,
+          v > 6 ? 8.47 : 5.24,
+        )
     }
     // the belly: a steep rim, then almost level to the wall
     const [e, h] = [plan(BOW[i][0], BOW[i][1] * 0.75), plan(BOW[i + 1][0], BOW[i + 1][1] * 0.75)],
       [e0, h0] = [plan(BOW[i][0], 0), plan(BOW[i + 1][0], 0)],
       low = z + 4.5,
       up = z + RIM
-    m.face([[e[0], e[1], low], [h[0], h[1], low], [q[0], q[1], up], [p[0], p[1], up]], WALL)
-    m.face([[e0[0], e0[1], low - 0.1], [h0[0], h0[1], low - 0.1], [h[0], h[1], low], [e[0], e[1], low]], WALL)
+    m.face(
+      [
+        [e[0], e[1], low],
+        [h[0], h[1], low],
+        [q[0], q[1], up],
+        [p[0], p[1], up],
+      ],
+      WALL,
+    )
+    m.face(
+      [
+        [e0[0], e0[1], low - 0.1],
+        [h0[0], h0[1], low - 0.1],
+        [h[0], h[1], low],
+        [e[0], e[1], low],
+      ],
+      WALL,
+    )
   }
   const line: V2[] = [plan(0, 0), ...BOW.map(q => plan(...q)), plan(L, 0)]
-  sweep(m, line, [[0, RIM], [0.05, RIM + 0.02], [0.1, RIM + 0.13], [0.1, RIM + 0.18], [0, RIM + 0.2]], z, WALL)
+  sweep(
+    m,
+    line,
+    [
+      [0, RIM],
+      [0.05, RIM + 0.02],
+      [0.1, RIM + 0.13],
+      [0.1, RIM + 0.18],
+      [0, RIM + 0.2],
+    ],
+    z,
+    WALL,
+  )
   // a hollow under the eaves, then the gutter; it goes round the bow as well
-  sweep(m, line, [[0, EAVE - 0.3], [0.05, EAVE - 0.26], [0.34, EAVE + 0.02], [0, EAVE + 0.02]], z, WALL)
-  sweep(m, line, [[0, EAVE + 0.02], [0.36, EAVE + 0.02], [0.43, EAVE + 0.08], [0.43, EAVE + 0.2], [0.3, EAVE + 0.2], [0, EAVE + 0.76]], z, BROWN)
+  sweep(
+    m,
+    line,
+    [
+      [0, EAVE - 0.3],
+      [0.05, EAVE - 0.26],
+      [0.34, EAVE + 0.02],
+      [0, EAVE + 0.02],
+    ],
+    z,
+    WALL,
+  )
+  sweep(
+    m,
+    line,
+    [
+      [0, EAVE + 0.02],
+      [0.36, EAVE + 0.02],
+      [0.43, EAVE + 0.08],
+      [0.43, EAVE + 0.2],
+      [0.3, EAVE + 0.2],
+      [0, EAVE + 0.76],
+    ],
+    z,
+    BROWN,
+  )
   // tiles between the gutter and the surveyed roof, which begins at the wall
-  sweep(m, line, [[0.33, EAVE + 0.17], [0.33, EAVE + 0.22], [-0.02, EAVE + 0.78]], z, TILE)
+  sweep(
+    m,
+    line,
+    [
+      [0.33, EAVE + 0.17],
+      [0.33, EAVE + 0.22],
+      [-0.02, EAVE + 0.78],
+    ],
+    z,
+    TILE,
+  )
 
   // ---- the gable: its wall stands on the front, its roof is steep at the foot and flatter above
   const [g0, g1, deep] = [1.9, 7.05, 2.85],
@@ -114,10 +214,21 @@ export function neighbour(out: Part, at: (x: number, y: number) => V2, on: (x: n
     m.face(quad(g, 0, i ? 12.9 : EAVE + 0.1, far(p, q), TOP), WALL, holes)
   }
   const front = side(box4[0], box4[1], z)
-  for (const u of three) out.on(front, keep('gable', () => sash(0.8, 1.53, 1, false, fine)), u - g0 - 0.4, 13.15)
+  for (const u of three)
+    out.on(
+      front,
+      keep('gable', () => sash(0.8, 1.53, 1, false, fine)),
+      u - g0 - 0.4,
+      13.15,
+    )
   front.block(m, 0.35, 13.03, g1 - g0 - 0.35, 13.11, 0, 0.07, WALL)
   const ring = (k: number, up: number): V3[] =>
-      [[g0 - 0.35 + k, 0.35 - k], [g1 + 0.35 - k, 0.35 - k], [g1 + 0.35 - k, -deep - 0.35 + k], [g0 - 0.35 + k, -deep - 0.35 + k]].map(([u, d]) => f.at(u, up, d)),
+      [
+        [g0 - 0.35 + k, 0.35 - k],
+        [g1 + 0.35 - k, 0.35 - k],
+        [g1 + 0.35 - k, -deep - 0.35 + k],
+        [g0 - 0.35 + k, -deep - 0.35 + k],
+      ].map(([u, d]) => f.at(u, up, d)),
     [foot, rim, bend] = [ring(0, TOP - 0.14), ring(0, TOP), ring(0.5, TOP + 1)],
     [r0, r1] = [f.at(3.9, 17.3, -1.6), f.at(5.05, 17.3, -1.6)]
   m.face([...foot].reverse(), BROWN)
@@ -145,9 +256,20 @@ export function neighbour(out: Part, at: (x: number, y: number) => V2, on: (x: n
       const g = side(p[i], p[(i + 1) % 4], z),
         l = far(p[i], p[(i + 1) % 4])
       m.face(quad(g, 0, lo - 0.4, l, hi), WOOD, i || !fine ? [] : [quad(g, 0.17, lo + 0.1, w - 0.17, hi - 0.14)])
-      if (!i) out.on(g, keep('dormer', () => dormer(w - 0.34, hi - lo - 0.24, fine)), 0.17, lo + 0.1)
+      if (!i)
+        out.on(
+          g,
+          keep('dormer', () => dormer(w - 0.34, hi - lo - 0.24, fine)),
+          0.17,
+          lo + 0.1,
+        )
     }
-    const e = [[u - 0.14, 0.05], [u + w + 0.14, 0.05], [u + w + 0.14, back], [u - 0.14, back]].map(([s, d]) => f.at(s, hi, d)),
+    const e = [
+        [u - 0.14, 0.05],
+        [u + w + 0.14, 0.05],
+        [u + w + 0.14, back],
+        [u - 0.14, back],
+      ].map(([s, d]) => f.at(s, hi, d)),
       t = [f.at(u + w / 2, hi + 0.5, -0.45), f.at(u + w / 2, hi + 0.5, back)]
     m.face([...e].reverse(), WOOD)
     m.face([e[0], e[1], t[0]], TILE)
@@ -156,16 +278,40 @@ export function neighbour(out: Part, at: (x: number, y: number) => V2, on: (x: n
     m.face([e[2], e[3], t[1]], TILE)
   }
   if (!fine) return
-  for (const u of [1.0, 6.3, 7.85]) out.on(f, keep('panel', () => panel(1.0, 0.72, false)), u, 8.47, 0.004)
+  for (const u of [1.0, 6.3, 7.85])
+    out.on(
+      f,
+      keep('panel', () => panel(1.0, 0.72, false)),
+      u,
+      8.47,
+      0.004,
+    )
   for (const u of [0.1, L - 0.12]) tube(m, [f.at(u, EAVE + 0.1, 0.3), f.at(u, EAVE - 0.35, 0.1), f.at(u, 0.05, 0.1)], 0.05, 7, BROWN)
   out.stain('ledge', f, 0.2, EAVE - 1.2, 1.6, EAVE - 0.3, 0.4)
   out.stain('ledge', f, 5, EAVE - 1.2, L - 0.2, EAVE - 0.3, 0.4)
 
   // ---- the garden gate: two old posts with round tops, a grid of iron between them
-  const posts: V2[] = [[82.63, 0.35], [82.8, 1.65]]
+  const posts: V2[] = [
+    [82.63, 0.35],
+    [82.8, 1.65],
+  ]
   for (const [x, y] of posts) {
     const q = on(x, y)
-    lathe(m, [q[0], q[1], q[2] - 0.3], [[0.21, 0], [0.21, 0.55], [0.18, 0.6], [0.18, 2.02], [0.15, 2.16], [0.08, 2.24], [0.002, 2.27]], 10, STONE)
+    lathe(
+      m,
+      [q[0], q[1], q[2] - 0.3],
+      [
+        [0.21, 0],
+        [0.21, 0.55],
+        [0.18, 0.6],
+        [0.18, 2.02],
+        [0.15, 2.16],
+        [0.08, 2.24],
+        [0.002, 2.27],
+      ],
+      10,
+      STONE,
+    )
     box(out.hit, [q[0], q[1], q[2] - 0.3], 0.36, 0.36, 2.4, 0.13)
   }
   const [p, q] = [on(82.655, 0.58), on(82.775, 1.42)],
@@ -201,18 +347,28 @@ export function row(out: Part, at: (x: number, y: number) => V2, base: number, f
     m.face(quadUp(f, -0.05, L + 0.05, v1 + 0.125, -deep, 0.08), { mat: 'roof-flat', tint: top })
     const n = 3,
       w = L / n
-    for (let i = 0; i < n; i++) out.panes.add(f, i * w + 0.14, v0 + 0.28, (i + 1) * w - 0.14, v1 - 0.16, 0.01, { ...LOOK, sashes: 2 }, 0.2 + i * 0.3)
+    for (let i = 0; i < n; i++)
+      out.panes.add(f, i * w + 0.14, v0 + 0.28, (i + 1) * w - 0.14, v1 - 0.16, 0.01, { ...LOOK, sashes: 2 }, 0.2 + i * 0.3)
   }
   // two small ones with a gable each
-  for (const [x, y, w] of [[26.03, 11.05, 1.9], [29.75, 11.35, 1.1]]) {
+  for (const [x, y, w] of [
+    [26.03, 11.05, 1.9],
+    [29.75, 11.35, 1.1],
+  ]) {
     const f = side(at(x - w / 2, y - w * 0.042), at(x + w / 2, y + w * 0.042)),
       [v0, v1, tip, deep] = [69.55 - base, 70.45 - base, 70.45 + w * 0.34 - base, 2.1]
     m.face([f.at(0, v0 - 0.3, 0), f.at(w, v0 - 0.3, 0), f.at(w, v1, 0), f.at(w / 2, tip, 0), f.at(0, v1, 0)], FRAME)
     m.face([f.at(w, v0 - 0.3, 0), f.at(w, v0 - 0.3, -deep), f.at(w, v1, -deep), f.at(w, v1, 0)], ZINC)
     m.face([f.at(0, v0 - 0.3, -deep), f.at(0, v0 - 0.3, 0), f.at(0, v1, 0), f.at(0, v1, -deep)], ZINC)
     const k = 0.12
-    m.face([f.at(-k, v1 - k * 0.68, k), f.at(w / 2, tip + 0.02, k), f.at(w / 2, tip + 0.02, -deep), f.at(-k, v1 - k * 0.68, -deep)].reverse(), ZINC)
-    m.face([f.at(w + k, v1 - k * 0.68, k), f.at(w / 2, tip + 0.02, k), f.at(w / 2, tip + 0.02, -deep), f.at(w + k, v1 - k * 0.68, -deep)], ZINC)
+    m.face(
+      [f.at(-k, v1 - k * 0.68, k), f.at(w / 2, tip + 0.02, k), f.at(w / 2, tip + 0.02, -deep), f.at(-k, v1 - k * 0.68, -deep)].reverse(),
+      ZINC,
+    )
+    m.face(
+      [f.at(w + k, v1 - k * 0.68, k), f.at(w / 2, tip + 0.02, k), f.at(w / 2, tip + 0.02, -deep), f.at(w + k, v1 - k * 0.68, -deep)],
+      ZINC,
+    )
     out.panes.add(f, 0.16, v0 + 0.1, w - 0.16, v1 - 0.06, 0.01, { ...LOOK, sashes: w > 1.5 ? 2 : 1 }, 0.4)
   }
   if (!fine) return
@@ -223,11 +379,19 @@ export function row(out: Part, at: (x: number, y: number) => V2, base: number, f
     [eave, ridge] = [69.37 - base, 72.45 - base]
   g.block(m, 2.85, v, 4.8, v + 0.14, 0, 0.85, FRAME)
   g.block(m, 2.83, v + 0.14, 4.82, v + 0.18, 0, 0.88, ZINC)
-  for (const [u0, z0, u1, z1] of [[-0.1, eave, L / 2, ridge], [L / 2, ridge, L + 0.1, eave]])
+  for (const [u0, z0, u1, z1] of [
+    [-0.1, eave, L / 2, ridge],
+    [L / 2, ridge, L + 0.1, eave],
+  ])
     m.face([g.at(u0, z0 - 0.3, 0.05), g.at(u1, z1 - 0.3, 0.05), g.at(u1, z1 - 0.08, 0.05), g.at(u0, z0 - 0.08, 0.05)], FRAME)
 }
 /** A level field at height `v`, between two distances from the wall. */
-const quadUp = (f: Face, u0: number, u1: number, v: number, d0: number, d1: number): V3[] => [f.at(u0, v, d1), f.at(u1, v, d1), f.at(u1, v, d0), f.at(u0, v, d0)]
+const quadUp = (f: Face, u0: number, u1: number, v: number, d0: number, d1: number): V3[] => [
+  f.at(u0, v, d1),
+  f.at(u1, v, d1),
+  f.at(u1, v, d0),
+  f.at(u0, v, d0),
+]
 
 /** Hittorfstraße 56: the dark deck with a pale kerb that runs along the ridge of its metal roof, a lower one beside it, domes and a hatch. Read from
  *  the orthophoto and the height model. */
@@ -238,7 +402,10 @@ export function deck(out: Part, at: (x: number, y: number) => V2, base: number, 
     lift = (ring: V2[], z0: number, z1: number) => {
       const r = ring.map(q => at(...q))
       for (let i = 0; i < 4; i++) m.face(quad(side(r[i], r[(i + 1) % 4], 0), 0, z0 - base, far(r[i], r[(i + 1) % 4]), z1 - base), KERB)
-      m.face(r.map(q => [q[0], q[1], z1 - base] as V3), KERB)
+      m.face(
+        r.map(q => [q[0], q[1], z1 - base] as V3),
+        KERB,
+      )
       const c = r.reduce((s, q) => [s[0] + q[0] / 4, s[1] + q[1] / 4], [0, 0]),
         inner = r.map((q): V3 => {
           const [dx, dy] = [q[0] - c[0], q[1] - c[1]],
@@ -247,18 +414,58 @@ export function deck(out: Part, at: (x: number, y: number) => V2, base: number, 
         })
       m.face(inner, FELT)
     }
-  lift([[121.15, 14.35], [144.35, 16.25], [144.15, 19.15], [121.3, 17.35]], 73.6, 74.68)
-  lift([[139.1, 13.85], [144.05, 14.25], [143.95, 15.95], [139, 15.55]], 73.5, 74.35)
+  lift(
+    [
+      [121.15, 14.35],
+      [144.35, 16.25],
+      [144.15, 19.15],
+      [121.3, 17.35],
+    ],
+    73.6,
+    74.68,
+  )
+  lift(
+    [
+      [139.1, 13.85],
+      [144.05, 14.25],
+      [143.95, 15.95],
+      [139, 15.55],
+    ],
+    73.5,
+    74.35,
+  )
   if (!fine) return
-  for (const [x, y, w] of [[136.95, 16.75, 1.15], [122.35, 15.85, 0.7]]) {
+  for (const [x, y, w] of [
+    [136.95, 16.75, 1.15],
+    [122.35, 15.85, 0.7],
+  ]) {
     const q = at(x, y)
     box(m, [q[0], q[1], 74.68 - base], w, w, 0.22, 0.08, KERB)
     box(m, [q[0], q[1], 74.9 - base], w - 0.16, w - 0.16, 0.14, 0.08, { mat: 'paint', tint: '#d9dcda' })
   }
   const q = at(139.55, 19.35)
   box(m, [q[0], q[1], 73.9 - base], 1.05, 1.0, 1.15, 0.08, KERB)
-  for (const [x, y] of [[122.3, 16.75], [123.4, 16.85], [124.2, 17.3], [131.1, 17.5], [132.7, 17.65], [133.4, 17.65], [134.5, 17.8], [135.1, 17.85]]) {
+  for (const [x, y] of [
+    [122.3, 16.75],
+    [123.4, 16.85],
+    [124.2, 17.3],
+    [131.1, 17.5],
+    [132.7, 17.65],
+    [133.4, 17.65],
+    [134.5, 17.8],
+    [135.1, 17.85],
+  ]) {
     const p = at(x, y)
-    tube(m, [[p[0], p[1], 74.6 - base], [p[0], p[1], 75.15 - base]], 0.06, 7, KERB, true)
+    tube(
+      m,
+      [
+        [p[0], p[1], 74.6 - base],
+        [p[0], p[1], 75.15 - base],
+      ],
+      0.06,
+      7,
+      KERB,
+      true,
+    )
   }
 }
