@@ -12,7 +12,25 @@ import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
 import { garages } from './garagen.ts'
 import { neighbour, row } from './nachbar.ts'
-import { cycleStreet, cycleStreetLamp, cycleStreetNorth, giveWay, names, noStopping, info, notice, overBlue, priority } from './schilder.ts'
+import {
+  cabinet,
+  cycleStreet,
+  cycleStreetLamp,
+  cycleStreetNorth,
+  cycleStreetSouth,
+  deadEnd,
+  giveWay,
+  gully,
+  info,
+  lantern,
+  names,
+  noStopping,
+  notice,
+  overBlue,
+  priority,
+  shortPost,
+  whoWasIt,
+} from './schilder.ts'
 
 const O: V2 = [45, 60],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -21,13 +39,13 @@ const WHITE: Paint = { mat: 'paint', tint: '#d6d6d1' },
   SHUTTER: Paint = { mat: 'paint', tint: '#a8a7a2' },
   PLINTH: Paint = { mat: 'concrete', tint: '#5d5853' },
   STEP: Paint = { mat: 'concrete', tint: '#8d8a83' },
-  TILE: Paint = { mat: 'roof-tile', tint: '#47474a' },
-  STACK: Paint = { mat: 'brick', tint: '#43342f' },
-  BOARD: Paint = { mat: 'wood', tint: '#4a382c' },
+  TILE: Paint = { mat: 'roof-tile', tint: '#33373e' },
+  STACK: Paint = { mat: 'brick', tint: '#3a2b28' },
+  BOARD: Paint = { mat: 'paint', tint: '#3a3530' },
   EDGE: Paint = { mat: 'paint', tint: '#3c3a39' },
   GUTTER: Paint = { mat: 'metal', tint: '#3b3c3d' },
   PARAPET: Paint = { mat: 'paint', tint: '#c9ccca' },
-  LEAD: Paint = { mat: 'metal', tint: '#85898a' },
+  LEAD: Paint = { mat: 'metal', tint: '#a3a8aa' },
   SHEET: Paint = { mat: 'paint', tint: '#8a7a4a' }
 const FRAME = '#e4e4df',
   /** Thickness of the roof, how far it reaches over walls and gables. */ [THICK, OVER, VERGE] = [0.14, 0.6, 0.12],
@@ -51,6 +69,7 @@ type House = {
   /** To the west, from the north end: windows [from, width] and balconies [from, to]. */ west: [number, number][]
   balconies: [number, number][]
   /** Windows in the southern gable: [from its left end, width]. */ gable?: [number, number][]
+  /** Colour behind the round windows, where it is not the pale one. */ pane?: string
   /** The downpipe to the east and its colour. */ pipe: [number, string]
   /** Chimneys: share of the ridge from south to north, width. */ stacks: [number, number][]
   /** A slim flue beside them. */ flue?: number
@@ -94,10 +113,10 @@ function pane(w: number, h: number, shut: number, gap: number | null, fine: bool
 /** A round window in a white ring; its zero is the middle. */
 const circle = (f: Face, u: number, v: number, r: number, d = 0) =>
   Array.from({ length: 20 }, (_, i) => f.at(u + r * Math.cos((i * Math.PI) / 10), v + r * Math.sin((i * Math.PI) / 10), d))
-function round(r: number, fine: boolean): Part {
+function round(r: number, fine: boolean, tint: string): Part {
   const p = new Part(),
     f = new Face([0, 0, 0], [0, -1, 0]),
-    glass: Paint = { mat: 'paint', tint: '#4d565b' }
+    glass: Paint = { mat: 'paint', tint }
   if (!fine) {
     p.m.face(circle(f, 0, 0, r + 0.06, 0.02), WHITE)
     p.m.face(circle(f, 0, 0, r, 0.03), glass)
@@ -235,7 +254,7 @@ const HOUSES: House[] = [
     small: [5.85, 7.85, 13.85, 15.8],
     wide: [2.1, 18.2],
     stairs: 10.9,
-    pipe: [21.5, '#4a3c33'],
+    pipe: [21.5, '#6a625c'],
     west: [
       [5.8, 2.2],
       [9.6, 2.2],
@@ -278,7 +297,7 @@ const HOUSES: House[] = [
     small: [0.55, 2.55, 7.45, 9.45],
     wide: [11.8],
     stairs: 4.97,
-    pipe: [14.35, '#a39c8c'],
+    pipe: [14.35, '#8b8882'],
     west: [
       [1.5, 0.9],
       [8, 1.9],
@@ -316,7 +335,7 @@ const HOUSES: House[] = [
     small: [4.95, 6.98, 11.7, 13.68],
     wide: [1.6],
     stairs: 9.4,
-    pipe: [0.95, '#b7ac97'],
+    pipe: [0.95, '#8b8882'],
     west: [
       [4.65, 1.9],
       [12.4, 0.9],
@@ -352,7 +371,7 @@ const HOUSES: House[] = [
     small: [4, 6, 11.8, 13.8],
     wide: [1.1, 15.7],
     stairs: 9,
-    pipe: [0.8, '#4a3c33'],
+    pipe: [0.8, '#6a625c'],
     west: [
       [6, 2.7],
       [10.8, 2.7],
@@ -391,7 +410,7 @@ const HOUSES: House[] = [
     small: [0.55, 2.55, 7.45, 9.45],
     wide: [11.8],
     stairs: 5.07,
-    pipe: [14.3, '#b7ac97'],
+    pipe: [14.3, '#8b8882'],
     west: [
       [1.15, 0.9],
       [7.65, 1.9],
@@ -426,7 +445,8 @@ const HOUSES: House[] = [
     small: [3.65, 5.8, 8.05],
     wide: [],
     door: 5.7,
-    pipe: [0.65, '#c3bcab'],
+    pane: '#5d666a',
+    pipe: [0.65, '#7b7672'],
     west: [[0.6, 1.9]],
     balconies: [[4.7, 8.1]],
     gable: [
@@ -458,7 +478,7 @@ const HOUSES: House[] = [
     small: [3.4, 5.5],
     wide: [10.2],
     stairs: 7.8,
-    pipe: [0.8, '#4a3c33'],
+    pipe: [0.8, '#6a625c'],
     west: [
       [6.5, 2.7],
       [10.7, 2.2],
@@ -489,7 +509,7 @@ const HOUSES: House[] = [
     small: [5.88, 7.88, 14.46, 16.46],
     wide: [2.13, 19.2],
     stairs: 11.26,
-    pipe: [0.9, '#4a3c33'],
+    pipe: [0.9, '#6a625c'],
     west: [
       [1.6, 2],
       [8.1, 2.3],
@@ -652,9 +672,9 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
       h: number,
       i: number,
       box = true,
+      s = shut(),
     ) => {
-      const s = shut(),
-        gap = box ? (i === 2 ? late : 0) : null
+      const gap = box ? (i === 2 ? late : 0) : null
       return keep(`${w} ${h} ${s} ${gap}`, () => pane(w, h, s, gap, fine))
     }
   /** A wall between u0 and u1, `d` in front of the survey's line, on a plinth up to `foot`. Doors reach down through both. */
@@ -707,7 +727,7 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
       w: 2 * r,
       h: 2 * r,
       ring: circle(f, u, v, r, d),
-      part: keep(`round ${r}`, () => round(r, fine)),
+      part: keep(`round ${r} ${o.pane}`, () => round(r, fine, o.pane ?? '#b9bfc2')),
     }),
     soffit = E - 0.53
 
@@ -790,7 +810,7 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     const list: Hole[] = [hole(f, L / 2, R - 2, 0.3)]
     if (south)
       for (const [i, v] of o.sills.entries())
-        for (const [u, w] of o.gable ?? []) list.push({ u, v: g + v, w, h: 1.25, part: window(w, 1.25, i) })
+        for (const [u, w] of o.gable ?? []) list.push({ u, v: g + v, w, h: 1.25, part: window(w, 1.25, i, true, 0) })
     m.face(quad(f, 0, g - 1.3, L, g + 0.5, -0.03), PLINTH)
     m.face(
       [f.at(0, g + 0.5), f.at(L, g + 0.5), f.at(L, E - 0.04), f.at(L / 2, R - 0.04), f.at(0, E - 0.04)],
@@ -872,9 +892,9 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
       D = 0.62,
       turn = Math.atan2(along[1], along[0]) - Math.PI / 2,
       foot = on(l, 0, R - 0.6)
-    box(m, foot, w, D, 1.85, turn, STACK)
+    box(m, foot, w, D, 1.32, turn, STACK)
     if (!fine) continue
-    box(m, [foot[0], foot[1], R + 1.25], w - 0.24, D - 0.24, 0.06, turn, DARK)
+    box(m, [foot[0], foot[1], R + 0.72], w - 0.24, D - 0.24, 0.06, turn, DARK)
     // lead round its foot, a broad apron to the south
     for (const e of [1, -1]) {
       const lie = (q: [number, number][]) =>
@@ -956,14 +976,14 @@ export default landmark({
       shut = () =>
         fine
           ? r.weighted([
-              [0, 7],
+              [0, 9],
               [0.35, 2],
               [0.7, 1],
-              [1, 2],
+              [1, 1.5],
             ] as const)
           : 0
     // insulated and painted not long ago
-    out.m.wear = 0.55
+    out.m.wear = 0.3
     for (const o of HOUSES) {
       house(out, o, fine, keep, shut)
       // what one bumps into; the recess of the door stays open
@@ -1002,11 +1022,13 @@ export default landmark({
     garages(out, at, on, BASE, fine)
     if (fine) {
       out.put(cycleStreet(), on(101, 39.2), facing(188))
-      out.put(priority(), on(87.55, 31.7), facing(8))
-      out.put(giveWay(), on(84.8, 18.4), facing(276))
+      out.put(priority(), on(88.39, 31.1), facing(8))
+      // the post of the kit with the names stands 2.3 m east of the real one
+      out.put(giveWay(), on(86.203, 17.377), facing(276))
+      out.put(whoWasIt(), on(86.203, 17.377), facing(185.5))
       out.put(notice(), on(103.1, 38.9), facing(222))
       out.put(info(), on(102.9, 10), facing(230))
-      out.put(noStopping(), on(58, 27.9), facing(105))
+      out.put(noStopping(), on(54.05, 29.3), facing(105))
       overBlue(out, at, BASE, 'south')
       out.put(
         names(
@@ -1019,7 +1041,16 @@ export default landmark({
         on(35.95, 20.45),
       )
       out.put(cycleStreetNorth(), on(86.2, 12.3), facing(8))
-      out.put(cycleStreetLamp(), on(90.75, 68.6), facing(3))
+      // the lamps, with what hangs on them
+      const lamp = lantern(true)
+      for (const [x, y] of [[90.72, 68.8], [89, 33.4], [84.86, 2.78], [71.95, 19.9], [44.85, 21.4], [29.9, 31.55]]) out.put(lamp, on(x, y)) // prettier-ignore
+      out.put(cycleStreetLamp(), on(90.72, 68.8), facing(3))
+      out.put(cycleStreetSouth(), on(84.86, 2.78), facing(6))
+      out.put(deadEnd(), on(29.9, 31.55), facing(100))
+      out.put(shortPost(), on(87.88, 29.47))
+      out.put(cabinet(), on(82.42, 18.15), facing(20))
+      out.put(gully(), on(89.297, 30.513), facing(97))
+      out.put(gully(), on(83.476, 20.124), facing(10))
     }
     return out
   },

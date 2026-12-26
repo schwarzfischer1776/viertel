@@ -6,7 +6,7 @@ import { box, facing, lathe, prism, random, tube } from '../../../../../kit/shap
 import { far, railing } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { seams } from './naht.ts'
-import { names, overBlue, stop as stopSign } from './schilder.ts'
+import { lantern, names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, ivy, meadow, weeds } from './wiese.ts'
 
 const O: V2 = [50, 150],
@@ -346,47 +346,9 @@ export default landmark({
     ])
       out.put(lamp, on(x, y), facing(b))
 
-    // the smaller lamps of the footpath in the south: a clear cone under a flat hat
-    const hat = new Part()
-    lathe(
-      hat.m,
-      [0, 0, -0.2],
-      [
-        [0.07, 0],
-        [0.07, 1.4],
-        [0.055, 1.45],
-        [0.045, 4.95],
-        [0.07, 5],
-        [0.07, 5.06],
-      ],
-      fine ? 10 : 4,
-      GALV,
-    )
-    lathe(
-      hat.m,
-      [0, 0, 4.86],
-      [
-        [0.08, 0],
-        [0.17, 0.42],
-      ],
-      fine ? 14 : 5,
-      { mat: 'glow', tint: '#c4c6bd', k: 0.6 },
-    )
-    lathe(
-      hat.m,
-      [0, 0, 5.28],
-      [
-        [0.17, 0],
-        [0.4, 0.02],
-        [0.4, 0.05],
-        [0.1, 0.12],
-        [0, 0.12],
-      ],
-      fine ? 18 : 6,
-      CUBE,
-    )
-    box(hat.hit, [0, 0, 0], 0.18, 0.18, 2.5)
-    for (const [x, y] of [[114.3, 133.75], [165.1, 152.5], [212.4, 176.4]]) out.put(hat, on(x, y)) // prettier-ignore
+    // the smaller lamps of the footpath in the south
+    const small = lantern(fine)
+    for (const [x, y] of [[114.4, 133.45], [165.1, 152.5], [212.4, 176.4]]) out.put(small, on(x, y)) // prettier-ignore
 
     // bus stop Försterstraße: a shelter of brown steel and glass under a pale roof
     const stop = new Part(),

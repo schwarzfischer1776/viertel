@@ -3,7 +3,7 @@
 // names of the streets are white here, not blue.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, tube } from '../../../../../kit/shapes.ts'
+import { box, lathe, tube } from '../../../../../kit/shapes.ts'
 
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   WHITE = paint('#dcdedb'),
@@ -112,16 +112,28 @@ export function cycleStreetNorth(): Part {
   plate(p.m, 0, 3.42, 0.42, 0.63)
   disc(p, 3.8, 0.78)
   guests(p, 3.08, 0.75)
-  plate(p.m, 0, 2.44, 0.42, 0.63)
-  for (const [i, w] of [0.26, 0.3, 0.22, 0.28, 0.18].entries())
-    flat(p.m, oblong(-0.15, 2.92 - i * 0.075, -0.15 + w, 2.945 - i * 0.075), 0.0545, paint('#5d6163'))
+  smallPrint(p, 2.44)
   return p
+}
+/** A tall narrow plate from `z` up. The photos show only its back, so there are lines for the words. */
+function smallPrint(p: Part, z: number) {
+  plate(p.m, 0, z, 0.42, 0.63)
+  for (const [i, w] of [0.26, 0.3, 0.22, 0.28, 0.18].entries())
+    flat(p.m, oblong(-0.15, z + 0.48 - i * 0.075, -0.15 + w, z + 0.505 - i * 0.075), 0.0545, paint('#5d6163'))
 }
 /** The large one that hangs on the lamp post before no. 65, for the same people. */
 export function cycleStreetLamp(): Part {
   const p = new Part()
-  plate(p.m, 0, 2.86, 0.95, 1.1)
-  disc(p, 3.5, 1.6)
+  plate(p.m, 0, 2.69, 0.95, 1.1)
+  disc(p, 3.33, 1.6)
+  return p
+}
+/** The same on the lamp before no. 55, almost square, with the cars let in on a plate of its own. */
+export function cycleStreetSouth(): Part {
+  const p = new Part()
+  plate(p.m, 0, 3.52, 0.94, 0.86)
+  disc(p, 4.02, 1.3)
+  guests(p, 3.03, 1.32)
   return p
 }
 /** A triangle of side `s` around x 0, z `z`, pointing up (1) or down (-1), with a red rim. */
@@ -142,17 +154,31 @@ function triangle(m: Mesh, z: number, s: number, up: 1 | -1) {
 /** Whoever follows the cycle street goes first at the next corner. */
 export function priority(): Part {
   const p = new Part(),
-    z = 4.12
-  pole(p, 4.62, 0.038, true)
+    z = 3.34
+  pole(p, 3.86, 0.038, true)
+  smallPrint(p, 2.44)
   triangle(p.m, z, 0.9, 1)
   flat(p.m, [[-0.035, z - 0.165], [0.035, z - 0.165], [0.035, z + 0.05], [0.075, z + 0.05], [0, z + 0.19], [-0.075, z + 0.05], [-0.035, z + 0.05]], 0.052, BLACK) // prettier-ignore
   flat(p.m, oblong(-0.14, z - 0.075, 0.14, z - 0.045), 0.052, BLACK)
   return p
 }
+/** Give way, over the names of the streets as on the real post: it lengthens the post of the kit (2.95 m), and the small print of the name hangs under
+ *  the board that runs west. */
 export function giveWay(): Part {
   const p = new Part()
-  pole(p, 4.3, 0.038)
-  triangle(p.m, 3.98, 0.63, -1)
+  tube(p.m, [[0, 0, 2.9], [0, 0, 4.06]], 0.03, 8, BACK, true) // prettier-ignore
+  box(p.hit, [0, 0, 0], 0.1, 0.1, 2.4)
+  triangle(p.m, 3.87, 0.63, -1)
+  return p
+}
+export function whoWasIt(): Part {
+  const p = new Part()
+  box(p.m, [-0.34, 0, 2.38], 0.56, 0.012, 0.19, 0, WHITE, true)
+  for (const y of [-0.0075, 0.0075])
+    for (const [i, w] of [0.42, 0.34, 0.44, 0.4, 0.22].entries()) {
+      const r: V3[] = oblong(-0.58, 2.53 - i * 0.03, -0.58 + w, 2.541 - i * 0.03).map(([x, z]): V3 => [x, y, z])
+      p.m.face(y < 0 ? r : r.reverse(), BLACK)
+    }
   return p
 }
 /** White plates with the names of streets, black letters on both sides: [text, bearing in which it reaches from the pole, height, or 0.5 to sit in its
@@ -231,9 +257,9 @@ export function stop(): Part {
 /** No stopping, with the hours on a plate below. */
 export function noStopping(): Part {
   const p = new Part(),
-    z = 2.78,
+    z = 3.2,
     r = 0.21
-  pole(p, 3.05)
+  pole(p, 3.44)
   p.m.face(
     [...round(0, z, r)].reverse().map(([x, y]): V3 => [x, -0.036, y]),
     BACK,
@@ -241,9 +267,96 @@ export function noStopping(): Part {
   flat(p.m, round(0, z, r), 0.045, RED)
   flat(p.m, round(0, z, r * 0.8), 0.047, BLUE)
   for (const s of [1, -1]) stroke(p.m, [-s * r * 0.62, z - r * 0.62], [s * r * 0.62, z + r * 0.62], 0.045, 0.049, RED)
-  plate(p.m, 0, 2.12, 0.42, 0.4)
+  plate(p.m, 0, 2.54, 0.42, 0.4)
   for (const [i, w] of [0.28, 0.24, 0.3].entries())
-    flat(p.m, oblong(-w / 2, 2.4 - i * 0.09, w / 2, 2.44 - i * 0.09), 0.0545, paint('#3c4042'))
+    flat(p.m, oblong(-w / 2, 2.82 - i * 0.09, w / 2, 2.86 - i * 0.09), 0.0545, paint('#3c4042'))
+  return p
+}
+/** Dead end, on the lamp where Rottendorffweg bends to the south, with a plate that is too far off to read. */
+export function deadEnd(): Part {
+  const p = new Part(),
+    m = p.m,
+    z = 3.3
+  box(m, [0, -0.08, z], 0.62, 0.014, 0.62, 0, WHITE, true)
+  flat(m, oblong(-0.295, z + 0.015, 0.295, z + 0.605), 0.0885, BLUE)
+  flat(m, oblong(-0.045, z + 0.07, 0.045, z + 0.42), 0.0895, WHITE)
+  flat(m, oblong(-0.17, z + 0.42, 0.17, z + 0.53), 0.0895, WHITE)
+  flat(m, oblong(-0.15, z + 0.435, 0.15, z + 0.515), 0.0905, RED)
+  box(m, [0, -0.08, z - 0.43], 0.62, 0.014, 0.4, 0, WHITE, true)
+  for (const [i, w] of [0.44, 0.36, 0.4].entries())
+    flat(m, oblong(-w / 2, z - 0.15 - i * 0.1, w / 2, z - 0.11 - i * 0.1), 0.0885, paint('#3c4042'))
+  return p
+}
+/** The street lamp of this quarter: a steel pole with a dark foot, a cup of frosted glass under a wide flat hat. Seven solved photos and the shadows in
+ *  the aerial photo give 4.8 to 5.5 m; it stands at 5.05. */
+export function lantern(fine: boolean): Part {
+  const p = new Part(),
+    n = fine ? 10 : 4,
+    FOOT = paint('#3a3b3a'),
+    STEEL = paint('#8f9695')
+  lathe(p.m, [0, 0, -0.2], [[0.078, 0], [0.078, 0.5]], n, FOOT) // prettier-ignore
+  lathe(p.m, [0, 0, 0.3], [[0.072, 0], [0.068, 1.6], [0.052, 1.75], [0.044, 4.13]], n, STEEL) // prettier-ignore
+  lathe(p.m, [0, 0, 4.4], [[0.05, 0], [0.098, 0.03], [0.112, 0.13]], n, FOOT) // prettier-ignore
+  lathe(p.m, [0, 0, 4.53], [[0.112, 0], [0.15, 0.14], [0.19, 0.35]], fine ? 14 : 5, { mat: 'glow', tint: '#c4c6bd', k: 0.6 }) // prettier-ignore
+  lathe(p.m, [0, 0, 4.87], [[0.19, 0], [0.415, 0.025], [0.415, 0.05], [0.2, 0.125], [0.05, 0.17], [0, 0.17]], fine ? 20 : 6, paint('#5c5e5a')) // prettier-ignore
+  box(p.hit, [0, 0, 0], 0.22, 0.22, 2.6)
+  return p
+}
+/** The lamps round Hittorfstraße 62: a flat oval head of pale plastic with a dark band, beside the top of a steel pole. Three in the yard carry two.
+ *  Head and height from the shadows in the aerial photo, the look from two street pictures. */
+export function yardLamp(fine: boolean, two = false): Part {
+  const p = new Part(),
+    n = fine ? 16 : 6,
+    DIM = paint('#3b3e3c')
+  lathe(p.m, [0, 0, -0.2], [[0.06, 0], [0.06, 1.3], [0.045, 1.4], [0.042, 4.3]], fine ? 9 : 4, paint('#8f9695')) // prettier-ignore
+  for (const s of two ? [-0.3, 0.3] : [0.3]) {
+    lathe(p.m, [s, 0, 3.97], [[0, 0], [0.14, 0.02], [0.235, 0.085], [0.262, 0.14]], n, { mat: 'glow', tint: '#bfbcae', k: 0.5 }) // prettier-ignore
+    lathe(p.m, [s, 0, 3.97], [[0.262, 0.14], [0.268, 0.145], [0.268, 0.19], [0.262, 0.195]], n, DIM) // prettier-ignore
+    lathe(p.m, [s, 0, 3.97], [[0.262, 0.195], [0.225, 0.27], [0.12, 0.325], [0, 0.34]], n, paint('#b9b6ab')) // prettier-ignore
+  }
+  box(p.m, [0, 0, 4.07], 0.13, 0.1, 0.16, 0, DIM, true)
+  box(p.hit, [0, 0, 0], 0.22, 0.22, 2.6)
+  return p
+}
+/** A white board on a lamp, with the rules of the yard in small print. */
+export function rules(): Part {
+  const p = new Part()
+  plate(p.m, 0, 1.68, 0.68, 0.82)
+  for (const [i, w] of [0.5, 0.36, 0.46, 0.42, 0.3, 0.44].entries())
+    flat(p.m, oblong(-0.26, 2.34 - i * 0.1, -0.26 + w, 2.37 - i * 0.1), 0.0545, paint('#5d6163'))
+  return p
+}
+/** A short post with a white and a red band, a little out of plumb. */
+export function shortPost(): Part {
+  const p = new Part(),
+    at = (z: number): V3 => [z * 0.09, z * 0.03, z],
+    bit = (a: number, b: number, tint: string, last = false) => tube(p.m, [at(a), at(b)], 0.055, 9, paint(tint), last)
+  bit(-0.2, 0.55, '#8f8d88')
+  bit(0.55, 0.64, '#a5282c')
+  bit(0.64, 0.73, '#d9dad6')
+  bit(0.73, 0.83, '#8f8d88', true)
+  box(p.hit, [0.03, 0, 0], 0.22, 0.22, 0.83)
+  return p
+}
+/** A gully in the kerb: a dark mouth in an iron frame, facing south, and its lid in the pavement behind. */
+export function gully(): Part {
+  const p = new Part(),
+    IRON = paint('#4b4846')
+  box(p.m, [0, -0.012, -0.075], 0.58, 0.024, 0.139, 0, IRON)
+  flat(p.m, oblong(-0.24, -0.052, 0.24, 0.036), 0.0255, paint('#0f0f0f'))
+  box(p.m, [0, 0.36, 0], 0.52, 0.34, 0.066, 0, IRON)
+  return p
+}
+/** The cabinet by the hedge at the corner: dark in 2022, with a pale lid and a foot of concrete. */
+export function cabinet(): Part {
+  const p = new Part(),
+    m = p.m
+  box(m, [0, 0, -0.2], 1.08, 0.4, 0.42, 0, { mat: 'concrete', tint: '#8a8674' })
+  box(m, [0, 0, 0.22], 1.06, 0.36, 1.2, 0, paint('#3d4a46'))
+  box(m, [0, 0, 1.42], 1.12, 0.42, 0.05, 0, paint('#8b9392'), true)
+  flat(m, oblong(-0.008, 0.26, 0.008, 1.39), 0.1815, BLACK)
+  flat(m, oblong(0.06, 0.78, 0.1, 0.92), 0.1825, BLACK)
+  box(p.hit, [0, 0, 0], 1.12, 0.42, 1.45)
   return p
 }
 /** Wide blue-green board of the university on two posts. What it says cannot be read on any photo, so there are only lines. */
