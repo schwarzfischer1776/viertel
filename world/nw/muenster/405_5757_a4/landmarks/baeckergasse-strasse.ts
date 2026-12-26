@@ -179,7 +179,16 @@ function deck(x: number, y: number) {
 
 /** Gutter stones beside a kerb: `rows` of them, each `w` wide and about `l` long, every one its own shade. They cover the kit's setts, whose
  *  pale and dark stones this lane does not have. */
-function gutter(m: Mesh, line: readonly V2[], rows: number, w: number, l: number, tint: string, mat: 'stone' | 'concrete', seed: string) {
+export function gutter(
+  m: Mesh,
+  line: readonly V2[],
+  rows: number,
+  w: number,
+  l: number,
+  tint: string,
+  mat: 'stone' | 'concrete',
+  seed: string,
+) {
   const q = random(seed),
     p = line.flatMap((b, i): V2[] => {
       if (!i) return [b]
@@ -203,7 +212,7 @@ function gutter(m: Mesh, line: readonly V2[], rows: number, w: number, l: number
 }
 
 /** A wall along a → b, its outside on the right. Foot and top are heights at both ends. */
-function wall(out: Part, a: V2, b: V2, t: number, foot: V2, top: V2, p: Paint, lid: Paint, streaks = 0) {
+export function wall(out: Part, a: V2, b: V2, t: number, foot: V2, top: V2, p: Paint, lid: Paint, streaks = 0) {
   const m = out.m,
     L = Math.hypot(b[0] - a[0], b[1] - a[1]),
     [nx, ny] = [((b[1] - a[1]) / L) * t, (-(b[0] - a[0]) / L) * t],

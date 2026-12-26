@@ -10,7 +10,7 @@ import type { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face, sweep, tube } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit, SurveyBuilding } from '../../../../../kit/types.ts'
-import { bump, clinker, foot, house, line, overhang, pipe, rect, skin, WHITE, windows, type Win } from './fronts.ts'
+import { bump, clinker, foot, house, line, overhang, pipe, rect, skin, WHITE, windows, type Ring, type Win } from './fronts.ts'
 import { ground } from './plans.ts'
 
 /** Where one house ends and the next begins, from Schlossplatz to Krummer Timpen. */
@@ -41,7 +41,8 @@ export const SAND: Paint = { mat: 'dressed', tint: '#cfbf97' },
   GUTTER: Paint = { mat: 'paint', tint: '#7b8184' },
   SLATE: Paint = { mat: 'roof-slate', tint: '#69727a' },
   CEMENT: Paint = { mat: 'concrete', tint: '#8f8b84' },
-  SOOT: Paint = { mat: 'plain', tint: '#1f1d1b' }
+  SOOT: Paint = { mat: 'plain', tint: '#1f1d1b' },
+  PIPE: Paint = { mat: 'paint', tint: '#5b5250' }
 export const tiles = (tint: string): Paint => ({ mat: 'roof-tile', tint }),
   /** Bricks standing upright: over openings and as sills. */
   upright = (tint: string) => clinker(tint, true)
@@ -101,6 +102,53 @@ export function settle(p: SurveyBuilding, a: V2, b: V2, top: number, over: numbe
       return q
     }
   return { tan, plan: { ...p, walls: p.walls.map(w => lay(w, 0)), roofs: p.roofs.map(r => [lay(r[0], over)]) } }
+}
+
+/** A plan without its walls along these lines: they are drawn by hand. */
+export const without = (p: SurveyBuilding, ...lines: readonly (readonly [V2, V2])[]): SurveyBuilding => ({
+  ...p,
+  walls: p.walls.filter(
+    w =>
+      !lines.some(([a, b]) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          [s, t] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]
+        return w.every((_, i) => {
+          if (i % 3) return true
+          const [x, y] = [w[i] / 100 - a[0], w[i + 1] / 100 - a[1]],
+            u = x * s + y * t
+          return Math.abs(x * t - y * s) < 0.12 && u > -0.15 && u < l + 0.15
+        })
+      }),
+  ),
+})
+/** A gable or another wall beside the front, in whatever shape its roof gives it. */
+export function blank(out: Part, f: Face, ring: Ring, p: Paint, list: readonly Opening[], fine: boolean) {
+  const us = ring.map(q => q[0]),
+    [u0, u1, v0] = [Math.min(...us), Math.max(...us), Math.min(...ring.map(q => q[1]))]
+  skin(out, f, ring, p, list, fine, 0, 0)
+  bump(out, f, u0, v0, u1, v0 + 6)
+  if (fine) foot(out, f, u1 - u0, 0.5)
+}
+/** Boards under wide eaves with a rim in another colour, closed at both ends, and the gutter in front of them. */
+export function boards(
+  out: Part,
+  path: readonly [V2, V2],
+  top: number,
+  over: number,
+  tan: number,
+  under: Paint,
+  rim: Paint,
+  fine: boolean,
+  drip: Paint = GUTTER,
+) {
+  overhang(out, path, top, over, tan, under, fine, rim, drip)
+  if (!fine) return
+  const { f, L } = line(path[0], path[1], 0),
+    low = top - tan * over - 0.07
+  for (const u of [0, L]) {
+    const q = [f.at(u, low, 0), f.at(u, low, over + 0.015), f.at(u, low + 0.21, over + 0.015), f.at(u, top + 0.05, 0)]
+    out.m.face(u ? q.reverse() : q, rim)
+  }
 }
 
 export type Front = {
@@ -228,6 +276,7 @@ export function lid(
     tan: number
     tile: Paint
     skin?: Paint
+    /** Its two sides, if they are not like its front. */ cheek?: Paint
     list?: (foot: number) => readonly Opening[]
   },
   fine: boolean,
@@ -242,8 +291,8 @@ export function lid(
     a = (u: number, v: number, d: number) => f.at(u, v, d),
     low = v1 - rise * F
   skin(out, f, rect(u0, v0 - 0.06, u1, v1 + 0.02), side, o.list?.(v0) ?? [], fine, -back, 0)
-  m.face([a(u0, v0, -back), a(u0, v1, -back), a(u0, top, -meet)], side)
-  m.face([a(u1, v0, -back), a(u1, top, -meet), a(u1, v1, -back)], side)
+  m.face([a(u0, v0, -back), a(u0, v1, -back), a(u0, top, -meet)], o.cheek ?? side)
+  m.face([a(u1, v0, -back), a(u1, top, -meet), a(u1, v1, -back)], o.cheek ?? side)
   const [p, q] = [low + T, top + T + 0.02]
   m.face([a(u0 - E, p, F - back), a(u1 + E, p, F - back), a(u1 + E, q, -meet - 0.06), a(u0 - E, q, -meet - 0.06)], tile)
   m.face([a(u0 - E, low - 0.05, F - back), a(u1 + E, low - 0.05, F - back), a(u1 + E, p, F - back), a(u0 - E, p, F - back)], BOARDS)

@@ -21,6 +21,7 @@ import {
   lid,
   lintel,
   louvres,
+  PIPE,
   portal,
   SAND,
   shell,
@@ -31,8 +32,7 @@ import {
 } from './gasse.ts'
 import { ground, PLANS } from './plans.ts'
 
-const PIPE: Paint = { mat: 'paint', tint: '#5b5250' },
-  xy = (f: Face, u: number): V2 => [f.at(u, 0)[0], f.at(u, 0)[1]]
+const xy = (f: Face, u: number): V2 => [f.at(u, 0)[0], f.at(u, 0)[1]]
 
 /** A door deep in the wall: the way in, its sides, the leaf at the back with a light above it. */
 function entrance(

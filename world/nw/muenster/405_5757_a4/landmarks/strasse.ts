@@ -177,6 +177,10 @@ const LOWERED: readonly V3[] = [
   // both ends of the Bäckergasse
   [41.33, 90.18, 6.8],
   [169.02, 37.35, 6.1],
+  // Krummer Timpen: the yards behind its houses
+  [165.48, 28.01, 5.2],
+  [197.74, 68.41, 5.7],
+  [214.66, 81.48, 6.3],
 ]
 export const rise = (x: number, y: number) =>
     LOWERED.reduce((k, [a, b, c]) => Math.min(k, Math.max(0, Math.min(1, (Math.hypot(x - a, y - b) / c - 0.9) / 0.45))), 1),
@@ -994,15 +998,17 @@ export function sapling(
 /** An iron lid, with one or two rings of small setts around it. */
 export function manhole(m: Mesh, x: number, y: number, rings: number) {
   const q = random(`lid ${x}`),
+    // it leans with the road
+    on = (a: number, b: number, h: number): V3 => [a, b, road(a, b) + h],
     ring = (r: number, n: number, h: number): V3[] =>
-      Array.from({ length: n }, (_, k) => [x + Math.cos((k / n) * 6.2832) * r, y + Math.sin((k / n) * 6.2832) * r, road(x, y) + h])
+      Array.from({ length: n }, (_, k) => on(x + Math.cos((k / n) * 6.2832) * r, y + Math.sin((k / n) * 6.2832) * r, h))
   if (rings) m.face(ring(0.42 + rings * 0.115, 28, 0.006), { mat: 'concrete', tint: '#4b4a47' })
   for (let i = 0; i < rings; i++) {
     const [a, b] = [0.425 + i * 0.115, 0.525 + i * 0.115],
       n = 24 + i * 6
     for (let k = 0; k < n; k++) {
       const [s, t] = [((k + 0.06) / n) * 6.2832, ((k + 0.94) / n) * 6.2832],
-        at = (r: number, w: number): V3 => [x + Math.cos(w) * r, y + Math.sin(w) * r, road(x, y) + 0.011]
+        at = (r: number, w: number): V3 => on(x + Math.cos(w) * r, y + Math.sin(w) * r, 0.011)
       m.face([at(a, s), at(b, s), at(b, t), at(a, t)], { mat: 'stone', tint: '#77736b', k: q.range(0.75, 1.15) })
     }
   }
@@ -1021,7 +1027,7 @@ export function manhole(m: Mesh, x: number, y: number, rings: number) {
         [0.03, -0.012],
         [0.03, 0.012],
         [-0.03, 0.012],
-      ].map(([a, b]): V3 => [x + u + a, y + v + b, road(x, y) + 0.02]),
+      ].map(([a, b]): V3 => on(x + u + a, y + v + b, 0.02)),
       { mat: 'concrete', tint: '#4a4743' },
     )
 }

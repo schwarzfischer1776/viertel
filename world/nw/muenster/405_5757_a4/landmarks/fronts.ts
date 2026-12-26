@@ -911,6 +911,35 @@ export function flecks(
     f.panel(out.m, u, v, u + w, v + h, 0.007, { mat: 'plaster', tint, k: q.range(0.8, 1.08) })
   }
 }
+/** Single bricks of another shade, each exactly over one of the pattern that `bond` makes: 25 cm long, a twelfth of a metre high, every
+ *  other course moved by half a brick. */
+export function odd(
+  out: Part,
+  f: Face,
+  [u0, v0, u1, v1]: readonly [number, number, number, number],
+  list: readonly Opening[],
+  share: number,
+  tints: readonly string[],
+) {
+  const q = random(`${u0} ${v1} ${f.o[0]} odd`),
+    holes = list.map(h => {
+      const r = h.ring(f, h.u, h.v).map(p => f.uv(p)),
+        [a, b] = [r.map(p => p[0]), r.map(p => p[1])]
+      return [Math.min(...a) - 0.01, Math.min(...b) - 0.06, Math.max(...a) + 0.01, Math.max(...b) + 0.26]
+    }),
+    start = f.o[0] * f.t[0] + f.o[1] * f.t[1],
+    z = f.o[2]
+  for (let r = Math.ceil(-(v1 + z) * 12); -(r + 1) / 12 - z >= v0; r++) {
+    const [lo, hi] = [-(r + 1) / 12 - z, -r / 12 - z],
+      half = (((r % 2) + 2) % 2) / 2
+    for (let i = Math.ceil((u0 + start) * 4 + half); (i + 1 - half) / 4 - start <= u1; i++) {
+      const a = (i - half) / 4 - start,
+        b = a + 0.25
+      if (q() > share || holes.some(([c, d, e, g]) => b > c && a < e && hi > d && lo < g)) continue
+      f.panel(out.m, a, lo, b, hi, 0.005, { ...clinker(q.pick(tints)), k: q.range(0.88, 1.08) })
+    }
+  }
+}
 /** An oval board that hangs square to the wall: `w` out from it, `h` high, its middle at u, v, d. */
 export function oval(out: Part, f: Face, u: number, v: number, d: number, w: number, h: number, th: number, p: Paint) {
   const n = 20,
