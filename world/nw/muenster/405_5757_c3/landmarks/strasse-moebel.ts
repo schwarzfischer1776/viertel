@@ -13,7 +13,12 @@ function tubeOfGlass(out: Part, x: number, y: number, z: number, r: number, h: n
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28319,
       b = ((i + 1) / n) * 6.28319,
-      q: V3[] = [[x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z + h], [x + Math.cos(a) * r, y + Math.sin(a) * r, z + h]]
+      q: V3[] = [
+        [x + Math.cos(a) * r, y + Math.sin(a) * r, z],
+        [x + Math.cos(b) * r, y + Math.sin(b) * r, z],
+        [x + Math.cos(b) * r, y + Math.sin(b) * r, z + h],
+        [x + Math.cos(a) * r, y + Math.sin(a) * r, z + h],
+      ]
     out.clear.face(q, 'plain')
     out.clear.face([...q].reverse(), 'plain')
   }
@@ -30,16 +35,82 @@ export function lampTwo(fine: boolean): Part {
     for (const s of [-1, 1]) box(m, [s * 0.51, 0, 3.88], 0.18, 0.18, 0.8, 0, { mat: 'metal', tint: '#a9b0ae' })
     return out
   }
-  lathe(m, [0, 0, 0], [[0.1, 0], [0.1, 0.015], [0.057, 0.03], [0.057, 3.33], [0.048, 3.34], [0.048, 3.7]], 10, DARK)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.1, 0],
+      [0.1, 0.015],
+      [0.057, 0.03],
+      [0.057, 3.33],
+      [0.048, 3.34],
+      [0.048, 3.7],
+    ],
+    10,
+    DARK,
+  )
   box(m, [0, 0, 3.68], 1.02, 0.062, 0.12, 0, DARK)
   for (const s of [-1, 1]) {
     const x = s * 0.51
-    lathe(m, [x, 0, 3.62], [[0, 0], [0.045, 0], [0.045, 0.24], [0.11, 0.25], [0.113, 0.29], [0.09, 0.3]], 10, DARK)
+    lathe(
+      m,
+      [x, 0, 3.62],
+      [
+        [0, 0],
+        [0.045, 0],
+        [0.045, 0.24],
+        [0.11, 0.25],
+        [0.113, 0.29],
+        [0.09, 0.3],
+      ],
+      10,
+      DARK,
+    )
     // louvres above the foot, the reflector under the lid, between them the frosted burner
-    lathe(m, [x, 0, 3.92], Array.from({ length: 9 }, (_, i): [number, number] => [i % 2 ? 0.064 : 0.08, i * 0.018]), 8, STEEL)
-    lathe(m, [x, 0, 4.07], [[0.034, 0], [0.034, 0.36]], 8, { mat: 'glow', tint: '#d6d8cf', k: 0.7 })
-    lathe(m, [x, 0, 4.42], [[0.075, 0], [0.09, 0.05], [0.098, 0.06], [0.098, 0.24], [0.116, 0.245], [0.116, 0.275], [0, 0.29]], 10, STEEL)
-    lathe(m, [x, 0, 4.665], [[0.118, 0], [0.12, 0.02], [0.1, 0.04], [0, 0.045]], 10, DARK)
+    lathe(
+      m,
+      [x, 0, 3.92],
+      Array.from({ length: 9 }, (_, i): [number, number] => [i % 2 ? 0.064 : 0.08, i * 0.018]),
+      8,
+      STEEL,
+    )
+    lathe(
+      m,
+      [x, 0, 4.07],
+      [
+        [0.034, 0],
+        [0.034, 0.36],
+      ],
+      8,
+      { mat: 'glow', tint: '#d6d8cf', k: 0.7 },
+    )
+    lathe(
+      m,
+      [x, 0, 4.42],
+      [
+        [0.075, 0],
+        [0.09, 0.05],
+        [0.098, 0.06],
+        [0.098, 0.24],
+        [0.116, 0.245],
+        [0.116, 0.275],
+        [0, 0.29],
+      ],
+      10,
+      STEEL,
+    )
+    lathe(
+      m,
+      [x, 0, 4.665],
+      [
+        [0.118, 0],
+        [0.12, 0.02],
+        [0.1, 0.04],
+        [0, 0.045],
+      ],
+      10,
+      DARK,
+    )
     tubeOfGlass(out, x, 0, 3.91, 0.104, 0.76, 8)
   }
   return out
@@ -53,11 +124,34 @@ export function lampThree(fine: boolean): Part {
   pole(out, 0.11, 4.2)
   if (!fine) {
     box(m, [0, 0, 0], 0.15, 0.15, 3.6, 0, BLUE)
-    for (let i = 0; i < 3; i++) box(m, [Math.sin(i * 2.0944) * 0.49, -Math.cos(i * 2.0944) * 0.49, 3.65], 0.4, 0.4, 0.5, 0, { mat: 'paint', tint: '#6d7c89' })
+    for (let i = 0; i < 3; i++)
+      box(m, [Math.sin(i * 2.0944) * 0.49, -Math.cos(i * 2.0944) * 0.49, 3.65], 0.4, 0.4, 0.5, 0, { mat: 'paint', tint: '#6d7c89' })
     return out
   }
-  lathe(m, [0, 0, 0], [[0.26, 0], [0.26, 0.05], [0.2, 0.06], [0.2, 0.12], [0.16, 0.13]], 14, { mat: 'concrete', tint: '#a19c90' })
-  lathe(m, [0, 0, 0.12], [[0.15, 0], [0.15, 0.03], [0.1, 0.05]], 12, BLUE)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.26, 0],
+      [0.26, 0.05],
+      [0.2, 0.06],
+      [0.2, 0.12],
+      [0.16, 0.13],
+    ],
+    14,
+    { mat: 'concrete', tint: '#a19c90' },
+  )
+  lathe(
+    m,
+    [0, 0, 0.12],
+    [
+      [0.15, 0],
+      [0.15, 0.03],
+      [0.1, 0.05],
+    ],
+    12,
+    BLUE,
+  )
   for (let i = 0; i < 3; i++) {
     const a = i * 2.0944,
       s = Math.sin(a),
@@ -67,14 +161,83 @@ export function lampThree(fine: boolean): Part {
     tube(m, [P(0.052, 0.14), P(0.052, 3.62)], 0.045, 8, BLUE)
     tube(m, [P(0.06, 3.04), P(0.3, 3.04), P(0.42, 3.09), P(0.485, 3.2), P(0.49, 3.34), P(0.49, 3.5)], 0.024, 7, BLUE)
     tube(m, [P(0.05, 3.55), P(0.49, 3.55)], 0.02, 6, BLUE)
-    lathe(m, at(3.46), [[0, 0], [0.05, 0], [0.05, 0.12], [0.085, 0.13], [0.085, 0.17], [0.1, 0.18], [0.1, 0.21], [0.05, 0.215]], 12, BLUE)
-    lathe(m, at(3.67), [[0.045, 0], [0.045, 0.28]], 8, { mat: 'glow', tint: '#d9d6c6', k: 0.7 })
-    for (let k = 0; k < 4; k++) box(m, [at(0)[0] + Math.cos(k * 1.5708 + 0.5) * 0.098, at(0)[1] + Math.sin(k * 1.5708 + 0.5) * 0.098, 3.67], 0.014, 0.014, 0.34, k * 1.5708 + 0.5, BLUE)
-    lathe(m, at(3.95), [[0.285, 0], [0.285, 0.012], [0.12, 0.15], [0.1, 0.16], [0.1, 0.24], [0.125, 0.245], [0.12, 0.275], [0, 0.29]], 16, { mat: 'paint', tint: '#5b6c7c' })
-    lathe(m, at(3.945), [[0, 0.13], [0.11, 0.13], [0.28, 0.004]], 16, { mat: 'paint', tint: '#cfd3d2' })
+    lathe(
+      m,
+      at(3.46),
+      [
+        [0, 0],
+        [0.05, 0],
+        [0.05, 0.12],
+        [0.085, 0.13],
+        [0.085, 0.17],
+        [0.1, 0.18],
+        [0.1, 0.21],
+        [0.05, 0.215],
+      ],
+      12,
+      BLUE,
+    )
+    lathe(
+      m,
+      at(3.67),
+      [
+        [0.045, 0],
+        [0.045, 0.28],
+      ],
+      8,
+      { mat: 'glow', tint: '#d9d6c6', k: 0.7 },
+    )
+    for (let k = 0; k < 4; k++)
+      box(
+        m,
+        [at(0)[0] + Math.cos(k * 1.5708 + 0.5) * 0.098, at(0)[1] + Math.sin(k * 1.5708 + 0.5) * 0.098, 3.67],
+        0.014,
+        0.014,
+        0.34,
+        k * 1.5708 + 0.5,
+        BLUE,
+      )
+    lathe(
+      m,
+      at(3.95),
+      [
+        [0.285, 0],
+        [0.285, 0.012],
+        [0.12, 0.15],
+        [0.1, 0.16],
+        [0.1, 0.24],
+        [0.125, 0.245],
+        [0.12, 0.275],
+        [0, 0.29],
+      ],
+      16,
+      { mat: 'paint', tint: '#5b6c7c' },
+    )
+    lathe(
+      m,
+      at(3.945),
+      [
+        [0, 0.13],
+        [0.11, 0.13],
+        [0.28, 0.004],
+      ],
+      16,
+      { mat: 'paint', tint: '#cfd3d2' },
+    )
     tubeOfGlass(out, at(0)[0], at(0)[1], 3.67, 0.088, 0.3, 8)
   }
-  lathe(m, [0, 0, 3.6], [[0.1, 0], [0.1, 0.05], [0.03, 0.09], [0, 0.1]], 10, BLUE)
+  lathe(
+    m,
+    [0, 0, 3.6],
+    [
+      [0.1, 0],
+      [0.1, 0.05],
+      [0.03, 0.09],
+      [0, 0.1],
+    ],
+    10,
+    BLUE,
+  )
   return out
 }
 
@@ -89,12 +252,73 @@ export function lampPair(fine: boolean): Part {
     for (const s of [-1, 1]) box(m, [s * 0.42, 0, 3.7], 0.3, 0.3, 0.6, 0, { mat: 'plain', tint: '#c9c7bb' })
     return out
   }
-  lathe(m, [0, 0, 0], [[0.11, 0], [0.11, 0.7], [0.095, 0.72], [0.062, 0.76], [0.055, 3.62], [0.075, 3.64], [0.075, 3.7], [0, 3.72]], 12, IRON)
-  tube(m, [[-0.42, 0, 3.6], [-0.3, 0, 3.5], [0, 0, 3.46], [0.3, 0, 3.5], [0.42, 0, 3.6]], 0.026, 7, IRON)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.11, 0],
+      [0.11, 0.7],
+      [0.095, 0.72],
+      [0.062, 0.76],
+      [0.055, 3.62],
+      [0.075, 3.64],
+      [0.075, 3.7],
+      [0, 3.72],
+    ],
+    12,
+    IRON,
+  )
+  tube(
+    m,
+    [
+      [-0.42, 0, 3.6],
+      [-0.3, 0, 3.5],
+      [0, 0, 3.46],
+      [0.3, 0, 3.5],
+      [0.42, 0, 3.6],
+    ],
+    0.026,
+    7,
+    IRON,
+  )
   for (const s of [-1, 1]) {
-    lathe(m, [s * 0.42, 0, 3.58], [[0.03, 0], [0.05, 0.05], [0.1, 0.09], [0.105, 0.12]], 12, IRON)
-    lathe(m, [s * 0.42, 0, 3.7], [[0.1, 0], [0.17, 0.5]], 14, { mat: 'glow', tint: '#d9d6c8', k: 0.62 })
-    lathe(m, [s * 0.42, 0, 4.2], [[0.17, 0], [0.19, 0.005], [0.19, 0.035], [0.09, 0.09], [0.03, 0.1], [0.02, 0.15], [0, 0.16]], 14, IRON)
+    lathe(
+      m,
+      [s * 0.42, 0, 3.58],
+      [
+        [0.03, 0],
+        [0.05, 0.05],
+        [0.1, 0.09],
+        [0.105, 0.12],
+      ],
+      12,
+      IRON,
+    )
+    lathe(
+      m,
+      [s * 0.42, 0, 3.7],
+      [
+        [0.1, 0],
+        [0.17, 0.5],
+      ],
+      14,
+      { mat: 'glow', tint: '#d9d6c8', k: 0.62 },
+    )
+    lathe(
+      m,
+      [s * 0.42, 0, 4.2],
+      [
+        [0.17, 0],
+        [0.19, 0.005],
+        [0.19, 0.035],
+        [0.09, 0.09],
+        [0.03, 0.1],
+        [0.02, 0.15],
+        [0, 0.16],
+      ],
+      14,
+      IRON,
+    )
   }
   return out
 }
@@ -106,12 +330,51 @@ export function ringPost(fine: boolean): Part {
     BODY: Paint = { mat: 'paint', tint: '#47474a' }
   box(out.hit, [0, 0, 0], 0.27, 0.27, 0.93, 0, 'plain')
   if (!fine) {
-    lathe(m, [0, 0, 0], [[0.137, 0], [0.137, 0.92], [0, 0.921]], 5, BODY)
+    lathe(
+      m,
+      [0, 0, 0],
+      [
+        [0.137, 0],
+        [0.137, 0.92],
+        [0, 0.921],
+      ],
+      5,
+      BODY,
+    )
     return out
   }
-  lathe(m, [0, 0, 0], [[0.137, 0], [0.137, 0.875]], 18, BODY)
-  lathe(m, [0, 0, 0.875], [[0.132, 0], [0.132, 0.016]], 18, { mat: 'glow', tint: '#c8502c', k: 0.75 })
-  lathe(m, [0, 0, 0.891], [[0.137, 0], [0.137, 0.025], [0.13, 0.032], [0, 0.033]], 18, { mat: 'metal', tint: '#77787a' })
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.137, 0],
+      [0.137, 0.875],
+    ],
+    18,
+    BODY,
+  )
+  lathe(
+    m,
+    [0, 0, 0.875],
+    [
+      [0.132, 0],
+      [0.132, 0.016],
+    ],
+    18,
+    { mat: 'glow', tint: '#c8502c', k: 0.75 },
+  )
+  lathe(
+    m,
+    [0, 0, 0.891],
+    [
+      [0.137, 0],
+      [0.137, 0.025],
+      [0.13, 0.032],
+      [0, 0.033],
+    ],
+    18,
+    { mat: 'metal', tint: '#77787a' },
+  )
   return out
 }
 
@@ -119,7 +382,23 @@ export function ringPost(fine: boolean): Part {
 export function slimPost(fine: boolean, r = 0.038): Part {
   const out = new Part()
   box(out.hit, [0, 0, 0], r * 2.4, r * 2.4, 0.95, 0, 'plain')
-  if (fine) lathe(out.m, [0, 0, 0], [[r * 1.3, 0], [r * 1.3, 0.012], [r, 0.02], [r, 0.84], [r * 1.15, 0.845], [r * 1.15, 0.885], [r * 0.85, 0.94], [0, 0.96]], 10, DARK)
+  if (fine)
+    lathe(
+      out.m,
+      [0, 0, 0],
+      [
+        [r * 1.3, 0],
+        [r * 1.3, 0.012],
+        [r, 0.02],
+        [r, 0.84],
+        [r * 1.15, 0.845],
+        [r * 1.15, 0.885],
+        [r * 0.85, 0.94],
+        [0, 0.96],
+      ],
+      10,
+      DARK,
+    )
   return out
 }
 
@@ -133,10 +412,18 @@ export function graniteBin(fine: boolean): Part {
   box(m, [0, 0, 0.78], 0.64, 0.48, 0.05, 0, STEEL)
   for (const x of [-0.31, 0.31]) box(m, [x, 0, 0.8], 0.025, 0.46, 0.17, 0, STEEL)
   for (const e of [-1, 1]) {
-    const q: V3[] = [[0, -0.25, 1.17], [0, 0.25, 1.17], [-0.34 * e, 0.25, 0.97], [-0.34 * e, -0.25, 0.97]],
+    const q: V3[] = [
+        [0, -0.25, 1.17],
+        [0, 0.25, 1.17],
+        [-0.34 * e, 0.25, 0.97],
+        [-0.34 * e, -0.25, 0.97],
+      ],
       s = e > 0 ? q : [...q].reverse()
     m.face(s, STEEL)
-    m.face([...s].reverse().map((p): V3 => [p[0], p[1], p[2] - 0.02]), STEEL)
+    m.face(
+      [...s].reverse().map((p): V3 => [p[0], p[1], p[2] - 0.02]),
+      STEEL,
+    )
   }
   return out
 }
@@ -156,40 +443,118 @@ export function litterPress(fine: boolean): Part {
   m.face([[-x, y, lo], [-x, -y, lo], lid(-x, -y), lid(-x, y)], BODY)
   m.face([[x, y, lo], [-x, y, lo], lid(-x, y), lid(x, y)], BODY)
   m.face([lid(-x, -y), lid(x, -y), lid(x, y), lid(-x, y)], BODY)
-  for (const u of [-0.21, 0.21]) m.face([lid(u - 0.19, -0.27, 0.006), lid(u + 0.19, -0.27, 0.006), lid(u + 0.19, 0.27, 0.006), lid(u - 0.19, 0.27, 0.006)], { mat: 'lacquer', tint: '#7d868d' })
-  m.face([[0.27, -y - 0.004, 0.92], [0.36, -y - 0.004, 0.92], [0.36, -y - 0.004, 1.1], [0.27, -y - 0.004, 1.1]], { mat: 'paint', tint: '#cfd0ce' })
-  for (const z of [0.215, 0.66]) m.face([[-x, -y - 0.003, z], [x, -y - 0.003, z], [x, -y - 0.003, z + 0.012], [-x, -y - 0.003, z + 0.012]], { mat: 'paint', tint: '#2b2c31' })
+  for (const u of [-0.21, 0.21])
+    m.face([lid(u - 0.19, -0.27, 0.006), lid(u + 0.19, -0.27, 0.006), lid(u + 0.19, 0.27, 0.006), lid(u - 0.19, 0.27, 0.006)], {
+      mat: 'lacquer',
+      tint: '#7d868d',
+    })
+  m.face(
+    [
+      [0.27, -y - 0.004, 0.92],
+      [0.36, -y - 0.004, 0.92],
+      [0.36, -y - 0.004, 1.1],
+      [0.27, -y - 0.004, 1.1],
+    ],
+    { mat: 'paint', tint: '#cfd0ce' },
+  )
+  for (const z of [0.215, 0.66])
+    m.face(
+      [
+        [-x, -y - 0.003, z],
+        [x, -y - 0.003, z],
+        [x, -y - 0.003, z + 0.012],
+        [-x, -y - 0.003, z + 0.012],
+      ],
+      { mat: 'paint', tint: '#2b2c31' },
+    )
   return out
 }
 
 /** Signs on a galvanised post. `s`: what it shows, `z`: its middle, all facing −y. */
-export type Sign = { s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop' | 'closed' | 'board'; z: number }
+export type Sign = {
+  s: 'no-entry' | 'no-stopping' | 'give-way' | 'crossing' | 'one-way' | 'plate' | 'walk' | 'stop' | 'closed' | 'board'
+  z: number
+}
 export function signPost(list: Sign[], h: number, fine: boolean): Part {
   const out = new Part(),
     m = out.m
   pole(out, 0.05, h)
   if (!fine) return out
-  lathe(m, [0, 0, 0], [[0.032, 0], [0.032, h], [0, h + 0.015]], 9, GREY)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.032, 0],
+      [0.032, h],
+      [0, h + 0.015],
+    ],
+    9,
+    GREY,
+  )
   const Y = -0.05,
-    flat = (ring: [number, number][], z: number, tint: string, y = Y) => m.face(ring.map(([x, v]): V3 => [x, y, z + v]), { mat: 'paint', tint }),
-    disc = (r: number, n = 22): [number, number][] => Array.from({ length: n }, (_, i): [number, number] => [Math.cos((i / n) * 6.28319) * r, Math.sin((i / n) * 6.28319) * r]),
-    back = (ring: [number, number][], z: number) => m.face([...ring].reverse().map(([x, v]): V3 => [x, Y + 0.004, z + v]), GREY),
-    bar = (w: number, t: number, z: number, tint: string, dx = 0, y = Y - 0.004) => flat([[dx - w / 2, -t / 2], [dx + w / 2, -t / 2], [dx + w / 2, t / 2], [dx - w / 2, t / 2]], z, tint, y),
-    tri = (r: number, up: boolean): [number, number][] => [0, 1, 2].map((i): [number, number] => [Math.cos((up ? 1.5708 : -1.5708) + i * 2.0944) * r, Math.sin((up ? 1.5708 : -1.5708) + i * 2.0944) * r])
+    flat = (ring: [number, number][], z: number, tint: string, y = Y) =>
+      m.face(
+        ring.map(([x, v]): V3 => [x, y, z + v]),
+        { mat: 'paint', tint },
+      ),
+    disc = (r: number, n = 22): [number, number][] =>
+      Array.from({ length: n }, (_, i): [number, number] => [Math.cos((i / n) * 6.28319) * r, Math.sin((i / n) * 6.28319) * r]),
+    back = (ring: [number, number][], z: number) =>
+      m.face(
+        [...ring].reverse().map(([x, v]): V3 => [x, Y + 0.004, z + v]),
+        GREY,
+      ),
+    bar = (w: number, t: number, z: number, tint: string, dx = 0, y = Y - 0.004) =>
+      flat(
+        [
+          [dx - w / 2, -t / 2],
+          [dx + w / 2, -t / 2],
+          [dx + w / 2, t / 2],
+          [dx - w / 2, t / 2],
+        ],
+        z,
+        tint,
+        y,
+      ),
+    tri = (r: number, up: boolean): [number, number][] =>
+      [0, 1, 2].map((i): [number, number] => [
+        Math.cos((up ? 1.5708 : -1.5708) + i * 2.0944) * r,
+        Math.sin((up ? 1.5708 : -1.5708) + i * 2.0944) * r,
+      ])
   for (const { s, z } of list) {
     if (s === 'plate') {
-      const p: [number, number][] = [[-0.21, -0.12], [0.21, -0.12], [0.21, 0.12], [-0.21, 0.12]]
+      const p: [number, number][] = [
+        [-0.21, -0.12],
+        [0.21, -0.12],
+        [0.21, 0.12],
+        [-0.21, 0.12],
+      ]
       flat(p, z, '#d5d5cf')
       back(p, z)
       bar(0.24, 0.02, z + 0.03, '#2b2b2b')
       bar(0.16, 0.02, z - 0.03, '#2b2b2b')
     } else if (s === 'board') {
       // larger plate with three lines
-      const p: [number, number][] = [[-0.3, -0.225], [0.3, -0.225], [0.3, 0.225], [-0.3, 0.225]]
+      const p: [number, number][] = [
+        [-0.3, -0.225],
+        [0.3, -0.225],
+        [0.3, 0.225],
+        [-0.3, 0.225],
+      ]
       flat(p, z, '#2b2b2b', Y + 0.001)
       back(p, z)
-      flat(p.map(([x, v]): [number, number] => [x * 0.955, v * 0.94]), z, '#d5d5cf', Y - 0.002)
-      for (const [w, dx, v] of [[0.24, -0.08, 0.11], [0.18, -0.06, 0], [0.2, 0, -0.12]]) bar(w, 0.035, z + v, '#2b2b2b', dx, Y - 0.005)
+      flat(
+        p.map(([x, v]): [number, number] => [x * 0.955, v * 0.94]),
+        z,
+        '#d5d5cf',
+        Y - 0.002,
+      )
+      for (const [w, dx, v] of [
+        [0.24, -0.08, 0.11],
+        [0.18, -0.06, 0],
+        [0.2, 0, -0.12],
+      ])
+        bar(w, 0.035, z + v, '#2b2b2b', dx, Y - 0.005)
       bar(0.13, 0.05, z + 0.115, '#2b2b2b', 0.17, Y - 0.005)
     } else if (s === 'closed') {
       // white disc in a red ring: no vehicles
@@ -199,18 +564,69 @@ export function signPost(list: Sign[], h: number, fine: boolean): Part {
     } else if (s === 'stop') {
       // bus stop: the round sign with an H, seen from both sides along the street, a board with the times below it
       const both = (ring: [number, number][], tint: string, lift: number) => {
-        m.face(ring.map(([x, v]): V3 => [x, -0.038 - lift, z + v]), { mat: 'paint', tint })
-        m.face([...ring].reverse().map(([x, v]): V3 => [x, 0.038 + lift, z + v]), { mat: 'paint', tint })
+        m.face(
+          ring.map(([x, v]): V3 => [x, -0.038 - lift, z + v]),
+          { mat: 'paint', tint },
+        )
+        m.face(
+          [...ring].reverse().map(([x, v]): V3 => [x, 0.038 + lift, z + v]),
+          { mat: 'paint', tint },
+        )
       }
       both(disc(0.225), '#2c7048', 0)
       both(disc(0.182), '#cfa92e', 0.003)
-      for (const x of [-0.066, 0.066]) both([[x - 0.02, -0.105], [x + 0.02, -0.105], [x + 0.02, 0.105], [x - 0.02, 0.105]], '#2c7048', 0.006)
-      both([[-0.047, -0.018], [0.047, -0.018], [0.047, 0.018], [-0.047, 0.018]], '#2c7048', 0.006)
+      for (const x of [-0.066, 0.066])
+        both(
+          [
+            [x - 0.02, -0.105],
+            [x + 0.02, -0.105],
+            [x + 0.02, 0.105],
+            [x - 0.02, 0.105],
+          ],
+          '#2c7048',
+          0.006,
+        )
+      both(
+        [
+          [-0.047, -0.018],
+          [0.047, -0.018],
+          [0.047, 0.018],
+          [-0.047, 0.018],
+        ],
+        '#2c7048',
+        0.006,
+      )
       box(m, [0, -0.06, 1.12], 0.34, 0.05, 0.62, 0, GREY)
-      flat([[-0.145, -0.28], [0.145, -0.28], [0.145, 0.28], [-0.145, 0.28]], 1.43, '#d5d5cf', -0.087)
-      for (let i = 0; i < 6; i++) flat([[-0.12, -0.008], [0.12 - (i % 3) * 0.04, -0.008], [0.12 - (i % 3) * 0.04, 0.008], [-0.12, 0.008]], 1.62 - i * 0.075, '#55595b', -0.09)
+      flat(
+        [
+          [-0.145, -0.28],
+          [0.145, -0.28],
+          [0.145, 0.28],
+          [-0.145, 0.28],
+        ],
+        1.43,
+        '#d5d5cf',
+        -0.087,
+      )
+      for (let i = 0; i < 6; i++)
+        flat(
+          [
+            [-0.12, -0.008],
+            [0.12 - (i % 3) * 0.04, -0.008],
+            [0.12 - (i % 3) * 0.04, 0.008],
+            [-0.12, 0.008],
+          ],
+          1.62 - i * 0.075,
+          '#55595b',
+          -0.09,
+        )
     } else if (s === 'walk') {
-      const p: [number, number][] = [[-0.3, -0.3], [0.3, -0.3], [0.3, 0.3], [-0.3, 0.3]]
+      const p: [number, number][] = [
+        [-0.3, -0.3],
+        [0.3, -0.3],
+        [0.3, 0.3],
+        [-0.3, 0.3],
+      ]
       flat(p, z, '#d5d5cf')
       flat(disc(0.25), z, '#1f4f8c', Y - 0.003)
       back(p, z)
@@ -230,11 +646,30 @@ export function signPost(list: Sign[], h: number, fine: boolean): Part {
       if (s === 'no-entry') bar(0.44, 0.095, z, '#dcdbd5', 0, Y - 0.006)
       if (s === 'no-stopping') {
         flat(disc(0.235), z, '#1f4f8c', Y - 0.005)
-        for (const e of [-1, 1]) m.face([[-0.2, -0.17 * e - 0.03], [0.2, 0.17 * e - 0.03], [0.2, 0.17 * e + 0.03], [-0.2, -0.17 * e + 0.03]].map(([x, v]): V3 => [x, Y - 0.008 - (e > 0 ? 0.001 : 0), z + v]), { mat: 'paint', tint: '#a8242a' })
+        for (const e of [-1, 1])
+          m.face(
+            [
+              [-0.2, -0.17 * e - 0.03],
+              [0.2, 0.17 * e - 0.03],
+              [0.2, 0.17 * e + 0.03],
+              [-0.2, -0.17 * e + 0.03],
+            ].map(([x, v]): V3 => [x, Y - 0.008 - (e > 0 ? 0.001 : 0), z + v]),
+            { mat: 'paint', tint: '#a8242a' },
+          )
       }
       if (s === 'one-way') {
         bar(0.055, 0.3, z - 0.03, '#dcdbd5', 0, Y - 0.006)
-        flat([[-0.11, 0.07], [0, -0.02], [0.11, 0.07], [0, 0.19]].map(([x, v]): [number, number] => [x, v]), z, '#dcdbd5', Y - 0.007)
+        flat(
+          [
+            [-0.11, 0.07],
+            [0, -0.02],
+            [0.11, 0.07],
+            [0, 0.19],
+          ].map(([x, v]): [number, number] => [x, v]),
+          z,
+          '#dcdbd5',
+          Y - 0.007,
+        )
       }
     }
     for (const e of [-0.1, 0.1]) box(m, [0, -0.02, z + e - 0.01], 0.09, 0.075, 0.02, 0, GREY)
@@ -291,7 +726,18 @@ export function awning(w: number, d: number, top: number, tint: string, fine: bo
   both([q(-w / 2, -d, low - 0.2), q(w / 2, -d, low - 0.2), q(w / 2, -d, low), q(-w / 2, -d, low)], 0.94)
   box(m, [0, -d, low - 0.02], w, 0.05, 0.05, 0, GREY)
   box(m, [0, -0.09, top - 0.02], w + 0.06, 0.14, 0.13, 0, { mat: 'metal', tint: '#b2b3ae' })
-  for (const s of [-1, 1]) tube(m, [[s * (w / 2 - 0.3), -0.08, top - 0.12], [s * (w / 2 - 0.75), -d * 0.5, (top + low) / 2 - 0.12], [s * (w / 2 - 0.35), -d + 0.05, low]], 0.02, 5, GREY)
+  for (const s of [-1, 1])
+    tube(
+      m,
+      [
+        [s * (w / 2 - 0.3), -0.08, top - 0.12],
+        [s * (w / 2 - 0.75), -d * 0.5, (top + low) / 2 - 0.12],
+        [s * (w / 2 - 0.35), -d + 0.05, low],
+      ],
+      0.02,
+      5,
+      GREY,
+    )
   return out
 }
 
@@ -302,7 +748,12 @@ export function squareParasol(size: number, tint: string, fine: boolean): Part {
     s = size / 2,
     eave = 2.35,
     top = eave + size * 0.17,
-    c: V3[] = [[-s, -s, eave], [s, -s, eave], [s, s, eave], [-s, s, eave]]
+    c: V3[] = [
+      [-s, -s, eave],
+      [s, -s, eave],
+      [s, s, eave],
+      [-s, s, eave],
+    ]
   for (let i = 0; i < 4; i++) {
     const a = c[i],
       b = c[(i + 1) % 4],
@@ -312,11 +763,39 @@ export function squareParasol(size: number, tint: string, fine: boolean): Part {
     if (!fine) continue
     m.face([low(a), low(b), b, a], { mat: 'plain', tint })
     m.face([low(b), low(a), a, b], { mat: 'plain', tint, k: 0.86 })
-    tube(m, [[0, 0, top - 0.06], [a[0], a[1], eave - 0.03]], 0.014, 5, GREY)
-    tube(m, [[0, 0, 1.75], [a[0] * 0.55, a[1] * 0.55, eave + (top - eave) * 0.45 - 0.05]], 0.011, 5, GREY)
+    tube(
+      m,
+      [
+        [0, 0, top - 0.06],
+        [a[0], a[1], eave - 0.03],
+      ],
+      0.014,
+      5,
+      GREY,
+    )
+    tube(
+      m,
+      [
+        [0, 0, 1.75],
+        [a[0] * 0.55, a[1] * 0.55, eave + (top - eave) * 0.45 - 0.05],
+      ],
+      0.011,
+      5,
+      GREY,
+    )
   }
   if (fine) {
-    lathe(m, [0, 0, 0], [[0.035, 0], [0.035, top + 0.06], [0, top + 0.09]], 9, GREY)
+    lathe(
+      m,
+      [0, 0, 0],
+      [
+        [0.035, 0],
+        [0.035, top + 0.06],
+        [0, top + 0.09],
+      ],
+      9,
+      GREY,
+    )
     box(m, [0, 0, 0], 0.9, 0.9, 0.08, 0, { mat: 'concrete', tint: '#8f8d86' })
   }
   pole(out, 0.05, 2.2)
@@ -355,10 +834,50 @@ export function lampOne(fine: boolean): Part {
     box(m, [0, 0, 3.95], 0.32, 0.32, 0.66, 0, { mat: 'plain', tint: '#c9c7bb' })
     return out
   }
-  lathe(m, [0, 0, 0], [[0.1, 0], [0.1, 0.72], [0.085, 0.74], [0.055, 0.8], [0.048, 3.66], [0.075, 3.68], [0.075, 3.74], [0.05, 3.78], [0.105, 3.94], [0.115, 3.97]], 12, IRON)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.1, 0],
+      [0.1, 0.72],
+      [0.085, 0.74],
+      [0.055, 0.8],
+      [0.048, 3.66],
+      [0.075, 3.68],
+      [0.075, 3.74],
+      [0.05, 3.78],
+      [0.105, 3.94],
+      [0.115, 3.97],
+    ],
+    12,
+    IRON,
+  )
   for (const s of [-1, 1]) box(m, [s * 0.13, 0, 3.12], 0.2, 0.03, 0.03, 0, IRON, true)
-  lathe(m, [0, 0, 3.96], [[0.115, 0], [0.19, 0.56]], 14, { mat: 'glow', tint: '#d9d6c8', k: 0.62 })
-  lathe(m, [0, 0, 4.52], [[0.19, 0], [0.222, 0.006], [0.222, 0.05], [0.12, 0.12], [0.04, 0.135], [0.025, 0.2], [0, 0.21]], 14, IRON)
+  lathe(
+    m,
+    [0, 0, 3.96],
+    [
+      [0.115, 0],
+      [0.19, 0.56],
+    ],
+    14,
+    { mat: 'glow', tint: '#d9d6c8', k: 0.62 },
+  )
+  lathe(
+    m,
+    [0, 0, 4.52],
+    [
+      [0.19, 0],
+      [0.222, 0.006],
+      [0.222, 0.05],
+      [0.12, 0.12],
+      [0.04, 0.135],
+      [0.025, 0.2],
+      [0, 0.21],
+    ],
+    14,
+    IRON,
+  )
   return out
 }
 
@@ -368,24 +887,84 @@ export function guidePost(arms: [number, number, string][], fine: boolean): Part
     m = out.m
   pole(out, 0.05, 3.5)
   if (!fine) return out
-  lathe(m, [0, 0, 0], [[0.036, 0], [0.036, 3.5], [0, 3.515]], 9, GREY)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.036, 0],
+      [0.036, 3.5],
+      [0, 3.515],
+    ],
+    9,
+    GREY,
+  )
   for (const [b, z, tint] of arms) {
     const a = ((90 - b) * Math.PI) / 180,
       [c, s] = [Math.cos(a), Math.sin(a)],
       P = (u: number, v: number, d: number): V3 => [c * u - s * d, s * u + c * d, z + v],
       two = (ring: [number, number][], t: string, d: number) => {
-        m.face(ring.map(([u, v]) => P(u, v, -d)), { mat: 'paint', tint: t })
-        m.face([...ring].reverse().map(([u, v]) => P(u, v, d)), { mat: 'paint', tint: t })
+        m.face(
+          ring.map(([u, v]) => P(u, v, -d)),
+          { mat: 'paint', tint: t },
+        )
+        m.face(
+          [...ring].reverse().map(([u, v]) => P(u, v, d)),
+          { mat: 'paint', tint: t },
+        )
       },
       white = tint === '#d5d5cf'
-    two([[0.03, -0.075], [0.72, -0.075], [0.72, 0.075], [0.03, 0.075]], white ? '#4a4e50' : '#d5d5cf', 0.012)
-    two([[0.042, -0.063], [0.708, -0.063], [0.708, 0.063], [0.042, 0.063]], tint, 0.015)
+    two(
+      [
+        [0.03, -0.075],
+        [0.72, -0.075],
+        [0.72, 0.075],
+        [0.03, 0.075],
+      ],
+      white ? '#4a4e50' : '#d5d5cf',
+      0.012,
+    )
+    two(
+      [
+        [0.042, -0.063],
+        [0.708, -0.063],
+        [0.708, 0.063],
+        [0.042, 0.063],
+      ],
+      tint,
+      0.015,
+    )
     // a line for the name and the arrow at its end
     const ink = white ? '#2b2e30' : '#d5d5cf'
-    two([[0.1, -0.018], [0.5, -0.018], [0.5, 0.018], [0.1, 0.018]], ink, 0.018)
+    two(
+      [
+        [0.1, -0.018],
+        [0.5, -0.018],
+        [0.5, 0.018],
+        [0.1, 0.018],
+      ],
+      ink,
+      0.018,
+    )
     if (!white) {
-      two([[0.56, -0.009], [0.64, -0.009], [0.64, 0.009], [0.56, 0.009]], ink, 0.018)
-      two([[0.63, -0.04], [0.68, 0], [0.63, 0.04]], ink, 0.018)
+      two(
+        [
+          [0.56, -0.009],
+          [0.64, -0.009],
+          [0.64, 0.009],
+          [0.56, 0.009],
+        ],
+        ink,
+        0.018,
+      )
+      two(
+        [
+          [0.63, -0.04],
+          [0.68, 0],
+          [0.63, 0.04],
+        ],
+        ink,
+        0.018,
+      )
     }
   }
   return out
@@ -394,9 +973,27 @@ export function guidePost(arms: [number, number, string][], fine: boolean): Part
 /** A table with chairs around it. `round`: white top, brown weave (beer garden of Domplatz 6); `wood`: slats of brown wood; `dark`: black tops, chairs on bent steel (town hall). */
 export type Seats = 'round' | 'wood' | 'dark'
 const SEATS: Record<Seats, { top: Paint; foot: Paint; seat: Paint; leg: Paint; back: number }> = {
-  round: { top: { mat: 'paint', tint: '#c9c6be' }, foot: { mat: 'metal', tint: '#6b6d6c' }, seat: { mat: 'plain', tint: '#7d6a5a' }, leg: { mat: 'metal', tint: '#8d8f8d' }, back: 0.4 },
-  wood: { top: { mat: 'wood', tint: '#8a6547' }, foot: { mat: 'metal', tint: '#3f4141' }, seat: { mat: 'wood', tint: '#93704f' }, leg: { mat: 'metal', tint: '#3f4141' }, back: 0.4 },
-  dark: { top: { mat: 'paint', tint: '#2d2e30' }, foot: { mat: 'metal', tint: '#46484a' }, seat: { mat: 'plain', tint: '#2f3032' }, leg: { mat: 'metal', tint: '#9b9d9c' }, back: 0.36 },
+  round: {
+    top: { mat: 'paint', tint: '#c9c6be' },
+    foot: { mat: 'metal', tint: '#6b6d6c' },
+    seat: { mat: 'plain', tint: '#7d6a5a' },
+    leg: { mat: 'metal', tint: '#8d8f8d' },
+    back: 0.4,
+  },
+  wood: {
+    top: { mat: 'wood', tint: '#8a6547' },
+    foot: { mat: 'metal', tint: '#3f4141' },
+    seat: { mat: 'wood', tint: '#93704f' },
+    leg: { mat: 'metal', tint: '#3f4141' },
+    back: 0.4,
+  },
+  dark: {
+    top: { mat: 'paint', tint: '#2d2e30' },
+    foot: { mat: 'metal', tint: '#46484a' },
+    seat: { mat: 'plain', tint: '#2f3032' },
+    leg: { mat: 'metal', tint: '#9b9d9c' },
+    back: 0.36,
+  },
 }
 export function tableSet(kind: Seats, seats: number, seed: number, fine: boolean): Part {
   const out = new Part(),
@@ -405,8 +1002,22 @@ export function tableSet(kind: Seats, seats: number, seed: number, fine: boolean
     r = random(seed * 77 + 5)
   box(out.hit, [0, 0, 0], 0.7, 0.7, 0.75, 0, 'plain')
   if (!fine) return out
-  if (kind === 'round') lathe(m, [0, 0, 0.71], [[0.02, 0], [0.4, 0.005], [0.4, 0.03], [0, 0.031]], 14, K.top)
-  else if (kind === 'wood') for (let i = 0; i < 5; i++) box(m, [-0.32 + i * 0.16, 0, 0.71], 0.148, 0.8, 0.028, 0, { mat: 'wood', tint: '#8a6547', k: 0.94 + r() * 0.12 }, true)
+  if (kind === 'round')
+    lathe(
+      m,
+      [0, 0, 0.71],
+      [
+        [0.02, 0],
+        [0.4, 0.005],
+        [0.4, 0.03],
+        [0, 0.031],
+      ],
+      14,
+      K.top,
+    )
+  else if (kind === 'wood')
+    for (let i = 0; i < 5; i++)
+      box(m, [-0.32 + i * 0.16, 0, 0.71], 0.148, 0.8, 0.028, 0, { mat: 'wood', tint: '#8a6547', k: 0.94 + r() * 0.12 }, true)
   else box(m, [0, 0, 0.71], 0.7, 0.7, 0.025, 0, K.top, true)
   box(m, [0, 0, 0.02], 0.05, 0.05, 0.69, 0, K.foot)
   for (const a of [0.785, -0.785]) box(m, [0, 0, 0], 0.56, 0.05, 0.03, a, K.foot)
@@ -439,9 +1050,14 @@ export function benchSet(fine: boolean): Part {
     LEG: Paint = { mat: 'wood', tint: '#9c978b' }
   box(out.hit, [0, 0, 0], 1.6, 1.5, 0.72, 0, 'plain')
   if (!fine) return out
-  for (const [y, w, z] of [[0, 0.62, 0.7], [-0.62, 0.28, 0.42], [0.62, 0.28, 0.42]]) {
+  for (const [y, w, z] of [
+    [0, 0.62, 0.7],
+    [-0.62, 0.28, 0.42],
+    [0.62, 0.28, 0.42],
+  ]) {
     const n = w > 0.5 ? 3 : 1
-    for (let i = 0; i < n; i++) box(m, [0, y + (i - (n - 1) / 2) * (w / n), z - 0.05], 1.6, w / n - 0.012, 0.05, 0, top(0.95 + i * 0.04), true)
+    for (let i = 0; i < n; i++)
+      box(m, [0, y + (i - (n - 1) / 2) * (w / n), z - 0.05], 1.6, w / n - 0.012, 0.05, 0, top(0.95 + i * 0.04), true)
     for (const x of [-0.66, 0.66]) box(m, [x, y, 0], 0.09, w * 0.86, z - 0.05, 0, LEG)
   }
   return out
@@ -459,7 +1075,12 @@ export function foldedTables(n: number): Part {
     for (const a of [0.785, -0.785]) box(m, [0.03 * (i % 2), y - 0.05, 0], 0.5, 0.04, 0.03, a, { mat: 'metal', tint: '#46484a' })
     if (!i)
       for (const e of [-1, 1]) {
-        const q: V3[] = [[-0.17, y - 0.05, 0.67 - e * 0.17 - 0.02], [0.17, y - 0.05, 0.67 + e * 0.17 - 0.02], [0.17, y - 0.05, 0.67 + e * 0.17 + 0.02], [-0.17, y - 0.05, 0.67 - e * 0.17 + 0.02]]
+        const q: V3[] = [
+          [-0.17, y - 0.05, 0.67 - e * 0.17 - 0.02],
+          [0.17, y - 0.05, 0.67 + e * 0.17 - 0.02],
+          [0.17, y - 0.05, 0.67 + e * 0.17 + 0.02],
+          [-0.17, y - 0.05, 0.67 - e * 0.17 + 0.02],
+        ]
         m.face(q, { mat: 'metal', tint: '#8f9190' })
       }
   }
@@ -491,11 +1112,29 @@ export function trough(seed: number, fine: boolean): Part {
       w = 0.022 + r() * 0.02,
       h = 0.07 + r() * 0.1,
       l = 0.03 + r() * 0.07,
-      ring: V3[] = [[x - q * w, y + c * w, 0.8], [x + q * w, y - c * w, 0.8], [x + c * l + q * w * 0.8, y + q * l - c * w * 0.8, 0.8 + h * 0.75], [x + c * l * 1.5, y + q * l * 1.5, 0.8 + h], [x + c * l - q * w * 0.8, y + q * l + c * w * 0.8, 0.8 + h * 0.75]],
+      ring: V3[] = [
+        [x - q * w, y + c * w, 0.8],
+        [x + q * w, y - c * w, 0.8],
+        [x + c * l + q * w * 0.8, y + q * l - c * w * 0.8, 0.8 + h * 0.75],
+        [x + c * l * 1.5, y + q * l * 1.5, 0.8 + h],
+        [x + c * l - q * w * 0.8, y + q * l + c * w * 0.8, 0.8 + h * 0.75],
+      ],
       leaf: Paint = { mat: 'plain', tint: ['#4c6a35', '#5b7a3c', '#40602f'][i % 3] }
     m.face(ring, leaf)
     m.face([...ring].reverse(), { ...leaf, k: 0.85 })
-    if (i % 4 === 1) lathe(m, [x + c * l, y + q * l, 0.79 + h], [[0.012, 0], [0.034, 0.02], [0.03, 0.034], [0, 0.028]], 6, { mat: 'plain', tint: i % 8 === 1 ? '#d3b02e' : '#c98f24' })
+    if (i % 4 === 1)
+      lathe(
+        m,
+        [x + c * l, y + q * l, 0.79 + h],
+        [
+          [0.012, 0],
+          [0.034, 0.02],
+          [0.03, 0.034],
+          [0, 0.028],
+        ],
+        6,
+        { mat: 'plain', tint: i % 8 === 1 ? '#d3b02e' : '#c98f24' },
+      )
   }
   return out
 }

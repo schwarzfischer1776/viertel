@@ -114,9 +114,21 @@ const TILE: Paint = { mat: 'roof-tile', tint: '#8f5a3e' },
   PANEL: Paint = { mat: 'lacquer', tint: '#1d2433' },
   GLASSY: Paint = { mat: 'lacquer', tint: '#33424f' }
 /** Flat-roofed or low body: these edges get windows, the others stand against their neighbours or are plain. */
-function low(out: Part, ring: V2[], top: number, holes: Record<number, readonly [n: number, rows: readonly (readonly [number, number, number])[]]>, fine: boolean, lid = true) { // prettier-ignore
+function low(
+  out: Part,
+  ring: V2[],
+  top: number,
+  holes: Record<number, readonly [n: number, rows: readonly (readonly [number, number, number])[]]>,
+  fine: boolean,
+  lid = true,
+) {
+  // prettier-ignore
   ring.forEach((a, i) => plain(out, a, ring[(i + 1) % ring.length], top, holes[i] ? { n: holes[i][0], rows: holes[i][1], flat: true } : { n: 0, rows: [] }, fine)) // prettier-ignore
-  if (lid) out.m.face(ring.map(q => at(q, top - 0.12)), FLAT)
+  if (lid)
+    out.m.face(
+      ring.map(q => at(q, top - 0.12)),
+      FLAT,
+    )
 }
 /** Tent roof over four corners that run counter-clockwise, each face with its own paint. */
 function tent(m: Mesh, feet: readonly V2[], z: number, tip: V3, paints: readonly Paint[]) {
@@ -128,11 +140,34 @@ function annexes(out: Part, fine: boolean) {
     r4 = [[0.9, 1.1, 1.9], [4.6, 1.1, 1.9], [8.2, 1.1, 1.9], [11.8, 1.1, 1.9], [15.4, 1.1, 1.7]] as const, // prettier-ignore
     few = fine ? r4 : []
   low(out, [[0.32, 12.51], [19.18, 12.9], [19.39, 26], [0.3, 25.95]], 20.49, { 2: [6, few.slice(0, 5)] }, fine) // prettier-ignore
-  low(out, [[7.64, 25.97], [18.81, 25.99], [18.85, 32.07], [7.58, 32.36]], 20.49, { 1: [2, few], 2: [4, few] }, fine)
+  low(
+    out,
+    [
+      [7.64, 25.97],
+      [18.81, 25.99],
+      [18.85, 32.07],
+      [7.58, 32.36],
+    ],
+    20.49,
+    { 1: [2, few], 2: [4, few] },
+    fine,
+  )
   low(out, [[-31.45, 11.95], [-21.8, 12.02], [-21.89, 15.48], [-27.7, 15.4], [-27.76, 17.75], [-33.73, 17.7], [-33.64, 11.93]], 18.96, { 5: [2, few] }, fine) // prettier-ignore
   low(out, [[-27.59, 17.77], [-27.86, 25.91], [-33.64, 25.86], [-33.83, 25.54], [-33.73, 17.7]], 7.3, { 1: [2, few.slice(0, 2)], 3: [3, few.slice(0, 2)] }, fine) // prettier-ignore
   // flat tower beside the tent roof of pale sheet metal over the stairs
-  prism(m, [[13.3, 10.7], [17.9, 10.7], [17.9, 15], [13.3, 15]], 20.4, 22.55, EDGE, FLAT)
+  prism(
+    m,
+    [
+      [13.3, 10.7],
+      [17.9, 10.7],
+      [17.9, 15],
+      [13.3, 15],
+    ],
+    20.4,
+    22.55,
+    EDGE,
+    FLAT,
+  )
   tent(m, [[3.18, 12.4], [12.65, 12.2], [12.8, 21.7], [3.05, 21.75]], 20.38, [7.82, 16.4, 23.9], [DIM, SHEET, SHEET, SHEET]) // prettier-ignore
   // hall with a steep dark roof whose sunny side is all solar panels
   const hall: V2[] = [[-27.41, 11.91], [0.32, 12.51], [0.3, 25.95], [-27.86, 25.91]] // prettier-ignore
@@ -167,9 +202,24 @@ function annexes(out: Part, fine: boolean) {
   tube(m, [g, h], 0.09, 4, EDGE)
   // roof windows and white hips of the tent, the small glass tent beside it, more panels on the flat roofs
   const tip: V3 = [7.82, 16.4, 23.95]
-  for (const q of [[3.05, 21.75], [12.8, 21.7]] as V2[]) tube(m, [at(q, 20.4), tip], 0.05, 3, EDGE)
+  for (const q of [
+    [3.05, 21.75],
+    [12.8, 21.7],
+  ] as V2[])
+    tube(m, [at(q, 20.4), tip], 0.05, 3, EDGE)
   for (const u of [6.75, 9]) m.face([[u + 0.35, 20.2, 21.46], [u - 0.35, 20.2, 21.46], [u - 0.35, 18.7, 22.45], [u + 0.35, 18.7, 22.45]], GLASSY) // prettier-ignore
-  tent(m, [[14.6, 17.4], [18.2, 17.2], [18.3, 20.4], [14.9, 20.6]], 20.42, [16.5, 18.9, 21.7], [GLASSY])
+  tent(
+    m,
+    [
+      [14.6, 17.4],
+      [18.2, 17.2],
+      [18.3, 20.4],
+      [14.9, 20.6],
+    ],
+    20.42,
+    [16.5, 18.9, 21.7],
+    [GLASSY],
+  )
   for (let i = 0; i < 4; i++) m.face([[10.55 + i * 2.55, 31.6, 20.46], [8.2 + i * 2.55, 31.6, 20.46], [8.2 + i * 2.55, 24.6, 20.6], [10.55 + i * 2.55, 24.6, 20.6]], PANEL) // prettier-ignore
   for (const x of [-30.1, -33.1]) m.face([[x + 2.7, 17.3, 18.92], [x, 17.3, 18.92], [x, 12.2, 19.05], [x + 2.7, 12.2, 19.05]], PANEL) // prettier-ignore
   // fan-shaped roof on the low corner building

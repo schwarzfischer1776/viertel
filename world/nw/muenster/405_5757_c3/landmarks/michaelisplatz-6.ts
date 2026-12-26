@@ -11,7 +11,21 @@ import { floor, rail, skin } from './domplatz-41-teile.ts'
 import { circle, F, houseNo, lampOf, pipe, reveal, row, site, windowOf, type Spot, type Win } from './markt-parts.ts'
 import { SITE } from './michaelisplatz-6-plan.ts'
 import { display } from './michaelisplatz-6-laden.ts'
-import { balcony, BRICK, GILT, IRON, moulding, PALE, pretzelSign, SHEET, slab, STONE, TILE, vineSign, wall } from './michaelisplatz-6-teile.ts'
+import {
+  balcony,
+  BRICK,
+  GILT,
+  IRON,
+  moulding,
+  PALE,
+  pretzelSign,
+  SHEET,
+  slab,
+  STONE,
+  TILE,
+  vineSign,
+  wall,
+} from './michaelisplatz-6-teile.ts'
 import { sheet, up } from './rothenburg-plan.ts'
 
 const COPPER: Paint = { mat: 'copper', tint: '#7f9c8f' },
@@ -19,7 +33,19 @@ const COPPER: Paint = { mat: 'copper', tint: '#7f9c8f' },
   WHITE = '#e6e3db',
   DARK = '#3c3f41',
   /** Upright bricks over the openings. */ SOLDIER: Paint = { mat: 'brick', tint: '#80544b', turn: true },
-  GLASS: WindowLook = { w: 1.25, h: 2, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: WHITE, fw: 0.06, deep: 0.15, arch: 0, room: 'home' }
+  GLASS: WindowLook = {
+    w: 1.25,
+    h: 2,
+    sill: 0,
+    sashes: 1,
+    transom: 0,
+    bars: [1, 1],
+    frame: WHITE,
+    fw: 0.06,
+    deep: 0.15,
+    arch: 0,
+    room: 'home',
+  }
 const DOWN = -0.7,
   /** Heights of No 6 over the pavement: opening of the shop, band of two courses, windows, band under the eaves, gutter. */
   [SHOP, MID, BAND, HEAD, EAVE, GUTTER] = [2.97, 3.8, 4.44, 7.38, 7.88, 8.02],
@@ -109,7 +135,11 @@ function six(out: Part, fine: boolean) {
   m.face([F.at(1, SHOP, -D), F.at(9.8, SHOP, -D), F.at(9.8, SHOP, 0), F.at(1, SHOP, 0)], PLASTER)
   m.face([F.at(1, DOWN, 0), F.at(1, DOWN, -D), F.at(1, SHOP, -D), F.at(1, SHOP, 0)], BRICK)
   m.face([F.at(9.8, DOWN, -D), F.at(9.8, DOWN, 0), F.at(9.8, SHOP, 0), F.at(9.8, SHOP, -D)], BRICK)
-  const fields = [[1.06, 3.62], [3.7, 6.26], [7.52, 9.74]],
+  const fields = [
+      [1.06, 3.62],
+      [3.7, 6.26],
+      [7.52, 9.74],
+    ],
     rect = (a: number, z0: number, b: number, z1: number) => [F.at(a, z0, -D), F.at(b, z0, -D), F.at(b, z1, -D), F.at(a, z1, -D)]
   m.face(rect(1, DOWN, 9.8, SHOP), { mat: 'paint', tint: '#45494b' }, fine ? fields.map(([a, b]) => rect(a, 0.52, b, SHOP - 0.14)) : [])
   if (fine)
@@ -128,7 +158,14 @@ function six(out: Part, fine: boolean) {
   m.face([sw, se, r2, r1], TILE)
   m.face([nw, sw, r1], TILE)
   m.face([ne, nw, r1, r2], TILE)
-  m.face([[X9 + 0.05, -0.1, 7.8], [11.9, 10.3, 7.8], [r2[0], r2[1], r2[2]]], BRICK)
+  m.face(
+    [
+      [X9 + 0.05, -0.1, 7.8],
+      [11.9, 10.3, 7.8],
+      [r2[0], r2[1], r2[2]],
+    ],
+    BRICK,
+  )
   m.paint({ mat: 'metal', tint: '#434d49' })
   rail(m, -o, EAVE - 0.02, X9 + 0.1, GUTTER + 0.012, 0, o, true, true)
   rail(m, 1.3, EAVE - 0.02, WEST.L + o, GUTTER + 0.012, 0, o, true, true, WEST.f)
@@ -143,8 +180,27 @@ function six(out: Part, fine: boolean) {
     q.face(s > 0 ? c : c.reverse(), COPPER)
   }
   if (fine) F.block(q, -w - 0.07, top, w + 0.07, top + 0.08, -y1 - 0.12, -y0 + 0.1, COPPER)
-  else q.face([[-w, y0, top], [w, y0, top], [w, y1, top], [-w, y1, top]], COPPER)
-  dormer.panes.add(F, -w + 0.1, GUTTER + (y0 + o) * k + 0.1, w - 0.1, top - 0.06, -y0 + 0.012, { ...GLASS, w: 0.92, h: 1, sashes: 2 }, 0.3, 3)
+  else
+    q.face(
+      [
+        [-w, y0, top],
+        [w, y0, top],
+        [w, y1, top],
+        [-w, y1, top],
+      ],
+      COPPER,
+    )
+  dormer.panes.add(
+    F,
+    -w + 0.1,
+    GUTTER + (y0 + o) * k + 0.1,
+    w - 0.1,
+    top - 0.06,
+    -y0 + 0.012,
+    { ...GLASS, w: 0.92, h: 1, sashes: 2 },
+    0.3,
+    3,
+  )
   for (const x of [2.97, 5.57, 7.91]) out.put(dormer, [x, 0, 0])
   // ---- the part behind, with a flat roof and square skylights
   const rear: V2[] = [[0.03, 19.49], [0.02, 10.2], [12.02, 10.2], [12.32, 12.91], [11.75, 12.94], [12.27, 19.46]], // prettier-ignore
@@ -154,10 +210,24 @@ function six(out: Part, fine: boolean) {
   for (const [x, y] of [[2.1, 17.9], [5.0, 17.9], [7.8, 17.9], [2.05, 15.1], [5.0, 15.1], [7.8, 14.9], [10.6, 14.9]]) box(m, [x, y, 6.95], 0.95, 0.95, fine ? 0.35 : 0.2, 0, { mat: 'plain', tint: '#dfe0dd' }) // prettier-ignore
   if (!fine) return
   // copings between the roofs of the two houses
-  for (const [a, b] of [[[11.0, -0.28, 8.05], [11.35, 5, 13.35]], [[11.35, 5, 13.35], [11.9, 10.3, 8.1]]] as [V3, V3][]) {
+  for (const [a, b] of [
+    [
+      [11.0, -0.28, 8.05],
+      [11.35, 5, 13.35],
+    ],
+    [
+      [11.35, 5, 13.35],
+      [11.9, 10.3, 8.1],
+    ],
+  ] as [V3, V3][]) {
     const [x, y, z] = [0.17, 0, 0.16]
     m.face([[a[0] - x, a[1] + y, a[2] + z], [a[0] + x, a[1] + y, a[2] + z], [b[0] + x, b[1] + y, b[2] + z], [b[0] - x, b[1] + y, b[2] + z]], { mat: 'metal', tint: '#a9a49b' }) // prettier-ignore
-    m.face([[a[0] - x, a[1], a[2] - 0.1], [a[0] - x, a[1], a[2] + z], [b[0] - x, b[1], b[2] + z], [b[0] - x, b[1], b[2] - 0.1]])
+    m.face([
+      [a[0] - x, a[1], a[2] - 0.1],
+      [a[0] - x, a[1], a[2] + z],
+      [b[0] - x, b[1], b[2] + z],
+      [b[0] - x, b[1], b[2] - 0.1],
+    ])
   }
   out.put(vineSign('Weinkontor Rebe'), F.at(0.42, 4.78))
   for (const f of [F, WEST.f]) {
@@ -174,10 +244,50 @@ function nine(out: Part, fine: boolean) {
     [g0, g1, c] = [1.8, 7.3, 4.55], // sides and middle of the gable
     [COR, APEX] = [10.03, 11.8],
     ring: V2[] = [[0, DOWN], [L9, DOWN], [L9, 7.55], [g1, 7.55], [g1, 10.33], [c, 11.65], [g0, 10.33], [g0, 7.55], [0, 7.55]], // prettier-ignore
-    french = windowOf({ w: 1.25, h: 2.3, p: STONE, frameW: 0.27, frameD: 0.02, sillOut: null, sashes: 2, bars: [2, 4], frame: WHITE, fw: 0.085, deep: 0.13, room: 'home' }, fine),
-    small = windowOf({ w: 0.68, h: 1.06, p: STONE, frameW: 0.21, frameD: 0.018, sillOut: [0.05, 0.03, 0.02], sillP: SHEET, sashes: 1, bars: [4, 3], frame: WHITE, fw: 0.065, deep: 0.13, room: 'home', seed: 4 }, fine),
+    french = windowOf(
+      {
+        w: 1.25,
+        h: 2.3,
+        p: STONE,
+        frameW: 0.27,
+        frameD: 0.02,
+        sillOut: null,
+        sashes: 2,
+        bars: [2, 4],
+        frame: WHITE,
+        fw: 0.085,
+        deep: 0.13,
+        room: 'home',
+      },
+      fine,
+    ),
+    small = windowOf(
+      {
+        w: 0.68,
+        h: 1.06,
+        p: STONE,
+        frameW: 0.21,
+        frameD: 0.018,
+        sillOut: [0.05, 0.03, 0.02],
+        sillP: SHEET,
+        sashes: 1,
+        bars: [4, 3],
+        frame: WHITE,
+        fw: 0.065,
+        deep: 0.13,
+        room: 'home',
+        seed: 4,
+      },
+      fine,
+    ),
     door: Win = { part: new Part(), ring: [[-0.6, 0], [0.6, 0], [0.6, 3.35], [-0.6, 3.35]] }, // prettier-ignore
-    spots: Spot[] = [{ u: 2.08, v: 0.95, win: pastry(fine, 4) }, { u: 6.98, v: 0.95, win: pastry(fine, 7) }, ...row(french, 4.62, [1.95, 4.4, 6.9]), ...row(small, 8.5, [2.85, 4.48, 6.1]), { u: 4.5, v: 0.1, win: door }]
+    spots: Spot[] = [
+      { u: 2.08, v: 0.95, win: pastry(fine, 4) },
+      { u: 6.98, v: 0.95, win: pastry(fine, 7) },
+      ...row(french, 4.62, [1.95, 4.4, 6.9]),
+      ...row(small, 8.5, [2.85, 4.48, 6.1]),
+      { u: 4.5, v: 0.1, win: door },
+    ]
   // the door stands deep in its opening, the light above it in line with the windows
   const p = door.part
   if (fine) {
@@ -194,8 +304,19 @@ function nine(out: Part, fine: boolean) {
     at = (u: number, y: number, z: number): V3 => [X9 + u, y, z]
   m.face([at(0.03, -0.32, e), at(g0, -0.32, e), at(g0, yAt(10.36), 10.36), at(c, yAt(APEX), APEX), at(g1, yAt(10.36), 10.36), at(g1, -0.32, e), at(L9, -0.32, e), at(L9, ry, rz), at(0.45, ry, rz)], TILE) // prettier-ignore
   m.face([at(L9, 7.95, 8.0), at(0.92, 7.95, 8.0), at(0.45, ry, rz), at(L9, ry, rz)], TILE)
-  m.face([at(g0 - 0.28, -0.3, 10.28), at(c, -0.3, APEX + 0.02), at(c, yAt(APEX) + 0.05, APEX + 0.02), at(g0 - 0.28, yAt(10.28) + 0.05, 10.28)].reverse(), TILE)
-  m.face([at(g1 + 0.28, -0.3, 10.28), at(c, -0.3, APEX + 0.02), at(c, yAt(APEX) + 0.05, APEX + 0.02), at(g1 + 0.28, yAt(10.28) + 0.05, 10.28)], TILE)
+  m.face(
+    [
+      at(g0 - 0.28, -0.3, 10.28),
+      at(c, -0.3, APEX + 0.02),
+      at(c, yAt(APEX) + 0.05, APEX + 0.02),
+      at(g0 - 0.28, yAt(10.28) + 0.05, 10.28),
+    ].reverse(),
+    TILE,
+  )
+  m.face(
+    [at(g1 + 0.28, -0.3, 10.28), at(c, -0.3, APEX + 0.02), at(c, yAt(APEX) + 0.05, APEX + 0.02), at(g1 + 0.28, yAt(10.28) + 0.05, 10.28)],
+    TILE,
+  )
   m.face([at(g1, 0, 7.5), at(g1, yAt(7.9), 7.9), at(g1, yAt(10.36), 10.36), at(g1, 0, 10.36)], BRICK)
   m.face([at(g0, 0, 7.5), at(g0, yAt(7.9), 7.9), at(g0, yAt(10.36), 10.36), at(g0, 0, 10.36)].reverse(), BRICK)
   // back and east side
@@ -205,13 +326,45 @@ function nine(out: Part, fine: boolean) {
   box(m, [12.05, 4.6, 14.1], 1.1, 1.6, 0.12, 0.06, { mat: 'concrete', tint: '#a19c93' }, true)
   // ---- the pediment
   const steps: V2[] = fine ? [[0, 0], [0.07, 0], [0.09, 0.06], [0.2, 0.09], [0.28, 0.1], [0.28, 0.2]] : [[0, 0], [0.28, 0.02], [0.28, 0.2]] // prettier-ignore
-  moulding(m, f, [[g0 - 0.02, COR], [g1 + 0.02, COR]], steps, STONE)
-  if (fine) m.face([f.at(g0 - 0.02, COR + 0.2, 0.28), f.at(g1 + 0.02, COR + 0.2, 0.28), f.at(g1 + 0.02, COR + 0.27, 0), f.at(g0 - 0.02, COR + 0.27, 0)], SHEET)
-  moulding(m, f, [[g0 - 0.26, 10.24], [c, APEX - 0.2], [g1 + 0.26, 10.24]], steps, STONE)
+  moulding(
+    m,
+    f,
+    [
+      [g0 - 0.02, COR],
+      [g1 + 0.02, COR],
+    ],
+    steps,
+    STONE,
+  )
+  if (fine)
+    m.face(
+      [f.at(g0 - 0.02, COR + 0.2, 0.28), f.at(g1 + 0.02, COR + 0.2, 0.28), f.at(g1 + 0.02, COR + 0.27, 0), f.at(g0 - 0.02, COR + 0.27, 0)],
+      SHEET,
+    )
+  moulding(
+    m,
+    f,
+    [
+      [g0 - 0.26, 10.24],
+      [c, APEX - 0.2],
+      [g1 + 0.26, 10.24],
+    ],
+    steps,
+    STONE,
+  )
   if (!fine) return
-  m.face(circle(0.27, 16, c - 0.03, 10.86).map(([u, v]) => f.at(u, v, 0.03)), { ...STONE, k: 0.95 } as Paint)
+  m.face(
+    circle(0.27, 16, c - 0.03, 10.86).map(([u, v]) => f.at(u, v, 0.03)),
+    { ...STONE, k: 0.95 } as Paint,
+  )
   const [o0, o1] = [circle(0.27, 16, c - 0.03, 10.86), circle(0.39, 16, c - 0.03, 10.86)]
-  o0.forEach((a, i) => m.face([f.at(...a, 0.02), f.at(...o1[i], 0.02), f.at(...o1[(i + 1) % 16], 0.02), f.at(...o0[(i + 1) % 16], 0.02)], { mat: 'brick', tint: '#80574c', k: i % 2 ? 0.9 : 1.05 }))
+  o0.forEach((a, i) =>
+    m.face([f.at(...a, 0.02), f.at(...o1[i], 0.02), f.at(...o1[(i + 1) % 16], 0.02), f.at(...o0[(i + 1) % 16], 0.02)], {
+      mat: 'brick',
+      tint: '#80574c',
+      k: i % 2 ? 0.9 : 1.05,
+    }),
+  )
   // ---- stone string over the shop, upright bricks under it and over the windows, stone under the shop windows
   f.panel(m, 0, 3.75, L9, 3.97, 0.004, SOLDIER)
   for (const u of [1.95, 4.4, 6.9]) f.panel(m, u - 0.95, 7.19, u + 0.95, 7.42, 0.004, SOLDIER)
@@ -225,7 +378,10 @@ function nine(out: Part, fine: boolean) {
   f.block(m, 3.9, DOWN, 5.1, 0.1, -0.56, 0.06, { mat: 'stone', tint: '#a59b88' })
   for (const u of [1.95, 4.4, 6.9]) out.on(f, balcony(1.72), u, 4.66)
   // ---- eaves on both sides of the gable: moulded stone and a deep gutter
-  for (const [a, b] of [[0, g0], [g1, L9]]) {
+  for (const [a, b] of [
+    [0, g0],
+    [g1, L9],
+  ]) {
     moulding(m, f, [[a, 7.2], [b, 7.2]], [[0, 0], [0.06, 0.02], [0.12, 0.14], [0.26, 0.26], [0.3, 0.36]], STONE) // prettier-ignore
     m.paint({ mat: 'metal', tint: '#4b4d4c' })
     f.block(m, a, 7.55, b - (a ? 0 : 0.0), 7.78, 0, 0.42)
@@ -233,7 +389,15 @@ function nine(out: Part, fine: boolean) {
   out.on(f, lampOf(true), -0.45, 3.42)
   out.on(f, lampOf(true), 8.25, 3.42)
   out.put(pretzelSign('Zuckerhut'), f.at(3.5, 4.42))
-  out.signs.push({ text: 'Konditorei Zuckerhut', at: f.at(4.5, 3.58, 0.035), bearing: 180, w: 1.5, h: 0.13, kind: 'letters', fg: '#5b3d1f' })
+  out.signs.push({
+    text: 'Konditorei Zuckerhut',
+    at: f.at(4.5, 3.58, 0.035),
+    bearing: 180,
+    w: 1.5,
+    h: 0.13,
+    kind: 'letters',
+    fg: '#5b3d1f',
+  })
   pipe(out, X9 + 8.42, 0, 7.6, { p: { mat: 'metal', tint: '#47443f' }, hopper: false, d: 0.1 }, true)
   pipe(out, X9 + 0.12, 4.4, 7.6, { p: { mat: 'metal', tint: '#4a4f4d' }, hopper: false, d: 0.1 }, true)
   houseNo(out, '9', X9 + 3.725, 1.72, 0.035)

@@ -46,7 +46,10 @@ export function cornerShop(out: Part, ring: V2[], windows: V3[], top: number) {
     }
   }
   // strips of warm light under the ceiling, one along every row of windows
-  for (const [a, b] of [[ring[0], ring[1]], [ring[1], ring[2]]]) {
+  for (const [a, b] of [
+    [ring[0], ring[1]],
+    [ring[1], ring[2]],
+  ]) {
     const { f, L } = sheet(a, b, 0)
     for (let u = 1.2; u < L - 1; u += 2.6) {
       const [p, q] = [f.at(u, top - 0.28, -1.3), f.at(u + 1.5, top - 0.28, -1.3)]
@@ -73,8 +76,24 @@ export function cornerShop(out: Part, ring: V2[], windows: V3[], top: number) {
 }
 
 /** Names over the windows of a passage: on the dark glass over every opening that has one. */
-export type Row = { /** Middle of each opening, and its width. */ at: number[]; w: number; /** Floor and head of the opening. */ z: number; h: number; L: number; top: number }
-export type Tenant = { /** First and last opening. */ from: number; to: number; /** Real things behind clear glass; without it the game draws a room. */ goods?: Kind; name?: string; fg?: string; door?: number; seed: number; /** A wall of stone instead of windows. */ shut?: boolean }
+export type Row = {
+  /** Middle of each opening, and its width. */ at: number[]
+  w: number
+  /** Floor and head of the opening. */ z: number
+  h: number
+  L: number
+  top: number
+}
+export type Tenant = {
+  /** First and last opening. */ from: number
+  to: number
+  /** Real things behind clear glass; without it the game draws a room. */ goods?: Kind
+  name?: string
+  fg?: string
+  door?: number
+  seed: number
+  /** A wall of stone instead of windows. */ shut?: boolean
+}
 /** Depth of the glass behind the stone piers, head of the glass, bar over it, foot of a window. */
 const D = 0.28, HEAD = 2.93, BAR = 0.1, FOOT = 0.14 // prettier-ignore
 /** Two leaves of glass in black frames with long handles, in the opening u0…u1; `f` is the plane of the glass. */

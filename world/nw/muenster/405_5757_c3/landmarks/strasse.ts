@@ -10,7 +10,27 @@ import { FIELDS } from './strasse-pflaster.ts'
 import { busShelter, stoneArcs, toiletStair } from './strasse-platz.ts'
 import { CLOSED } from './sperren.ts'
 import { lampOf } from './markt-parts.ts'
-import { awning, benchSet, bicycle, foldedTables, frameRoof, graniteBin, guidePost, lampOne, lampPair, lampThree, lampTwo, litterPress, ringPost, signPost, slimPost, squareParasol, tableSet, trough, yewTub } from './strasse-moebel.ts'
+import {
+  awning,
+  benchSet,
+  bicycle,
+  foldedTables,
+  frameRoof,
+  graniteBin,
+  guidePost,
+  lampOne,
+  lampPair,
+  lampThree,
+  lampTwo,
+  litterPress,
+  ringPost,
+  signPost,
+  slimPost,
+  squareParasol,
+  tableSet,
+  trough,
+  yewTub,
+} from './strasse-moebel.ts'
 
 const X = 125,
   Y = 125,
@@ -98,23 +118,92 @@ export default landmark({
     for (const [s, b] of BINS) put(graniteBin(fine), s, b)
     put(litterPress(fine), [155.93, 193.32, 1.054], 8)
     put(lampPair(fine), [210.9, 105.7, -0.345], 262)
-    put(signPost([{ s: 'no-entry', z: 2.55 }, { s: 'plate', z: 2.1 }], 2.9, fine), [210.83, 105.62, -0.348], 262)
-    put(signPost([{ s: 'crossing', z: 3.15 }, { s: 'one-way', z: 2.5 }, { s: 'plate', z: 2.02 }], 3.6, fine), [203.7, 92, -0.32], 262)
-    put(signPost([{ s: 'give-way', z: 2.75 }, { s: 'no-stopping', z: 2.12 }], 3.1, fine), [211.1, 118.7, -0.282], 200)
+    put(
+      signPost(
+        [
+          { s: 'no-entry', z: 2.55 },
+          { s: 'plate', z: 2.1 },
+        ],
+        2.9,
+        fine,
+      ),
+      [210.83, 105.62, -0.348],
+      262,
+    )
+    put(
+      signPost(
+        [
+          { s: 'crossing', z: 3.15 },
+          { s: 'one-way', z: 2.5 },
+          { s: 'plate', z: 2.02 },
+        ],
+        3.6,
+        fine,
+      ),
+      [203.7, 92, -0.32],
+      262,
+    )
+    put(
+      signPost(
+        [
+          { s: 'give-way', z: 2.75 },
+          { s: 'no-stopping', z: 2.12 },
+        ],
+        3.1,
+        fine,
+      ),
+      [211.1, 118.7, -0.282],
+      200,
+    )
     put(signPost([{ s: 'no-entry', z: 2.4 }], 2.75, fine), [224.5, 189.8, 0.467], 160)
     // corner of the Michaelisplatz: closed to vehicles, the post with the brown arrows, no stopping (photo of 2011)
-    put(signPost([{ s: 'closed', z: 3 }, { s: 'board', z: 2.47 }], 3.3, fine), [217.14, 181.23, 0.454], 112)
-    put(guidePost([[290, 3.27, '#d5d5cf'], [290, 3.05, '#6b3423'], [23, 2.9, '#6b3423'], [113, 2.72, '#6b3423'], [290, 2.53, '#6b3423']], fine), [219.85, 180.78, 0.361])
+    put(
+      signPost(
+        [
+          { s: 'closed', z: 3 },
+          { s: 'board', z: 2.47 },
+        ],
+        3.3,
+        fine,
+      ),
+      [217.14, 181.23, 0.454],
+      112,
+    )
+    put(
+      guidePost(
+        [
+          [290, 3.27, '#d5d5cf'],
+          [290, 3.05, '#6b3423'],
+          [23, 2.9, '#6b3423'],
+          [113, 2.72, '#6b3423'],
+          [290, 2.53, '#6b3423'],
+        ],
+        fine,
+      ),
+      [219.85, 180.78, 0.361],
+    )
     put(signPost([{ s: 'no-stopping', z: 2.45 }], 2.72, fine), [221.21, 181.45, 0.361], 203)
-    for (const s of [[234.4, 180.6, 0.424], [240, 191.7, 0.59]] as Spot[]) put(lampOne(fine), s, 203)
+    for (const s of [
+      [234.4, 180.6, 0.424],
+      [240, 191.7, 0.59],
+    ] as Spot[])
+      put(lampOne(fine), s, 203)
     ROUND.forEach(([s, n], i) => put(tableSet('round', n, i, fine), s, 188))
     WOOD.forEach(([s, n], i) => put(tableSet('wood', n, i + 40, fine), s, 260))
     many(benchSet(fine), BENCHES, 192)
     // its two wall lanterns
-    for (const [x, y] of [[86.62, 129.6], [89.4, 142.7]]) put(lampOf(fine), [x, y, 4.05], 102)
+    for (const [x, y] of [
+      [86.62, 129.6],
+      [89.4, 142.7],
+    ])
+      put(lampOf(fine), [x, y, 4.05], 102)
     DARK.forEach(([s, n], i) => put(tableSet('dark', n, i + 80, fine), s, 203 + i * 11))
     put(trough(1, fine), [239.3, 187.6, 0.594], 17)
-    for (const s of [[40.45, 129.84, 0.291], [33.27, 131.62, 0.286]] as Spot[]) put(yewTub(fine), s, 14)
+    for (const s of [
+      [40.45, 129.84, 0.291],
+      [33.27, 131.62, 0.286],
+    ] as Spot[])
+      put(yewTub(fine), s, 14)
     if (fine) put(foldedTables(3), [236.3, 185.4, 0.487], 14)
     put(flowerStall(fine), [233.16, 218.78, 0.868], 110)
     // the Domplatz: stones in arcs, the toilets under the square, the shelter of the bus stop
@@ -132,17 +221,44 @@ export default landmark({
         out.hit.face([at([a, b, -2]), at([c, d, -2]), at([c, d, 7]), at([a, b, 7])], 'plain')
       }
     // Ludgeristraße: a step in the wall of 5 cm let a thin line of sun through between two houses; a strip of the same stone covers it
-    out.m.face([at([215.944, 23.66, -0.2]), at([215.93, 23.27, -0.2]), at([215.93, 23.27, 16.5]), at([215.944, 23.66, 16.5])], { mat: 'dressed', tint: '#bab4a8' })
+    out.m.face([at([215.944, 23.66, -0.2]), at([215.93, 23.27, -0.2]), at([215.93, 23.27, 16.5]), at([215.944, 23.66, 16.5])], {
+      mat: 'dressed',
+      tint: '#bab4a8',
+    })
 
     // the back of the government building's front between its wing and the glazed joint, seen from the yard
-    out.m.face([at([176.8, 176.95, 0]), at([182.6, 175.35, 0]), at([182.6, 175.35, 14.95]), at([176.8, 176.95, 14.95])], { mat: 'dressed', tint: '#cac4bd' })
+    out.m.face([at([176.8, 176.95, 0]), at([182.6, 175.35, 0]), at([182.6, 175.35, 14.95]), at([176.8, 176.95, 14.95])], {
+      mat: 'dressed',
+      tint: '#cac4bd',
+    })
 
     // the pergola over the bed, a small one south of it, and the glass roof with its white bars
     const g = [111, 158, 0.92][2],
       h = [111, 148, 0.175][2]
-    frameRoof(out.m, out.hit, [at([103.7, 165.3, 0.92], 2.9), at([121.45, 160.55, 0.92], 2.9), at([119.3, 152.8, 0.92], 2.9), at([101.85, 157.4, 0.92], 2.9)], fine ? 6 : 1, 0.17, '#d5d5cf', g)
-    frameRoof(out.m, out.hit, [at([111.1, 152.3, 0.175], 2.6), at([113.95, 151.4, 0.175], 2.6), at([112.4, 144.9, 0.175], 2.6), at([109.45, 145.7, 0.175], 2.6)], 1, 0.15, '#d5d5cf', h)
-    const L: V3[] = [at([118.9, 148.55, -0.015], 2.5), at([122.55, 147.75, -0.015], 2.6), at([119, 132.5, -0.015], 2.6), at([116.55, 133.45, -0.015], 2.5)],
+    frameRoof(
+      out.m,
+      out.hit,
+      [at([103.7, 165.3, 0.92], 2.9), at([121.45, 160.55, 0.92], 2.9), at([119.3, 152.8, 0.92], 2.9), at([101.85, 157.4, 0.92], 2.9)],
+      fine ? 6 : 1,
+      0.17,
+      '#d5d5cf',
+      g,
+    )
+    frameRoof(
+      out.m,
+      out.hit,
+      [at([111.1, 152.3, 0.175], 2.6), at([113.95, 151.4, 0.175], 2.6), at([112.4, 144.9, 0.175], 2.6), at([109.45, 145.7, 0.175], 2.6)],
+      1,
+      0.15,
+      '#d5d5cf',
+      h,
+    )
+    const L: V3[] = [
+        at([118.9, 148.55, -0.015], 2.5),
+        at([122.55, 147.75, -0.015], 2.6),
+        at([119, 132.5, -0.015], 2.6),
+        at([116.55, 133.45, -0.015], 2.5),
+      ],
       f = [119, 140, -0.015][2],
       lin = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
     out.clear.face([L[0], L[3], L[2], L[1]], 'plain')
@@ -152,12 +268,27 @@ export default landmark({
       const a = lin(L[0], L[3], i / N),
         b = lin(L[1], L[2], i / N),
         w = Math.atan2(b[1] - a[1], b[0] - a[0])
-      box(out.m, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] - 0.02], Math.hypot(b[0] - a[0], b[1] - a[1]), 0.06, 0.1, w, { mat: 'paint', tint: '#cfd1cd' }, true)
-      if (i % 4 === 0 || i === N) for (const p of [a, b]) box(out.m, [p[0], p[1], f], 0.07, 0.07, p[2] - f, w, { mat: 'paint', tint: '#b9bcb8' })
+      box(
+        out.m,
+        [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] - 0.02],
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+        0.06,
+        0.1,
+        w,
+        { mat: 'paint', tint: '#cfd1cd' },
+        true,
+      )
+      if (i % 4 === 0 || i === N)
+        for (const p of [a, b]) box(out.m, [p[0], p[1], f], 0.07, 0.07, p[2] - f, w, { mat: 'paint', tint: '#b9bcb8' })
     }
 
     // glass roof over the bicycles in the Ludgeristraße; its height is a guess, no photo shows it
-    const c: V3[] = [at([215.6, 79.9, -0.275], 2.62), at([219.2, 79.7, -0.275], 2.75), at([218.9, 68.3, -0.275], 2.75), at([215.4, 68.5, -0.275], 2.62)],
+    const c: V3[] = [
+        at([215.6, 79.9, -0.275], 2.62),
+        at([219.2, 79.7, -0.275], 2.75),
+        at([218.9, 68.3, -0.275], 2.75),
+        at([215.4, 68.5, -0.275], 2.62),
+      ],
       e = [217, 74, -0.275][2]
     out.clear.face([c[0], c[3], c[2], c[1]], 'plain')
     out.clear.face([c[0], c[1], c[2], c[3]], 'plain')
@@ -166,14 +297,36 @@ export default landmark({
       const a = lin(c[0], c[3], i / M),
         b = lin(c[1], c[2], i / M),
         w = Math.atan2(b[1] - a[1], b[0] - a[0])
-      box(out.m, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] - 0.03], Math.hypot(b[0] - a[0], b[1] - a[1]), 0.07, 0.12, w, { mat: 'metal', tint: '#8f9694' }, true)
+      box(
+        out.m,
+        [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] - 0.03],
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+        0.07,
+        0.12,
+        w,
+        { mat: 'metal', tint: '#8f9694' },
+        true,
+      )
       if (i % 2 === 0)
         for (const p of [a, b]) {
           box(out.m, [p[0], p[1], e], 0.08, 0.08, p[2] - e, w, { mat: 'metal', tint: '#7d8482' })
           box(out.hit, [p[0], p[1], e], 0.1, 0.1, p[2] - e, w, 'plain')
         }
     }
-    for (const [a, b] of [[c[0], c[3]], [c[1], c[2]]]) box(out.m, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + 0.02], 0.09, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.13, 0.02, { mat: 'metal', tint: '#8f9694' }, true)
+    for (const [a, b] of [
+      [c[0], c[3]],
+      [c[1], c[2]],
+    ])
+      box(
+        out.m,
+        [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + 0.02],
+        0.09,
+        Math.hypot(b[0] - a[0], b[1] - a[1]),
+        0.13,
+        0.02,
+        { mat: 'metal', tint: '#8f9694' },
+        true,
+      )
     return out
   },
 })

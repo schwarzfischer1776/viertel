@@ -17,7 +17,19 @@ export const BRICK: Paint = { mat: 'brick', tint: '#924c40' },
   /** How deep the windows lie. */ DEEP = 0.19
 /** Shade of a paint. */
 export const dim = (p: Paint, k: number): Paint => ({ ...(p as { mat: 'plaster'; tint: string }), k }) as Paint
-const LOOK: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#33292a', fw: 0.06, deep: DEEP, arch: 0, room: 'home' }
+const LOOK: WindowLook = {
+  w: 1,
+  h: 1,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#33292a',
+  fw: 0.06,
+  deep: DEEP,
+  arch: 0,
+  room: 'home',
+}
 
 /** Leaded lights: `cols` and `rows` of small panes between u0, v0 and u1, v1. */
 export function leads(m: Mesh, u0: number, v0: number, u1: number, v1: number, cols: number, rows: number, d: number, p = LEAD, w = 0.013) {
@@ -54,7 +66,8 @@ export function window(w: number, [v0, vt, v1]: [number, number, number], ears: 
     m.face([P(j0, v0, 0), P(j0, v0, 0.04), P(j0, v1, 0.04), P(j0, v1, 0)])
     m.face([P(j1, v0, 0.04), P(j1, v0, 0), P(j1, v1, 0), P(j1, v1, 0.04)])
     F.panel(m, s * (a + 0.055) - 0.007, v0, s * (a + 0.055) + 0.007, v1, 0.044, dim(PALE, 0.62))
-    for (const v of ears) F.block(m, s < 0 ? -a - 0.27 : a + 0.02, v, s < 0 ? -a - 0.02 : a + 0.27, v + 0.155, 0, 0.085, dim(PALE, r.range(0.94, 1.02)))
+    for (const v of ears)
+      F.block(m, s < 0 ? -a - 0.27 : a + 0.02, v, s < 0 ? -a - 0.02 : a + 0.27, v + 0.155, 0, 0.085, dim(PALE, r.range(0.94, 1.02)))
   }
   return o
 }
@@ -64,7 +77,8 @@ export function lunette(m: Mesh, u: number, v: number, a: number, h: number, t: 
     A = Math.asin(a / R),
     r = random(`keil${seed}`)
   relief(m, F, u, v + h / 2, a * 2, h, { depth: 0.075, cols: 9, rows: 4, lumps: 34, seed, p: PALE, mask: (x, y) => Math.max(0, (1.02 - x * x - (y + 1) / 2) * 3) }) // prettier-ignore
-  const q = (i: number, e: number, d: number) => P(u + Math.sin(-A + (2 * A * i) / n) * (R + e), v + h - R + Math.cos(-A + (2 * A * i) / n) * (R + e), d)
+  const q = (i: number, e: number, d: number) =>
+    P(u + Math.sin(-A + (2 * A * i) / n) * (R + e), v + h - R + Math.cos(-A + (2 * A * i) / n) * (R + e), d)
   for (let i = 0; i < n; i++) {
     const s = stones && i % 2 === 1,
       d = s ? 0.045 : 0.03,
@@ -153,6 +167,17 @@ export function dormer(w: number, h: number, back: (z: number) => number, fine: 
   m.face([P(u, low, e), P(u, low - 0.03, 0), P(u, v, 0), P(u, v, e)], dim(ZINC, 0.95))
   m.face([P(-u, v, e), P(u, v, e), P(u, v, 0), P(-u, v, 0)], dim(ZINC, 0.55))
   o.panes.add(F, -u, low, u, v, e, { ...LOOK, w: u * 2, h: v - low, sashes: 2, fw: 0.09, frame: '#4b3331' }, w * 3)
-  plate(m, [[-a - 0.02, h - 0.03], [a + 0.02, h - 0.03], [a + 0.02, h + 0.02], [-a - 0.02, h + 0.02]], 0.02, -0.05, dim(ZINC, 1.08))
+  plate(
+    m,
+    [
+      [-a - 0.02, h - 0.03],
+      [a + 0.02, h - 0.03],
+      [a + 0.02, h + 0.02],
+      [-a - 0.02, h + 0.02],
+    ],
+    0.02,
+    -0.05,
+    dim(ZINC, 1.08),
+  )
   return o
 }

@@ -63,13 +63,19 @@ function gutter(m: Mesh, u0: number, u1: number, v: number, d: number, r: number
     const [a, b] = [q(i), q(i + 1)]
     m.face([F.at(u0, b[0], b[1]), F.at(u1, b[0], b[1]), F.at(u1, a[0], a[1]), F.at(u0, a[0], a[1])])
   }
-  m.face([F.at(u0, v - 0.015, d + r), F.at(u1, v - 0.015, d + r), F.at(u1, v - 0.015, d - r), F.at(u0, v - 0.015, d - r)], { mat: 'metal', tint: '#4d5356' })
+  m.face([F.at(u0, v - 0.015, d + r), F.at(u1, v - 0.015, d + r), F.at(u1, v - 0.015, d - r), F.at(u0, v - 0.015, d - r)], {
+    mat: 'metal',
+    tint: '#4d5356',
+  })
 }
 
 // ---- windows -------------------------------------------------------------------------------------------
 function upper(fine: boolean) {
   const first = AXES.map((_, i) => {
-      const w = windowOf({ w: 1.21, h: 1.74, p: FRAME, sashes: 1, bars: [1, 1], frame: WHITE, fw: 0.09, deep: 0.18, sillOut: null, room: 'office', seed: i }, fine)
+      const w = windowOf(
+        { w: 1.21, h: 1.74, p: FRAME, sashes: 1, bars: [1, 1], frame: WHITE, fw: 0.09, deep: 0.18, sillOut: null, room: 'office', seed: i },
+        fine,
+      )
       if (fine) {
         // frame of four pieces of sandstone, and the white ledge the window stands on
         const m = w.part.m
@@ -82,7 +88,10 @@ function upper(fine: boolean) {
       return w
     }),
     second = AXES.map((_, i) => {
-      const w = windowOf({ w: 1.16, h: 1.5, p: PVC, sashes: 1, bars: [1, 1], frame: WHITE, fw: 0.13, deep: 0.05, sillOut: null, room: 'home', seed: i + 20 }, fine)
+      const w = windowOf(
+        { w: 1.16, h: 1.5, p: PVC, sashes: 1, bars: [1, 1], frame: WHITE, fw: 0.13, deep: 0.05, sillOut: null, room: 'home', seed: i + 20 },
+        fine,
+      )
       if (fine) {
         const m = w.part.m
         m.paint(PVC)
@@ -119,7 +128,8 @@ function band(out: Part) {
 function pier(m: Mesh, u0: number, u1: number, cuts: number[], k: () => number) {
   const v = [-0.45, ...cuts, BAND[0]]
   F.panel(m, u0, -0.45, u1, BAND[0], -0.022, JOINT)
-  for (let i = 0; i + 1 < v.length; i++) F.block(m, u0, v[i] + (i ? 0.004 : 0), u1, v[i + 1] - 0.004, -0.35, -0.01, { ...STONE, k: 0.9 + k() * 0.17 })
+  for (let i = 0; i + 1 < v.length; i++)
+    F.block(m, u0, v[i] + (i ? 0.004 : 0), u1, v[i + 1] - 0.004, -0.35, -0.01, { ...STONE, k: 0.9 + k() * 0.17 })
 }
 function shopWindow(out: Part, [a, b]: V2, mid: number) {
   const m = out.m,
@@ -146,7 +156,12 @@ function hall(): Part {
       box(q.m, [0.35, 0.05, 0.86], 0.5, 0.03, 0.31, 0.2, { mat: 'paint', tint: '#2c2f32' })
       box(q.m, [0.35, 0.06, 0.755], 0.05, 0.05, 0.11, 0.2)
       box(q.m, [-0.3, -0.1, 0.755], 0.21, 0.3, 0.012, 0.3, { mat: 'paint', tint: '#e6e4dc' })
-      for (const [cx, cy, t] of [[-0.35, -0.75, 0], [0.4, -0.8, 0.3], [0, 0.8, Math.PI]]) { // prettier-ignore
+      for (const [cx, cy, t] of [
+        [-0.35, -0.75, 0],
+        [0.4, -0.8, 0.3],
+        [0, 0.8, Math.PI],
+      ]) {
+        // prettier-ignore
         const c = (dx: number, dy: number, z: number): V3 => [cx + dx * Math.cos(t) - dy * Math.sin(t), cy + dx * Math.sin(t) + dy * Math.cos(t), z]
         box(q.m, c(0, 0, 0.42), 0.46, 0.46, 0.07, t, { mat: 'paint', tint: '#51625c' })
         box(q.m, c(0, -0.22, 0.5), 0.44, 0.05, 0.42, t)
@@ -166,7 +181,12 @@ function hall(): Part {
   box(w.m, [10.4, 3.05, 1.11], 2.5, 0.75, 0.04, 0, { mat: 'wood', tint: '#a98660' }, true)
   for (const x of [1.95, 4.2, 6.4]) box(w.m, [x, 2.5, 0.03], 0.05, 2.6, 1.55, 0, { mat: 'paint', tint: '#cfd6d1' })
   // plants in tubs behind the glass
-  for (const [x, h] of [[1.3, 1.5], [6.6, 1.25], [12.2, 1.6]]) { // prettier-ignore
+  for (const [x, h] of [
+    [1.3, 1.5],
+    [6.6, 1.25],
+    [12.2, 1.6],
+  ]) {
+    // prettier-ignore
     lathe(w.m, [x, 0.62, 0.03], [[0.13, 0], [0.18, 0.36], [0.15, 0.36]], 8, { mat: 'paint', tint: '#5b5f60' })
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4,
@@ -175,7 +195,12 @@ function hall(): Part {
         c: V3 = [x, 0.62, z - 0.12],
         t: V3 = [x + Math.cos(a) * l, 0.62 + Math.sin(a) * l, z + 0.1],
         s: V3 = [-Math.sin(a) * 0.07, Math.cos(a) * 0.07, 0]
-      const leaf = [c, [(c[0] + t[0]) / 2 + s[0], (c[1] + t[1]) / 2 + s[1], (c[2] + t[2]) / 2 + 0.06], t, [(c[0] + t[0]) / 2 - s[0], (c[1] + t[1]) / 2 - s[1], (c[2] + t[2]) / 2 + 0.06]] as V3[]
+      const leaf = [
+        c,
+        [(c[0] + t[0]) / 2 + s[0], (c[1] + t[1]) / 2 + s[1], (c[2] + t[2]) / 2 + 0.06],
+        t,
+        [(c[0] + t[0]) / 2 - s[0], (c[1] + t[1]) / 2 - s[1], (c[2] + t[2]) / 2 + 0.06],
+      ] as V3[]
       w.m.face(leaf, { mat: 'paint', tint: i % 2 ? '#55713f' : '#466336' })
       w.m.face([...leaf].reverse())
     }
@@ -203,7 +228,10 @@ function entrance(out: Part) {
   m.face([F.at(a, top, d), F.at(b, top, d), F.at(b, top, 0), F.at(a, top, 0)], CREAM)
   F.block(m, a, -0.45, b, 0.03, d, 0.04, { mat: 'concrete', tint: '#8f8b83' })
   F.panel(m, a + 0.12, 0.034, a + 0.13, 0.035, d) // keeps the mat below from being the first thing in the recess
-  m.face([F.at(a + 0.15, 0.035, -0.12), F.at(b - 0.15, 0.035, -0.12), F.at(b - 0.15, 0.035, d + 0.1), F.at(a + 0.15, 0.035, d + 0.1)], { mat: 'plaster', tint: '#3c3d3d' })
+  m.face([F.at(a + 0.15, 0.035, -0.12), F.at(b - 0.15, 0.035, -0.12), F.at(b - 0.15, 0.035, d + 0.1), F.at(a + 0.15, 0.035, d + 0.1)], {
+    mat: 'plaster',
+    tint: '#3c3d3d',
+  })
   // the glazed door
   m.paint(PVC)
   F.block(m, a, 0.03, a + 0.08, top, d - 0.06, d + 0.02)
@@ -211,15 +239,36 @@ function entrance(out: Part) {
   F.block(m, a + 0.08, 2.18, c - 0.08, 2.27, d - 0.06, d + 0.02)
   F.block(m, a + 0.08, 0.03, c - 0.08, 0.2, d - 0.05, d + 0.01)
   F.block(m, a + 0.08, top - 0.07, c - 0.08, top, d - 0.06, d + 0.02)
-  out.clear.face([F.at(a + 0.08, 0.2, d - 0.02), F.at(c - 0.08, 0.2, d - 0.02), F.at(c - 0.08, 2.18, d - 0.02), F.at(a + 0.08, 2.18, d - 0.02)], 'plain')
-  out.clear.face([F.at(a + 0.08, 2.27, d - 0.02), F.at(c - 0.08, 2.27, d - 0.02), F.at(c - 0.08, top - 0.07, d - 0.02), F.at(a + 0.08, top - 0.07, d - 0.02)], 'plain')
+  out.clear.face(
+    [F.at(a + 0.08, 0.2, d - 0.02), F.at(c - 0.08, 0.2, d - 0.02), F.at(c - 0.08, 2.18, d - 0.02), F.at(a + 0.08, 2.18, d - 0.02)],
+    'plain',
+  )
+  out.clear.face(
+    [
+      F.at(a + 0.08, 2.27, d - 0.02),
+      F.at(c - 0.08, 2.27, d - 0.02),
+      F.at(c - 0.08, top - 0.07, d - 0.02),
+      F.at(a + 0.08, top - 0.07, d - 0.02),
+    ],
+    'plain',
+  )
   tube(m, [F.at(c - 0.17, 0.75, d + 0.07), F.at(c - 0.17, 1.75, d + 0.07)], 0.016, 6, { mat: 'metal', tint: '#b9bdbe' })
   // the grey door: frame, leaf, a fixed panel over it, plate and knob
   F.block(m, c, 0.03, b, top, d - 0.06, d - 0.02, { mat: 'paint', tint: '#8f928e' })
   F.block(m, c + 0.05, 0.05, b - 0.05, 2.1, d - 0.05, d, GREY)
   F.block(m, c + 0.05, 2.14, b - 0.05, top - 0.04, d - 0.05, d, GREY)
   F.block(m, c + 0.1, 0.92, c + 0.17, 1.22, d, d + 0.012, { mat: 'metal', tint: '#6c7072' })
-  lathe(m, F.at(c + 0.135, 1.04, d + 0.05), [[0.001, -0.03], [0.03, -0.02], [0.03, 0.02], [0.001, 0.03]], 8)
+  lathe(
+    m,
+    F.at(c + 0.135, 1.04, d + 0.05),
+    [
+      [0.001, -0.03],
+      [0.03, -0.02],
+      [0.03, 0.02],
+      [0.001, 0.03],
+    ],
+    8,
+  )
   out.signs.push({ text: 'Praxis, 1. Stock', at: F.at(b - 0.24, 1.55, d + 0.006), bearing: 180, w: 0.3, h: 0.14, kind: 'plate' })
 }
 /** The way into the yard, under the left end of the house. It runs askew like the party walls. */
@@ -228,23 +277,53 @@ function driveway(out: Part, fine: boolean) {
     top = BAND[0] + 0.15,
     A: V2[] = [[DRIVE[0], 0.02], [DRIVE[0], 0.4], [-0.86, 6.58]], // prettier-ignore
     B: V2[] = [[DRIVE[1], 0.02], [DRIVE[1], 0.4], [2.08, 6.66]], // prettier-ignore
-    G = [[-0.2, -0.17], [-0.3, -0.26], [-0.49, -0.43], [-0.44, -0.4], [-0.39, -0.33]], // the ground as the block has it, a finger above
-    at = (l: V2[], t: number): V2 => (t < 0.06 ? [l[0][0], l[0][1] + ((l[1][1] - l[0][1]) * t) / 0.06] : [l[1][0] + ((l[2][0] - l[1][0]) * (t - 0.06)) / 0.94, l[1][1] + ((l[2][1] - l[1][1]) * (t - 0.06)) / 0.94]),
+    G = [
+      [-0.2, -0.17],
+      [-0.3, -0.26],
+      [-0.49, -0.43],
+      [-0.44, -0.4],
+      [-0.39, -0.33],
+    ], // the ground as the block has it, a finger above
+    at = (l: V2[], t: number): V2 =>
+      t < 0.06
+        ? [l[0][0], l[0][1] + ((l[1][1] - l[0][1]) * t) / 0.06]
+        : [l[1][0] + ((l[2][0] - l[1][0]) * (t - 0.06)) / 0.94, l[1][1] + ((l[2][1] - l[1][1]) * (t - 0.06)) / 0.94],
     wall: Paint = { mat: 'plaster', tint: '#cfccc3' }
-  for (const [l, s] of [[A, 1], [B, -1]] as [V2[], number][])
+  for (const [l, s] of [
+    [A, 1],
+    [B, -1],
+  ] as [V2[], number][])
     for (const i of [1, 0]) {
       const [p, q] = s > 0 ? [l[i], l[i + 1]] : [l[i + 1], l[i]],
         f = (z0: number, z1: number, paint: Paint) => m.face([[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]], paint) // prettier-ignore
       f(-0.7, 0.05, { mat: 'plaster', tint: '#85827b' })
       f(0.05, top, i ? wall : STONE)
-      out.hit.face([[p[0], p[1], -0.7], [q[0], q[1], -0.7], [q[0], q[1], top], [p[0], p[1], top]])
+      out.hit.face([
+        [p[0], p[1], -0.7],
+        [q[0], q[1], -0.7],
+        [q[0], q[1], top],
+        [p[0], p[1], top],
+      ])
     }
-  m.face([[...A[2], top], [...B[2], top], [...B[0], top], [...A[0], top]] as V3[], { mat: 'plaster', tint: '#bdb9ae' })
+  m.face(
+    [
+      [...A[2], top],
+      [...B[2], top],
+      [...B[0], top],
+      [...A[0], top],
+    ] as V3[],
+    { mat: 'plaster', tint: '#bdb9ae' },
+  )
   const T = [-0.005, 0.25, 0.5, 0.75, 1]
   m.paint({ mat: 'paving-small', tint: '#7f7a72' })
   for (let i = 0; i < 4; i++) {
     const [a, b, c, d] = [at(A, Math.max(0, T[i])), at(B, Math.max(0, T[i])), at(B, T[i + 1]), at(A, T[i + 1])]
-    m.face([[...a, G[i][0]], [...b, G[i][1]], [...c, G[i + 1][1]], [...d, G[i + 1][0]]] as V3[])
+    m.face([
+      [...a, G[i][0]],
+      [...b, G[i][1]],
+      [...c, G[i + 1][1]],
+      [...d, G[i + 1][0]],
+    ] as V3[])
   }
   if (!fine) return
   // door to the stairs in the right wall, and a bulkhead lamp over it
@@ -279,7 +358,19 @@ function ground(out: Part, fine: boolean) {
     F.panel(m, L0 + 0.2, -0.5, DRIVE[0], BAND[0], 0, STONE)
     F.panel(m, DRIVE[1], -0.5, L1 - 0.12, BAND[0], 0)
     F.block(m, L0 + 0.2, BAND[0] + 0.1, L1 - 0.12, BAND[1], 0, 0.07)
-    const look = { w: 1.7, h: 2.4, sill: 0, sashes: 2, transom: 0, bars: [1, 1] as [number, number], frame: WHITE, fw: 0.14, deep: 0.1, arch: 0, room: 'shop' as const }
+    const look = {
+      w: 1.7,
+      h: 2.4,
+      sill: 0,
+      sashes: 2,
+      transom: 0,
+      bars: [1, 1] as [number, number],
+      frame: WHITE,
+      fw: 0.14,
+      deep: 0.1,
+      arch: 0,
+      room: 'shop' as const,
+    }
     for (const [w] of PANES) out.panes.add(F, w[0], 0.18, w[1], BAND[0], 0.02, look, 0.4, 0)
     F.panel(m, DOOR[0], 0, DOOR[1], BAND[0], 0.02, { mat: 'paint', tint: '#6f6d68' })
   }
@@ -339,7 +430,22 @@ function attic(out: Part, fine: boolean) {
     [a, b] = [left(BACK) + 0.01, right(BACK) - 0.01],
     ring: V2[] = [[a, 9.5], [b, 9.5], [b, 12.32], [a, 12.32]], // prettier-ignore
     spots = AXES.map((u, i) => {
-      const w = windowOf({ w: 1.12, h: 1.4, p: SMOOTH, sashes: 1, bars: [1, 1], frame: '#eceae4', fw: 0.07, deep: 0.27, sillOut: null, room: 'home', seed: i + 40 }, fine)
+      const w = windowOf(
+        {
+          w: 1.12,
+          h: 1.4,
+          p: SMOOTH,
+          sashes: 1,
+          bars: [1, 1],
+          frame: '#eceae4',
+          fw: 0.07,
+          deep: 0.27,
+          sillOut: null,
+          room: 'home',
+          seed: i + 40,
+        },
+        fine,
+      )
       if (fine) {
         const m = w.part.m
         m.paint(SMOOTH)
@@ -357,7 +463,15 @@ function attic(out: Part, fine: boolean) {
   F.panel(m, u0, 12.28, u1, 12.6, d, FASCIA)
   m.face([F.at(u0, 12.28, -BACK), F.at(u0, 12.28, d), F.at(u0, 12.6, d), F.at(u0, 12.6, -BACK)])
   gutter(m, u0 - 0.03, u1, EAVES, d + 0.11, 0.095, fine ? 5 : 2)
-  m.face([[u0, 0.5, EAVES], [u1 + 0.05, 0.5, EAVES], [right(KINK[0]), KINK[0], KINK[1]], [left(KINK[0]), KINK[0], KINK[1]]], ROOF)
+  m.face(
+    [
+      [u0, 0.5, EAVES],
+      [u1 + 0.05, 0.5, EAVES],
+      [right(KINK[0]), KINK[0], KINK[1]],
+      [left(KINK[0]), KINK[0], KINK[1]],
+    ],
+    ROOF,
+  )
   if (!fine) return
   F.block(m, u0, 12.28, u1, 12.31, d, d + 0.02, CREAM)
   m.paint(ZINC)
@@ -420,9 +534,21 @@ function boxSign(out: Part, u: number, fine: boolean) {
     side = (s: number) => half.map((w, i): V2 => [u + s * w, -(d0 + ((d1 - d0) * i) / 4)])
   // lit from inside, by day as well
   prism(m, [...side(1), ...side(-1).reverse()].reverse(), v0, v1, { mat: 'glow', tint: '#c4c9c6' })
-  m.face([...side(1), ...side(-1).reverse()].map(([x, y]): V3 => [x, y, v0]), { mat: 'paint', tint: '#b9bbb8' })
+  m.face(
+    [...side(1), ...side(-1).reverse()].map(([x, y]): V3 => [x, y, v0]),
+    { mat: 'paint', tint: '#b9bbb8' },
+  )
   for (const v of [v0 + 0.08, v1 - 0.1]) F.block(m, u - 0.015, v, u + 0.015, v + 0.03, 0.06, d0 + 0.02, { mat: 'metal', tint: '#6f7374' })
-  for (const s of [-1, 1]) out.signs.push({ text: 'Stadtbank', at: [u + s * 0.126, -(d0 + d1) / 2, (v0 + v1) / 2], bearing: s > 0 ? 90 : 270, w: 0.56, h: 0.12, kind: 'letters', fg: SIGN })
+  for (const s of [-1, 1])
+    out.signs.push({
+      text: 'Stadtbank',
+      at: [u + s * 0.126, -(d0 + d1) / 2, (v0 + v1) / 2],
+      bearing: s > 0 ? 90 : 270,
+      w: 0.56,
+      h: 0.12,
+      kind: 'letters',
+      fg: SIGN,
+    })
 }
 
 export function build(fine: boolean): Part {

@@ -75,7 +75,11 @@ export function garden(out: Part, here: (q: V2) => V2, fine: boolean) {
   fence(out, side.f, 0.05, side.L - 0.2)
   // the basin on its foot, the plinth in the middle, and the low kerb round it
   lathe(m, up(c, 0.35), [[0.85, 0], [0.62, 0.32], [1.2, 0.42], [1.5, 0.52], [1.58, 0.66], [1.53, 0.79], [1.4, 0.82], [1.3, 0.76], [1.26, 0.66]], 20, BASIN) // prettier-ignore
-  const ring = Array.from({ length: 12 }, (_, i): V3 => [c[0] + Math.cos((i / 6) * Math.PI) * 1.3, c[1] + Math.sin((i / 6) * Math.PI) * 1.3, 1.04])
+  const ring = Array.from({ length: 12 }, (_, i): V3 => [
+    c[0] + Math.cos((i / 6) * Math.PI) * 1.3,
+    c[1] + Math.sin((i / 6) * Math.PI) * 1.3,
+    1.04,
+  ])
   m.face(ring, { mat: 'lacquer', tint: '#4b5a52' })
   lathe(m, up(c, 0.95), [[0.32, 0], [0.26, 1.0], [0.23, 1.06], [0.001, 1.07]], 12, BASIN) // prettier-ignore
   lathe(m, up(c, 0.3), [[2.32, 0], [2.32, 0.26], [2.05, 0.26]], 14, GRANITE) // prettier-ignore

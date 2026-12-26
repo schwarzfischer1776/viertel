@@ -22,7 +22,15 @@ export type Shop = {
   /** Stone or plaster round the glass, and the strip below it. */ wall: Paint
   base?: Paint
   frame?: string
-  /** Name over the windows: straight on the wall, or on a board if `bg` is set. */ name?: { text: string; fg: string; bg?: Paint; w: number; h?: number; u?: number; v?: number }
+  /** Name over the windows: straight on the wall, or on a board if `bg` is set. */ name?: {
+    text: string
+    fg: string
+    bg?: Paint
+    w: number
+    h?: number
+    u?: number
+    v?: number
+  }
   depth?: number
   seed?: number
 }
@@ -54,7 +62,7 @@ export function shine<T extends Mesh | Part>(what: T, from = 0, k = 1): T {
   }
   return what
 }
-const pick = <T,>(r: R, l: readonly T[]): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))]
+const pick = <T>(r: R, l: readonly T[]): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))]
 
 export function shop(out: Part, o: Shop, fine: boolean) {
   const { L, D, top } = o,
@@ -70,7 +78,19 @@ export function shop(out: Part, o: Shop, fine: boolean) {
   )
   out.hit.face([f.at(0, -DEEP), f.at(L, -DEEP), f.at(L, top), f.at(0, top)])
   if (!fine) {
-    const look: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: tint, fw: 0.07, deep: 0.1, arch: 0, room: 'shop' }
+    const look: WindowLook = {
+      w: 1,
+      h: 1,
+      sill: 0,
+      sashes: 1,
+      transom: 0,
+      bars: [1, 1],
+      frame: tint,
+      fw: 0.07,
+      deep: 0.1,
+      arch: 0,
+      room: 'shop',
+    }
     for (const b of bays) out.panes.add(f, b.u0, b.v0, b.u1, b.v1, 0.02, look, 0.4)
     return
   }
@@ -83,7 +103,15 @@ export function shop(out: Part, o: Shop, fine: boolean) {
       h = n.h ?? 0.34,
       v = n.v ?? 2.84
     if (n.bg) f.block(m, u - n.w / 2, v, u + n.w / 2, v + h, 0, 0.05, n.bg)
-    out.signs.push({ text: n.text, at: f.at(u, v + h / 2, n.bg ? 0.062 : 0.02), bearing: 180, w: n.w * 0.92, h: h * 0.7, kind: 'letters', fg: n.fg })
+    out.signs.push({
+      text: n.text,
+      at: f.at(u, v + h / 2, n.bg ? 0.062 : 0.02),
+      bearing: 180,
+      w: n.w * 0.92,
+      h: h * 0.7,
+      kind: 'letters',
+      fg: n.fg,
+    })
   }
   // the room, a hand's breadth above the pavement, which slopes and would come up through its floor
   const inside = new Part(),
@@ -109,8 +137,19 @@ export function shop(out: Part, o: Shop, fine: boolean) {
   out.put(shine(inside), [0, 0, LIFT])
   // a hidden skin above and behind keeps the sun from shining through the edges of the room
   const skin = (q: V3[]) => m.face(q, { mat: 'plaster', tint: '#8a857b' })
-  for (const e of [LIFT + 0.1, LIFT + 0.3]) skin([[x0 - e, y1 + e, z1 + e], [x1 + e, y1 + e, z1 + e], [x1 + e, y0 - 0.1, z1 + e], [x0 - e, y0 - 0.1, z1 + e]])
-  skin([[x0 - 0.2, y1 + 0.2, 0], [x0 - 0.2, y1 + 0.2, z1 + 0.4], [x1 + 0.2, y1 + 0.2, z1 + 0.4], [x1 + 0.2, y1 + 0.2, 0]])
+  for (const e of [LIFT + 0.1, LIFT + 0.3])
+    skin([
+      [x0 - e, y1 + e, z1 + e],
+      [x1 + e, y1 + e, z1 + e],
+      [x1 + e, y0 - 0.1, z1 + e],
+      [x0 - e, y0 - 0.1, z1 + e],
+    ])
+  skin([
+    [x0 - 0.2, y1 + 0.2, 0],
+    [x0 - 0.2, y1 + 0.2, z1 + 0.4],
+    [x1 + 0.2, y1 + 0.2, z1 + 0.4],
+    [x1 + 0.2, y1 + 0.2, 0],
+  ])
 }
 /** Frame, glass and reveal of one opening. */
 function bay(out: Part, f: Face, b: { u0: number; u1: number; v0: number; v1: number; kind: string }, wall: Paint, frame: Paint) {
@@ -120,10 +159,22 @@ function bay(out: Part, f: Face, b: { u0: number; u1: number; v0: number; v1: nu
     w = b.kind === 'door' ? 0.075 : 0.05,
     bar = (a: number, c: number, e: number, g: number, front = d + 0.05) => f.block(m, a, c, e, g, d - 0.02, front, frame)
   for (const [p, q] of [
-    [[u0, v0], [u1, v0]],
-    [[u1, v0], [u1, v1]],
-    [[u1, v1], [u0, v1]],
-    [[u0, v1], [u0, v0]],
+    [
+      [u0, v0],
+      [u1, v0],
+    ],
+    [
+      [u1, v0],
+      [u1, v1],
+    ],
+    [
+      [u1, v1],
+      [u0, v1],
+    ],
+    [
+      [u0, v1],
+      [u0, v0],
+    ],
   ] as [V2, V2][])
     m.face([f.at(...p, 0), f.at(...q, 0), f.at(...q, d), f.at(...p, d)], wall)
   bar(u0, v0, u0 + w, v1)
@@ -137,10 +188,16 @@ function bay(out: Part, f: Face, b: { u0: number; u1: number; v0: number; v1: nu
     if (u1 - u0 > 1.35) bar(c - 0.055, v0 + 0.12, c + 0.055, t)
     for (const s of u1 - u0 > 1.35 ? [-1, 1] : [1]) {
       const u = u1 - u0 > 1.35 ? c + s * 0.12 : u1 - 0.16
-      tube(m, [f.at(u, 0.85, d + 0.055), f.at(u, 0.88, d + 0.1), f.at(u, 1.5, d + 0.1), f.at(u, 1.53, d + 0.055)], 0.014, 5, { mat: 'metal', tint: '#b9b6ae' })
+      tube(m, [f.at(u, 0.85, d + 0.055), f.at(u, 0.88, d + 0.1), f.at(u, 1.5, d + 0.1), f.at(u, 1.53, d + 0.055)], 0.014, 5, {
+        mat: 'metal',
+        tint: '#b9b6ae',
+      })
     }
   } else if (u1 - u0 > 2.6) bar((u0 + u1) / 2 - 0.02, v0 + w, (u0 + u1) / 2 + 0.02, v1 - w)
-  out.clear.face([f.at(u0 + w, v0 + 0.03, d + 0.01), f.at(u1 - w, v0 + 0.03, d + 0.01), f.at(u1 - w, v1 - w, d + 0.01), f.at(u0 + w, v1 - w, d + 0.01)], 'plain')
+  out.clear.face(
+    [f.at(u0 + w, v0 + 0.03, d + 0.01), f.at(u1 - w, v0 + 0.03, d + 0.01), f.at(u1 - w, v1 - w, d + 0.01), f.at(u0 + w, v1 - w, d + 0.01)],
+    'plain',
+  )
 }
 type Look = { wall: string; floor: string; plinth: string; mat?: string }
 const LOOK: Record<Goods, Look> = {
@@ -164,7 +221,12 @@ function room(m: Mesh, x0: number, x1: number, y0: number, y1: number, z1: numbe
   const boards = Math.round((x1 - x0) / (look.mat ? 0.24 : 0.62))
   for (let i = 0; i < boards; i++) {
     const [a, b] = [x0 + ((x1 - x0) * i) / boards, x0 + ((x1 - x0) * (i + 1)) / boards]
-    m.face([q(a, y0 - 0.06, 0.01), q(b, y0 - 0.06, 0.01), q(b, y1, 0.01), q(a, y1, 0.01)], { mat: 'paint', tint: look.floor, k: r.range(0.88, 1.06) }, [], shade)
+    m.face(
+      [q(a, y0 - 0.06, 0.01), q(b, y0 - 0.06, 0.01), q(b, y1, 0.01), q(a, y1, 0.01)],
+      { mat: 'paint', tint: look.floor, k: r.range(0.88, 1.06) },
+      [],
+      shade,
+    )
   }
   m.face([q(x0, y1, z1), q(x1, y1, z1), q(x1, y0, z1), q(x0, y0, z1)], { mat: 'plaster', tint: '#dedbd3' }, [], shade)
   m.paint(wall)
@@ -178,8 +240,27 @@ function room(m: Mesh, x0: number, x1: number, y0: number, y1: number, z1: numbe
 }
 function lampPart(): Part {
   const p = new Part()
-  lathe(p.m, [0, 0, -0.012], [[0.001, 0], [0.055, 0]], 8, { mat: 'glow', tint: '#ffd79c' })
-  lathe(p.m, [0, 0, -0.014], [[0.055, 0], [0.075, 0.002], [0.075, 0.014]], 8, WHITE)
+  lathe(
+    p.m,
+    [0, 0, -0.012],
+    [
+      [0.001, 0],
+      [0.055, 0],
+    ],
+    8,
+    { mat: 'glow', tint: '#ffd79c' },
+  )
+  lathe(
+    p.m,
+    [0, 0, -0.014],
+    [
+      [0.055, 0],
+      [0.075, 0.002],
+      [0.075, 0.014],
+    ],
+    8,
+    WHITE,
+  )
   return shine(p)
 }
 
@@ -206,25 +287,143 @@ export function mannequin(kind: 'dress' | 'coat' | 'suit', tint: string, second 
   const p = new Part(),
     m = p.m,
     c = paint(tint)
-  lathe(m, [0, 0, 0], [[0.17, 0], [0.17, 0.012], [0.02, 0.016]], 10, STEEL)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.17, 0],
+      [0.17, 0.012],
+      [0.02, 0.016],
+    ],
+    10,
+    STEEL,
+  )
   if (kind === 'suit') {
-    for (const s of [-1, 1]) loft(m, [[0.05, 0.075, 0.08], [0.45, 0.08, 0.085], [0.86, 0.1, 0.11]], 7, paint(tint), [s * 0.095, 0, 0])
+    for (const s of [-1, 1])
+      loft(
+        m,
+        [
+          [0.05, 0.075, 0.08],
+          [0.45, 0.08, 0.085],
+          [0.86, 0.1, 0.11],
+        ],
+        7,
+        paint(tint),
+        [s * 0.095, 0, 0],
+      )
     for (const s of [-1, 1]) box(m, [s * 0.095, -0.05, 0], 0.09, 0.27, 0.07, 0, DARK)
-    loft(m, [[0.76, 0.2, 0.135], [1.02, 0.175, 0.12], [1.28, 0.215, 0.13], [1.42, 0.215, 0.09], [1.49, 0.075, 0.065]], 12, c)
-    m.face([[-0.055, -0.133, 1.4], [0, -0.139, 1.12], [0.055, -0.133, 1.4], [0, -0.115, 1.47]], paint(second))
+    loft(
+      m,
+      [
+        [0.76, 0.2, 0.135],
+        [1.02, 0.175, 0.12],
+        [1.28, 0.215, 0.13],
+        [1.42, 0.215, 0.09],
+        [1.49, 0.075, 0.065],
+      ],
+      12,
+      c,
+    )
+    m.face(
+      [
+        [-0.055, -0.133, 1.4],
+        [0, -0.139, 1.12],
+        [0.055, -0.133, 1.4],
+        [0, -0.115, 1.47],
+      ],
+      paint(second),
+    )
   } else {
-    for (const s of [-1, 1]) tube(m, [[s * 0.07, 0, 0.62], [s * 0.065, 0, 0.32], [s * 0.05, -0.01, 0.06]], i => [0.055, 0.045, 0.03][i], 6, SKIN)
-    if (kind === 'coat') loft(m, [[0.52, 0.27, 0.19], [0.85, 0.22, 0.16], [1.05, 0.17, 0.125], [1.28, 0.2, 0.13], [1.41, 0.2, 0.09], [1.48, 0.085, 0.075]], 12, c)
-    else loft(m, [[0.55, 0.25, 0.2], [0.82, 0.2, 0.155], [1.03, 0.13, 0.1], [1.24, 0.165, 0.12, 0.01], [1.38, 0.175, 0.085], [1.44, 0.08, 0.06]], 12, c)
-    loft(m, [[1.0, 0.145, 0.115], [1.05, 0.142, 0.112]], 12, paint(second))
+    for (const s of [-1, 1])
+      tube(
+        m,
+        [
+          [s * 0.07, 0, 0.62],
+          [s * 0.065, 0, 0.32],
+          [s * 0.05, -0.01, 0.06],
+        ],
+        i => [0.055, 0.045, 0.03][i],
+        6,
+        SKIN,
+      )
+    if (kind === 'coat')
+      loft(
+        m,
+        [
+          [0.52, 0.27, 0.19],
+          [0.85, 0.22, 0.16],
+          [1.05, 0.17, 0.125],
+          [1.28, 0.2, 0.13],
+          [1.41, 0.2, 0.09],
+          [1.48, 0.085, 0.075],
+        ],
+        12,
+        c,
+      )
+    else
+      loft(
+        m,
+        [
+          [0.55, 0.25, 0.2],
+          [0.82, 0.2, 0.155],
+          [1.03, 0.13, 0.1],
+          [1.24, 0.165, 0.12, 0.01],
+          [1.38, 0.175, 0.085],
+          [1.44, 0.08, 0.06],
+        ],
+        12,
+        c,
+      )
+    loft(
+      m,
+      [
+        [1.0, 0.145, 0.115],
+        [1.05, 0.142, 0.112],
+      ],
+      12,
+      paint(second),
+    )
   }
   const y = kind === 'suit' ? 1.44 : 1.38,
     a = kind === 'suit' ? 0.235 : 0.2
   for (const s of [-1, 1]) {
-    tube(m, [[s * (a - 0.03), 0, y], [s * (a + 0.035), 0, y - 0.26], [s * (a + 0.02), -0.06, y - 0.48]], i => [0.055, 0.045, 0.038][i], 6, kind === 'dress' ? SKIN : c)
-    loft(m, [[y - 0.62, 0.004, 0.006], [y - 0.59, 0.022, 0.034], [y - 0.46, 0.034, 0.036], [y - 0.44, 0.003, 0.004]], 6, SKIN, [s * (a + 0.018), -0.062, 0])
+    tube(
+      m,
+      [
+        [s * (a - 0.03), 0, y],
+        [s * (a + 0.035), 0, y - 0.26],
+        [s * (a + 0.02), -0.06, y - 0.48],
+      ],
+      i => [0.055, 0.045, 0.038][i],
+      6,
+      kind === 'dress' ? SKIN : c,
+    )
+    loft(
+      m,
+      [
+        [y - 0.62, 0.004, 0.006],
+        [y - 0.59, 0.022, 0.034],
+        [y - 0.46, 0.034, 0.036],
+        [y - 0.44, 0.003, 0.004],
+      ],
+      6,
+      SKIN,
+      [s * (a + 0.018), -0.062, 0],
+    )
   }
-  loft(m, [[1.42, 0.055, 0.055], [1.52, 0.05, 0.052], [1.56, 0.06, 0.075, 0.01], [1.65, 0.077, 0.098, 0.01], [1.74, 0.062, 0.08], [1.785, 0.01, 0.012]], 9, SKIN)
+  loft(
+    m,
+    [
+      [1.42, 0.055, 0.055],
+      [1.52, 0.05, 0.052],
+      [1.56, 0.06, 0.075, 0.01],
+      [1.65, 0.077, 0.098, 0.01],
+      [1.74, 0.062, 0.08],
+      [1.785, 0.01, 0.012],
+    ],
+    9,
+    SKIN,
+  )
   return shine(p)
 }
 /** Rail with hanging clothes, `w` wide. */
@@ -232,10 +431,27 @@ function rail(w: number, r: R, tints: readonly string[]): Part {
   const p = new Part(),
     m = p.m
   for (const s of [-1, 1]) {
-    tube(m, [[s * w * 0.5, 0, 0.02], [s * w * 0.5, 0, 1.5]], 0.014, 5, STEEL)
+    tube(
+      m,
+      [
+        [s * w * 0.5, 0, 0.02],
+        [s * w * 0.5, 0, 1.5],
+      ],
+      0.014,
+      5,
+      STEEL,
+    )
     box(m, [s * w * 0.5, 0, 0], 0.04, 0.46, 0.03, 0, STEEL)
   }
-  tube(m, [[-w * 0.5, 0, 1.5], [w * 0.5, 0, 1.5]], 0.014, 5)
+  tube(
+    m,
+    [
+      [-w * 0.5, 0, 1.5],
+      [w * 0.5, 0, 1.5],
+    ],
+    0.014,
+    5,
+  )
   const n = Math.floor(w / 0.085)
   for (let i = 0; i < n; i++) {
     const h = r.range(0.62, 0.95),
@@ -247,25 +463,87 @@ function rail(w: number, r: R, tints: readonly string[]): Part {
 function shoe(tint: string): Part {
   const p = new Part()
   // sole and upper from three cross sections, toe towards −y
-  loft(p.m, [[0, 0.042, 0.13], [0.03, 0.044, 0.132], [0.06, 0.038, 0.1, -0.02], [0.095, 0.03, 0.05, -0.06]], 8, paint(tint))
+  loft(
+    p.m,
+    [
+      [0, 0.042, 0.13],
+      [0.03, 0.044, 0.132],
+      [0.06, 0.038, 0.1, -0.02],
+      [0.095, 0.03, 0.05, -0.06],
+    ],
+    8,
+    paint(tint),
+  )
   return shine(p)
 }
 function bag(tint: string): Part {
   const p = new Part()
   box(p.m, [0, 0, 0], 0.3, 0.13, 0.22, 0, paint(tint))
-  tube(p.m, [[-0.08, 0, 0.22], [-0.06, 0, 0.33], [0.06, 0, 0.33], [0.08, 0, 0.22]], 0.009, 4)
+  tube(
+    p.m,
+    [
+      [-0.08, 0, 0.22],
+      [-0.06, 0, 0.33],
+      [0.06, 0, 0.33],
+      [0.08, 0, 0.22],
+    ],
+    0.009,
+    4,
+  )
   return shine(p)
 }
 function hat(tint: string, band: string): Part {
   const p = new Part()
-  lathe(p.m, [0, 0, 0], [[0.165, 0.012], [0.1, 0], [0.098, 0.03]], 12, paint(tint))
-  lathe(p.m, [0, 0, 0], [[0.099, 0.0], [0.097, 0.035]], 12, paint(band))
-  lathe(p.m, [0, 0, 0], [[0.097, 0.035], [0.088, 0.11], [0.05, 0.125], [0.001, 0.1]], 12, paint(tint))
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.165, 0.012],
+      [0.1, 0],
+      [0.098, 0.03],
+    ],
+    12,
+    paint(tint),
+  )
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.099, 0.0],
+      [0.097, 0.035],
+    ],
+    12,
+    paint(band),
+  )
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.097, 0.035],
+      [0.088, 0.11],
+      [0.05, 0.125],
+      [0.001, 0.1],
+    ],
+    12,
+    paint(tint),
+  )
   return shine(p)
 }
 const vase = (tint: string, h: number): Part => {
   const p = new Part()
-  lathe(p.m, [0, 0, 0], [[0.05, 0], [0.09, h * 0.35], [0.075, h * 0.6], [0.035, h * 0.8], [0.05, h]], 10, paint(tint))
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.05, 0],
+      [0.09, h * 0.35],
+      [0.075, h * 0.6],
+      [0.035, h * 0.8],
+      [0.05, h],
+    ],
+    10,
+    paint(tint),
+  )
   return shine(p)
 }
 const plate = (tint: string): Part => {
@@ -278,41 +556,124 @@ const plate = (tint: string): Part => {
     }
   p.m.paint(paint('#e2ded2'))
   p.m.face(Array.from({ length: n }, (_, i) => at(i, 0.12, 0.02)))
-  p.m.face(Array.from({ length: n }, (_, i) => at(i, 0.075, 0.024)), paint(tint))
+  p.m.face(
+    Array.from({ length: n }, (_, i) => at(i, 0.075, 0.024)),
+    paint(tint),
+  )
   return shine(p)
 }
 const cup = (tint: string): Part => {
   const p = new Part()
-  lathe(p.m, [0, 0, 0], [[0.075, 0.004], [0.03, 0], [0.03, 0.01], [0.045, 0.07]], 9, paint(tint))
-  lathe(p.m, [0, 0, 0], [[0.04, 0.06], [0.001, 0.055]], 9, paint('#4b2f20'))
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.075, 0.004],
+      [0.03, 0],
+      [0.03, 0.01],
+      [0.045, 0.07],
+    ],
+    9,
+    paint(tint),
+  )
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.04, 0.06],
+      [0.001, 0.055],
+    ],
+    9,
+    paint('#4b2f20'),
+  )
   return shine(p)
 }
 const tin = (tint: string, h: number): Part => {
   const p = new Part()
-  lathe(p.m, [0, 0, 0], [[0.055, 0], [0.055, h], [0.045, h + 0.012], [0.001, h + 0.014]], 9, paint(tint))
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.055, 0],
+      [0.055, h],
+      [0.045, h + 0.012],
+      [0.001, h + 0.014],
+    ],
+    9,
+    paint(tint),
+  )
   return shine(p)
 }
 const ball = (tint: string): Part => {
   const p = new Part()
-  lathe(p.m, [0, 0, 0], [[0.02, 0], [0.062, 0.03], [0.062, 0.075], [0.02, 0.108], [0.001, 0.11]], 8, paint(tint))
+  lathe(
+    p.m,
+    [0, 0, 0],
+    [
+      [0.02, 0],
+      [0.062, 0.03],
+      [0.062, 0.075],
+      [0.02, 0.108],
+      [0.001, 0.11],
+    ],
+    8,
+    paint(tint),
+  )
   return shine(p)
 }
 /** Bust with a necklace. */
 function bust(): Part {
   const p = new Part()
-  loft(p.m, [[0, 0.07, 0.055], [0.09, 0.09, 0.06], [0.2, 0.1, 0.05], [0.25, 0.04, 0.035], [0.32, 0.034, 0.032]], 10, paint('#c9c3b8'))
-  tube(p.m, [[-0.05, -0.03, 0.24], [-0.03, -0.058, 0.17], [0, -0.066, 0.14], [0.03, -0.058, 0.17], [0.05, -0.03, 0.24]], 0.006, 4, { mat: 'metal', tint: '#d8a93f', k: 0.9 })
+  loft(
+    p.m,
+    [
+      [0, 0.07, 0.055],
+      [0.09, 0.09, 0.06],
+      [0.2, 0.1, 0.05],
+      [0.25, 0.04, 0.035],
+      [0.32, 0.034, 0.032],
+    ],
+    10,
+    paint('#c9c3b8'),
+  )
+  tube(
+    p.m,
+    [
+      [-0.05, -0.03, 0.24],
+      [-0.03, -0.058, 0.17],
+      [0, -0.066, 0.14],
+      [0.03, -0.058, 0.17],
+      [0.05, -0.03, 0.24],
+    ],
+    0.006,
+    4,
+    { mat: 'metal', tint: '#d8a93f', k: 0.9 },
+  )
   return shine(p)
 }
 /** Block of books: only what one sees of them. */
 function books(m: Mesh, x0: number, x1: number, y: number, z: number, r: R) {
-  for (let x = x0; x < x1 - 0.03; ) {
+  for (let x = x0; x < x1 - 0.03;) {
     const w = r.range(0.03, 0.07),
       h = r.range(0.19, 0.27),
       e = Math.min(x + w, x1)
-    m.paint(paint(pick(r, ['#7a2e2a', '#28435e', '#c2b28c', '#36503f', '#d8d2c2', '#8a5a2c', '#4a3558', '#b8742f', '#5f6a72', '#1f2a33'] as const)))
-    m.face([[x, y, z], [e, y, z], [e, y, z + h], [x, y, z + h]])
-    m.face([[x, y, z + h], [e, y, z + h], [e, y + 0.14, z + h], [x, y + 0.14, z + h]])
+    m.paint(
+      paint(
+        pick(r, ['#7a2e2a', '#28435e', '#c2b28c', '#36503f', '#d8d2c2', '#8a5a2c', '#4a3558', '#b8742f', '#5f6a72', '#1f2a33'] as const),
+      ),
+    )
+    m.face([
+      [x, y, z],
+      [e, y, z],
+      [e, y, z + h],
+      [x, y, z + h],
+    ])
+    m.face([
+      [x, y, z + h],
+      [e, y, z + h],
+      [e, y + 0.14, z + h],
+      [x, y + 0.14, z + h],
+    ])
     x = e + 0.004
   }
 }
@@ -330,7 +691,11 @@ function display(out: Part, g: Goods, x0: number, x1: number, y: number, z: numb
   if (g === 'mode' || g === 'herren' || g === 'wolle') {
     for (const x of spots(0.85)) {
       const kind = g === 'herren' ? pick(r, ['suit', 'suit', 'coat'] as const) : pick(r, ['dress', 'coat', 'dress'] as const)
-      out.put(mannequin(kind, pick(r, CLOTH), pick(r, ['#d9d4c8', '#b08b4a', '#7d3b34'] as const)), [x, y + r.range(-0.12, 0.12), z], turn())
+      out.put(
+        mannequin(kind, pick(r, CLOTH), pick(r, ['#d9d4c8', '#b08b4a', '#7d3b34'] as const)),
+        [x, y + r.range(-0.12, 0.12), z],
+        turn(),
+      )
     }
     const x = r() < 0.5 ? x0 + 0.2 : x1 - 0.2
     out.put(bag(pick(r, CLOTH)), [x, y - 0.24, z], turn())
@@ -349,8 +714,24 @@ function display(out: Part, g: Goods, x0: number, x1: number, y: number, z: numb
       pedestal(m, x, yy, z, 0.26, h, OAK)
       // one book leans on a small stand, some lie below it
       const c = pick(r, CLOTH)
-      m.face([[x - 0.09, yy - 0.06, z + h], [x + 0.09, yy - 0.06, z + h], [x + 0.09, yy + 0.02, z + h + 0.25], [x - 0.09, yy + 0.02, z + h + 0.25]], paint(c))
-      m.face([[x - 0.055, yy - 0.036, z + h + 0.09], [x + 0.055, yy - 0.036, z + h + 0.09], [x + 0.055, yy + 0.0, z + h + 0.2], [x - 0.055, yy + 0.0, z + h + 0.2]], paint('#e6dfcc'))
+      m.face(
+        [
+          [x - 0.09, yy - 0.06, z + h],
+          [x + 0.09, yy - 0.06, z + h],
+          [x + 0.09, yy + 0.02, z + h + 0.25],
+          [x - 0.09, yy + 0.02, z + h + 0.25],
+        ],
+        paint(c),
+      )
+      m.face(
+        [
+          [x - 0.055, yy - 0.036, z + h + 0.09],
+          [x + 0.055, yy - 0.036, z + h + 0.09],
+          [x + 0.055, yy + 0.0, z + h + 0.2],
+          [x - 0.055, yy + 0.0, z + h + 0.2],
+        ],
+        paint('#e6dfcc'),
+      )
     }
   } else if (g === 'schmuck')
     for (const x of spots(0.42)) {
@@ -368,21 +749,70 @@ function display(out: Part, g: Goods, x0: number, x1: number, y: number, z: numb
   else if (g === 'hut')
     for (const x of spots(0.4)) {
       const h = r.range(0.35, 1.05)
-      tube(m, [[x, y, z], [x, y, z + h]], 0.012, 5, STEEL)
-      lathe(m, [x, y, z], [[0.09, 0], [0.09, 0.012], [0.012, 0.016]], 8)
-      out.put(hat(pick(r, ['#4b3a2c', '#7a6a55', '#2b2d31', '#a68a5f', '#59333a'] as const), pick(r, ['#1f1d1c', '#8a4b32'] as const)), [x, y, z + h], turn())
+      tube(
+        m,
+        [
+          [x, y, z],
+          [x, y, z + h],
+        ],
+        0.012,
+        5,
+        STEEL,
+      )
+      lathe(
+        m,
+        [x, y, z],
+        [
+          [0.09, 0],
+          [0.09, 0.012],
+          [0.012, 0.016],
+        ],
+        8,
+      )
+      out.put(
+        hat(pick(r, ['#4b3a2c', '#7a6a55', '#2b2d31', '#a68a5f', '#59333a'] as const), pick(r, ['#1f1d1c', '#8a4b32'] as const)),
+        [x, y, z + h],
+        turn(),
+      )
     }
   else if (g === 'tee')
     for (const x of spots(0.3)) {
       const h = pick(r, [0.06, 0.22, 0.42] as const)
       pedestal(m, x, y, z, 0.27, h, OAK)
-      for (const k of [-0.06, 0.07]) out.put(tin(pick(r, ['#7a2e2a', '#2f5a4a', '#c69a3c', '#27405c', '#c9c0ab'] as const), r.range(0.12, 0.2)), [x + k, y + k * 0.6, z + h])
+      for (const k of [-0.06, 0.07])
+        out.put(tin(pick(r, ['#7a2e2a', '#2f5a4a', '#c69a3c', '#27405c', '#c9c0ab'] as const), r.range(0.12, 0.2)), [
+          x + k,
+          y + k * 0.6,
+          z + h,
+        ])
     }
   else
     // café: cakes under the window
     for (const x of spots(0.42)) {
-      lathe(m, [x, y, z], [[0.08, 0], [0.02, 0.02], [0.02, 0.16], [0.16, 0.17], [0.16, 0.185]], 12, WHITE)
-      lathe(m, [x, y, z + 0.185], [[0.125, 0], [0.125, 0.08], [0.001, 0.085]], 12, paint(pick(r, ['#8a5230', '#d8b06a', '#6b3a30', '#e3d3ae'] as const)))
+      lathe(
+        m,
+        [x, y, z],
+        [
+          [0.08, 0],
+          [0.02, 0.02],
+          [0.02, 0.16],
+          [0.16, 0.17],
+          [0.16, 0.185],
+        ],
+        12,
+        WHITE,
+      )
+      lathe(
+        m,
+        [x, y, z + 0.185],
+        [
+          [0.125, 0],
+          [0.125, 0.08],
+          [0.001, 0.085],
+        ],
+        12,
+        paint(pick(r, ['#8a5230', '#d8b06a', '#6b3a30', '#e3d3ae'] as const)),
+      )
     }
 }
 /** Shelves along the back wall. */
@@ -404,7 +834,8 @@ function shelves(out: Part, g: Goods, x0: number, x1: number, y1: number, r: R) 
       else if (g === 'mode' || g === 'herren')
         for (let x = a + 0.17; x < b - 0.1; x += 0.33) {
           const c = pick(r, CLOTH)
-          for (let k = 0, t = Math.floor(r.range(2, 5)); k < t; k++) box(m, [x, y, z + k * 0.055], 0.27, 0.24, 0.048, 0, paint(k % 2 ? c : pick(r, CLOTH)))
+          for (let k = 0, t = Math.floor(r.range(2, 5)); k < t; k++)
+            box(m, [x, y, z + k * 0.055], 0.27, 0.24, 0.048, 0, paint(k % 2 ? c : pick(r, CLOTH)))
         }
       else {
         const step = g === 'schuhe' ? 0.3 : g === 'hut' ? 0.42 : g === 'wolle' ? 0.13 : g === 'schmuck' ? 0.42 : 0.22
@@ -431,17 +862,66 @@ function middle(out: Part, g: Goods, bays: Bay[], x0: number, x1: number, y0: nu
   for (const x of free) {
     if (g === 'mode' || g === 'herren' || g === 'hut') out.put(rail(1.25, r, CLOTH), [x, y, 0], r.range(-0.12, 0.12))
     else if (g === 'cafe') {
-      lathe(m, [x, y, 0], [[0.22, 0], [0.03, 0.03], [0.03, 0.72]], 8, DARK)
-      lathe(m, [x, y, 0.72], [[0.001, -0.002], [0.36, 0], [0.36, 0.03], [0.001, 0.032]], 14, OAK)
+      lathe(
+        m,
+        [x, y, 0],
+        [
+          [0.22, 0],
+          [0.03, 0.03],
+          [0.03, 0.72],
+        ],
+        8,
+        DARK,
+      )
+      lathe(
+        m,
+        [x, y, 0.72],
+        [
+          [0.001, -0.002],
+          [0.36, 0],
+          [0.36, 0.03],
+          [0.001, 0.032],
+        ],
+        14,
+        OAK,
+      )
       for (const s of [-1, 1]) {
         out.put(cup('#e2ded2'), [x + s * 0.16, y - 0.08, 0.752])
         box(m, [x + s * 0.62, y, 0.43], 0.4, 0.4, 0.04, 0, OAK, true)
         box(m, [x + s * 0.81, y, 0.47], 0.03, 0.4, 0.42, 0, OAK, true)
         for (const a of [-0.17, 0.17]) for (const b of [-0.17, 0.17]) box(m, [x + s * 0.62 + a, y + b, 0], 0.03, 0.03, 0.43, 0, DARK)
       }
-      tube(m, [[x, y, 2.0], [x, y, 3.05]], 0.006, 4, DARK)
-      lathe(m, [x, y, 1.8], [[0.17, 0], [0.05, 0.17], [0.02, 0.2]], 10, paint('#8a6a3a'))
-      lathe(m, [x, y, 1.82], [[0.001, 0], [0.1, 0.01]], 8, { mat: 'glow', tint: '#ffd79c' })
+      tube(
+        m,
+        [
+          [x, y, 2.0],
+          [x, y, 3.05],
+        ],
+        0.006,
+        4,
+        DARK,
+      )
+      lathe(
+        m,
+        [x, y, 1.8],
+        [
+          [0.17, 0],
+          [0.05, 0.17],
+          [0.02, 0.2],
+        ],
+        10,
+        paint('#8a6a3a'),
+      )
+      lathe(
+        m,
+        [x, y, 1.82],
+        [
+          [0.001, 0],
+          [0.1, 0.01],
+        ],
+        8,
+        { mat: 'glow', tint: '#ffd79c' },
+      )
     } else {
       box(m, [x, y, 0.72], 1.15, 0.6, 0.05, 0, OAK, true)
       for (const a of [-0.52, 0.52]) for (const b of [-0.25, 0.25]) box(m, [x + a, y + b, 0], 0.05, 0.05, 0.72, 0, OAK)

@@ -52,9 +52,21 @@ function brick(m: Mesh, o: Side, fine: boolean) {
     [A, B, C] = BANDS
   shape(m, o, [[c[4], FOOT], [o.len, FOOT], [o.len, A[0]], [c[4], A[0]]], 0, BRICK) // prettier-ignore
   shape(m, o, [[s3, A[1]], [o.len, A[1]], [o.len, B[0]], [s1, B[0]], [s1, HEAD[1] + EDGE], [s2, HEAD[1] + EDGE], [s2, HEAD[2] + EDGE], [s3, HEAD[2] + EDGE]], 0, BRICK) // prettier-ignore
-  shape(m, o, [[0, B[1]], [o.len, B[1]], [o.len, C[0]], [0, C[0]]], 0, BRICK)
+  shape(
+    m,
+    o,
+    [
+      [0, B[1]],
+      [o.len, B[1]],
+      [o.len, C[0]],
+      [0, C[0]],
+    ],
+    0,
+    BRICK,
+  )
   // bands of white concrete; the lowest one over the glass is the frame itself
-  const band = (a: number, v: V2, d = 0.07) => (fine ? block(m, o, a, v[0], o.len, v[1], -0.03, d, WHITE) : plate(m, o, a, v[0], o.len, v[1], d, WHITE))
+  const band = (a: number, v: V2, d = 0.07) =>
+    fine ? block(m, o, a, v[0], o.len, v[1], -0.03, d, WHITE) : plate(m, o, a, v[0], o.len, v[1], d, WHITE)
   band(c[3], A)
   band(-0.07, B)
   band(-0.07, C)
@@ -98,7 +110,19 @@ function crown(m: Mesh, out: Part, o: Side, fine: boolean) {
     lean = (top - KNEE) / (BACK - 0.06),
     end = o.len
   block(m, o, -0.1, BANDS[2][1], end, LEDGE, -0.9, 0.12, { mat: 'concrete', tint: '#c3b395' })
-  const look: WindowLook = { w: 1.25, h: 2, sill: 0, sashes: 4, transom: 0, bars: [1, 1], frame: '#d9d8d3', fw: 0.07, deep: 0, arch: 0, room: 'office' }
+  const look: WindowLook = {
+    w: 1.25,
+    h: 2,
+    sill: 0,
+    sashes: 4,
+    transom: 0,
+    bars: [1, 1],
+    frame: '#d9d8d3',
+    fw: 0.07,
+    deep: 0,
+    arch: 0,
+    room: 'office',
+  }
   for (let s = 0.42; s < end - 1; s += BAY) {
     const [u0, u1] = span(o, s, Math.min(s + BAY, end))
     out.panes.add(o.f, u0, LEDGE, u1, KNEE - 0.12, -0.42, look, 0.13 * s)
@@ -120,7 +144,15 @@ function crown(m: Mesh, out: Part, o: Side, fine: boolean) {
     }
     const front = (i: number, j: number) => {
       const [p, q] = [line[i], line[j]]
-      m.face([o.f.at(o.u(s) - 0.05, p[1], -p[0]), o.f.at(o.u(s) + 0.05, p[1], -p[0]), o.f.at(o.u(s) + 0.05, q[1], -q[0]), o.f.at(o.u(s) - 0.05, q[1], -q[0])], STEEL)
+      m.face(
+        [
+          o.f.at(o.u(s) - 0.05, p[1], -p[0]),
+          o.f.at(o.u(s) + 0.05, p[1], -p[0]),
+          o.f.at(o.u(s) + 0.05, q[1], -q[0]),
+          o.f.at(o.u(s) - 0.05, q[1], -q[0]),
+        ],
+        STEEL,
+      )
     }
     front(0, 5)
     front(5, 4)
@@ -150,14 +182,27 @@ function shops(m: Mesh, out: Part, o: Side, from: number, fine: boolean) {
   if (fine) plate(m, o, lit, -0.3, far1, 3.3, deep - 1.45, DARK)
   if (fine) plate(m, o, lit, 3.06, far1, 3.6, deep - 0.4, DARK)
   plate(m, o, far1, -0.3, end, 3.3, deep - 0.4, DARK)
-  const look: WindowLook = { w: 4, h: 2.7, sill: 0.3, sashes: 3, transom: 0, bars: [1, 1], frame: '#3a3633', fw: 0.05, deep: 0, arch: 0, room: 'shop' }
+  const look: WindowLook = {
+    w: 4,
+    h: 2.7,
+    sill: 0.3,
+    sashes: 3,
+    transom: 0,
+    bars: [1, 1],
+    frame: '#3a3633',
+    fw: 0.05,
+    deep: 0,
+    arch: 0,
+    room: 'shop',
+  }
   for (let s = BAY * 1.5; s < end + 1; s += BAY) {
     const r = Math.min(s + 0.45, end)
     if (fine) block(m, o, s - 0.45, -0.3, r, 3.2, deep, s === lit ? 0 : -0.12, BRICK)
     else plate(m, o, s - 0.45, -0.3, r, 3.2, -0.12, BRICK)
     if (r < end) {
       const [u0, u1] = span(o, r, Math.min(s + BAY - 0.45, end))
-      if (s < far1 && s >= far0) out.on(o.f, display(u1 - u0, 2.7, s === lit ? 'clothes' : 'bags', `${o.len.toFixed(1)} ${s}`, 3), u0, 0.3, deep + 0.05)
+      if (s < far1 && s >= far0)
+        out.on(o.f, display(u1 - u0, 2.7, s === lit ? 'clothes' : 'bags', `${o.len.toFixed(1)} ${s}`, 3), u0, 0.3, deep + 0.05)
       else out.panes.add(o.f, u0, 0.3, u1, 3.0, deep + 0.03, look, 0.17 * s)
     }
     if (fine && s < 26) lathe(m, o.f.at(o.u(s), 2.42, 0.06), s < 18 ? BALL : [[0.001, 0], [0.13, 0.05], [0.18, 0.18], [0.13, 0.31], [0.001, 0.36]], s < 18 ? 10 : 7, GLOBE) // prettier-ignore
@@ -174,9 +219,26 @@ function south(m: Mesh, out: Part) {
   side.panel(m, 0, -0.3, 2.1, 22.28, 0, RENDER)
   for (const [a, b] of [[0, 0.5], [5.29, 5.79]]) f.block(m, a, -0.3, b, 3.4, -0.5, 0, CONCRETE) // prettier-ignore
   f.panel(m, 0, -0.3, 5.79, 3.5, -1.9, DARK)
-  out.panes.add(f, 0.6, 0.2, 5.2, 3.0, -1.86, { w: 1, h: 1, sill: 0, sashes: 3, transom: 0, bars: [1, 1], frame: '#3a3633', fw: 0.05, deep: 0, arch: 0, room: 'shop' }, 0.4)
+  out.panes.add(
+    f,
+    0.6,
+    0.2,
+    5.2,
+    3.0,
+    -1.86,
+    { w: 1, h: 1, sill: 0, sashes: 3, transom: 0, bars: [1, 1], frame: '#3a3633', fw: 0.05, deep: 0, arch: 0, room: 'shop' },
+    0.4,
+  )
   m.face([f.at(0, 3.4, -2.1), f.at(5.79, 3.4, -2.1), f.at(5.79, 3.4, 0), f.at(0, 3.4, 0)], DARK)
-  m.face([[27.23, -2.1, 22.28], [33.03, -2.1, 22.28], [32.9, 0, 22.28], [27.23, 0, 22.28]], METAL)
+  m.face(
+    [
+      [27.23, -2.1, 22.28],
+      [33.03, -2.1, 22.28],
+      [32.9, 0, 22.28],
+      [27.23, 0, 22.28],
+    ],
+    METAL,
+  )
 }
 
 export function build(fine: boolean): Part {
@@ -191,11 +253,29 @@ export function build(fine: boolean): Part {
   south(m, out)
   // flat roof, the rear wall over the low neighbour, and the paving under the glass
   const z = ROOF
-  m.face([[X0 + BACK, BACK, z], [27.23, BACK, z], [27.24, 19.78, z], [29.74, 19.78, z], [29.62, 39.79, z], [X0 + BACK, NORTH, z]], METAL)
+  m.face(
+    [
+      [X0 + BACK, BACK, z],
+      [27.23, BACK, z],
+      [27.24, 19.78, z],
+      [29.74, 19.78, z],
+      [29.62, 39.79, z],
+      [X0 + BACK, NORTH, z],
+    ],
+    METAL,
+  )
   new Face([29.74, 19.78, 0], [1, 0, 0]).panel(m, 0, 16, 20, z, 0, BRICK)
   new Face([27.23, 19.78, 0], [0, -1, 0]).panel(m, 0, 16, 2.51, z, 0, BRICK)
   new Face([27.2, 2.2, 0], [-1, 0, 0]).panel(m, 0, 16, 2.2, z, 0, RENDER)
-  m.face([[X0 + 5.2, 0, 0.03], [X0 + P[4], 0, 0.03], [X0 + P[4], Q[1], 0.03], [X0 + 5.2, 2.6, 0.03]], { mat: 'plain', tint: '#8d8a84' })
+  m.face(
+    [
+      [X0 + 5.2, 0, 0.03],
+      [X0 + P[4], 0, 0.03],
+      [X0 + P[4], Q[1], 0.03],
+      [X0 + 5.2, 2.6, 0.03],
+    ],
+    { mat: 'plain', tint: '#8d8a84' },
+  )
   if (fine) {
     corner3(m)
     // skylights, placed from the aerial picture
@@ -208,7 +288,15 @@ export function build(fine: boolean): Part {
     a.panel(out.hit, 0, 0, Q[1], 4, 0, BRICK)
     b.panel(out.hit, 0, 0, P[1], 4, 0, BRICK)
   }
-  out.hit.face([[X0 + P[1], Q[4], 0], [X0 + P[4], Q[1], 0], [X0 + P[4], Q[1], 4], [X0 + P[1], Q[4], 4]], BRICK)
+  out.hit.face(
+    [
+      [X0 + P[1], Q[4], 0],
+      [X0 + P[4], Q[1], 0],
+      [X0 + P[4], Q[1], 4],
+      [X0 + P[1], Q[4], 4],
+    ],
+    BRICK,
+  )
   return out
 }
 /** Post and hip at the corner of the glass storey. */

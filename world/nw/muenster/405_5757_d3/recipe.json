@@ -168,7 +168,7 @@
     "UUID_aebe7a68-9c0e-4529-a82a-f8f356e26ebf": { "style": "baroque", "wall": { "mat": "brick", "tint": "#925d4c" }, "roof": { "mat": "roof-tile", "tint": "#974d35" }, "trim": { "mat": "stone", "tint": "#cdbf9f" }, "floors": 3, "ground": 4.7, "storey": 4.2, "bay": 3.3, "edge": 1.2, "door": "none", "chimneys": 0 },
     "UUID_8ec21fbe-462d-4da3-89d9-114e6d27c007": { "style": "baroque", "wall": { "mat": "brick", "tint": "#925d4c" }, "roof": { "mat": "roof-tile", "tint": "#974d35" }, "trim": { "mat": "stone", "tint": "#cdbf9f" }, "floors": 3, "ground": 4.7, "storey": 4.2, "bay": 3.3, "edge": 1.2, "door": "none", "chimneys": 0 }
   },
-  "hide": ["DENW49AL0000ClTA", "UUID_4f8f05db-86eb-41e2-8f3c-751b8ebbd8d5"],
+  "hide": ["DENW49AL0000ClTA"],
   "paint": [
     { "s": "sett", "r": "walk", "under": true, "p": [[0, 0], [250, 0], [250, 250], [0, 250]] },
     { "s": "sett", "r": "walk", "under": true, "tint": "#7f7970", "p": [[150, 226], [166, 232], [180, 222], [250, 150], [250, 250], [150, 250]] },

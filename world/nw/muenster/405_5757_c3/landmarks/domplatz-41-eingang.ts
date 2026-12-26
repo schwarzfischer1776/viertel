@@ -90,7 +90,8 @@ export function hall(w: number, deep: number): Part {
   for (let i = 0; i < n; i++)
     for (const s of [0.045, sw - 0.07]) F.panel(m, 0.06 + i * sw + s, Z + 0.05, 0.06 + i * sw + s + 0.025, C - 0.05, -deep + 0.018, BRASS)
   for (let k = 0; k < n; k++)
-    for (const s of [0.045, sh - 0.07]) F.panel(m, 0.07, Z + 0.04 + k * sh + s, w - 0.07, Z + 0.04 + k * sh + s + 0.025, -deep + 0.02, BRASS)
+    for (const s of [0.045, sh - 0.07])
+      F.panel(m, 0.07, Z + 0.04 + k * sh + s, w - 0.07, Z + 0.04 + k * sh + s + 0.025, -deep + 0.02, BRASS)
   shine(p, 0, 0.72) // the real hall is not much brighter than the street in the shade
   // the lamps in the ceiling
   const LAMP: Paint = { mat: 'glow', tint: '#fff1d8' }
@@ -103,7 +104,9 @@ export function hall(w: number, deep: number): Part {
   const ring: V2[] = [[-0.3, -front + 0.1], [w + 0.1, -front + 0.1], [w + 0.1, deep + 0.3], [-0.3, deep + 0.3]] // prettier-ignore
   floor(m, ring, C + 0.1)
   floor(m, ring, C + 0.3)
-  m.face([F.at(-0.3, 0, -deep - 0.2), F.at(-0.3, C + 0.4, -deep - 0.2), F.at(w + 0.3, C + 0.4, -deep - 0.2), F.at(w + 0.3, 0, -deep - 0.2)], SHEET)
+  m.face(
+    [F.at(-0.3, 0, -deep - 0.2), F.at(-0.3, C + 0.4, -deep - 0.2), F.at(w + 0.3, C + 0.4, -deep - 0.2), F.at(w + 0.3, 0, -deep - 0.2)],
+    SHEET,
+  )
   return p
 }
-

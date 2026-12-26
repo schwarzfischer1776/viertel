@@ -31,7 +31,11 @@ export const L = 10.52
 /** The long side: it starts at the corner and turns by this angle. Both pieces of the survey lie within a hand's breadth of the straight line. */
 export const TURN = Math.atan2(24, -0.2)
 /** A point of the long side (s along it, d out of it) in the coordinates of the front. */
-export const south = (s: number, d: number, z: number): V3 => [L + s * Math.cos(TURN) + d * Math.sin(TURN), s * Math.sin(TURN) - d * Math.cos(TURN), z]
+export const south = (s: number, d: number, z: number): V3 => [
+  L + s * Math.cos(TURN) + d * Math.sin(TURN),
+  s * Math.sin(TURN) - d * Math.cos(TURN),
+  z,
+]
 export const plan = (s: number, d = 0): V2 => [L + s * Math.cos(TURN) + d * Math.sin(TURN), s * Math.sin(TURN) - d * Math.cos(TURN)]
 /** Heights both fronts share: lower edge and top of the strings, from the arcade up. */
 export const LOW = 4.65, // under the first string
@@ -55,7 +59,11 @@ export const tone = (p: Paint, k: number): Paint => (typeof p === 'object' ? { .
 const area = (r: readonly V2[]) => r.reduce((s, a, i) => s + a[0] * r[(i + 1) % r.length][1] - a[1] * r[(i + 1) % r.length][0], 0)
 /** Flat shape on the front, whichever way round it was written down. */
 export function flat(m: Mesh, ring: readonly V2[], d: number, p?: Paint, holes: readonly (readonly V2[])[] = []) {
-  m.face((area(ring) < 0 ? [...ring].reverse() : ring).map(q => F.at(q[0], q[1], d)), p, holes.map(h => h.map(q => F.at(q[0], q[1], d))))
+  m.face(
+    (area(ring) < 0 ? [...ring].reverse() : ring).map(q => F.at(q[0], q[1], d)),
+    p,
+    holes.map(h => h.map(q => F.at(q[0], q[1], d))),
+  )
 }
 /** Face that has to look towards `out`, also when its outline goes in and out. */
 export function toward(m: Mesh, q: V3[], out: V3, p?: Paint) {
@@ -135,7 +143,16 @@ export function pyramid(m: Mesh, u0: number, v0: number, u1: number, v1: number,
   const [w, k] = [(u1 - u0) / 2, (v1 - v0) / 2],
     e = Math.min(w, k),
     // a long one ends in a ridge instead of a point
-    [a, b]: V2[] = k > w ? [[(u0 + u1) / 2, v0 + e], [(u0 + u1) / 2, v1 - e]] : [[u0 + e, (v0 + v1) / 2], [u1 - e, (v0 + v1) / 2]],
+    [a, b]: V2[] =
+      k > w
+        ? [
+            [(u0 + u1) / 2, v0 + e],
+            [(u0 + u1) / 2, v1 - e],
+          ]
+        : [
+            [u0 + e, (v0 + v1) / 2],
+            [u1 - e, (v0 + v1) / 2],
+          ],
     c = [F.at(u0, v0, d), F.at(u1, v0, d), F.at(u1, v1, d), F.at(u0, v1, d)],
     [t, s] = [F.at(...a, d + h), F.at(...b, d + h)]
   if (k > w) {
@@ -153,8 +170,18 @@ export function pyramid(m: Mesh, u0: number, v0: number, u1: number, v1: number,
 /** Sunk panel: its rim stands before the ground. */
 export function frameOf(m: Mesh, u0: number, v0: number, u1: number, v1: number, w: number, d0: number, d1: number, p: Paint) {
   m.paint(p)
-  const a: V2[] = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]],
-    b: V2[] = [[u0 + w, v0 + w], [u1 - w, v0 + w], [u1 - w, v1 - w], [u0 + w, v1 - w]]
+  const a: V2[] = [
+      [u0, v0],
+      [u1, v0],
+      [u1, v1],
+      [u0, v1],
+    ],
+    b: V2[] = [
+      [u0 + w, v0 + w],
+      [u1 - w, v0 + w],
+      [u1 - w, v1 - w],
+      [u0 + w, v1 - w],
+    ]
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4
     m.face([F.at(...a[i], d1), F.at(...a[j], d1), F.at(...b[j], d1), F.at(...b[i], d1)])
@@ -164,7 +191,14 @@ export function frameOf(m: Mesh, u0: number, v0: number, u1: number, v1: number,
 
 // ---- mouldings -----------------------------------------------------------------------------------------
 /** A moulding along a path in plan, with ends that look outwards. The outside lies to the right of the way. */
-export function run(m: Mesh, path: readonly V2[], profile: readonly V2[], z: number, p: Paint, ends: readonly [boolean, boolean] = [true, true]) {
+export function run(
+  m: Mesh,
+  path: readonly V2[],
+  profile: readonly V2[],
+  z: number,
+  p: Paint,
+  ends: readonly [boolean, boolean] = [true, true],
+) {
   sweep(m, path, profile, z, p, false, false)
   const n = path.length - 1
   for (const e of [0, 1] as const) {
@@ -173,11 +207,21 @@ export function run(m: Mesh, path: readonly V2[], profile: readonly V2[], z: num
       l = Math.hypot(b[0] - a[0], b[1] - a[1]),
       o: V2 = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l],
       c = e ? b : a
-    toward(m, profile.map((q): V3 => [c[0] + o[0] * q[0], c[1] + o[1] * q[0], z + q[1]]), [((e ? 1 : -1) * (b[0] - a[0])) / l, ((e ? 1 : -1) * (b[1] - a[1])) / l, 0], p)
+    toward(
+      m,
+      profile.map((q): V3 => [c[0] + o[0] * q[0], c[1] + o[1] * q[0], z + q[1]]),
+      [((e ? 1 : -1) * (b[0] - a[0])) / l, ((e ? 1 : -1) * (b[1] - a[1])) / l, 0],
+      p,
+    )
   }
 }
 /** Teeth under a cornice, along a path in plan: front and underside of each, which is all one sees from below. */
-export function teeth(m: Mesh, path: readonly V2[], o: { step: number; w: number; d0: number; d1: number; v0: number; v1: number; sides?: boolean }, p: Paint) {
+export function teeth(
+  m: Mesh,
+  path: readonly V2[],
+  o: { step: number; w: number; d0: number; d1: number; v0: number; v1: number; sides?: boolean },
+  p: Paint,
+) {
   m.paint(p)
   const { d0, d1, v0, v1, w } = o
   for (let i = 0; i + 1 < path.length; i++) {
@@ -229,7 +273,23 @@ export function onBow(b: Bow, k: number, out = 0): V2 {
   return [c + side * (R + out) * Math.cos(a), b.spring + (R + out) * Math.sin(a)]
 }
 /** The stones of such an arch: face `lip` before the wall, underside through the wall of thickness `t`. `lo` and `hi` bound the ring where two arches meet, `wide` gives every stone its own width. */
-export function bowStones(m: Mesh, b: Bow, o: { w: number; t: number; lip: number; n: number; steps?: number; p: Paint; under?: Paint; tones: () => number; lo?: number; hi?: number; wide?: (i: number) => number }) {
+export function bowStones(
+  m: Mesh,
+  b: Bow,
+  o: {
+    w: number
+    t: number
+    lip: number
+    n: number
+    steps?: number
+    p: Paint
+    under?: Paint
+    tones: () => number
+    lo?: number
+    hi?: number
+    wide?: (i: number) => number
+  },
+) {
   const { w, t, lip, n, p } = o,
     side = (q: V2): V2 => [Math.min(o.hi ?? 1e9, Math.max(o.lo ?? -1e9, q[0])), q[1]]
   for (let i = 0; i < n; i++) {
@@ -255,7 +315,21 @@ export function bowStones(m: Mesh, b: Bow, o: { w: number; t: number; lip: numbe
 // ---- small things ----------------------------------------------------------------------------------------
 /** Stone ball with a seam round its middle. */
 export const ball = (m: Mesh, at: V3, r: number, p: Paint, sides = 9) =>
-  lathe(m, at, [[0.001, -r], [r * 0.6, -r * 0.8], [r * 0.95, -r * 0.3], [r, 0], [r * 0.95, r * 0.3], [r * 0.6, r * 0.8], [0.001, r]], sides, p)
+  lathe(
+    m,
+    at,
+    [
+      [0.001, -r],
+      [r * 0.6, -r * 0.8],
+      [r * 0.95, -r * 0.3],
+      [r, 0],
+      [r * 0.95, r * 0.3],
+      [r * 0.6, r * 0.8],
+      [0.001, r],
+    ],
+    sides,
+    p,
+  )
 /** Flat iron band along a line, seen from both sides. `at` places a point of the line in space, `side` is the direction it is looked at from. */
 export function ribbon2(m: Mesh, line: readonly V2[], w: number, at: (q: V2) => V3, p: Paint) {
   m.paint(p)

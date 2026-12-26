@@ -10,7 +10,27 @@ import type { WindowLook } from '../../../../../kit/types.ts'
 import { hall, porch } from './domplatz-41-eingang.ts'
 import { garden } from './domplatz-41-garten.ts'
 import { SITE } from './domplatz-41-plan.ts'
-import { bays, beam, BRICK, CORNER, DEEP, floor, GILT, GLASS, GRANITE, grille, IRON, JOINT, PLATE, post, rail, railing, skin, STONE, STOREYS } from './domplatz-41-teile.ts'
+import {
+  bays,
+  beam,
+  BRICK,
+  CORNER,
+  DEEP,
+  floor,
+  GILT,
+  GLASS,
+  GRANITE,
+  grille,
+  IRON,
+  JOINT,
+  PLATE,
+  post,
+  rail,
+  railing,
+  skin,
+  STONE,
+  STOREYS,
+} from './domplatz-41-teile.ts'
 import { F, site } from './markt-parts.ts'
 import { sheet, up } from './rothenburg-plan.ts'
 
@@ -57,14 +77,17 @@ function street(out: Part, { f, L, n }: Front, door: number[], over: V2) {
     // joints: half-way up the pillars, and over some of them in the beam
     m.paint(JOINT)
     const mid = [2.035, 5.435, 9.065][k]
-    for (let i = 0; i <= n; i++) if (k || !door.includes(i) || !door.includes(i - 1)) f.panel(m, i ? at[i - 1][1] : 0, mid, i < n ? at[i][0] : L, mid + 0.007, 0.002 - s.back)
+    for (let i = 0; i <= n; i++)
+      if (k || !door.includes(i) || !door.includes(i - 1))
+        f.panel(m, i ? at[i - 1][1] : 0, mid, i < n ? at[i][0] : L, mid + 0.007, 0.002 - s.back)
     for (let i = 1; i <= n; i += 2) f.panel(m, at[i - 1][1] + 0.14, s.z1, at[i - 1][1] + 0.147, s.beam, 0.002)
     at.forEach(([a, b], i) => {
       if (!k && door.includes(i)) return
       out.panes.add(f, a, s.z0, b, s.z1, -DEEP + 0.004, GLASS, (i * 0.37 + k * 0.21) % 1)
       const c = (a + b) / 2
       if (!k) out.on(f, under, c, 0)
-      else if (k > 1 || !door.includes(i)) out.on(f, k > 1 ? high : near, c, s.plate === STOREYS[2].plate ? STOREYS[1].plate : STOREYS[0].plate)
+      else if (k > 1 || !door.includes(i))
+        out.on(f, k > 1 ? high : near, c, s.plate === STOREYS[2].plate ? STOREYS[1].plate : STOREYS[0].plate)
     })
   })
   // sill and plinth
@@ -107,7 +130,19 @@ function roof(out: Part, fine: boolean) {
   }
   // hidden floors, or the sun would shine through the edges of the roof into the windows
   const inside: V2[] = [[0.42, 0.42], [18.9, 0.42], [19.15, 12.6], [0.1, 12.6]] // prettier-ignore
-  for (const h of [3.6, 7.0, 10.9]) floor(m, h < 4 ? [[0.42, 0.42], [14.2, 0.42], [14.2, 12.6], [0.1, 12.6]] : inside, h)
+  for (const h of [3.6, 7.0, 10.9])
+    floor(
+      m,
+      h < 4
+        ? [
+            [0.42, 0.42],
+            [14.2, 0.42],
+            [14.2, 12.6],
+            [0.1, 12.6],
+          ]
+        : inside,
+      h,
+    )
   skin(m, SOUTH.f, 0.5, 5.3, 0, 4, 0.8)
   skin(m, SOUTH.f, 9.2, 12.3, 0, 4, 0.8)
   skin(m, SOUTH.f, 0.5, 12.3, 4.1, 11, 0.8)
@@ -198,7 +233,9 @@ function low(out: Part, fine: boolean) {
   const { f, L } = sheet(BACK[0], BACK[2], 0)
   f.panel(out.hit, 0, DOWN, L, LOW, 0)
   // the yard: four walls that look inwards, and its floor
-  YARD.forEach((q, i) => sheet(YARD[(i + 1) % 4], q, 0).f.panel(m, 0, 0, Math.hypot(q[0] - YARD[(i + 1) % 4][0], q[1] - YARD[(i + 1) % 4][1]), LOW, 0, BRICK))
+  YARD.forEach((q, i) =>
+    sheet(YARD[(i + 1) % 4], q, 0).f.panel(m, 0, 0, Math.hypot(q[0] - YARD[(i + 1) % 4][0], q[1] - YARD[(i + 1) % 4][1]), LOW, 0, BRICK),
+  )
   m.face(flat(YARD, 0.05), { mat: 'paving', tint: '#3f4144' })
   const dome = new Part()
   if (fine) lathe(dome.m, [0, 0, 0], [[0.8, 0], [0.76, 0.2], [0.42, 0.5], [0.001, 0.6]], 8, { mat: 'plain', tint: '#e2e2de' }) // prettier-ignore
@@ -228,7 +265,11 @@ function low(out: Part, fine: boolean) {
     out.on(f, bars, u + 0.725, -0.17)
   }
   skin(m, f, 0.2, L - 0.1, 0, 3.8, 0.8)
-  floor(m, BACK.map(([x, y]): V2 => [x * 0.985 + 0.05, y * 0.99 + 0.15]), 3.6)
+  floor(
+    m,
+    BACK.map(([x, y]): V2 => [x * 0.985 + 0.05, y * 0.99 + 0.15]),
+    3.6,
+  )
 }
 
 /** Seen from far away: walls with their windows, the roofs, the porch as a box. */
@@ -257,17 +298,30 @@ export function build(fine: boolean): Part {
     street(out, SOUTH, [3, 4], [0.026, 0.026])
     out.on(sheet([21.63, 5.36], [21.7, 8.78], 0).f, porch(), 0, 0)
     out.on(SOUTH.f, hall(3.19, 5), 5.666, 0)
-    out.signs.push({ text: '41', at: SOUTH.f.at(0.62, 3.7, 0.014), bearing: compass(SOUTH.f.n), w: 0.2, h: 0.15, kind: 'letters', fg: '#a5803c' })
+    out.signs.push({
+      text: '41',
+      at: SOUTH.f.at(0.62, 3.7, 0.014),
+      bearing: compass(SOUTH.f.n),
+      w: 0.2,
+      h: 0.15,
+      kind: 'letters',
+      fg: '#a5803c',
+    })
     // the narrow side of the corner that stands before the brick wall
-    m.face([SOUTH.f.at(SOUTH.L, DOWN, 0), SOUTH.f.at(SOUTH.L, DOWN, -0.7), SOUTH.f.at(SOUTH.L, EAVE, -0.7), SOUTH.f.at(SOUTH.L, EAVE, 0)], STONE)
+    m.face(
+      [SOUTH.f.at(SOUTH.L, DOWN, 0), SOUTH.f.at(SOUTH.L, DOWN, -0.7), SOUTH.f.at(SOUTH.L, EAVE, -0.7), SOUTH.f.at(SOUTH.L, EAVE, 0)],
+      STONE,
+    )
   } else far(out)
   // the sides that no photo shows: the same stone, with the windows of the grid on the yard
   EAST.f.panel(m, 0, fine ? LOW : DOWN, EAST.L, EAVE, 0, STONE)
   NORTH.f.panel(m, 0, DOWN, NORTH.L, EAVE, 0, STONE)
   if (fine) {
-    for (const s of STOREYS.slice(1)) for (const [a, b] of bays(EAST.L, 11)) out.panes.add(EAST.f, a, s.z0 + 0.4, b, s.z1, 0.012, { ...GLASS, deep: 0.05 }, a % 1)
+    for (const s of STOREYS.slice(1))
+      for (const [a, b] of bays(EAST.L, 11)) out.panes.add(EAST.f, a, s.z0 + 0.4, b, s.z1, 0.012, { ...GLASS, deep: 0.05 }, a % 1)
     m.paint(PLATE)
-    for (const s of STOREYS.slice(0, 2)) for (const { f, L } of [EAST, NORTH]) rail(m, 0, s.beam, L, s.beam + 0.035, 0, 0.026, true, true, f)
+    for (const s of STOREYS.slice(0, 2))
+      for (const { f, L } of [EAST, NORTH]) rail(m, 0, s.beam, L, s.beam + 0.035, 0, 0.026, true, true, f)
   }
   EAST.f.panel(out.hit, 0, LOW, EAST.L, EAVE, 0)
   roof(out, fine)

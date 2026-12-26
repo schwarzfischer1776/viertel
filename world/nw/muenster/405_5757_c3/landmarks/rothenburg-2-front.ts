@@ -49,11 +49,13 @@ export type Front = {
   seed: number
 }
 /** Middles of the free piers. */
-export const piersOf = ({ bays: [u0, w, step, n] }: Front) => Array.from({ length: Math.max(0, n - 1) }, (_, i) => u0 + i * step + (w + step) / 2)
+export const piersOf = ({ bays: [u0, w, step, n] }: Front) =>
+  Array.from({ length: Math.max(0, n - 1) }, (_, i) => u0 + i * step + (w + step) / 2)
 /** Middles of the bays. */
 export const midsOf = ({ bays: [u0, w, step, n] }: Front) => Array.from({ length: n }, (_, i) => u0 + i * step + w / 2)
 
-const slab = (m: Mesh, u0: number, v0: number, u1: number, v1: number, d: number, p: Paint) => F.panel(m, u0 + JOINT, v0 + JOINT, u1 - JOINT, v1 - JOINT, d, p)
+const slab = (m: Mesh, u0: number, v0: number, u1: number, v1: number, d: number, p: Paint) =>
+  F.panel(m, u0 + JOINT, v0 + JOINT, u1 - JOINT, v1 - JOINT, d, p)
 /** The game takes the light of a face from a point 1.3 m along its normal. For the narrow sides of a flat relief that point lies in the
  *  wall, and they come out nearly black. So the normals of all sides drawn since `from` lean out to the street. */
 export function lean(m: Mesh, from: number) {
@@ -85,7 +87,19 @@ function windowOf(h: number, v0: number, rows: number, fine: boolean): Part {
   const p = new Part(),
     m = p.m,
     x = WIDE / 2,
-    look: WindowLook = { w: WIDE, h, sill: 0, sashes: 1, transom: 0, bars: [3, rows], frame: WHITE, fw: 0.055, deep: 0.06, arch: 0, room: v0 < 6 ? 'office' : v0 < 10 ? 'home' : 'dark' }
+    look: WindowLook = {
+      w: WIDE,
+      h,
+      sill: 0,
+      sashes: 1,
+      transom: 0,
+      bars: [3, rows],
+      frame: WHITE,
+      fw: 0.055,
+      deep: 0.06,
+      arch: 0,
+      room: v0 < 6 ? 'office' : v0 < 10 ? 'home' : 'dark',
+    }
   if (!fine) {
     p.panes.add(F, -x, 0, x, h, 0.05, { ...look, fw: 0.09 }, 0.4)
     return p
@@ -127,7 +141,10 @@ function railOf(): Part {
   }
   for (const s of [-1, 1]) {
     // the end posts carry a small knob and hold the rail in the wall
-    for (const [e, a, b, c] of [[0.013, v0 - 0.02, v1 + 0.05, d + 0.012], [0.019, v1 + 0.05, v1 + 0.095, d + 0.018]]) {
+    for (const [e, a, b, c] of [
+      [0.013, v0 - 0.02, v1 + 0.05, d + 0.012],
+      [0.019, v1 + 0.05, v1 + 0.095, d + 0.018],
+    ]) {
       F.panel(m, s * x - e, a, s * x + e, b, c)
       m.face([F.at(s * x - e, a, -0.03), F.at(s * x - e, a, c), F.at(s * x - e, b, c), F.at(s * x - e, b, -0.03)])
       m.face([F.at(s * x + e, a, c), F.at(s * x + e, a, -0.03), F.at(s * x + e, b, -0.03), F.at(s * x + e, b, c)])
@@ -141,8 +158,17 @@ function railOf(): Part {
     if (i) bar([c - w / 2, v0], [c - w / 2, v1], 0.016)
     bar([c - w / 2, v0], [c + w / 2, v1], 0.014, d - 0.004)
     bar([c - w / 2, v1], [c + w / 2, v0], 0.014, d - 0.004)
-    for (let k = 0; k < n; k++) m.face([F.at(...on(k, 0.161), d + 0.004), F.at(...on(k, 0.174), d + 0.004), F.at(...on(k + 1, 0.174), d + 0.004), F.at(...on(k + 1, 0.161), d + 0.004)])
-    m.face([0, 1, 2, 3].map(k => F.at(c + Math.cos((k / 2) * Math.PI) * 0.03, v + Math.sin((k / 2) * Math.PI) * 0.03, d + 0.016)), { mat: 'metal', tint: GILT })
+    for (let k = 0; k < n; k++)
+      m.face([
+        F.at(...on(k, 0.161), d + 0.004),
+        F.at(...on(k, 0.174), d + 0.004),
+        F.at(...on(k + 1, 0.174), d + 0.004),
+        F.at(...on(k + 1, 0.161), d + 0.004),
+      ])
+    m.face(
+      [0, 1, 2, 3].map(k => F.at(c + Math.cos((k / 2) * Math.PI) * 0.03, v + Math.sin((k / 2) * Math.PI) * 0.03, d + 0.016)),
+      { mat: 'metal', tint: GILT },
+    )
     m.paint(IRON)
   }
   return p
@@ -157,7 +183,10 @@ function spotOf(): Part {
   m.paint(skin)
   for (let i = 0; i < n; i++) m.face([at(i, -0.165), at(i + 1, -0.165), at(i + 1, 0.165), at(i, 0.165)])
   const lid = Array.from({ length: n + 1 }, (_, i) => i)
-  m.face(lid.map(i => at(i, 0.165)), { ...skin, k: 0.8 })
+  m.face(
+    lid.map(i => at(i, 0.165)),
+    { ...skin, k: 0.8 },
+  )
   m.face(lid.map(i => at(i, -0.165)).reverse(), { ...skin, k: 0.55 })
   m.paint({ mat: 'paint', tint: '#3a3b3e' })
   m.face([F.at(-0.05, -0.07, 0), F.at(-0.05, -0.07, c), F.at(-0.05, 0.07, c), F.at(-0.05, 0.07, 0)])
@@ -172,16 +201,58 @@ export function lampOf(): Part {
     c = F.at(0, 0, 0.27),
     iron: Paint = { mat: 'metal', tint: '#33372f' }
   F.block(m, -0.095, -0.28, 0.095, 0, 0, 0.27, iron)
-  lathe(m, c, [[0.1, -0.05], [0.16, 0.02], [0.155, 0.055]], 8, iron)
-  lathe(m, c, [[0.145, 0.055], [0.185, 0.71]], 8, { mat: 'glow', tint: '#e6e4dc', k: 0.86 })
-  lathe(m, c, [[0.18, 0.7], [0.235, 0.72], [0.02, 0.82]], 8, iron)
-  tube(m, [[c[0], c[1], 0.8], [c[0], c[1], 0.88]], 0.012, 3, iron)
+  lathe(
+    m,
+    c,
+    [
+      [0.1, -0.05],
+      [0.16, 0.02],
+      [0.155, 0.055],
+    ],
+    8,
+    iron,
+  )
+  lathe(
+    m,
+    c,
+    [
+      [0.145, 0.055],
+      [0.185, 0.71],
+    ],
+    8,
+    { mat: 'glow', tint: '#e6e4dc', k: 0.86 },
+  )
+  lathe(
+    m,
+    c,
+    [
+      [0.18, 0.7],
+      [0.235, 0.72],
+      [0.02, 0.82],
+    ],
+    8,
+    iron,
+  )
+  tube(
+    m,
+    [
+      [c[0], c[1], 0.8],
+      [c[0], c[1], 0.88],
+    ],
+    0.012,
+    3,
+    iron,
+  )
   return p
 }
 
 const inBox = (s: Front, u: number, v: number) => !!s.warm?.some(q => u > q[0] && u < q[2] && v > q[1] && v < q[3])
 /** Stone of the slab whose middle is at u, v. */
-const stoneAt = (s: Front, r: Random, u: number, v: number, k = 1): Paint => ({ mat: 'plaster', tint: inBox(s, u, v) || r() < 0.035 ? r.pick(OCHRE) : r.pick(STONE), k: k * (s.tone ?? 1) * r.range(0.96, 1.04) })
+const stoneAt = (s: Front, r: Random, u: number, v: number, k = 1): Paint => ({
+  mat: 'plaster',
+  tint: inBox(s, u, v) || r() < 0.035 ? r.pick(OCHRE) : r.pick(STONE),
+  k: k * (s.tone ?? 1) * r.range(0.96, 1.04),
+})
 /** Joints of a row of slabs about 0.72 m wide. */
 function cuts(L: number, first: number): number[] {
   const n = Math.max(1, Math.round((L - first) / 0.716)),
@@ -204,7 +275,8 @@ export function frontOf(s: Front, fine: boolean): Part {
   if (!fine) {
     F.panel(m, 0, BEAM, L, SOFFIT, 0, { mat: 'plaster', tint: '#a39482' })
     for (const c of mids) {
-      for (const k of [-1, 1]) F.panel(m, c + k * (w / 2 - strip / 2) - strip / 2, TOP, c + k * (w / 2 - strip / 2) + strip / 2, FRIEZE, 0.03, STRIP)
+      for (const k of [-1, 1])
+        F.panel(m, c + k * (w / 2 - strip / 2) - strip / 2, TOP, c + k * (w / 2 - strip / 2) + strip / 2, FRIEZE, 0.03, STRIP)
       STOREYS.forEach((t, i) => out.on(F, wins[i], c, t.win[0]))
     }
     return out
@@ -214,7 +286,8 @@ export function frontOf(s: Front, fine: boolean): Part {
   const edges = [0, ...Array.from({ length: n }, (_, i) => [u0 + i * step, u0 + i * step + w]).flat(), L]
   for (let i = 0; i < edges.length; i += 2) {
     const [a, b] = [edges[i], edges[i + 1]]
-    for (let k = 0; k + 1 < COURSES.length; k++) slab(m, a, COURSES[k], b, COURSES[k + 1], 0, stoneAt(s, r, (a + b) / 2, (COURSES[k] + COURSES[k + 1]) / 2, a && b < L ? 1 : s.corner))
+    for (let k = 0; k + 1 < COURSES.length; k++)
+      slab(m, a, COURSES[k], b, COURSES[k + 1], 0, stoneAt(s, r, (a + b) / 2, (COURSES[k] + COURSES[k + 1]) / 2, a && b < L ? 1 : s.corner))
     m.paint({ mat: 'plaster', tint: '#a08f7c', k: 0.94 })
     const from = m.verts
     if (i) m.face([F.at(a, TOP, BACK), F.at(a, TOP, 0), F.at(a, FRIEZE, 0), F.at(a, FRIEZE, BACK)])
@@ -222,7 +295,10 @@ export function frontOf(s: Front, fine: boolean): Part {
     lean(m, from)
   }
   // frieze under the eaves and beam over the arcade
-  for (const [first, a, b, k] of [[0.36, FRIEZE, SOFFIT, 1], [0.25, BEAM, TOP, s.beam ?? 0.94]] as const) {
+  for (const [first, a, b, k] of [
+    [0.36, FRIEZE, SOFFIT, 1],
+    [0.25, BEAM, TOP, s.beam ?? 0.94],
+  ] as const) {
     const l = cuts(L, first)
     for (let i = 0; i + 1 < l.length; i++) slab(m, l[i], a, l[i + 1], b, 0, stoneAt(s, r, (l[i] + l[i + 1]) / 2, (a + b) / 2, k))
   }
@@ -244,7 +320,17 @@ export function frontOf(s: Front, fine: boolean): Part {
         const x1 = x === a ? f : e
         // rain leaves the foot of a strip a little darker
         const x0 = x + (x === a && s.graze ? s.graze : JOINT)
-        m.face([F.at(x0, t.v0 + JOINT, FIELD), F.at(x1 - JOINT, t.v0 + JOINT, FIELD), F.at(x1 - JOINT, t.v1 - JOINT, FIELD), F.at(x0, t.v1 - JOINT, FIELD)], pale, [], z => (z[2] < t.v0 + 1 ? 0.93 : 1))
+        m.face(
+          [
+            F.at(x0, t.v0 + JOINT, FIELD),
+            F.at(x1 - JOINT, t.v0 + JOINT, FIELD),
+            F.at(x1 - JOINT, t.v1 - JOINT, FIELD),
+            F.at(x0, t.v1 - JOINT, FIELD),
+          ],
+          pale,
+          [],
+          z => (z[2] < t.v0 + 1 ? 0.93 : 1),
+        )
         if (x0 > x + JOINT) F.panel(m, x, t.v0, x0, t.v1, FIELD, { ...(pale as object), k: 0.62 } as Paint)
       }
       const rows = [t.win[0], ...t.cuts, i === 2 ? t.win[1] : t.v1]
@@ -259,9 +345,15 @@ export function frontOf(s: Front, fine: boolean): Part {
         const [v0, v1] = t.panel,
           d = FIELD + 0.014
         slab(m, f, t.v0, g, t.win[0], FIELD, stoneAt(s, r, c, t.v0))
-        for (let k = 0; k < 3; k++) F.panel(m, thirds[k] + (k ? 0.003 : 0), v0, thirds[k + 1] - (k < 2 ? 0.003 : 0), v1, d, stoneAt(s, r, thirds[k], v0, 1.02))
+        for (let k = 0; k < 3; k++)
+          F.panel(m, thirds[k] + (k ? 0.003 : 0), v0, thirds[k + 1] - (k < 2 ? 0.003 : 0), v1, d, stoneAt(s, r, thirds[k], v0, 1.02))
         // its edges, dark as in the photo
-        const ring: V2[] = [[thirds[0], v0], [thirds[3], v0], [thirds[3], v1], [thirds[0], v1]]
+        const ring: V2[] = [
+          [thirds[0], v0],
+          [thirds[3], v0],
+          [thirds[3], v1],
+          [thirds[0], v1],
+        ]
         m.paint({ mat: 'plaster', tint: '#5d5143' })
         const from = m.verts
         ring.forEach((o, k) => {

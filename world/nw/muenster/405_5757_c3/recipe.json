@@ -21,7 +21,8 @@
     [236, 222, "life", "The flower stall is shorter than in photos, and its sheet looks like glass."],
     [206, 0, "ground", "A thin bright line shows where this block meets the next one."],
     [98, 218, "near", "The stairs down to the toilets are only painted: the ground cannot have holes."],
-    [71, 196, "light", "From afar at a flat angle the dark roof of Domplatz 6 looks too pale."]
+    [71, 196, "light", "From afar at a flat angle the dark roof of Domplatz 6 looks too pale."],
+    [247, 77, "outline", "A surveyed piece of the block next door covers the north front of the store and cuts its roof edge."]
   ],
   "landmarks": [
     { "src": "lwl-museum", "replaces": ["UUID_10cf92fa-da0e-4b81-a84a-6e586b68b6cc", "UUID_5c5e11ad-eca0-45dc-b67b-57ab82a48c29", "UUID_584507c9-fc01-4130-bca5-880bb1a7a59a"] },

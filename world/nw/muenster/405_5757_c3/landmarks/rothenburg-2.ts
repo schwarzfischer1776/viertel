@@ -44,7 +44,10 @@ const SHAFT: Paint = { mat: 'plaster', tint: '#b3a490' },
   CROWN: Paint = { mat: 'metal', tint: '#66757e' },
   LEAD: Paint = { mat: 'metal', tint: '#87909a' },
   GUTTER: Paint = { mat: 'metal', tint: '#33383a' },
-  /** Dark towards the streets, as in the photo. The yard side lies in the sun and is much redder in the aerial picture. */ TILES: Paint = { mat: 'roof-tile', tint: '#371d16' },
+  /** Dark towards the streets, as in the photo. The yard side lies in the sun and is much redder in the aerial picture. */ TILES: Paint = {
+    mat: 'roof-tile',
+    tint: '#371d16',
+  },
   WARM: Paint = { mat: 'roof-tile', tint: '#7a4c3b' },
   HIPS: Paint = { mat: 'plaster', tint: '#7f4534' },
   RENDER: Paint = { mat: 'plaster', tint: '#6b625b' }
@@ -54,9 +57,47 @@ const lengths = RUN.slice(1).map((b, i) => Math.hypot(b[0] - RUN[i][0], b[1] - R
 const FRONTS: Front[] = [
   { L: lengths[0], bays: [0.56, 2.4, 2.81, 4], strip: 0.28, seed: 1, tone: 0.95 },
   { L: lengths[1], bays: [0.62, 2.44, 2.86, 4], strip: 0.285, seed: 2, graze: 0.065, tone: 0.95 },
-  { L: lengths[2], bays: [0.6, 2.43, 2.84, 3], strip: 0.285, seed: 3, tone: 1.05, corner: 0.84, beam: 0.84, warm: [[3.85, 3, 6.1, 4], [5.4, 13.7, 6.1, 15], [6, 8.3, 6.4, 9.5], [8.7, 9, 9.4, 10.5], [3, 12.6, 3.4, 13.8]] },
-  { L: lengths[3], bays: [0.6, 2.43, 0, 1], strip: 0.285, seed: 4, tone: 1.04, corner: 0.92, warm: [[0, 4, 0.6, 5.2], [0, 7.2, 0.6, 9.4]] },
-  { L: lengths[4], bays: [0.24, 2.35, 2.8, 6], strip: 0.265, seed: 5, tone: 1.08, warm: [[10.9, 8.3, 11.5, 11.6], [2.4, 7.2, 3.1, 8.4], [16.5, 7.2, 17.4, 8.4], [16.5, 11.5, 17.4, 12.7]] },
+  {
+    L: lengths[2],
+    bays: [0.6, 2.43, 2.84, 3],
+    strip: 0.285,
+    seed: 3,
+    tone: 1.05,
+    corner: 0.84,
+    beam: 0.84,
+    warm: [
+      [3.85, 3, 6.1, 4],
+      [5.4, 13.7, 6.1, 15],
+      [6, 8.3, 6.4, 9.5],
+      [8.7, 9, 9.4, 10.5],
+      [3, 12.6, 3.4, 13.8],
+    ],
+  },
+  {
+    L: lengths[3],
+    bays: [0.6, 2.43, 0, 1],
+    strip: 0.285,
+    seed: 4,
+    tone: 1.04,
+    corner: 0.92,
+    warm: [
+      [0, 4, 0.6, 5.2],
+      [0, 7.2, 0.6, 9.4],
+    ],
+  },
+  {
+    L: lengths[4],
+    bays: [0.24, 2.35, 2.8, 6],
+    strip: 0.265,
+    seed: 5,
+    tone: 1.08,
+    warm: [
+      [10.9, 8.3, 11.5, 11.6],
+      [2.4, 7.2, 3.1, 8.4],
+      [16.5, 7.2, 17.4, 8.4],
+      [16.5, 11.5, 17.4, 12.7],
+    ],
+  },
 ]
 /** What stands behind the arcade. */
 const SHOPS: { kinds: Kind[]; doors: number[]; floor: number }[] = [
@@ -74,14 +115,80 @@ function dormerOf(fine: boolean): Part {
     m = p.m,
     [x, y, lo, hi, top, o] = [0.795, 0.28, -0.1, 1.69, 2, 0.13],
     [end, back] = [hi / PITCH, top / PITCH],
-    look: WindowLook = { w: 1.13, h: 1.5, sill: 0, sashes: 1, transom: 0, bars: [2, 3], frame: WHITE, fw: 0.05, deep: 0.05, arch: 0, room: 'home' }
-  m.face([[-x, y, lo], [x, y, lo], [x, y, hi], [-x, y, hi]], ZINC)
-  m.face([[x, y, lo], [x, end, hi], [x, y, hi]], ZINC)
-  m.face([[-x, y, lo], [-x, y, hi], [-x, end, hi]], ZINC)
-  m.face([[-x, y, hi], [x, y, hi], [x + o, y - o, top], [-x - o, y - o, top]], CROWN)
-  m.face([[x, y, hi], [x, end, hi], [x + o, back, top], [x + o, y - o, top]], CROWN)
-  m.face([[-x, end, hi], [-x, y, hi], [-x - o, y - o, top], [-x - o, back, top]], CROWN)
-  m.face([[-x - o, y - o, top], [x + o, y - o, top], [x + o, back, top], [-x - o, back, top]], { ...(CROWN as object), k: 0.86 } as Paint)
+    look: WindowLook = {
+      w: 1.13,
+      h: 1.5,
+      sill: 0,
+      sashes: 1,
+      transom: 0,
+      bars: [2, 3],
+      frame: WHITE,
+      fw: 0.05,
+      deep: 0.05,
+      arch: 0,
+      room: 'home',
+    }
+  m.face(
+    [
+      [-x, y, lo],
+      [x, y, lo],
+      [x, y, hi],
+      [-x, y, hi],
+    ],
+    ZINC,
+  )
+  m.face(
+    [
+      [x, y, lo],
+      [x, end, hi],
+      [x, y, hi],
+    ],
+    ZINC,
+  )
+  m.face(
+    [
+      [-x, y, lo],
+      [-x, y, hi],
+      [-x, end, hi],
+    ],
+    ZINC,
+  )
+  m.face(
+    [
+      [-x, y, hi],
+      [x, y, hi],
+      [x + o, y - o, top],
+      [-x - o, y - o, top],
+    ],
+    CROWN,
+  )
+  m.face(
+    [
+      [x, y, hi],
+      [x, end, hi],
+      [x + o, back, top],
+      [x + o, y - o, top],
+    ],
+    CROWN,
+  )
+  m.face(
+    [
+      [-x, end, hi],
+      [-x, y, hi],
+      [-x - o, y - o, top],
+      [-x - o, back, top],
+    ],
+    CROWN,
+  )
+  m.face(
+    [
+      [-x - o, y - o, top],
+      [x + o, y - o, top],
+      [x + o, back, top],
+      [-x - o, back, top],
+    ],
+    { ...(CROWN as object), k: 0.86 } as Paint,
+  )
   const f = sheet([-x, y], [x, y], 0).f,
     [a, b, v0, v1] = [x - 0.565, x + 0.565, 0.1, 1.6]
   if (!fine) {
@@ -91,8 +198,18 @@ function dormerOf(fine: boolean): Part {
   // window: a frame of white wood standing 2 cm before the metal
   const t = 0.055,
     d = 0.02,
-    out: V2[] = [[a, v0], [b, v0], [b, v1], [a, v1]],
-    inn: V2[] = [[a + t, v0 + t], [b - t, v0 + t], [b - t, v1 - t], [a + t, v1 - t]]
+    out: V2[] = [
+      [a, v0],
+      [b, v0],
+      [b, v1],
+      [a, v1],
+    ],
+    inn: V2[] = [
+      [a + t, v0 + t],
+      [b - t, v0 + t],
+      [b - t, v1 - t],
+      [a + t, v1 - t],
+    ]
   m.paint({ mat: 'paint', tint: WHITE })
   out.forEach((q, i) => {
     const j = (i + 1) % 4
@@ -103,15 +220,38 @@ function dormerOf(fine: boolean): Part {
   // seams of the cheeks, lead where they meet the tiles, and the sheet before the front, where the tiles are left out
   for (const s of [-1, 1]) {
     for (const e of [0.42, 0.8]) {
-      const l: V3[] = [[s * (x + 0.012), y + e - 0.012, (y + e) * PITCH], [s * (x + 0.012), y + e + 0.012, (y + e) * PITCH], [s * (x + 0.012), y + e + 0.012, hi], [s * (x + 0.012), y + e - 0.012, hi]]
+      const l: V3[] = [
+        [s * (x + 0.012), y + e - 0.012, (y + e) * PITCH],
+        [s * (x + 0.012), y + e + 0.012, (y + e) * PITCH],
+        [s * (x + 0.012), y + e + 0.012, hi],
+        [s * (x + 0.012), y + e - 0.012, hi],
+      ]
       m.face(s > 0 ? l : l.reverse(), { mat: 'metal', tint: '#46525b' })
     }
-    const l: V3[] = [[s * x, 0, 0.02], [s * (x + 0.11), 0, 0.02], [s * (x + 0.11), end + 0.05, hi + 0.08], [s * x, end + 0.05, hi + 0.08]]
+    const l: V3[] = [
+      [s * x, 0, 0.02],
+      [s * (x + 0.11), 0, 0.02],
+      [s * (x + 0.11), end + 0.05, hi + 0.08],
+      [s * x, end + 0.05, hi + 0.08],
+    ]
     m.face(s > 0 ? l : l.reverse(), LEAD)
-    const k: V3[] = [[s * x, y, lo], [s * x, -0.06, lo], [s * x, -0.06, -0.06 * PITCH], [s * x, y, y * PITCH]]
+    const k: V3[] = [
+      [s * x, y, lo],
+      [s * x, -0.06, lo],
+      [s * x, -0.06, -0.06 * PITCH],
+      [s * x, y, y * PITCH],
+    ]
     m.face(s > 0 ? k : k.reverse(), LEAD)
   }
-  m.face([[-x, -0.05, lo], [x, -0.05, lo], [x, y, lo], [-x, y, lo]], LEAD)
+  m.face(
+    [
+      [-x, -0.05, lo],
+      [x, -0.05, lo],
+      [x, y, lo],
+      [-x, y, lo],
+    ],
+    LEAD,
+  )
   return p
 }
 
@@ -151,16 +291,51 @@ export default landmark({
     FRONTS.forEach((s, i) => side(frontOf(s, fine), RUN[i], i))
     if (fine) {
       const lamp = lampOf()
-      for (const [i, u] of [[1, 0.3], [2, 0.3], [2, lengths[2] - 0.31], [4, lengths[4] - 0.42]] as const) p.on(fronts[i].f, lamp, u, 3.2)
+      for (const [i, u] of [
+        [1, 0.3],
+        [2, 0.3],
+        [2, lengths[2] - 0.31],
+        [4, lengths[4] - 0.42],
+      ] as const)
+        p.on(fronts[i].f, lamp, u, 3.2)
     }
 
     // ---- eaves: a cove on the wall, a pale board, a white edge, and the gutter that lies on it
     const paint = (q: Paint, k: number): Paint => ({ ...(typeof q === 'object' ? q : { mat: q }), k }),
       E = ZERO + SOFFIT
     m.wear = 0.2 // a soffit would turn black from the dirt that the game lays on all that faces down
-    sweep(m, RUN, fine ? [[0, -0.09], [0.035, -0.07], [0.07, -0.02], [0.085, 0.005]] : [[0, -0.09], [0.085, 0.005]], E, paint(CREAM, 0.93), false, false)
+    sweep(
+      m,
+      RUN,
+      fine
+        ? [
+            [0, -0.09],
+            [0.035, -0.07],
+            [0.07, -0.02],
+            [0.085, 0.005],
+          ]
+        : [
+            [0, -0.09],
+            [0.085, 0.005],
+          ],
+      E,
+      paint(CREAM, 0.93),
+      false,
+      false,
+    )
     const from = m.verts
-    sweep(m, RUN, [[0.085, 0.005], [0.52, 0.045]], E, { mat: 'plaster', tint: '#ded4bf' }, false, false)
+    sweep(
+      m,
+      RUN,
+      [
+        [0.085, 0.005],
+        [0.52, 0.045],
+      ],
+      E,
+      { mat: 'plaster', tint: '#ded4bf' },
+      false,
+      false,
+    )
     // the real one is lit from the pavement and the houses opposite; the game does not carry light up here, so it looks out to the street a little
     for (let i = from; i < m.verts; i++) {
       const [x, y] = [m.nor[i * 4], m.nor[i * 4 + 1]],
@@ -169,14 +344,54 @@ export default landmark({
       m.nor[i * 4 + 1] = (y / l) * 104
       m.nor[i * 4 + 2] = -54
     }
-    sweep(m, RUN, [[0.52, 0.045], [0.52, 0.185]], E, { mat: 'plaster', tint: '#dedbd1' }, false, false)
+    sweep(
+      m,
+      RUN,
+      [
+        [0.52, 0.045],
+        [0.52, 0.185],
+      ],
+      E,
+      { mat: 'plaster', tint: '#dedbd1' },
+      false,
+      false,
+    )
     m.wear = 1
-    sweep(m, RUN, [[0.52, 0.18], [0.555, 0.19], [0.555, 0.3], [0.52, 0.3], [0.52, 0.22], [0.06, 0.24], [0.06, 0.46]], E, GUTTER, false, false)
+    sweep(
+      m,
+      RUN,
+      [
+        [0.52, 0.18],
+        [0.555, 0.19],
+        [0.555, 0.3],
+        [0.52, 0.3],
+        [0.52, 0.22],
+        [0.06, 0.24],
+        [0.06, 0.46],
+      ],
+      E,
+      GUTTER,
+      false,
+      false,
+    )
     // its cut end over the lower house next door
     {
       const f = fronts[4].f,
         L = lengths[4]
-      m.face([[-0.12, 0], [0, 0.52], [0.045, 0.52], [0.3, 0.555], [0.3, 0.06], [0.46, 0.06], [0.46, -0.12]].map(([h, d], k) => (k ? f.at(L, SOFFIT + h, d) : f.at(L, SOFFIT - 0.12, 0))).filter((_, k) => k !== 0), { mat: 'plaster', tint: '#d5d0c4' })
+      m.face(
+        [
+          [-0.12, 0],
+          [0, 0.52],
+          [0.045, 0.52],
+          [0.3, 0.555],
+          [0.3, 0.06],
+          [0.46, 0.06],
+          [0.46, -0.12],
+        ]
+          .map(([h, d], k) => (k ? f.at(L, SOFFIT + h, d) : f.at(L, SOFFIT - 0.12, 0)))
+          .filter((_, k) => k !== 0),
+        { mat: 'plaster', tint: '#d5d0c4' },
+      )
     }
 
     // ---- roof
@@ -234,7 +449,17 @@ export default landmark({
     ]) m.face(l, WARM) // prettier-ignore
     m.wear = 1
     if (fine) {
-      const over = (a: V3, b: V3) => tube(m, [[a[0], a[1], a[2] + 0.01], [b[0], b[1], b[2] + 0.01]], 0.1, 6, { mat: 'plaster', tint: '#47322b' })
+      const over = (a: V3, b: V3) =>
+        tube(
+          m,
+          [
+            [a[0], a[1], a[2] + 0.01],
+            [b[0], b[1], b[2] + 0.01],
+          ],
+          0.1,
+          6,
+          { mat: 'plaster', tint: '#47322b' },
+        )
       ridge.slice(1).forEach((q, i) => over(ridge[i], q))
       over(up(C4, TILE), R4)
       over(e(YARD), R1)
@@ -244,10 +469,24 @@ export default landmark({
         hipTiles(m, a, b, [(b[1] - a[1]) / l, -(b[0] - a[0]) / l])
       })
       // two pairs of vent pipes of fired clay, and a hatch
-      for (const [i, u, y] of [[1, 5.59, 4.69], [1, 5.83, 4.86], [3, 1.23, 2.44], [3, 1.47, 2.46]] as const) {
+      for (const [i, u, y] of [
+        [1, 5.59, 4.69],
+        [1, 5.83, 4.86],
+        [3, 1.23, 2.44],
+        [3, 1.47, 2.46],
+      ] as const) {
         const q = fronts[i].f.at(u, 0, -y),
           z = TILE + y * PITCH
-        tube(m, [[q[0], q[1], z - 0.05], [q[0], q[1], z + 0.42]], 0.055, 5, { mat: 'plaster', tint: '#9b6146' })
+        tube(
+          m,
+          [
+            [q[0], q[1], z - 0.05],
+            [q[0], q[1], z + 0.42],
+          ],
+          0.055,
+          5,
+          { mat: 'plaster', tint: '#9b6146' },
+        )
         box(m, [q[0], q[1], z + 0.42], 0.17, 0.17, 0.06, 0, { mat: 'plaster', tint: '#4a2f26' })
       }
     }
@@ -272,17 +511,40 @@ export default landmark({
     if (fine) {
       // sheet metal on the gable over Rothenburg 3, and the rain pipe at the corner below it
       const n: V2 = [(YARD[1] - C0[1]) / Math.hypot(...dir(C0, YARD)), -(YARD[0] - C0[0]) / Math.hypot(...dir(C0, YARD))]
-      for (const [a, b] of [[up(C0, TILE), R0], [R0, e(YARD)]]) {
+      for (const [a, b] of [
+        [up(C0, TILE), R0],
+        [R0, e(YARD)],
+      ]) {
         const o = (q: V3, d: number, z: number): V3 => [q[0] + n[0] * d, q[1] + n[1] * d, q[2] + z]
         m.paint({ mat: 'metal', tint: '#a9b0b3' })
         m.face([o(b, 0.05, -0.1), o(a, 0.05, -0.1), o(a, 0.05, 0.09), o(b, 0.05, 0.09)].reverse())
         m.face([o(a, 0.05, 0.09), o(b, 0.05, 0.09), o(b, -0.14, 0.09), o(a, -0.14, 0.09)].reverse())
       }
       const f = fronts[4].f
-      tube(m, [f.at(lengths[4] - 0.06, 14.3, 0.3), f.at(lengths[4] - 0.05, 13.9, 0.08), f.at(lengths[4] - 0.05, -0.4, 0.08)], 0.05, 6, GUTTER)
+      tube(
+        m,
+        [f.at(lengths[4] - 0.06, 14.3, 0.3), f.at(lengths[4] - 0.05, 13.9, 0.08), f.at(lengths[4] - 0.05, -0.4, 0.08)],
+        0.05,
+        6,
+        GUTTER,
+      )
       const yd = sheet(YARD, YARD2, ZERO),
-        look: WindowLook = { w: 1.2, h: 1.7, sill: 0.9, sashes: 2, transom: 0, bars: [1, 2], frame: WHITE, fw: 0.06, deep: 0.1, arch: 0, room: 'office' }
-      for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) p.panes.add(yd.f, 1.2 + i * 2.65, 1 + j * 3.6, 2.5 + i * 2.65, 2.8 + j * 3.6, 0.03, look, (i * 0.37 + j * 0.61) % 1)
+        look: WindowLook = {
+          w: 1.2,
+          h: 1.7,
+          sill: 0.9,
+          sashes: 2,
+          transom: 0,
+          bars: [1, 2],
+          frame: WHITE,
+          fw: 0.06,
+          deep: 0.1,
+          arch: 0,
+          room: 'office',
+        }
+      for (let i = 0; i < 5; i++)
+        for (let j = 0; j < 4; j++)
+          p.panes.add(yd.f, 1.2 + i * 2.65, 1 + j * 3.6, 2.5 + i * 2.65, 2.8 + j * 3.6, 0.03, look, (i * 0.37 + j * 0.61) % 1)
     }
 
     // ---- arcade
@@ -309,10 +571,20 @@ function arcade(p: Part, fine: boolean) {
       // three stones on each other over a dark core that shows in the joints
       const c: V2 = [ring.reduce((s, q) => s + q[0], 0) / ring.length, ring.reduce((s, q) => s + q[1], 0) / ring.length],
         core = ring.map((q): V2 => [q[0] + (c[0] - q[0]) * 0.06, q[1] + (c[1] - q[1]) * 0.06])
-      ;[[BASE - ZERO, 0.965], [0.973, 2.066], [2.074, BEAM]].forEach(([a, b], k) => prism(m, ring, ZERO + a, ZERO + b, { ...(SHAFT as object), k: [0.93, 1.02, 0.98][(k + seed) % 3] } as Paint, false))
+      ;[
+        [BASE - ZERO, 0.965],
+        [0.973, 2.066],
+        [2.074, BEAM],
+      ].forEach(([a, b], k) =>
+        prism(m, ring, ZERO + a, ZERO + b, { ...(SHAFT as object), k: [0.93, 1.02, 0.98][(k + seed) % 3] } as Paint, false),
+      )
       prism(m, core, ZERO + 0.9, ZERO + 2.1, { mat: 'plaster', tint: '#5a4f42' }, false)
     }
-  FRONTS.forEach((s, i) => piersOf(s).forEach((u, k) => post([at(i, u - 0.18, -SET), at(i, u + 0.18, -SET), at(i, u + 0.18, -THICK), at(i, u - 0.18, -THICK)], i + k)))
+  FRONTS.forEach((s, i) =>
+    piersOf(s).forEach((u, k) =>
+      post([at(i, u - 0.18, -SET), at(i, u + 0.18, -SET), at(i, u + 0.18, -THICK), at(i, u - 0.18, -THICK)], i + k),
+    ),
+  )
   // corners: as wide as the piers above them
   for (let i = 1; i < 5; i++) {
     const s = FRONTS[i - 1],
@@ -339,7 +611,10 @@ function arcade(p: Part, fine: boolean) {
     p.put(shopOf({ L, ...SHOPS[i], top: CEILING, seed: i + 1 }, fine), [q[0], q[1], ZERO], turnOf(ends[i].f.t))
   })
   // blind ends of the passage
-  for (const [a, b] of [[back[0], RUN[0]], [RUN[5], back[5]]]) {
+  for (const [a, b] of [
+    [back[0], RUN[0]],
+    [RUN[5], back[5]],
+  ]) {
     const { f, L } = sheet(b, a, ZERO)
     f.panel(m, 0, BASE - ZERO, L, CEILING, 0.04, PALE)
     f.panel(p.hit, 0, BASE - ZERO, L, CEILING, 0.04)
@@ -363,8 +638,21 @@ function arcade(p: Part, fine: boolean) {
       [u, v, w, h, d] = [0.98, 2.52, 0.56, 0.36, -0.8],
       n = f.n
     box(m, f.at(u + w / 2, v, d - 0.025), w, 0.05, h, turnOf(f.t), { mat: 'lacquer', tint: '#232323' }, true)
-    for (const x of [u + 0.08, u + w - 0.08]) tube(m, [f.at(x, v + h, d - 0.025), f.at(x, CEILING, d - 0.025)], 0.008, 3, { mat: 'metal', tint: '#3a3a3a' })
-    for (const [k, e] of [[1, 0.012], [-1, -0.062]] as const) p.signs.push({ text: 'Eckhoff', at: f.at(u + w / 2, v + h / 2, d + e), bearing: ((Math.atan2(n[0] * k, n[1] * k) * 180) / Math.PI + 360) % 360, w: 0.48, h: 0.17, kind: 'letters', fg: '#e9e6dc' })
+    for (const x of [u + 0.08, u + w - 0.08])
+      tube(m, [f.at(x, v + h, d - 0.025), f.at(x, CEILING, d - 0.025)], 0.008, 3, { mat: 'metal', tint: '#3a3a3a' })
+    for (const [k, e] of [
+      [1, 0.012],
+      [-1, -0.062],
+    ] as const)
+      p.signs.push({
+        text: 'Eckhoff',
+        at: f.at(u + w / 2, v + h / 2, d + e),
+        bearing: ((Math.atan2(n[0] * k, n[1] * k) * 180) / Math.PI + 360) % 360,
+        w: 0.48,
+        h: 0.17,
+        kind: 'letters',
+        fg: '#e9e6dc',
+      })
   }
   // flower baskets under the beam, one in every opening
   const baskets = [1, 2, 3].map(basketOf)
@@ -388,7 +676,10 @@ function hidden(p: Part) {
   }
   for (const z of [CEILING + 0.3, 13.9]) {
     m.face(flat.map(v => up(v, ZERO + z)).reverse(), q)
-    m.face(flat.map(v => up(v, ZERO + z + 0.04)), q)
+    m.face(
+      flat.map(v => up(v, ZERO + z + 0.04)),
+      q,
+    )
   }
   // That light is worked out in cells of 2.5 m. A cell that lies under the arcade in part but not with its middle would be taken for the
   // crown of a tree and throw green light on the front. Little plates over the ceiling make the columns of such a cell solid.
@@ -409,7 +700,15 @@ function hidden(p: Part) {
         for (let x = Math.ceil(i * 2.5 - 0.5); x + 0.5 < (i + 1) * 2.5; x++) if (under(x + 0.5, y + 0.5)) cols.push(x)
         if (!cols.length) continue
         const [a, c, b, z] = [cols[0] + 0.44, cols[cols.length - 1] + 0.56, y + 0.5, ZERO + CEILING + 0.06]
-        m.face([[a, b - 0.06, z], [c, b - 0.06, z], [c, b + 0.06, z], [a, b + 0.06, z]], q)
+        m.face(
+          [
+            [a, b - 0.06, z],
+            [c, b - 0.06, z],
+            [c, b + 0.06, z],
+            [a, b + 0.06, z],
+          ],
+          q,
+        )
       }
     }
 }

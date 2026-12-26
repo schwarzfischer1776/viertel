@@ -26,11 +26,28 @@ export function flat(m: Mesh, q: V2[], d: number, p?: Paint, shade?: (q: V3) => 
     const e = q[(i + 1) % q.length]
     a += c[0] * e[1] - e[0] * c[1]
   })
-  m.face((a > 0 ? q : [...q].reverse()).map(c => f.at(c[0], c[1], d)), p, [], shade)
+  m.face(
+    (a > 0 ? q : [...q].reverse()).map(c => f.at(c[0], c[1], d)),
+    p,
+    [],
+    shade,
+  )
 }
 
 // ---- windows ---------------------------------------------------------------------------------------------
-const LIGHT: WindowLook = { w: 0.6, h: 0.8, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#6c675c', fw: 0.012, deep: 0.15, arch: 0, room: 'office' },
+const LIGHT: WindowLook = {
+    w: 0.6,
+    h: 0.8,
+    sill: 0,
+    sashes: 1,
+    transom: 0,
+    bars: [1, 1],
+    frame: '#6c675c',
+    fw: 0.012,
+    deep: 0.15,
+    arch: 0,
+    room: 'office',
+  },
   SASH: WindowLook = { ...LIGHT, frame: '#3a2a20', fw: 0.045 }
 export type Cross = {
   w: number
@@ -112,7 +129,14 @@ export function reliefArch(m: Mesh, u: number, v: number, w: number, rise: numbe
   }
   for (let i = 0; i < n; i++) {
     const t = (k: number) => -a + (2 * a * (i + k)) / n
-    flat(m, [at(t(0.11), 0), at(t(0.89), 0), at(t(0.9), h), at(t(0.1), h)], 0.011, { mat: 'plaster', tint: r.pick(REDS), k: r.range(0.9, 1.08) }, undefined, f)
+    flat(
+      m,
+      [at(t(0.11), 0), at(t(0.89), 0), at(t(0.9), h), at(t(0.1), h)],
+      0.011,
+      { mat: 'plaster', tint: r.pick(REDS), k: r.range(0.9, 1.08) },
+      undefined,
+      f,
+    )
   }
 }
 /** Stones of a pointed arch, no two of the same length, and the underside of the arch through the wall. */
@@ -130,7 +154,18 @@ export function voussoirs(m: Mesh, a: Arch, t: number, seed: number, n = 11) {
   }
 }
 /** Stones on the corner of the house, long and short in turn; the flank beside it has them the other way round. */
-export function cornerStones(m: Mesh, f: Face, u: number, side: -1 | 1, v0: number, v1: number, odd: number, seed: number, long = 0.5, short = 0.29) {
+export function cornerStones(
+  m: Mesh,
+  f: Face,
+  u: number,
+  side: -1 | 1,
+  v0: number,
+  v1: number,
+  odd: number,
+  seed: number,
+  long = 0.5,
+  short = 0.29,
+) {
   const n = Math.round((v1 - v0) / 0.37),
     r = random(`ecke${seed}`)
   for (let i = 0; i < n; i++) {
@@ -165,7 +200,16 @@ export function vane(): Part {
   const out = new Part(),
     m = out.m,
     gilt: Paint = { mat: 'metal', tint: '#a88a4c' }
-  tube(m, [[0, 0, 0], [0, 0, 2.02]], 0.017, 5, IRON)
+  tube(
+    m,
+    [
+      [0, 0, 0],
+      [0, 0, 2.02],
+    ],
+    0.017,
+    5,
+    IRON,
+  )
   const f = new Face([0, 0, 0], [0, -1, 0]),
     b = new Face([0, 0, 0], [0, 1, 0])
   for (const g of [f, b]) {
@@ -252,7 +296,18 @@ export const STRING: V2[] = [[0, -0.27], [0.035, -0.25], [0.06, -0.15], [0.11, -
   CORNICE: V2[] = [[0, -0.27], [0.05, -0.25], [0.09, -0.16], [0.17, -0.11], [0.18, -0.02], [-0.06, 0.02]], // prettier-ignore
   SMALL: V2[] = [[0, -0.18], [0.04, -0.15], [0.09, -0.08], [0.1, -0.02], [-0.05, 0.01]] // prettier-ignore
 /** A string that goes round the corners of a wall `T` thick and steps forward `by` over every pilaster in `at`. */
-export function string(m: Mesh, u0: number, u1: number, v: number, profile: V2[], at: readonly V2[], by: number, T: number, y = 0, p: Paint = GREY) {
+export function string(
+  m: Mesh,
+  u0: number,
+  u1: number,
+  v: number,
+  profile: V2[],
+  at: readonly V2[],
+  by: number,
+  T: number,
+  y = 0,
+  p: Paint = GREY,
+) {
   const l: V2[] = [[u0, y + T], [u0, y]] // prettier-ignore
   for (const [a, b] of at) {
     if (a > u0 + 0.02) l.push([a, y], [a, y - by])
@@ -292,7 +347,10 @@ export function shell(R: number, T: number, fine: boolean, tip = true): Part {
   for (let i = 0; i < 8; i++) {
     const t = ((i + 0.5) / 8) * Math.PI,
       w = q * 0.3,
-      c = (along: number, across: number): V2 => [-Math.cos(t) * along * q - Math.sin(t) * across * w, H + Math.sin(t) * along * q - Math.cos(t) * across * w]
+      c = (along: number, across: number): V2 => [
+        -Math.cos(t) * along * q - Math.sin(t) * across * w,
+        H + Math.sin(t) * along * q - Math.cos(t) * across * w,
+      ]
     flat(m, [c(0.15, 0), c(0.6, -0.36), c(0.84, -0.5), c(0.97, -0.3), c(0.97, 0.3), c(0.84, 0.5), c(0.6, 0.36)], d + 0.006, DARK, p => (Math.hypot(p[0], p[2] - H) > q * 0.7 ? 0.62 : 0.92)) // prettier-ignore
   }
   m.paint(GREY)
@@ -302,13 +360,17 @@ export function shell(R: number, T: number, fine: boolean, tip = true): Part {
     m.face([k(i, 0.02), k(i, 0.07), k(i + 1, 0.07), k(i + 1, 0.02)])
   }
   const ball = ballOf()
-  for (const a of [0.735, Math.PI - 0.735, ...(tip ? [Math.PI / 2] : [])]) out.put(ball, F.at(Math.cos(a) * (R + 0.175), H + Math.sin(a) * (R + 0.175), -T / 2))
+  for (const a of [0.735, Math.PI - 0.735, ...(tip ? [Math.PI / 2] : [])])
+    out.put(ball, F.at(Math.cos(a) * (R + 0.175), H + Math.sin(a) * (R + 0.175), -T / 2))
   return out
 }
 /** Stone ball, 38 cm across, with moss on its upper half. Origin in its middle. */
 export function ballOf(): Part {
   const out = new Part(),
-    l = Array.from({ length: 6 }, (_, i): V2 => [Math.max(0.001, 0.19 * Math.cos((i / 5 - 0.5) * Math.PI)), 0.19 * Math.sin((i / 5 - 0.5) * Math.PI)])
+    l = Array.from({ length: 6 }, (_, i): V2 => [
+      Math.max(0.001, 0.19 * Math.cos((i / 5 - 0.5) * Math.PI)),
+      0.19 * Math.sin((i / 5 - 0.5) * Math.PI),
+    ])
   lathe(out.m, [0, 0, 0], l, 10, { mat: 'plaster', tint: '#7b7460' })
   return out
 }

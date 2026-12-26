@@ -3,7 +3,7 @@
 ## Detail check
 
 - Level: Ultra
-- Buildings: Every front on Prinzipalmarkt, Rothenburg, Königsstraße, Ludgeristraße, Michaelisplatz and Domplatz was looked at on foot, the backs and roofs from above. Axes, dormers and gables of the 46 models were counted on photos. The overlapping surveyed bodies of the neighbours are hidden. Domplatz 6, Rothenburg 2 and 11 and most backs are partly guessed, see Doubts.
+- Buildings: Every front on Prinzipalmarkt, Rothenburg, Königsstraße, Ludgeristraße, Michaelisplatz and Domplatz was looked at on foot, the backs and roofs from above. Axes, dormers and gables of the 46 models were counted on photos. One surveyed body of a neighbour still covers the north front of the store. Domplatz 6, Rothenburg 2 and 11 and most backs are partly guessed, see Doubts.
 - Ground: Kerbs, setts, slabs and the small stones around the toilets follow the aerial picture. The pale lines on Domplatz lie 7.2 m apart. The west kerb of Prinzipalmarkt agrees with photos to 0.3 to 0.5 m. There is no open water except the basin of the bank.
 - Green: The limes of Domplatz stand where the tree register has them, in a slimmer form. A tree that grew into the wall beside Rothenburg 44 was moved clear of it. The copper beech of the bank and one upright oak are stand-ins.
 - Street: Lamps, bollards, bus stop, bicycle racks, benches, terraces, flower stall and parked cars were placed after photos and the aerial picture. Doors, arcades and passages are clear. Two bicycles that stood in others were moved.
@@ -21,7 +21,7 @@
 - Shared parts are in `markt-parts.ts` (arches, columns, shop fronts, windows, cornices, gables) and the `*-stein.ts` and `*-moebel.ts` files.
 - `strasse.ts` holds what stands on the ground: lamps, bollards, bicycles, benches, terraces, the flower stall. It also holds a wall at the back of the government building's front, seen only from the yard.
 - `sperren.ts` holds invisible walls (`CLOSED`). They stop the player at houses whose rooms are only modelled to be seen through the glass. After moving a front, walk against it.
-- The recipe of `405_5757_c4` hides the surveyed body of Prinzipalmarkt 38, and that of `405_5757_d3` a piece that stuck out over the store at Ludgeristraße 1. Both stand here as models.
+- The recipe of `405_5757_c4` hides the surveyed body of Prinzipalmarkt 38, which stands here as a model. One task may touch only one neighbour, so the same is still to do in `405_5757_d3`, see below.
 
 ## Sources
 
@@ -63,6 +63,7 @@
 
 - `405_5757_c4`, `405_5757_d3`, `405_5757_d4`: the west kerb of the Prinzipalmarkt is drawn about 3 m too far out. Here it was measured from the aerial picture and agrees with photos to 0.3 to 0.5 m.
 - `405_5757_b3`: strips of grass cross the pavements at x -6 to 0 (y about 56.5, 47 to 49, 211 to 213 and 220).
+- `405_5757_d3`: the piece `UUID_4f8f05db-86eb-41e2-8f3c-751b8ebbd8d5` covers the north front of the store at Ludgeristraße 1 with plainer windows and cuts its roof edge. The whole store stands here as a model: put the id into `hide` there.
 - `405_5757_d3`: the annex north of Stadthaus 1 (222 to 228, 111 to 113.5) is missing.
 - `405_5757_c2` has no recipe: the slabs of Königsstraße end in a colour edge at y 0.
 

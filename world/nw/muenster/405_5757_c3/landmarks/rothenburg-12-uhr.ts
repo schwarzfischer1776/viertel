@@ -11,7 +11,10 @@ import { ledge, P } from './rothenburg-3-teile.ts'
 
 /** Tints measured against the white flower boxes next door. */
 export const SAND = { mat: 'plaster', tint: '#d8c8ae' } satisfies Paint,
-  /** Weathered copper of the spire, and the dark copper that rain does not reach. */ GREEN = { mat: 'copper', tint: '#a3b9aa' } satisfies Paint,
+  /** Weathered copper of the spire, and the dark copper that rain does not reach. */ GREEN = {
+    mat: 'copper',
+    tint: '#a3b9aa',
+  } satisfies Paint,
   DARK = { mat: 'metal', tint: '#4b5a53' } satisfies Paint,
   PANEL = { mat: 'metal', tint: '#41574d' } satisfies Paint,
   BELL = { mat: 'metal', tint: '#57554e' } satisfies Paint,
@@ -36,7 +39,10 @@ function annulus(m: Mesh, c: V2, r0: number, r1: number, n: number, d: number, p
 }
 const disc = (m: Mesh, c: V2, r: number, n: number, d: number, p: Paint) => m.face(circle(r, n, c[0], c[1]).map(q => P(q[0], q[1], d)), p) // prettier-ignore
 /** Point on a dial: a = angle clockwise from twelve, x across, r outward. */
-const on = (c: V2, a: number, x: number, r: number): V2 => [c[0] + Math.sin(a) * r + Math.cos(a) * x, c[1] + Math.cos(a) * r - Math.sin(a) * x]
+const on = (c: V2, a: number, x: number, r: number): V2 => [
+  c[0] + Math.sin(a) * r + Math.cos(a) * x,
+  c[1] + Math.cos(a) * r - Math.sin(a) * x,
+]
 /** Hand that widens towards its point. */
 function hand(m: Mesh, c: V2, a: number, l: number, w: number, d: number, p: Paint) {
   const q = (x: number, r: number) => {
@@ -65,7 +71,8 @@ export function clock(fine: boolean): Part {
   for (const [u0, u1] of [[1.665, 2.055], [3.15, 3.56]]) F.block(m, u0, 3.15, u1, 4.75, d, d + 0.012, { ...PANEL, k: 0.86 }) // prettier-ignore
   annulus(m, c, 0.375, 0.508, 28, d + 0.006, { ...PANEL, k: 0.72 })
   m.paint(GILT)
-  for (let i = 0; i < 60; i++) line(m, on(c, (i / 60) * TURN, 0, i % 5 ? 0.488 : 0.476), on(c, (i / 60) * TURN, 0, 0.505), i % 5 ? 0.008 : 0.016, d + 0.012)
+  for (let i = 0; i < 60; i++)
+    line(m, on(c, (i / 60) * TURN, 0, i % 5 ? 0.488 : 0.476), on(c, (i / 60) * TURN, 0, 0.505), i % 5 ? 0.008 : 0.016, d + 0.012)
   ROMAN.forEach((s, h) => {
     const a = (h / 12) * TURN,
       half = (h + 0.5) * (TURN / 12),
@@ -75,8 +82,9 @@ export function clock(fine: boolean): Part {
       const w = WIDE[q],
         [x0, x1, y] = [x + 0.009, x + w - 0.009, 0.042]
       if (q === 'I') line(m, at(x + w / 2, -y), at(x + w / 2, y), 0.014, d + 0.012)
-      if (q === 'V') line(m, at(x0, y), at((x0 + x1) / 2, -y), 0.013, d + 0.012), line(m, at(x1, y), at((x0 + x1) / 2, -y), 0.008, d + 0.013)
-      if (q === 'X') line(m, at(x0, y), at(x1, -y), 0.013, d + 0.012), line(m, at(x1, y), at(x0, -y), 0.008, d + 0.013)
+      if (q === 'V')
+        (line(m, at(x0, y), at((x0 + x1) / 2, -y), 0.013, d + 0.012), line(m, at(x1, y), at((x0 + x1) / 2, -y), 0.008, d + 0.013))
+      if (q === 'X') (line(m, at(x0, y), at(x1, -y), 0.013, d + 0.012), line(m, at(x1, y), at(x0, -y), 0.008, d + 0.013))
       x += w
     }
     // a little lily on every half hour
@@ -109,7 +117,8 @@ export function clock(fine: boolean): Part {
     const s: V2 = [c[0] + (i < 3 ? -0.752 : 0.742), c[1] + [0.456, 0, -0.505][i % 3]]
     disc(m, s, 0.13, 10, d + 0.016, { ...PANEL, k: 0.6 })
     annulus(m, s, 0.121, 0.132, 10, d + 0.02, GILT)
-    for (let q = 0; q < 12; q++) line(m, on(s, (q / 12) * TURN, 0, 0.084), on(s, (q / 12) * TURN, 0, 0.113), q % 3 ? 0.008 : 0.015, d + 0.02)
+    for (let q = 0; q < 12; q++)
+      line(m, on(s, (q / 12) * TURN, 0, 0.084), on(s, (q / 12) * TURN, 0, 0.113), q % 3 ? 0.008 : 0.015, d + 0.02)
     line(m, s, on(s, (h / 12) * TURN, 0, 0.058), 0.014, d + 0.026)
     line(m, s, on(s, (min / 60) * TURN, 0, 0.088), 0.009, d + 0.03)
   })
@@ -136,7 +145,15 @@ function bell(r: number, n: number): Part {
 /** All twelve: three big ones at each side, three small ones further in. */
 export function bells(): Part {
   const o = new Part()
-  for (const [u, v, r] of [[0.768, 5.04, 0.2], [0.768, 5.63, 0.125], [0.768, 6.07, 0.155], [0.455, 5.38, 0.118], [0.455, 5.85, 0.104], [0.455, 6.34, 0.098]]) { // prettier-ignore
+  for (const [u, v, r] of [
+    [0.768, 5.04, 0.2],
+    [0.768, 5.63, 0.125],
+    [0.768, 6.07, 0.155],
+    [0.455, 5.38, 0.118],
+    [0.455, 5.85, 0.104],
+    [0.455, 6.34, 0.098],
+  ]) {
+    // prettier-ignore
     const b = bell(r, r > 0.18 ? 10 : r > 0.12 ? 8 : 7)
     for (const s of [-1, 1]) o.put(b, P(AXIS + s * u, v, u > 0.6 ? 0.05 : 0), 0)
   }
@@ -173,7 +190,10 @@ export function shrine(fine: boolean): Part {
   lathe(m, P(AXIS, 5.45, 0.21), [[0.01, 0], [0.045, 0.035], [0.04, 0.09], [0.02, 0.11], [0.15, 0.25]], 6, { ...DARK, k: 0.9 }) // prettier-ignore
   walls(m, [at(6.66), at(6.8, 0.3)], GREEN, [0.7, 0.8, 0.75, 0.7])
   lathe(m, P(AXIS, 6.78, 0.16), [[0.07, 0], [0.045, 0.13], [0.022, 0.33], [0.034, 0.36], [0.012, 0.41], [0.012, 0.5]], 6, { ...DARK, k: 1.1 }) // prettier-ignore
-  for (const [i, j] of [[1, 2], [2, 3]] as const)
+  for (const [i, j] of [
+    [1, 2],
+    [2, 3],
+  ] as const)
     for (let q = 0; q < 4; q++) {
       const [a, b] = [at(6.665, 1.14)[i], at(6.665, 1.14)[j]],
         t = (e: number, z: number): V3 => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, z]
@@ -205,7 +225,10 @@ export function hood(fine: boolean): Part {
     if (!fine) continue
     // ends of the stone, plumb at the outside and radial at the crown
     m.paint(SAND)
-    for (const [q, s] of [[l[0], 0], [l[l.length - 1], 1]] as const) {
+    for (const [q, s] of [
+      [l[0], 0],
+      [l[l.length - 1], 1],
+    ] as const) {
       const cap = [...under.map(p => P(q[0], q[1] + p[1], p[0])), P(q[0], q[1], 0)]
       m.face(s ? cap.reverse() : cap)
     }
@@ -236,7 +259,10 @@ function arcade(m: Mesh, r: number, z0: number, z1: number, top: number, p: Pain
 /** Hoop of flat metal, seen from both sides; x and y span its plane. */
 function hoop(m: Mesh, c: V3, r: number, w: number, x: V3, y: V3, p: Paint) {
   const n: V3 = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]],
-    q = (i: number, s: number): V3 => [0, 1, 2].map(k => c[k] + (x[k] * Math.cos((i / 9) * TURN) + y[k] * Math.sin((i / 9) * TURN)) * r + n[k] * s * w) as readonly number[] as V3
+    q = (i: number, s: number): V3 =>
+      [0, 1, 2].map(
+        k => c[k] + (x[k] * Math.cos((i / 9) * TURN) + y[k] * Math.sin((i / 9) * TURN)) * r + n[k] * s * w,
+      ) as readonly number[] as V3
   m.paint(p)
   for (let i = 0; i < 9; i++) {
     const f = [q(i, -0.5), q(i + 1, -0.5), q(i + 1, 0.5), q(i, 0.5)]

@@ -18,16 +18,35 @@ function glassesOf(tint: string): Part {
     m = out.m
   m.paint(paint(tint))
   for (const s of [-1, 1]) {
-    const at = (i: number, r: number): V2 => [s * 0.034 + Math.cos((i / 6) * Math.PI * 2) * r * 1.15, 0.028 + Math.sin((i / 6) * Math.PI * 2) * r]
+    const at = (i: number, r: number): V2 => [
+      s * 0.034 + Math.cos((i / 6) * Math.PI * 2) * r * 1.15,
+      0.028 + Math.sin((i / 6) * Math.PI * 2) * r,
+    ]
     for (let i = 0; i < 6; i++) flat(m, [at(i, 0.021), at(i, 0.027), at(i + 1, 0.027), at(i + 1, 0.021)], 0)
     const x = s * 0.061
-    m.face([[x - 0.003, 0, 0.034], [x + 0.003, 0, 0.034], [x + 0.003, 0.12, 0.034], [x - 0.003, 0.12, 0.034]])
+    m.face([
+      [x - 0.003, 0, 0.034],
+      [x + 0.003, 0, 0.034],
+      [x + 0.003, 0.12, 0.034],
+      [x - 0.003, 0.12, 0.034],
+    ])
   }
   F.panel(m, -0.012, 0.03, 0.012, 0.035, 0)
   return out
 }
 /** Room behind a front: u0…u1 wide, `deep` metres, with lit shelves full of glasses along its back, low white tables in the window, or `cubes` small blocks along the glass. `f` is the sheet of the glass. The floor rises a little, as the pavement under the house does. */
-export function optician(out: Part, f: Face, u0: number, u1: number, floor: number, top: number, deep: number, tables: number[], seed: number, cubes = 0) {
+export function optician(
+  out: Part,
+  f: Face,
+  u0: number,
+  u1: number,
+  floor: number,
+  top: number,
+  deep: number,
+  tables: number[],
+  seed: number,
+  cubes = 0,
+) {
   const inside = new Part(),
     m = inside.m,
     r = random(`optik${seed}`),
@@ -47,18 +66,35 @@ export function optician(out: Part, f: Face, u0: number, u1: number, floor: numb
   for (let i = 0; i < n; i++) {
     const [a, e] = [u0 + ((u1 - u0) * i) / n + 0.13, u0 + ((u1 - u0) * (i + 1)) / n - 0.13]
     F.panel(m, a, back, e, back + 0.62, -deep + 0.32, paint('#5a4332'))
-    m.face([F.at(a, back + 0.62, -deep + 0.32), F.at(e, back + 0.62, -deep + 0.32), F.at(e, back + 0.62, -deep), F.at(a, back + 0.62, -deep)], paint('#7a6250'))
+    m.face(
+      [F.at(a, back + 0.62, -deep + 0.32), F.at(e, back + 0.62, -deep + 0.32), F.at(e, back + 0.62, -deep), F.at(a, back + 0.62, -deep)],
+      paint('#7a6250'),
+    )
     m.face([F.at(a, back + 0.72, -deep + 0.015), F.at(e, back + 0.72, -deep + 0.015), F.at(e, back + 2.3, -deep + 0.015), F.at(a, back + 2.3, -deep + 0.015)], paint('#cfc0a2'), [], q => 0.55 + 0.45 * ((q[2] - back - 0.72) / 1.58)) // prettier-ignore
     for (let k = 0; k < 5; k++) {
       const v = back + 0.78 + k * 0.31
       F.panel(m, a, v - 0.012, e, v + 0.012, -deep + 0.13, paint('#e4d9c2'))
-      for (let c = 0; c < 5; c++) if (!r.chance(0.14)) {
-        const u = a + ((e - a) * (c + 0.5)) / 5
-        F.panel(m, u - 0.062, v + 0.014, u + 0.062, v + 0.055, -deep + 0.12, paint(r.pick(['#2b2a2c', '#5a3a28', '#34425a', '#7a2f33', '#4a4a4e'])))
-      }
+      for (let c = 0; c < 5; c++)
+        if (!r.chance(0.14)) {
+          const u = a + ((e - a) * (c + 0.5)) / 5
+          F.panel(
+            m,
+            u - 0.062,
+            v + 0.014,
+            u + 0.062,
+            v + 0.055,
+            -deep + 0.12,
+            paint(r.pick(['#2b2a2c', '#5a3a28', '#34425a', '#7a2f33', '#4a4a4e'])),
+          )
+        }
     }
     for (const u of [a, e]) F.block(m, u - 0.04, back, u + 0.04, back + 2.5, -deep, -deep + 0.2, paint('#7b5c3e'))
-    lit.push([F.at(a, back + 2.36, -deep + 0.1), F.at(e, back + 2.36, -deep + 0.1), F.at(e, back + 2.41, -deep + 0.04), F.at(a, back + 2.41, -deep + 0.04)])
+    lit.push([
+      F.at(a, back + 2.36, -deep + 0.1),
+      F.at(e, back + 2.36, -deep + 0.1),
+      F.at(e, back + 2.41, -deep + 0.04),
+      F.at(a, back + 2.41, -deep + 0.04),
+    ])
   }
   // pale boards that hang from the ceiling at uneven heights
   for (let u = u0 + 0.5; u < u1 - 0.4; u += r.range(0.5, 0.95)) {
@@ -67,7 +103,10 @@ export function optician(out: Part, f: Face, u0: number, u1: number, floor: numb
   }
   // white tables with a few chosen pairs in the window
   for (const u of tables) {
-    for (const [x, w, h] of [[-0.42, 0.5, 0.42], [0.16, 0.5, 0.66]] as const) {
+    for (const [x, w, h] of [
+      [-0.42, 0.5, 0.42],
+      [0.16, 0.5, 0.66],
+    ] as const) {
       box(m, [u + x, 0.5, floor], w, 0.42, h, 0, paint('#d6d2c7'))
       for (const s of [-0.12, 0.12]) {
         box(m, [u + x + s, 0.42, floor + h], 0.15, 0.09, 0.05, 0, paint('#a39d90'))
@@ -88,8 +127,20 @@ export function optician(out: Part, f: Face, u0: number, u1: number, floor: numb
   for (const d of [0.35, 1.3]) for (let u = u0 + 0.5; u < u1 - 0.2; u += 0.8) m.face([b(u - 0.05, top - 0.01, d + 0.05), b(u + 0.05, top - 0.01, d + 0.05), b(u + 0.05, top - 0.01, d - 0.05), b(u - 0.05, top - 0.01, d - 0.05)], { mat: 'glow', tint: '#fff3da' }) // prettier-ignore
   out.on(f, inside, 0, 0)
   // hidden sheets over and behind the room, which look away from the sun and keep it out
-  for (const e of [0.12, 0.32]) out.m.face([f.at(u0 - e, top + e, -deep - e), f.at(u1 + e, top + e, -deep - e), f.at(u1 + e, top + e, 0), f.at(u0 - e, top + e, 0)], SHEET)
-  out.m.face([f.at(u1 + 0.2, LOW, -deep - 0.15), f.at(u0 - 0.2, LOW, -deep - 0.15), f.at(u0 - 0.2, top + 0.33, -deep - 0.15), f.at(u1 + 0.2, top + 0.33, -deep - 0.15)], SHEET)
+  for (const e of [0.12, 0.32])
+    out.m.face(
+      [f.at(u0 - e, top + e, -deep - e), f.at(u1 + e, top + e, -deep - e), f.at(u1 + e, top + e, 0), f.at(u0 - e, top + e, 0)],
+      SHEET,
+    )
+  out.m.face(
+    [
+      f.at(u1 + 0.2, LOW, -deep - 0.15),
+      f.at(u0 - 0.2, LOW, -deep - 0.15),
+      f.at(u0 - 0.2, top + 0.33, -deep - 0.15),
+      f.at(u1 + 0.2, top + 0.33, -deep - 0.15),
+    ],
+    SHEET,
+  )
 }
 /** Metal frame of a glazed field, with clear glass in it. `rails` are heights of bars across. */
 export function field(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, w = 0.05, rails: number[] = [], d = 0) {
@@ -100,7 +151,10 @@ export function field(out: Part, f: Face, u0: number, v0: number, u1: number, v1
   bar(u0 + w, v1 - w, u1 - w, v1)
   bar(u0 + w, v0, u1 - w, v0 + w)
   for (const v of rails) bar(u0 + w, v - w / 2, u1 - w, v + w / 2)
-  out.clear.face([f.at(u0 + w, v0 + w, d - 0.02), f.at(u1 - w, v0 + w, d - 0.02), f.at(u1 - w, v1 - w, d - 0.02), f.at(u0 + w, v1 - w, d - 0.02)], 'plain')
+  out.clear.face(
+    [f.at(u0 + w, v0 + w, d - 0.02), f.at(u1 - w, v0 + w, d - 0.02), f.at(u1 - w, v1 - w, d - 0.02), f.at(u0 + w, v1 - w, d - 0.02)],
+    'plain',
+  )
 }
 /** Two leaves of glass with long handles. */
 export function leaves(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number) {
@@ -109,6 +163,9 @@ export function leaves(out: Part, f: Face, u0: number, v0: number, u1: number, v
   field(out, f, c + 0.004, v0, u1, v1, 0.06)
   for (const s of [-1, 1]) {
     const u = c + s * 0.1
-    tube(out.m, [f.at(u, 0.95, 0.02), f.at(u, 0.97, 0.065), f.at(u, 1.55, 0.065), f.at(u, 1.57, 0.02)], 0.012, 5, { mat: 'metal', tint: '#b9b8b2' })
+    tube(out.m, [f.at(u, 0.95, 0.02), f.at(u, 0.97, 0.065), f.at(u, 1.55, 0.065), f.at(u, 1.57, 0.02)], 0.012, 5, {
+      mat: 'metal',
+      tint: '#b9b8b2',
+    })
   }
 }

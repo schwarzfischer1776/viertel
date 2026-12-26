@@ -59,15 +59,25 @@ const north = (d: number): V2 => [N0[0] + (0.852 * d) / 0.948, N0[1] - (0.524 * 
 const up = (p: V2, z: number): V3 => [p[0], p[1], z]
 /** Whether the walls towards the yards have their windows; from afar nobody sees them. */
 let detail = true
-function wall(out: Part, a: V2, b: V2, z0: number, z1: number, p: Paint, rows: { v: number; h: number; n: number; w?: number }[] = [], seed = 0) {
+function wall(
+  out: Part,
+  a: V2,
+  b: V2,
+  z0: number,
+  z1: number,
+  p: Paint,
+  rows: { v: number; h: number; n: number; w?: number }[] = [],
+  seed = 0,
+) {
   const { f, L } = sheet(a, b, 0)
   out.m.face([f.at(0, z0), f.at(L, z0), f.at(L, z1), f.at(0, z1)], p)
-  if (detail) rows.forEach(({ v, h, n, w = 1.2 }, r) => {
-    for (const i of range(n)) {
-      const u = (L * (i + 0.5)) / n
-      out.panes.add(f, u - w / 2, v, u + w / 2, v + h, 0.02, { ...LOOK, w, h, fw: 0.07 }, (seed + r * 0.31 + i * 0.17) % 1)
-    }
-  })
+  if (detail)
+    rows.forEach(({ v, h, n, w = 1.2 }, r) => {
+      for (const i of range(n)) {
+        const u = (L * (i + 0.5)) / n
+        out.panes.add(f, u - w / 2, v, u + w / 2, v + h, 0.02, { ...LOOK, w, h, fw: 0.07 }, (seed + r * 0.31 + i * 0.17) % 1)
+      }
+    })
 }
 const walls = (out: Part, run: V2[], z0: number, z1: number, p: Paint) => run.slice(1).forEach((b, i) => wall(out, run[i], b, z0, z1, p))
 /** Thin sheet metal on the edge of a flat roof, a hand higher than the roof. */
@@ -107,7 +117,10 @@ function shed(m: Mesh, ring: V2[], z: (p: V2) => number, glass: V2[], nx: number
       const b = glass[(i + 1) % glass.length]
       m.face([up(a, LEVEL), up(b, LEVEL), up(b, z(b)), up(a, z(a))])
     })
-    return m.face(glass.map(q => up(q, z(q))), GLASS)
+    return m.face(
+      glass.map(q => up(q, z(q))),
+      GLASS,
+    )
   }
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
@@ -147,10 +160,22 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
   for (const r of [[a0, a1, j, g], [a1, a2, e, j], [a2, a3, e], [a3, a4, j, e], [a4, a5, g, j]]) m.face(r, METAL) // prettier-ignore
   // ---- the wing on Ludgeristraße
   const roofL: [V2[], number[]][] = [
-    [[l1(0, IN), bend(IN), bend(MID), l1(CUT, MID), l1(CUT, 3.95), l1(0, 3.95)], [0, 0, 1, 1, 0.3, 0.3]],
-    [[bend(IN), north(IN), north(MID), bend(MID)], [0, 0, 1, 1]],
-    [[bend(OUT), l1(CUT, OUT), l1(CUT, MID), bend(MID)], [0, 0, 1, 1]],
-    [[north(OUT), bend(OUT), bend(MID), north(MID)], [0, 0, 1, 1]],
+    [
+      [l1(0, IN), bend(IN), bend(MID), l1(CUT, MID), l1(CUT, 3.95), l1(0, 3.95)],
+      [0, 0, 1, 1, 0.3, 0.3],
+    ],
+    [
+      [bend(IN), north(IN), north(MID), bend(MID)],
+      [0, 0, 1, 1],
+    ],
+    [
+      [bend(OUT), l1(CUT, OUT), l1(CUT, MID), bend(MID)],
+      [0, 0, 1, 1],
+    ],
+    [
+      [north(OUT), bend(OUT), bend(MID), north(MID)],
+      [0, 0, 1, 1],
+    ],
   ]
   for (const [r, h] of roofL) m.face(r.map((p, i) => up(p, EAVEL + (RIDGEL - EAVEL) * h[i])), METAL) // prettier-ignore
   m.face(flat([S0, BEND, N0, north(IN), bend(IN), l1(0, IN)], DECKL), PALE)
@@ -167,7 +192,20 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
     Y: V2[] = [[19.14, 54.3], [19.11, 48.78], [20.91, 48.64], [35.94, 49.15], [35.22, 14.8]] // prettier-ignore
   m.face(flat([...P, bend(OUT), north(OUT), [10.32, 53.77], [15.66, 54.16], ...Y], HIGH), PAVED)
   m.face(flat([A[4], A[3], [70.76, 29.77], [70.84, 30.08], [75.14, 48.54], [74.52, 48.68], [74.62, 53.49], [72.44, 57.77], [48.02, 82.26], [46.91, 83.36], [38.94, 77.33], l1(CUT, OUT), ...P.slice(1).reverse(), P[0]], LEVEL), GRAVEL) // prettier-ignore
-  m.face(flat([[17.8, 14.8], [35.22, 14.8], [35.94, 49.15], [21.3, 48.7], [21.3, 24.75], [17.8, 24.7]], YARD), COURT)
+  m.face(
+    flat(
+      [
+        [17.8, 14.8],
+        [35.22, 14.8],
+        [35.94, 49.15],
+        [21.3, 48.7],
+        [21.3, 24.75],
+        [17.8, 24.7],
+      ],
+      YARD,
+    ),
+    COURT,
+  )
   m.face(flat([[1.44, 14.8], [17.8, 14.8], [17.8, 24.7], [11.43, 24.68], [4.7, 24.98], [0.96, 25.59], [0.46, 22.13], [1.52, 21.78], [1.52, 21.29]], GREEN), SEDUM) // prettier-ignore
   m.face(flat([[17.8, 24.7], [21.3, 24.75], [21.3, 48.7], [19.11, 48.78], [19.14, 54.3], [15.66, 54.16], [15.68, 53.88], [16.45, 44.3], [16.82, 39.69], [17.72, 28.52], [17.78, 27.98]], GREEN), SEDUM) // prettier-ignore
   walls(out, P, LEVEL - 0.1, HIGH, PLASTER)
@@ -199,9 +237,51 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
   const c = bl(147.5, 2),
     sides = fine ? 24 : 8,
     DOME = LEVEL + 2.1
-  lathe(m, up(c, 0), fine ? [[7.1, LEVEL - 0.05], [7.1, DOME], [6.75, DOME + 0.06]] : [[7.1, LEVEL - 0.05], [7.1, DOME]], sides, WHITE)
-  lathe(m, up(c, 0), fine ? [[6.85, DOME], [4.6, DOME + 0.72], [2.4, DOME + 1.12], [0.7, DOME + 1.25]] : [[7.1, DOME], [0.7, DOME + 1.25]], sides, GLASS)
-  if (fine) lathe(m, up(c, 0), [[0.85, DOME + 1.2], [0.85, DOME + 1.36], [0.001, DOME + 1.4]], 12, WHITE)
+  lathe(
+    m,
+    up(c, 0),
+    fine
+      ? [
+          [7.1, LEVEL - 0.05],
+          [7.1, DOME],
+          [6.75, DOME + 0.06],
+        ]
+      : [
+          [7.1, LEVEL - 0.05],
+          [7.1, DOME],
+        ],
+    sides,
+    WHITE,
+  )
+  lathe(
+    m,
+    up(c, 0),
+    fine
+      ? [
+          [6.85, DOME],
+          [4.6, DOME + 0.72],
+          [2.4, DOME + 1.12],
+          [0.7, DOME + 1.25],
+        ]
+      : [
+          [7.1, DOME],
+          [0.7, DOME + 1.25],
+        ],
+    sides,
+    GLASS,
+  )
+  if (fine)
+    lathe(
+      m,
+      up(c, 0),
+      [
+        [0.85, DOME + 1.2],
+        [0.85, DOME + 1.36],
+        [0.001, DOME + 1.4],
+      ],
+      12,
+      WHITE,
+    )
   const glide = (p0: V2, p1: V2, h0: number, h1: number) => (p: V2) => {
       const [dx, dy] = [p1[0] - p0[0], p1[1] - p0[1]],
         t = ((p[0] - p0[0]) * dx + (p[1] - p0[1]) * dy) / (dx * dx + dy * dy)
@@ -233,17 +313,50 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
       q = ([r, z]: V2, s: number): V3 => [c[0] + Math.cos(a) * r - Math.sin(a) * s, c[1] + Math.sin(a) * r + Math.cos(a) * s, z + 0.06]
     for (const n of range(3)) m.face([q(pts[n], 0.1), q(pts[n + 1], 0.07), q(pts[n + 1], -0.07), q(pts[n], -0.1)], WHITE)
   }
-  for (const [r, z] of [[4.72, DOME + 0.76], [2.5, DOME + 1.16]]) lathe(m, up(c, 0), [[r, z], [r - 0.2, z + 0.05]], 24, WHITE)
+  for (const [r, z] of [
+    [4.72, DOME + 0.76],
+    [2.5, DOME + 1.16],
+  ])
+    lathe(
+      m,
+      up(c, 0),
+      [
+        [r, z],
+        [r - 0.2, z + 0.05],
+      ],
+      24,
+      WHITE,
+    )
   // ---- edges: black gutters of the metal roofs, parapet with its cap and railing, thin metal round the flat roofs
-  const gutter: V2[] = [[0, -0.14], [0.07, -0.14], [0.07, 0.03], [-0.02, 0.05]]
+  const gutter: V2[] = [
+    [0, -0.14],
+    [0.07, -0.14],
+    [0.07, 0.03],
+    [-0.02, 0.05],
+  ]
   sweep(m, A, gutter, EAVE, BLACK)
   sweep(m, [l1(0, IN), bend(IN), north(IN)], gutter, EAVEL, BLACK)
   sweep(m, [north(OUT), bend(OUT), l1(CUT, OUT)], gutter, EAVEL, BLACK)
   const parapet: V2[] = [[0, 0], K0, ...south.slice(0, 4)],
     streetL: V2[] = [S0, BEND, N0]
-  for (const [run, z, step] of [[parapet, TOP, 1.265], [streetL, TOPL, 1.3]] as [V2[], number, number][]) {
+  for (const [run, z, step] of [
+    [parapet, TOP, 1.265],
+    [streetL, TOPL, 1.3],
+  ] as [V2[], number, number][]) {
     sweep(m, run, [[0, 0], [-0.03, 0], [-0.03, 0.03], [0, 0.03]], z, BLACK, false, false) // prettier-ignore
-    sweep(m, run, [[0, 0.03], [0.012, 0.035], [0.012, 0.1]], z, STONE, false, false)
+    sweep(
+      m,
+      run,
+      [
+        [0, 0.03],
+        [0.012, 0.035],
+        [0.012, 0.1],
+      ],
+      z,
+      STONE,
+      false,
+      false,
+    )
     sweep(m, run, [[0.012, 0.1], [0.035, 0.1], [0.035, 0.17], [-0.36, 0.18], [-0.36, -0.2]], z, BLACK) // prettier-ignore
     railing(m, run, z + 0.17, step)
   }
@@ -253,7 +366,13 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
   // ---- hatches, vents and machines
   const fall = (RIDGE - EAVE) / 6.15,
     zR = (y: number) => RIDGE - Math.abs(y - 8.65) * fall
-  for (const [x, y] of [[133.1, 47.3], [135.1, 44.6], [142.5, 55], [144.5, 52.2], [157, 61.8]]) {
+  for (const [x, y] of [
+    [133.1, 47.3],
+    [135.1, 44.6],
+    [142.5, 55],
+    [144.5, 52.2],
+    [157, 61.8],
+  ]) {
     const q = bl(x, y)
     lid(m, q, zR(q[1]), [0, Math.sign(q[1] - 8.65)], fall, 1, 1, 0.1, DARK)
   }
@@ -263,7 +382,11 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
       d = (q[0] - K0[0]) * kin[0] + (q[1] - K0[1]) * kin[1]
     lid(m, q, RIDGE - (d - 8.75) * fall, kin, fall, 1.1, 3.4, 0.08, GLASS)
   }
-  for (const [x, y] of [[197, 32.5], [195.3, 23.3]]) lid(m, bl(x, y), RIDGEL - 0.7, [-0.61, 0.79], 0.43, 1, 1, 0.12, DARK)
+  for (const [x, y] of [
+    [197, 32.5],
+    [195.3, 23.3],
+  ])
+    lid(m, bl(x, y), RIDGEL - 0.7, [-0.61, 0.79], 0.43, 1, 1, 0.12, DARK)
   const boxed = (a: V2, b: V2, w: number, h: number, z: number, p: Paint) => {
     const [q, r] = [bl(...a), bl(...b)]
     box(m, [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2, z], Math.hypot(r[0] - q[0], r[1] - q[1]), w, h, Math.atan2(r[1] - q[1], r[0] - q[0]), p)
@@ -274,7 +397,17 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
     for (const s of [-0.55, 0.55]) {
       const t = 0.13 + i * 0.23,
         q = bl(145.7 + 6.4 * t + s * 0.79, 36.8 - 8.2 * t + s * 0.62)
-      lathe(m, up(q, HIGH + 2.4), [[0.42, 0], [0.42, 0.08], [0.001, 0.05]], 8, DARK)
+      lathe(
+        m,
+        up(q, HIGH + 2.4),
+        [
+          [0.42, 0],
+          [0.42, 0.08],
+          [0.001, 0.05],
+        ],
+        8,
+        DARK,
+      )
     }
   boxed([139.2, 37.6], [142.2, 39.6], 0.8, 0.9, HIGH + 0.2, RIM)
   boxed([142, 39.6], [145, 36.8], 0.8, 0.9, HIGH + 0.2, RIM)
@@ -282,5 +415,15 @@ export function roofs(out: Part, win: Windows, fine: boolean) {
   boxed([178.4, 21.6], [181, 15.6], 2, 1.6, HIGH, DARK)
   boxed([182.8, 16.6], [185.3, 10.8], 2, 1.6, HIGH, DARK)
   // the duct along the edge of the gravel
-  for (const [a, b] of [[[147.3, 20.6], [156, 9.6]], [[156, 9.6], [153.6, -14.4]]] as [V2, V2][]) boxed(a, b, 0.5, 0.35, LEVEL + 0.15, RIM)
+  for (const [a, b] of [
+    [
+      [147.3, 20.6],
+      [156, 9.6],
+    ],
+    [
+      [156, 9.6],
+      [153.6, -14.4],
+    ],
+  ] as [V2, V2][])
+    boxed(a, b, 0.5, 0.35, LEVEL + 0.15, RIM)
 }

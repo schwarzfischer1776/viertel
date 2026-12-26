@@ -50,8 +50,14 @@ export function showroom(out: Part, o: Shop & { bays: Hole[] }, closed: number[]
   const raw = new Part(),
     flat = new Part(),
     { D, bays } = o,
-    edge = (i: number) => (i < 0 ? bays[0].u0 - 0.12 : i >= bays.length - 1 ? bays[bays.length - 1].u1 + 0.12 : (bays[i].u1 + bays[i + 1].u0) / 2),
-    shut = closed.map((i): [number, number, boolean, boolean] => [edge(i - 1), edge(i), i > 0 && !closed.includes(i - 1), i + 1 < bays.length && !closed.includes(i + 1)]),
+    edge = (i: number) =>
+      i < 0 ? bays[0].u0 - 0.12 : i >= bays.length - 1 ? bays[bays.length - 1].u1 + 0.12 : (bays[i].u1 + bays[i + 1].u0) / 2,
+    shut = closed.map((i): [number, number, boolean, boolean] => [
+      edge(i - 1),
+      edge(i),
+      i > 0 && !closed.includes(i - 1),
+      i + 1 < bays.length && !closed.includes(i + 1),
+    ]),
     top = Math.min(o.top - 0.1, 3.1),
     y = D + DEEP
   shop(raw, o, true)
@@ -76,14 +82,65 @@ export function showroom(out: Part, o: Shop & { bays: Hole[] }, closed: number[]
     for (let i = 0; i < n; i++) {
       // boards with a dark joint between them
       const [l, r] = [a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n]
-      m.face([[l + 0.006, y, LIFT], [r - 0.006, y, LIFT], [r - 0.006, y, top], [l + 0.006, y, top]], { ...(WOOD as object), k: [1, 0.94, 1.05, 0.98][i % 4] } as Paint)
+      m.face(
+        [
+          [l + 0.006, y, LIFT],
+          [r - 0.006, y, LIFT],
+          [r - 0.006, y, top],
+          [l + 0.006, y, top],
+        ],
+        { ...(WOOD as object), k: [1, 0.94, 1.05, 0.98][i % 4] } as Paint,
+      )
     }
-    m.face([[a, y + 0.01, LIFT], [b, y + 0.01, LIFT], [b, y + 0.01, top], [a, y + 0.01, top]], { mat: 'paint', tint: '#2c2119' })
-    m.face([[a, D + 0.16, LIFT], [a, y, LIFT], [a, y, top], [a, D + 0.16, top]], WOOD)
-    m.face([[b, y, LIFT], [b, D + 0.16, LIFT], [b, D + 0.16, top], [b, y, top]])
+    m.face(
+      [
+        [a, y + 0.01, LIFT],
+        [b, y + 0.01, LIFT],
+        [b, y + 0.01, top],
+        [a, y + 0.01, top],
+      ],
+      { mat: 'paint', tint: '#2c2119' },
+    )
+    m.face(
+      [
+        [a, D + 0.16, LIFT],
+        [a, y, LIFT],
+        [a, y, top],
+        [a, D + 0.16, top],
+      ],
+      WOOD,
+    )
+    m.face([
+      [b, y, LIFT],
+      [b, D + 0.16, LIFT],
+      [b, D + 0.16, top],
+      [b, y, top],
+    ])
     // the same walls seen from the room behind the door, if that is the neighbour
-    if (left) m.face([[a, deep, LIFT], [a, D + 0.16, LIFT], [a, D + 0.16, top], [a, deep, top]], { mat: 'plaster', tint: '#b3a48f' }, [], dark)
-    if (right) m.face([[b, D + 0.16, LIFT], [b, deep, LIFT], [b, deep, top], [b, D + 0.16, top]], { mat: 'plaster', tint: '#b3a48f' }, [], dark)
+    if (left)
+      m.face(
+        [
+          [a, deep, LIFT],
+          [a, D + 0.16, LIFT],
+          [a, D + 0.16, top],
+          [a, deep, top],
+        ],
+        { mat: 'plaster', tint: '#b3a48f' },
+        [],
+        dark,
+      )
+    if (right)
+      m.face(
+        [
+          [b, D + 0.16, LIFT],
+          [b, deep, LIFT],
+          [b, deep, top],
+          [b, D + 0.16, top],
+        ],
+        { mat: 'plaster', tint: '#b3a48f' },
+        [],
+        dark,
+      )
   }
   out.put(shine(back), [0, 0, 0])
 }

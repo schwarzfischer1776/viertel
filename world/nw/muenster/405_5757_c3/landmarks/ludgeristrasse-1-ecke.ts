@@ -25,7 +25,19 @@ export const WHITE: Paint = { mat: 'paint', tint: '#dcdbd6' },
   MAROON: Paint = { mat: 'paint', tint: '#43282a' }
 const MIRROR: Paint = { mat: 'lacquer', tint: '#48524e' },
   LAMP: Paint = { mat: 'glow', tint: '#f2dcae', k: 0.95 }
-const GLASS: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#dcdbd6', fw: 0.05, deep: 0, arch: 0, room: 'dark' }
+const GLASS: WindowLook = {
+  w: 1,
+  h: 1,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#dcdbd6',
+  fw: 0.05,
+  deep: 0,
+  arch: 0,
+  room: 'dark',
+}
 /** Hidden dark sheets behind the glass keep the sun from shining through the empty house. */
 const SHEET: Paint = { mat: 'paint', tint: '#2b2a29' }
 const at = (i: number, j: number): V2 => [X0 + P[i], Q[j]]
@@ -51,7 +63,8 @@ function under(m: Mesh, i: number, j: number, z: number) {
     down = (a: number, b: number, c: number, d: number, e: number, p: Paint) =>
       m.face([[a, c, e], [a, d, e], [b, d, e], [b, c, e]], p) // prettier-ignore
   down(x0, x1, y0, y1, z, MIRROR)
-  for (const t of [-0.05, 0.5]) down(x0 + (x1 - x0) * Math.max(t, 0) - 0.05, x0 + (x1 - x0) * Math.max(t, 0) + 0.05, y0, y1, z - 0.012, WHITE)
+  for (const t of [-0.05, 0.5])
+    down(x0 + (x1 - x0) * Math.max(t, 0) - 0.05, x0 + (x1 - x0) * Math.max(t, 0) + 0.05, y0, y1, z - 0.012, WHITE)
   for (const y of [y0, y1 - 0.09]) down(x0, x1, y, y + 0.09, z - 0.014, WHITE)
   for (let a = 0; a < 4; a++) for (const b of [0.27, 0.73]) lamp(m, x0 + ((x1 - x0) * (a + 0.5)) / 4, y0 + (y1 - y0) * b, z)
 }
@@ -68,7 +81,11 @@ export function corner(out: Part, fine: boolean) {
   if (!fine) {
     // from afar: dark glass in the two fronts and on the slope over the doors
     const dark: Paint = { mat: 'lacquer', tint: '#5d6a6c' }
-    for (const [a, b] of [[at(0, 4), at(0, 0)], [at(0, 0), at(4, 0)]] as [V2, V2][]) out.panes.add(sheet(a, b, 0).f, 0, 6.5, sheet(a, b, 0).L, 9.6, 0, { ...GLASS, sashes: 4, bars: [1, 7] }, 0.4)
+    for (const [a, b] of [
+      [at(0, 4), at(0, 0)],
+      [at(0, 0), at(4, 0)],
+    ] as [V2, V2][])
+      out.panes.add(sheet(a, b, 0).f, 0, 6.5, sheet(a, b, 0).L, 9.6, 0, { ...GLASS, sashes: 4, bars: [1, 7] }, 0.4)
     const { f, L } = sheet(at(1, 4), at(4, 1), 0)
     f.panel(m, 0, 2.45, L, 3.44, 0.02, WHITE)
     out.panes.add(f, 0, 3.44, L, 6.5, 0, { ...GLASS, sashes: 6, bars: [1, 6] }, 0.6)
@@ -96,7 +113,10 @@ export function corner(out: Part, fine: boolean) {
       if (n < 3 || j < 3) field(out, at(i, j + 1), at(i + 1, j + 1), low[n], high[n], 0.19 * i + 0.05 * n + 0.4) // looks west
     }
   // the brick beside the doors, with the pale band of the fronts running on into the recess
-  for (const [a, b] of [[at(4, 1), [X0 + P[4], 0.02]], [[X0 + 0.02, Q[4]], at(1, 4)]] as [V2, V2][]) {
+  for (const [a, b] of [
+    [at(4, 1), [X0 + P[4], 0.02]],
+    [[X0 + 0.02, Q[4]], at(1, 4)],
+  ] as [V2, V2][]) {
     const { f, L } = sheet(a, b, 0)
     f.panel(m, 0, -0.3, L, 6.1, 0, BRICK)
     f.block(m, 0, 3.35, L, 4.45, -0.02, 0.05, CONCRETE)
@@ -104,7 +124,14 @@ export function corner(out: Part, fine: boolean) {
   // teeth of the zigzag wall over the sign
   for (let k = 1; k < 4; k++) {
     const [a, b, c] = [at(k, 5 - k), at(k, 4 - k), at(k + 1, 4 - k)]
-    m.face([[...a, ZS], [...c, ZS], [...b, ZS]], MIRROR)
+    m.face(
+      [
+        [...a, ZS],
+        [...c, ZS],
+        [...b, ZS],
+      ],
+      MIRROR,
+    )
     for (const [s, t] of [[0.2, 0.2], [0.45, 0.2], [0.2, 0.45]]) lamp(m, b[0] + (c[0] - b[0]) * t, b[1] + (a[1] - b[1]) * s, ZS) // prettier-ignore
   }
   doors(out)
@@ -135,12 +162,16 @@ function hall(): Part {
       f.panel(m, u0, 0.1, u1, 2.15, 0.02, p('#dcd7cc'))
       for (const v of [0.55, 1.05, 1.55]) {
         f.block(m, u0, v - 0.04, u1, v, 0.02, 0.32, p('#8a837a'))
-        for (let u = u0 + 0.14; u < u1 - 0.1; u += r.range(0.18, 0.27)) f.panel(m, u - 0.065, v, u + 0.065, v + r.range(0.14, 0.32), 0.2, p(r.pick(GOODS)))
+        for (let u = u0 + 0.14; u < u1 - 0.1; u += r.range(0.18, 0.27))
+          f.panel(m, u - 0.065, v, u + 0.065, v + r.range(0.14, 0.32), 0.2, p(r.pick(GOODS)))
       }
     }
   })
   for (const [x, y] of [[-1.5, 4.5], [0.3, 3.1], [0.6, 5], [2.4, 4], [2.2, 6.2]]) m.face([[x - 0.6, y, H - 0.02], [x - 0.6, y + 0.16, H - 0.02], [x + 0.6, y + 0.16, H - 0.02], [x + 0.6, y, H - 0.02]] as V3[], { mat: 'glow', tint: '#fff0d2' }) // prettier-ignore
-  for (const [x, y] of [[0.25, 4.3], [2.1, 5.2]]) {
+  for (const [x, y] of [
+    [0.25, 4.3],
+    [2.1, 5.2],
+  ]) {
     box(m, [x, y, 0.02], 1.5, 0.6, 0.92, 0, p('#e4dfd4'))
     for (let k = 0; k < 5; k++) box(m, [x - 0.52 + k * 0.26, y - 0.05, 0.94], 0.11, 0.11, r.range(0.1, 0.24), 0, p(r.pick(GOODS)))
   }
@@ -154,7 +185,14 @@ function doors(out: Part) {
   for (const [u, w] of [[0, 0.3], [L - 0.3, 0.3]]) f.block(m, u, -0.2, u + w, ZS + 0.02, -0.05, 0.07, WHITE) // prettier-ignore
   const posts = [0.47, 1.36, 3.42, 5.4]
   for (const u of posts) f.block(m, u - 0.05, 0, u + 0.05, 2.42, -0.12, 0.0, WHITE)
-  for (const [a, b, s] of [[0.3, 0.42, 1], [0.52, 1.31, 1], [1.41, 3.37, 2], [3.47, 5.35, 2], [5.45, L - 0.3, 1]]) { // prettier-ignore
+  for (const [a, b, s] of [
+    [0.3, 0.42, 1],
+    [0.52, 1.31, 1],
+    [1.41, 3.37, 2],
+    [3.47, 5.35, 2],
+    [5.45, L - 0.3, 1],
+  ]) {
+    // prettier-ignore
     out.clear.face([f.at(a, 0.02, -0.08), f.at(b, 0.02, -0.08), f.at(b, 2.42, -0.08), f.at(a, 2.42, -0.08)], 'plain')
     if (b - a < 0.2) continue
     for (const u of [a, b - 0.06]) f.block(m, u, 0.02, u + 0.06, 2.42, -0.11, -0.04, WHITE)
@@ -166,6 +204,13 @@ function doors(out: Part) {
   for (const [a, b] of [[1.41, 3.37], [3.47, 5.35]]) f.panel(m, (a + b) / 2 - 0.5, 1.02, (a + b) / 2 + 0.5, 1.07, -0.04, { mat: 'metal', tint: '#a9aaa8' }) // prettier-ignore
   f.panel(m, 0, 2.76, L, ZS + 0.3, -0.5, SHEET)
   const c = f.at(L / 2, 2.93, 0.05)
-  out.signs.push({ text: 'Kaufhaus', at: c, bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI, w: 2.6, h: 0.56, kind: 'letters', fg: '#2d4a5c' })
-
+  out.signs.push({
+    text: 'Kaufhaus',
+    at: c,
+    bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI,
+    w: 2.6,
+    h: 0.56,
+    kind: 'letters',
+    fg: '#2d4a5c',
+  })
 }

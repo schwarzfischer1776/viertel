@@ -26,7 +26,7 @@ const LOOKS: Record<Kind, Look> = {
   lampe: { wall: '#8f8a80', floor: '#5f5a53', plinth: '#d2cec4', board: PALE, lamps: false },
   eis: { wall: '#d9cfb8', floor: '#8b6c4d', plinth: '#c8b48f', board: OAK, lamps: true },
 }
-const pick = <T,>(r: Random, l: readonly T[]): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))]
+const pick = <T>(r: Random, l: readonly T[]): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))]
 const lit = (make: (m: Mesh) => void): Part => {
   const p = new Part()
   make(p.m)
@@ -63,7 +63,10 @@ function dial(m: Mesh, r: number, at: V3, rim: string, hour: number, sides = 12)
     ring = (q: number, d: number) => Array.from({ length: sides }, (_, i) => f.at(Math.cos((i / sides) * Math.PI * 2) * q, Math.sin((i / sides) * Math.PI * 2) * q, d)) // prettier-ignore
   m.face(ring(r, 0.03), paint(rim))
   m.face(ring(r * 0.86, 0.036), paint('#e3dfd2'))
-  for (const [a, l, w] of [[hour * 0.5236, 0.48, 0.05], [hour * 6.283, 0.74, 0.035]]) {
+  for (const [a, l, w] of [
+    [hour * 0.5236, 0.48, 0.05],
+    [hour * 6.283, 0.74, 0.035],
+  ]) {
     const [s, c] = [Math.sin(a), Math.cos(a)]
     m.face([f.at(-c * w * r, s * w * r, 0.042), f.at(s * l * r - c * w * 0.6 * r, c * l * r + s * w * 0.6 * r, 0.042), f.at(s * l * r + c * w * 0.6 * r, c * l * r - s * w * 0.6 * r, 0.042), f.at(c * w * r, -s * w * r, 0.042)].reverse(), INK) // prettier-ignore
   }
@@ -106,7 +109,16 @@ const hanging = (tint: string, r: number, h: number, cord: number) =>
     lathe(m, [0, 0, 0], [[r, 0], [r * 0.25, h]], 10, paint(tint)) // prettier-ignore
     lathe(m, [0, 0, 0], ([[r * 0.24, h - 0.01], [r * 0.97, 0.002]] as V2[]).reverse(), 10, glow('#ffe2ad', 0.9)) // prettier-ignore
     lathe(m, [0, 0, 0], [[0.001, 0.03], [0.05, 0.05]], 6, glow('#fff3d6')) // prettier-ignore
-    tube(m, [[0, 0, h], [0, 0, h + cord]], 0.007, 3, INK)
+    tube(
+      m,
+      [
+        [0, 0, h],
+        [0, 0, h + cord],
+      ],
+      0.007,
+      3,
+      INK,
+    )
   })
 const standing = (tint: string, foot: string, h: number, r: number) =>
   lit(m => {
@@ -192,7 +204,8 @@ export function goods(kind: Kind, L: number, H: number, bays: Bay[], seed: numbe
         // crates with bunches standing in them, a small heap of soap between them
         box(m, [x, 0.46, 0.2], 0.42, 0.3, 0.2, 0, OAK)
         for (const [i, k] of [-0.14, 0, 0.14].entries()) p.put(bunch(i), [x + k, 0.42 + (i % 2) * 0.1, 0.28], r.range(0, 3))
-        for (const i of [0, 1]) box(m, [x + 0.31, 0.3, 0.2 + i * 0.05], 0.11 - i * 0.02, 0.08, 0.05, i * 0.4, paint(cloth[(i * 2 + seed) % 5]))
+        for (const i of [0, 1])
+          box(m, [x + 0.31, 0.3, 0.2 + i * 0.05], 0.11 - i * 0.02, 0.08, 0.05, i * 0.4, paint(cloth[(i * 2 + seed) % 5]))
       }
   } else if (kind === 'lampe') {
     const tints = ['#c9543a', '#e0ddd2', '#3a4a52', '#c79a3e', '#7f9488', '#2f2f30'] as const

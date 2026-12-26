@@ -16,7 +16,19 @@ export const STONE: Paint = { mat: 'plaster', tint: '#b9ad9d' },
   GRANITE: Paint = { mat: 'plaster', tint: '#5c5d5f' },
   BRICK: Paint = { mat: 'brick', tint: '#5b4640' },
   SHEET: Paint = { mat: 'plaster', tint: '#8a857b' },
-  /** The big single panes with pale curtains. */ GLASS: WindowLook = { w: 1.43, h: 2.8, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#3b4145', fw: 0.085, deep: 0.39, arch: 0, room: 'home' }
+  /** The big single panes with pale curtains. */ GLASS: WindowLook = {
+    w: 1.43,
+    h: 2.8,
+    sill: 0,
+    sashes: 1,
+    transom: 0,
+    bars: [1, 1],
+    frame: '#3b4145',
+    fw: 0.085,
+    deep: 0.39,
+    arch: 0,
+    room: 'home',
+  }
 
 /** Width of the pillars at the corners and between the windows, and how far the windows stand behind them. */
 export const CORNER = 0.44,
@@ -41,7 +53,18 @@ export function edge(m: Mesh, u: number, v0: number, v1: number, d: number, r: n
   if (cap) m.face([F.at(u - r, v1, d), F.at(u, v1, d + r), F.at(u + r, v1, d)])
 }
 /** A rail that runs across: its front, and its upper or lower side, whichever one can see. */
-export function rail(m: Mesh, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, top = true, under = false, f: Face = F) {
+export function rail(
+  m: Mesh,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  d0: number,
+  d1: number,
+  top = true,
+  under = false,
+  f: Face = F,
+) {
   f.panel(m, u0, v0, u1, v1, d1)
   if (top) m.face([f.at(u0, v1, d1), f.at(u1, v1, d1), f.at(u1, v1, d0), f.at(u0, v1, d0)])
   if (under) m.face([f.at(u0, v0, d0), f.at(u1, v0, d0), f.at(u1, v0, d1), f.at(u0, v0, d1)])

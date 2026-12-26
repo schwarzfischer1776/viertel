@@ -41,7 +41,19 @@ function whiteWindow(w: number, h: number, bar: boolean, seed: number, fine: boo
   const part = new Part(),
     m = part.m,
     ring = rectOf(w, h),
-    look: WindowLook = { w, h, sill: 0, sashes: 2, transom: 0.63, bars: [1, 1], frame: '#e4e2da', fw: 0.08, deep: 0.12, arch: 0, room: 'home' },
+    look: WindowLook = {
+      w,
+      h,
+      sill: 0,
+      sashes: 2,
+      transom: 0.63,
+      bars: [1, 1],
+      frame: '#e4e2da',
+      fw: 0.08,
+      deep: 0.12,
+      arch: 0,
+      room: 'home',
+    },
     r = random(`weiss${seed}`)
   if (!fine) {
     part.panes.add(F, -w / 2, 0, w / 2, h, 0.03, look, 0.4)
@@ -55,8 +67,22 @@ function whiteWindow(w: number, h: number, bar: boolean, seed: number, fine: boo
       [[c - R, b + R, -1], [c - R, d - R, 0], [a + R, d - R, 1], [a + R, b + R, 2]].flatMap(([x, y, q]) =>
         [0, 1, 2].map((k): V2 => [x + Math.cos(((q + k / 2) * Math.PI) / 2) * R, y + Math.sin(((q + k / 2) * Math.PI) / 2) * R]),
       ) // prettier-ignore
-  m.face(ring.map(q => F.at(...q, -0.12)), WHITE, lights.map(l => round(l).map(q => F.at(...q, -0.12))))
-  for (const [a, b, c, d] of lights) part.panes.add(F, a - 0.01, b - 0.01, c + 0.01, d + 0.01, -0.132, { ...look, sashes: 1, transom: 0, fw: 0.004, w: c - a, h: d - b }, r())
+  m.face(
+    ring.map(q => F.at(...q, -0.12)),
+    WHITE,
+    lights.map(l => round(l).map(q => F.at(...q, -0.12))),
+  )
+  for (const [a, b, c, d] of lights)
+    part.panes.add(
+      F,
+      a - 0.01,
+      b - 0.01,
+      c + 0.01,
+      d + 0.01,
+      -0.132,
+      { ...look, sashes: 1, transom: 0, fw: 0.004, w: c - a, h: d - b },
+      r(),
+    )
   // middle post, the bar across with its drip, the sill
   F.block(m, -0.035, 0.05, 0.035, t - 0.05, -0.12, -0.095, WHITE)
   F.block(m, -0.035, t + 0.08, 0.035, h - 0.06, -0.12, -0.095, WHITE)
@@ -78,7 +104,8 @@ function topWindow(seed: number, fine: boolean): Win {
   }
   reveal(part.m, ring, 0.13, STONE, 0.014)
   part.panes.add(F, -w / 2, 0, w / 2, h, -0.13, look, seed * 0.31)
-  const p = (a: number, b: number, c: number, d: number, k: number) => F.panel(part.m, a, b, c, d, 0.014, { mat: 'plaster', tint: '#bdb193', k })
+  const p = (a: number, b: number, c: number, d: number, k: number) =>
+    F.panel(part.m, a, b, c, d, 0.014, { mat: 'plaster', tint: '#bdb193', k })
   p(-w / 2 - 0.18, -0.16, w / 2 + 0.18, 0, 1.02)
   p(-w / 2 - 0.18, h, w / 2 + 0.18, h + 0.16, 0.98)
   p(-w / 2 - 0.18, 0, -w / 2, h, 0.95)
@@ -121,8 +148,23 @@ function masonry(m: Mesh, v0: number, v1: number, holes: [number, number, number
     for (let k = 0; k < runs.length; k += 2) split(runs[k], a, runs[k + 1], b)
     // the corners under the verge boards
     if (slope) {
-      m.face([[0.08, a + 0.01], [0.48, a + 0.01], [0.48, b - 0.01]].map(q => F.at(q[0], q[1], 0.012)), STONE)
-      m.face([[L - 0.35, a + 0.01], [L - 0.01, a + 0.01], [L - 0.01, 11.28], [L - 0.35, b - 0.01]].map(q => F.at(q[0], q[1], 0.012)), STONE)
+      m.face(
+        [
+          [0.08, a + 0.01],
+          [0.48, a + 0.01],
+          [0.48, b - 0.01],
+        ].map(q => F.at(q[0], q[1], 0.012)),
+        STONE,
+      )
+      m.face(
+        [
+          [L - 0.35, a + 0.01],
+          [L - 0.01, a + 0.01],
+          [L - 0.01, 11.28],
+          [L - 0.35, b - 0.01],
+        ].map(q => F.at(q[0], q[1], 0.012)),
+        STONE,
+      )
     }
   }
 }
@@ -138,10 +180,15 @@ function medallion(): Part {
   // what lies in the shade of the rings: thin dark circles, wider away from the sun
   for (const [r0, r1] of [[0.335, 0.355], [0.43, 0.452], [0.284, 0.3]]) m.face(circle(r1, n).map(q => F.at(q[0] - 0.006, q[1] - 0.006, 0.004)), LINE, [circle(r0 - 0.002, n).map(q => F.at(...q, 0.004))]) // prettier-ignore
   const tip = F.at(0, 0, 0.13),
-    p = Array.from({ length: 8 }, (_, i) => F.at(Math.cos((i * Math.PI) / 4) * (i % 2 ? 0.075 : 0.17), Math.sin((i * Math.PI) / 4) * (i % 2 ? 0.075 : 0.17), 0.03))
+    p = Array.from({ length: 8 }, (_, i) =>
+      F.at(Math.cos((i * Math.PI) / 4) * (i % 2 ? 0.075 : 0.17), Math.sin((i * Math.PI) / 4) * (i % 2 ? 0.075 : 0.17), 0.03),
+    )
   m.paint(GILT)
   p.forEach((q, i) => m.face([q, p[(i + 1) % 8], tip]))
-  m.face(p.map(q => [q[0], q[1] + 0.028, q[2]] as V3), { mat: 'paint', tint: '#5d5236' })
+  m.face(
+    p.map(q => [q[0], q[1] + 0.028, q[2]] as V3),
+    { mat: 'paint', tint: '#5d5236' },
+  )
   return out
 }
 /** A strip that stands out a little, with five sharp grooves. */
@@ -180,31 +227,84 @@ function roof(out: Part, fine: boolean) {
   const line: V2[] = [a0, a1, b1, b0].map(q => [q[0], q[2]])
   mould(m, F, line, fine ? [[O - 0.02, -0.24], [O - 0.02, -0.04], [O + 0.02, -0.03], [O + 0.02, 0.02]] : [[0, -0.24], [O, -0.24], [O, 0.02]], BOARD) // prettier-ignore
   if (!fine) return
-  mould(m, F, line, [[-0.05, -0.2], [O - 0.05, -0.2], [O - 0.05, -0.24], [O - 0.02, -0.24]], { mat: 'paint', tint: '#5a554b' })
-  mould(m, F, line, [[O + 0.022, -0.035], [O + 0.034, 0.028], [O - 0.02, 0.03]], { mat: 'paint', tint: '#2f2c29' })
+  mould(
+    m,
+    F,
+    line,
+    [
+      [-0.05, -0.2],
+      [O - 0.05, -0.2],
+      [O - 0.05, -0.24],
+      [O - 0.02, -0.24],
+    ],
+    { mat: 'paint', tint: '#5a554b' },
+  )
+  mould(
+    m,
+    F,
+    line,
+    [
+      [O + 0.022, -0.035],
+      [O + 0.034, 0.028],
+      [O - 0.02, 0.03],
+    ],
+    { mat: 'paint', tint: '#2f2c29' },
+  )
   const cap: Paint = { mat: 'roof-tile', tint: '#783d2d', k: 0.95 }
-  for (const [a, b] of [[a1, P], [b1, P], [P, Q], [Q, c1], [Q, c0]]) tube(m, [a, b].map((q): V3 => [q[0], q[1], q[2] + 0.02]), 0.1, 6, cap)
+  for (const [a, b] of [
+    [a1, P],
+    [b1, P],
+    [P, Q],
+    [Q, c1],
+    [Q, c0],
+  ])
+    tube(
+      m,
+      [a, b].map((q): V3 => [q[0], q[1], q[2] + 0.02]),
+      0.1,
+      6,
+      cap,
+    )
   // ends of the verge boards at the eaves
-  for (const [q, s] of [[a0, -1], [b0, 1]] as const) {
+  for (const [q, s] of [
+    [a0, -1],
+    [b0, 1],
+  ] as const) {
     const x = q[0] - s * 0.01,
       ring = [[-O - 0.02, -0.3], [-O - 0.02, 0.01], [0.05, 0.01], [0.05, -0.3]].map(([y, v]): V3 => [x, y, q[2] + v]) // prettier-ignore
     m.face(s < 0 ? ring : [...ring].reverse(), BOARD)
-    m.face((s < 0 ? [...ring].reverse() : ring).map((k): V3 => [k[0] - s * 0.03, k[1], k[2]]), BOARD)
+    m.face(
+      (s < 0 ? [...ring].reverse() : ring).map((k): V3 => [k[0] - s * 0.03, k[1], k[2]]),
+      BOARD,
+    )
   }
   // windows in the western slope, as the aerial picture has them
   const at = (x: number, y: number, d: number): V3 => {
     const k = (19.58 - 11.4) / (6.08 - 1.05 + (y < 6 ? 1.37 * (1 - y / 8.63) : 0))
     return [x - 0.8 * d, y, 19.58 - k * (6.08 - x) + 0.6 * d]
   }
-  for (const [x, y] of [[2.6, 5.6], [3.9, 5.2], [4.1, 9.4], [3.8, 3.3]]) {
+  for (const [x, y] of [
+    [2.6, 5.6],
+    [3.9, 5.2],
+    [4.1, 9.4],
+    [3.8, 3.3],
+  ]) {
     const q = (dx: number, dy: number, d: number) => at(x + dx * 0.36, y + dy * 0.42, d)
     m.face([q(-1, 1, 0.12), q(-1, -1, 0.12), q(1, -1, 0.12), q(1, 1, 0.12)], { mat: 'paint', tint: '#5c676d' })
     m.face([q(-1, 1, -0.05), q(-1, -1, -0.05), q(-1, -1, 0.12), q(-1, 1, 0.12)], IRON)
     m.face([q(-1, -1, -0.05), q(1, -1, -0.05), q(1, -1, 0.12), q(-1, -1, 0.12)])
   }
   // three more in the eastern one
-  for (const [x, y] of [[8.7, 8.7], [9.3, 6.4], [9.4, 3.6]]) {
-    const q = (dx: number, dy: number, d: number): V3 => [x + dx * 0.36 + 0.82 * d, y + dy * 0.42, 19.58 - 1.442 * (x + dx * 0.36 - 6.08) - 0.095 * (y + dy * 0.42 - 3.1) + 0.57 * d]
+  for (const [x, y] of [
+    [8.7, 8.7],
+    [9.3, 6.4],
+    [9.4, 3.6],
+  ]) {
+    const q = (dx: number, dy: number, d: number): V3 => [
+      x + dx * 0.36 + 0.82 * d,
+      y + dy * 0.42,
+      19.58 - 1.442 * (x + dx * 0.36 - 6.08) - 0.095 * (y + dy * 0.42 - 3.1) + 0.57 * d,
+    ]
     m.face([q(-1, 1, 0.12), q(-1, -1, 0.12), q(1, -1, 0.12), q(1, 1, 0.12)], { mat: 'paint', tint: '#5c676d' })
     m.face([q(1, -1, -0.05), q(1, 1, -0.05), q(1, 1, 0.12), q(1, -1, 0.12)], IRON)
     m.face([q(-1, -1, -0.05), q(1, -1, -0.05), q(1, -1, 0.12), q(-1, -1, 0.12)])
@@ -212,14 +312,26 @@ function roof(out: Part, fine: boolean) {
   // weather vane: a pole between two hearts of thin iron, an arrow on top
   const iron: Paint = { mat: 'metal', tint: '#6f7577' },
     [x, y, z] = P
-  tube(m, [[x, y, z], [x, y, z + 1.95]], 0.017, 5, iron)
+  tube(
+    m,
+    [
+      [x, y, z],
+      [x, y, z + 1.95],
+    ],
+    0.017,
+    5,
+    iron,
+  )
   for (const s of [-1, 1]) {
     tube(m, [[0, 0.14], [0.16, 0.16], [0.27, 0.3], [0.2, 0.52], [0.02, 0.8]].map(([u, v]): V3 => [x + s * u, y, z + v]), 0.011, 3, iron) // prettier-ignore
     tube(m, [[0, 0.86], [0.13, 0.84], [0.17, 0.98], [0.07, 1.02]].map(([u, v]): V3 => [x + s * u, y, z + v]), 0.011, 3, iron) // prettier-ignore
   }
   const g = new Face([x, y, z], [-0.35, -0.937, 0])
   tube(m, [g.at(-0.24, 1.82), g.at(0.42, 1.22)], 0.012, 4, iron)
-  for (const [s, k] of [[1, g], [-1, new Face([x, y, z], [0.35, 0.937, 0])]] as [number, Face][]) {
+  for (const [s, k] of [
+    [1, g],
+    [-1, new Face([x, y, z], [0.35, 0.937, 0])],
+  ] as [number, Face][]) {
     const tip = ([[0.16, 1.5], [0.4, 1.02], [0.45, 1.3], [0.32, 1.46]] as V2[]).map((q): V3 => k.at(q[0] * s, q[1], 0.004)), // prettier-ignore
       head = ([[-0.3, 1.9], [-0.22, 1.72], [-0.13, 1.72]] as V2[]).map((q): V3 => k.at(q[0] * s, q[1], 0.004)) // prettier-ignore
     m.face(s > 0 ? tip : tip.reverse(), iron)
@@ -238,8 +350,16 @@ export function build(fine: boolean): Part {
     cut = (v: number): V2 => [(v - l[1]) / 1.474, L - (v - e[1]) / 1.396],
     [s0, s1] = cut(RISE)
   // ---- the wall: sandstone, then scratched render under the roof
-  m.face([[0, 5.4], [L, 5.4], e, [s1, RISE], [s0, RISE], l].map(q => F.at(q[0], q[1])), fine ? JOINT : STONE, fine ? [...LOW.map((q, i) => at(q[0], q[1], low[i % 2].ring)), ...HIGH.map((q, i) => at(q[0], q[1], high[i % 2].ring))] : [])
-  m.face([[s0, RISE], [s1, RISE], d, c].map(q => F.at(q[0], q[1], fine ? 0.01 : 0)), RENDER, fine ? TOPS.map(u => at(u, 12.24, top.ring)) : [])
+  m.face(
+    [[0, 5.4], [L, 5.4], e, [s1, RISE], [s0, RISE], l].map(q => F.at(q[0], q[1])),
+    fine ? JOINT : STONE,
+    fine ? [...LOW.map((q, i) => at(q[0], q[1], low[i % 2].ring)), ...HIGH.map((q, i) => at(q[0], q[1], high[i % 2].ring))] : [],
+  )
+  m.face(
+    [[s0, RISE], [s1, RISE], d, c].map(q => F.at(q[0], q[1], fine ? 0.01 : 0)),
+    RENDER,
+    fine ? TOPS.map(u => at(u, 12.24, top.ring)) : [],
+  )
   LOW.forEach((q, i) => out.on(F, low[i % 2].part, q[0], q[1]))
   HIGH.forEach((q, i) => out.on(F, high[(i + 1) % 2].part, q[0], q[1]))
   for (const u of TOPS) out.on(F, top.part, u, 12.24)
@@ -268,35 +388,102 @@ export function build(fine: boolean): Part {
     for (const q of [[[-a, y0], [-0.24, y0], [-0.33, y1], [-b, y1]], [[-0.23, y0], [0.23, y0], [0.32, y1], [-0.32, y1]], [[0.24, y0], [a, y0], [b, y1], [0.33, y1]]] as V2[][]) m.face(q.map(k => F.at(u + k[0], k[1], 0.018)), { ...STONE, k: r.range(0.95, 1.08) }) // prettier-ignore
   }
   // anchors: flat bars with a knob
-  for (const [v, l] of [[8.12, [0.52, 3.47, 6.24, 9.05, 11.68]], [11.08, [0.64, 3.24, 6.18, 9, 11.45]]] as [number, number[]][])
+  for (const [v, l] of [
+    [8.12, [0.52, 3.47, 6.24, 9.05, 11.68]],
+    [11.08, [0.64, 3.24, 6.18, 9, 11.45]],
+  ] as [number, number[]][])
     for (const u of l) {
       F.block(m, u - 0.022, v, u + 0.022, v + 0.6, 0.014, 0.045, IRON)
       F.block(m, u - 0.036, v + 0.27, u + 0.036, v + 0.33, 0.014, 0.075)
     }
   // ---- what the frieze carries
-  for (const [a, b] of [[0.52, 0.9], [2.54, 2.96], [9.32, 9.73], [11.35, 11.75]]) flutes(m, a, b)
+  for (const [a, b] of [
+    [0.52, 0.9],
+    [2.54, 2.96],
+    [9.32, 9.73],
+    [11.35, 11.75],
+  ])
+    flutes(m, a, b)
   const disc = medallion()
   for (const u of [1.73, 10.54]) out.on(F, disc, u, 4.82, 0.02)
   name(out, 'WÄSCHE WINTER', 5.97, 4.75, 5.1, 0.72, '#2c2414', 0.03)
   name(out, 'WÄSCHE WINTER', 6.01, 4.785, 5.1, 0.72, '#5d4519', 0.065)
   // ---- a few windows on the yard, rain pipe at the right end
   const yard = sheet(...EDGES['00009OwW/7'], 0),
-    look: WindowLook = { w: 1.1, h: 1.7, sill: 0, sashes: 2, transom: 0, bars: [1, 2], frame: '#e0ddd4', fw: 0.07, deep: 0.05, arch: 0, room: 'home' }
-  for (const v of [5.9, 9.2, 12.3]) for (const u of [0.7, 2.4, 4.1]) out.panes.add(yard.f, u, v, u + 1.1, v + 1.7, 0.015, look, u * 0.2 + v * 0.1)
+    look: WindowLook = {
+      w: 1.1,
+      h: 1.7,
+      sill: 0,
+      sashes: 2,
+      transom: 0,
+      bars: [1, 2],
+      frame: '#e0ddd4',
+      fw: 0.07,
+      deep: 0.05,
+      arch: 0,
+      room: 'home',
+    }
+  for (const v of [5.9, 9.2, 12.3])
+    for (const u of [0.7, 2.4, 4.1]) out.panes.add(yard.f, u, v, u + 1.1, v + 1.7, 0.015, look, u * 0.2 + v * 0.1)
   // the yard wall goes on up to the half hip
-  m.face([[9.12, 13.0, 13.8], [3.36, 12.86, 13.8], [3.36, 12.86, 14.76], [9.12, 13.0, 14.76]], YARD)
+  m.face(
+    [
+      [9.12, 13.0, 13.8],
+      [3.36, 12.86, 13.8],
+      [3.36, 12.86, 14.76],
+      [9.12, 13.0, 14.76],
+    ],
+    YARD,
+  )
   // ---- hidden sheets inside: they look away from the sun, as only such faces throw a shadow
   const S: Paint = { mat: 'plaster', tint: '#8a857b' }
-  m.face([[L - 0.1, 0.5, 3.4], [0.2, 0.5, 3.4], [0.2, 0.5, 11], [2.6, 0.5, 14.4], [9.6, 0.5, 14.4], [L - 0.1, 0.5, 11]], S)
-  m.face([[L - 0.4, 0.6, 0], [L - 0.4, 0.6, 11], [11.2, 10.8, 11], [11.2, 10.8, 0]], S)
-  m.face([[2.8, 0.1, 14.55], [6.08, 3.1, 19.2], [9.4, 0.1, 14.55]], S)
-  m.face([[9.5, 0.2, 14.5], [6.1, 3.2, 19.2], [6.1, 8.8, 19.2], [11, 10.6, 11.2], [11.7, 0.2, 11.4]], S)
+  m.face(
+    [
+      [L - 0.1, 0.5, 3.4],
+      [0.2, 0.5, 3.4],
+      [0.2, 0.5, 11],
+      [2.6, 0.5, 14.4],
+      [9.6, 0.5, 14.4],
+      [L - 0.1, 0.5, 11],
+    ],
+    S,
+  )
+  m.face(
+    [
+      [L - 0.4, 0.6, 0],
+      [L - 0.4, 0.6, 11],
+      [11.2, 10.8, 11],
+      [11.2, 10.8, 0],
+    ],
+    S,
+  )
+  m.face(
+    [
+      [2.8, 0.1, 14.55],
+      [6.08, 3.1, 19.2],
+      [9.4, 0.1, 14.55],
+    ],
+    S,
+  )
+  m.face(
+    [
+      [9.5, 0.2, 14.5],
+      [6.1, 3.2, 19.2],
+      [6.1, 8.8, 19.2],
+      [11, 10.6, 11.2],
+      [11.7, 0.2, 11.4],
+    ],
+    S,
+  )
   return out
 }
 
 export default landmark({
   title: 'Rothenburg 45',
-  sources: ['https://commons.wikimedia.org/wiki/File:Rothenburg45_Ehring_B_IMG_0434a.jpg', 'Geobasis NRW: building models, terrain and aerial picture 2024 (dl-de/zero-2-0)'],
+  sources: [
+    'https://commons.wikimedia.org/wiki/File:Rothenburg45_Ehring_B_IMG_0434a.jpg',
+    'Geobasis NRW: building models, terrain and aerial picture 2024 (dl-de/zero-2-0)',
+  ],
   ...site(...SITE),
   build: ({ fine }) => build(fine),
 })

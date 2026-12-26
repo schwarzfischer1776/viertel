@@ -21,7 +21,11 @@ const L = 8.45,
   RENDER: Paint = { mat: 'plaster', tint: '#a8a39a' },
   FLAT: Paint = { mat: 'roof-flat', tint: '#8b8c87' }
 /** From the coordinates of the right gable into those of the house. */
-const turned = (x: number, y: number, z: number): V3 => [L + x * Math.cos(TURN) - y * Math.sin(TURN), x * Math.sin(TURN) + y * Math.cos(TURN), z]
+const turned = (x: number, y: number, z: number): V3 => [
+  L + x * Math.cos(TURN) - y * Math.sin(TURN),
+  x * Math.sin(TURN) + y * Math.cos(TURN),
+  z,
+]
 
 // ---- first floor ---------------------------------------------------------------------------------------------
 const ARCH = { w: 1.445, h: 2.28, rise: 0.56, deep: 0.19 },
@@ -60,7 +64,11 @@ function wedges(m: Mesh, axes: readonly number[], ends: [number, number], top: n
   axes.forEach((u, k) => {
     const low = (x: number) => y - (Math.abs(x) > 0.4 ? 0.055 : 0.01),
       p = V.map((x): [V2, V2] => [[u + x, low(x)], [u + x * 1.32, top]]) // prettier-ignore
-    for (let i = 0; i < 3; i++) m.face([p[i][0], p[i + 1][0], p[i + 1][1], p[i][1]].map(q => F.at(q[0], q[1], 0.006)), { ...CARVED, tint: tints[(k * 3 + i) % tints.length] })
+    for (let i = 0; i < 3; i++)
+      m.face(
+        [p[i][0], p[i + 1][0], p[i + 1][1], p[i][1]].map(q => F.at(q[0], q[1], 0.006)),
+        { ...CARVED, tint: tints[(k * 3 + i) % tints.length] },
+      )
     for (const [a, b] of p) joint(m, a, b)
     const next = axes[k + 1]
     if (next === undefined) return
@@ -122,7 +130,14 @@ function right(fine: boolean): Part {
   front(out, ring, fine ? { ...MORTAR, k: 0.95 } : RIGHT, spots, fine)
   m.face([F.at(0, 3.42), F.at(R, 3.42), F.at(R, FASCIA), F.at(0, FASCIA)], SLAB)
   if (!fine) {
-    for (const [u, v, w, h] of [[1.235, 8.48, 1.42, 2.19], [3.07, 8.48, 1.42, 2.19], [4.88, 8.48, 1.42, 2.19], [2.22, 12.54, 1.14, 1.76], [3.945, 12.54, 1.14, 1.76]]) light(out, F, u - w / 2, v, u + w / 2, v + h, 0.03, [2, 4], 0.4, { sashes: 2, transom: 0.61, fw: 0.08 })
+    for (const [u, v, w, h] of [
+      [1.235, 8.48, 1.42, 2.19],
+      [3.07, 8.48, 1.42, 2.19],
+      [4.88, 8.48, 1.42, 2.19],
+      [2.22, 12.54, 1.14, 1.76],
+      [3.945, 12.54, 1.14, 1.76],
+    ])
+      light(out, F, u - w / 2, v, u + w / 2, v + h, 0.03, [2, 4], 0.4, { sashes: 2, transom: 0.61, fw: 0.08 })
     return out
   }
   stones(m, STONES.R)
@@ -162,9 +177,15 @@ function roofs(out: Part, fine: boolean) {
   if (!fine) valley.length = 0
   m.face([at(west(0.72), slope(0.72)), at(bend(0.72), slope(0.72)), at(bend(EDGE), slope(EDGE)), at(west(EDGE), slope(EDGE))], TILE)
   m.face([at(bend(0.3), slope(0.3)), at(east(0.3), slope(0.3)), at(east(EDGE), slope(EDGE)), at(bend(EDGE), slope(EDGE))], TILE)
-  m.face([at(west(EDGE), slope(EDGE)), at(bend(EDGE), slope(EDGE)), at(bend(RIDGE), HIGH), at(west(RIDGE), HIGH)], { mat: 'roof-slate', tint: '#5c666c' })
+  m.face([at(west(EDGE), slope(EDGE)), at(bend(EDGE), slope(EDGE)), at(bend(RIDGE), HIGH), at(west(RIDGE), HIGH)], {
+    mat: 'roof-slate',
+    tint: '#5c666c',
+  })
   m.face([at(bend(EDGE), slope(EDGE)), at(east(EDGE), slope(EDGE)), at(east(RIDGE), HIGH), at(bend(RIDGE), HIGH)])
-  m.face([at(west(RIDGE), HIGH), at(bend(RIDGE), HIGH), at(east(RIDGE), HIGH), at(east(12.4), HIGH), [-0.96, STEP, HIGH], at(west(8.61), HIGH)], FLAT)
+  m.face(
+    [at(west(RIDGE), HIGH), at(bend(RIDGE), HIGH), at(east(RIDGE), HIGH), at(east(12.4), HIGH), [-0.96, STEP, HIGH], at(west(8.61), HIGH)],
+    FLAT,
+  )
   // the small saddle behind the curved gable
   const T = 0.3,
     pitch = (18.9 - 13.35) / AX
@@ -176,7 +197,18 @@ function roofs(out: Part, fine: boolean) {
   }
   // flanks: bare render over the lower neighbour on the left, a strip over the one on the right
   const [a, b, c, d]: V2[] = [west(0), west(8.61), [-0.96, STEP], [-1.65, 19.36]]
-  m.face([at(b, 7.4), at(a, 7.4), at(a, 13.5), at(west(0.72), 13.5), at(west(0.72), slope(0.72) + 0.12), at(west(RIDGE), HIGH + 0.12), at(b, HIGH + 0.12)], RENDER)
+  m.face(
+    [
+      at(b, 7.4),
+      at(a, 7.4),
+      at(a, 13.5),
+      at(west(0.72), 13.5),
+      at(west(0.72), slope(0.72) + 0.12),
+      at(west(RIDGE), HIGH + 0.12),
+      at(b, HIGH + 0.12),
+    ],
+    RENDER,
+  )
   m.face([at(c, 7.4), at(b, 7.4), at(b, HIGH + 0.12), at(c, HIGH + 0.12)])
   m.face([at(d, 4), at(c, 4), at(c, BACK), at(d, BACK)])
   const [e, f, g]: V2[] = [east(0), east(12.4), east(17.42)]
@@ -193,19 +225,31 @@ function roofs(out: Part, fine: boolean) {
       n = l > 1.5 ? Math.max(1, Math.floor(l / 1.75)) : 0
     f.panel(m, 0, z0, l, z1, 0, wall)
     f.panel(out.hit, 0, -0.3, l, 4, 0, 'plain')
-    if (fine || l > 3) for (const v of rows) for (let i = 0; i < n; i++) light(out, f, (l * (i + 0.5)) / n - 0.5, v, (l * (i + 0.5)) / n + 0.5, v + 1.6, 0.03, [1, 1], ((i * 7 + v) * 0.137) % 1, { sashes: 2, transom: 0.7 })
+    if (fine || l > 3)
+      for (const v of rows)
+        for (let i = 0; i < n; i++)
+          light(out, f, (l * (i + 0.5)) / n - 0.5, v, (l * (i + 0.5)) / n + 0.5, v + 1.6, 0.03, [1, 1], ((i * 7 + v) * 0.137) % 1, {
+            sashes: 2,
+            transom: 0.7,
+          })
   }
   yard(g, N[0], -0.2, BACK, [])
   yard(N[0], N[1], -0.2, BACK, [])
   yard(N[1], N[2], -0.2, BACK, [1, 5.6, 9, 12.4])
   yard(N[2], N[3], -0.2, BACK, [])
   yard(N[3], d, 4.9, BACK, [5.8, 9, 12.4])
-  m.face([c, f, g, ...N].map(q => at(q, BACK)), FLAT)
+  m.face(
+    [c, f, g, ...N].map(q => at(q, BACK)),
+    FLAT,
+  )
   const low = HOUSES['94693070'].foot,
     turn = low.reduce((s, p, i) => s + p[0] * low[(i + 1) % low.length][1] - p[1] * low[(i + 1) % low.length][0], 0) > 0
   const ring = turn ? low : [...low].reverse()
   ring.forEach((p, i) => yard(p, ring[(i + 1) % ring.length], -0.2, 5.25, [1]))
-  m.face(ring.map(p => at(p, 5.12)), FLAT)
+  m.face(
+    ring.map(p => at(p, 5.12)),
+    FLAT,
+  )
   if (!fine) return
   // under the slopes the sun is shut out
   m.face([at(west(0.8), 14.2), at(west(4), 18.2), at(east(4), 18.2), at(east(0.8), 14.2)], RENDER)
@@ -220,10 +264,23 @@ function roofs(out: Part, fine: boolean) {
     h = house.m
   box(h, [-0.21, 3.7, 17.6], 0.44, 1.1, 1.3, 0, { mat: 'paint', tint: '#8d9294' })
   box(h, [-0.21, 3.7, 18.9], 0.42, 1.08, 0.95, 0, { mat: 'concrete', tint: '#a39786' }, true)
-  lathe(h, [-0.13, 3.3, 19.8], [[0.05, 0], [0.05, 0.3], [0.001, 0.31]], 6, { mat: 'metal', tint: '#59595a' })
+  lathe(
+    h,
+    [-0.13, 3.3, 19.8],
+    [
+      [0.05, 0],
+      [0.05, 0.3],
+      [0.001, 0.31],
+    ],
+    6,
+    { mat: 'metal', tint: '#59595a' },
+  )
   box(h, [5.4, 3.7, 17.4], 0.42, 0.7, 1.85, 0, { mat: 'metal', tint: '#6d4a40' }, true)
   box(h, [5.33, 3.7, 19.25], 0.62, 0.8, 0.04, 0, LEAD, true)
-  for (const [x0, x1] of [[-0.06, 1.55], [4.19, 5.49]]) {
+  for (const [x0, x1] of [
+    [-0.06, 1.55],
+    [4.19, 5.49],
+  ]) {
     box(h, [(x0 + x1) / 2, 2.7, 16.1], x1 - x0 - 0.06, 1.8, 1.4, 0, { mat: 'metal', tint: '#6f7579' })
     box(h, [(x0 + x1) / 2, 2.62, 17.3], x1 - x0 + 0.06, 1.9, 0.32, 0, { mat: 'roof-slate', tint: '#5c666c' }, true)
     const u0 = x0 + 0.24, u1 = x1 - 0.2 // prettier-ignore
@@ -262,14 +319,21 @@ export function build(fine: boolean): Part {
     for (const s of [-1, 1]) F.panel(m, AX + s * 0.46 - 0.26, 8.7, AX + s * 0.46 + 0.26, 10.9, 0.48, { mat: 'paint', tint: '#4b5156' })
     F.block(m, 0.41, 11.2, 7.98, 11.5, 0, 0.2, CARVED)
     F.block(m, 0.41, 8.42, 7.98, 8.6, 0, 0.12, CARVED)
-    for (const [f, a, b, t] of [[out, 0.55, 8.1, '#e0cd6e'], [null, 0.05, 5.35, '#dcb970']] as const) {
+    for (const [f, a, b, t] of [
+      [out, 0.55, 8.1, '#e0cd6e'],
+      [null, 0.05, 5.35, '#dcb970'],
+    ] as const) {
       const w = f ?? new Part()
       w.m.face([F.at(a, 2.8, 1.5), F.at(b, 2.8, 1.5), F.at(b, 3.5, 0.2), F.at(a, 3.5, 0.2)], { mat: 'plaster', tint: t })
       F.panel(w.m, a, 2.6, b, 2.8, 1.5, { mat: 'paint', tint: f ? '#94999b' : '#b3713d' })
       F.panel(w.m, a, 0, b, 3.42, -0.3, { mat: 'paint', tint: '#38332e' })
       if (!f) out.put(w, [L, 0, 0], TURN)
     }
-    for (const [a, b] of [[0, 0.6], [7.79, L]]) box(m, [(a + b) / 2, 0.42, -0.25], b - a, 0.84, 3.7, 0, SLAB)
+    for (const [a, b] of [
+      [0, 0.6],
+      [7.79, L],
+    ])
+      box(m, [(a + b) / 2, 0.42, -0.25], b - a, 0.84, 3.7, 0, SLAB)
     box(out.hit, [L / 2, 0.45, -0.25], L, 0.9, 3.7, 0, 'plain')
   }
   return out

@@ -12,9 +12,13 @@ import { sheet } from './rothenburg-plan.ts'
 /** Pale natural stone, tint measured against the plaster of Rothenburg 3 in the same sun. Thirteen courses of 30.1 cm reach
  *  the first lintel and eighteen the first sill: with this scale the joints of the texture fall on both. */
 export const STONE: Paint = { mat: 'dressed', tint: '#c7c1b6', uv: 1.4954 },
-  /** The piers of the ground floor are clad with slabs as tall as a door, without courses. */ PIER: Paint = { mat: 'stone', tint: '#c7c1b6' },
+  /** The piers of the ground floor are clad with slabs as tall as a door, without courses. */ PIER: Paint = {
+    mat: 'stone',
+    tint: '#c7c1b6',
+  },
   JOINT: Paint = { mat: 'plaster', tint: '#7b766d' },
-  /** Hidden faces inside the house that look away from the sun: only such faces throw a shadow, and without them the sun shines in at every edge. */ SHEET: Paint = { mat: 'plaster', tint: '#8a857b' },
+  /** Hidden faces inside the house that look away from the sun: only such faces throw a shadow, and without them the sun shines in at every edge. */ SHEET: Paint =
+    { mat: 'plaster', tint: '#8a857b' },
   /** The smooth slabs inside the recesses and under the lintels. */ SLAB: Paint = { mat: 'stone', tint: '#c4beb2' },
   /** Frames of dark bronze: the edge that catches light, and the deep inside. */ BRONZE: Paint = { mat: 'metal', tint: '#4a4845' },
   INNER: Paint = { mat: 'paint', tint: '#2b2a29' },
@@ -40,12 +44,27 @@ function outward(m: Mesh, from: number) {
 /** How far everything reaches below the pavement, which slopes. */
 export const LOW = -0.35
 
-export const LOOK: WindowLook = { w: 1.2, h: 3.9, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#2c2b2a', fw: 0.05, deep: 0.3, arch: 0, room: 'office' }
+export const LOOK: WindowLook = {
+  w: 1.2,
+  h: 3.9,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#2c2b2a',
+  fw: 0.05,
+  deep: 0.3,
+  arch: 0,
+  room: 'office',
+}
 
 export type Win = { part: Part; w: number; h: number }
 /** A window: recess of 10 cm in the wall (`w` wide), in it a box frame of bronze that stands 4 cm before the wall, the glass 30 cm deep.
  *  `panel` is the height of the closed field at its foot. Without `ears` the pale sill beside the frame is left out. */
-export function windowPart(o: { w: number; h: number; /** Width of the bronze box. */ box?: number; panel?: number; ears?: boolean; seed: number }, fine: boolean): Win {
+export function windowPart(
+  o: { w: number; h: number; /** Width of the bronze box. */ box?: number; panel?: number; ears?: boolean; seed: number },
+  fine: boolean,
+): Win {
   const part = new Part(),
     m = part.m,
     { w, h, panel = 0, box: B = 1.22 } = o,
@@ -121,7 +140,20 @@ export function facade(out: Part, f: Face, ring: V2[], spots: Spot[], p: Paint, 
 }
 
 /** Opening of a shop on the street: reveal of stone, then a black frame with a bar across at the height of a door. `clear` leaves the glass open to a real room. */
-export function shopOpening(w: number, h: number, o: { deep?: number; clear?: boolean; /** Dark glass over the bar, with the name on it. */ dark?: boolean; /** Pavement, where it is not level with z = 0. */ floor?: number; seed: number; name?: string; fg?: string }, fine: boolean): Part {
+export function shopOpening(
+  w: number,
+  h: number,
+  o: {
+    deep?: number
+    clear?: boolean
+    /** Dark glass over the bar, with the name on it. */ dark?: boolean
+    /** Pavement, where it is not level with z = 0. */ floor?: number
+    seed: number
+    name?: string
+    fg?: string
+  },
+  fine: boolean,
+): Part {
   const part = new Part(),
     m = part.m,
     D = o.deep ?? 0.3,
@@ -141,14 +173,35 @@ export function shopOpening(w: number, h: number, o: { deep?: number; clear?: bo
   bar(a + 0.09, T, b - 0.09, T + 0.09)
   bar(a + 0.09, LOW, b - 0.09, S)
   if (o.clear) {
-    part.clear.face([F.at(a + 0.09, S, -D + 0.01), F.at(b - 0.09, S, -D + 0.01), F.at(b - 0.09, T, -D + 0.01), F.at(a + 0.09, T, -D + 0.01)], 'plain')
+    part.clear.face(
+      [F.at(a + 0.09, S, -D + 0.01), F.at(b - 0.09, S, -D + 0.01), F.at(b - 0.09, T, -D + 0.01), F.at(a + 0.09, T, -D + 0.01)],
+      'plain',
+    )
     if (o.dark) F.panel(m, a + 0.09, T + 0.09, b - 0.09, h - 0.08, -D + 0.01, DARKGLASS)
-    else part.clear.face([F.at(a + 0.09, T + 0.09, -D + 0.01), F.at(b - 0.09, T + 0.09, -D + 0.01), F.at(b - 0.09, h - 0.08, -D + 0.01), F.at(a + 0.09, h - 0.08, -D + 0.01)], 'plain')
+    else
+      part.clear.face(
+        [
+          F.at(a + 0.09, T + 0.09, -D + 0.01),
+          F.at(b - 0.09, T + 0.09, -D + 0.01),
+          F.at(b - 0.09, h - 0.08, -D + 0.01),
+          F.at(a + 0.09, h - 0.08, -D + 0.01),
+        ],
+        'plain',
+      )
   } else {
     part.panes.add(F, a + 0.09, S, b - 0.09, T, -D + 0.01, { ...LOOK, w, h: T, fw: 0.01, room: 'shop' }, o.seed)
     F.panel(m, a + 0.09, T + 0.09, b - 0.09, h - 0.08, -D + 0.01, DARKGLASS)
   }
-  if (o.name) part.signs.push({ text: o.name, at: F.at(0, (T + h) / 2 + 0.02, -D + 0.03), bearing: 180, w: Math.min(w - 0.6, o.name.length * 0.24), h: 0.34, kind: 'letters', fg: o.fg ?? '#d9d6cc' })
+  if (o.name)
+    part.signs.push({
+      text: o.name,
+      at: F.at(0, (T + h) / 2 + 0.02, -D + 0.03),
+      bearing: 180,
+      w: Math.min(w - 0.6, o.name.length * 0.24),
+      h: 0.34,
+      kind: 'letters',
+      fg: o.fg ?? '#d9d6cc',
+    })
   return part
 }
 
@@ -195,7 +248,15 @@ export function board(out: Part, text: string, x: number, y: number, top: number
   for (const s of [-1, 1]) {
     const f = new Face([x + s * 0.036, y, z], [s, 0, 0])
     f.panel(out.m, -w / 2 + 0.035, 0.035, w / 2 - 0.035, h - 0.035, 0.002, { mat: 'glow', tint: '#e6e5df', k: 0.5 })
-    out.signs.push({ text, at: f.at(0, h / 2, 0.01), bearing: s > 0 ? 90 : 270, w: Math.min(w - 0.24, text.length * 0.16), h: 0.2, kind: 'letters', fg })
+    out.signs.push({
+      text,
+      at: f.at(0, h / 2, 0.01),
+      bearing: s > 0 ? 90 : 270,
+      w: Math.min(w - 0.24, text.length * 0.16),
+      h: 0.2,
+      kind: 'letters',
+      fg,
+    })
     tube(out.m, [[x, y + s * 0.385, z + h], [x, y + s * 0.385, top]], 0.016, 5, BLACK) // prettier-ignore
   }
 }

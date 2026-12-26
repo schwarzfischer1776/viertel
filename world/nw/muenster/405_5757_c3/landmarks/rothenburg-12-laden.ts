@@ -104,7 +104,7 @@ export function store(out: Part, o: Store, extra: (w: Part) => void) {
       const [v, d] = [z0 + 0.4 + i * 0.42, -y1 + 0.32]
       F.panel(m, a, v, b, v + 0.028, d, { mat: 'wood', tint: '#a88057' })
       if (i < 3) m.face([P(a, v + 0.028, d), P(b, v + 0.028, d), P(b, v + 0.028, -y1), P(a, v + 0.028, -y1)])
-      for (let x = a + 0.05; x < b - 0.1; ) {
+      for (let x = a + 0.05; x < b - 0.1;) {
         const [s, h] = o.tall ? [r.range(0.1, 0.17), r.range(0.18, 0.32)] : [r.range(0.16, 0.28), r.range(0.09, 0.24)],
           e = d - r.range(0.03, 0.08),
           t = r.pick(o.goods)
@@ -142,7 +142,11 @@ export function parcels(w: number, tints: readonly string[], seed: string): Part
     r = random(seed)
   box(o.m, [0, 0, 0], w, 0.42, 0.42, 0, { mat: 'wood', tint: '#8a6444' })
   box(o.m, [0, 0.1, 0.42], w * 0.8, 0.2, 0.16, 0, { mat: 'paint', tint: '#d9cbb0' })
-  for (const [n, y, z] of [[3, -0.1, 0.42], [2, 0.1, 0.58]] as const) // prettier-ignore
+  for (const [n, y, z] of [
+    [3, -0.1, 0.42],
+    [2, 0.1, 0.58],
+  ] as const)
+    // prettier-ignore
     for (let i = 0; i < n; i++) {
       const [x, s, h] = [((i + 0.5) / n - 0.5) * w * 0.9, r.range(0.09, 0.15), r.range(0.06, 0.16)]
       box(o.m, [x, y, z], s, 0.11, h, r.range(-0.3, 0.3), { mat: 'paint', tint: r.pick(tints) })
@@ -174,7 +178,16 @@ export function ham(l: number, r: number, tint: string): Part {
 /** Round of cheese, cut open. */
 export function cheese(r: number, h: number, tint: string): Part {
   const o = new Part()
-  lathe(o.m, [0, 0, 0], [[r, 0], [r, h]], 8, { mat: 'paint', tint })
+  lathe(
+    o.m,
+    [0, 0, 0],
+    [
+      [r, 0],
+      [r, h],
+    ],
+    8,
+    { mat: 'paint', tint },
+  )
   o.m.face(circle(r, 8).map((q): V3 => [q[0], q[1], h]))
   return shine(o, 0, 0.95)
 }

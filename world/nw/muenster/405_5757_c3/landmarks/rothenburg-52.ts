@@ -32,7 +32,26 @@ const paint = (tint: string): Paint => ({ mat: 'paint', tint })
 function upper(fine: boolean): Part {
   const out = new Part(),
     m = out.m,
-    spots = AXES.map((u, i) => ({ u, v: 5.6, win: windowOf({ w: 1.07, h: 2.02, p: WALL, bars: [2, 4], sashes: 2, transom: 0, frame: '#e4e4de', fw: 0.075, deep: 0.19, sillOut: [0.09, 0.05, 0.05], seed: 5 + i * 3 }, fine) }))
+    spots = AXES.map((u, i) => ({
+      u,
+      v: 5.6,
+      win: windowOf(
+        {
+          w: 1.07,
+          h: 2.02,
+          p: WALL,
+          bars: [2, 4],
+          sashes: 2,
+          transom: 0,
+          frame: '#e4e4de',
+          fw: 0.075,
+          deep: 0.19,
+          sillOut: [0.09, 0.05, 0.05],
+          seed: 5 + i * 3,
+        },
+        fine,
+      ),
+    }))
   front(out, [[BEND, LINE], [B, LINE], [B, TOP], [BEND, TOP]], WALL, spots, fine) // prettier-ignore
   // the left end bends back; both ends return to the neighbours
   const p: V2 = [A, UP - 0.1],
@@ -45,7 +64,11 @@ function upper(fine: boolean): Part {
   const CORNICE: V2[] = [[0, -0.13], [0.04, -0.11], [0.06, -0.01], [0.13, 0.06], [0.13, 0.13], [0.15, 0.14]], // prettier-ignore
     COPING: V2[] = [[0.15, 0.13], [0.17, 0.16], [0.17, 0.24], [-0.32, 0.27], [-0.32, 0.0]], // prettier-ignore
     STRING: V2[] = [[0, -0.16], [0.03, -0.16], [0.035, -0.1], [0.075, -0.07], [0.075, 0], [0, 0.03]] // prettier-ignore
-  for (const [q, pr, v] of [[CORNICE, WALL, TOP], [COPING, SHEET, TOP], [STRING, WALL, LINE]] as const) {
+  for (const [q, pr, v] of [
+    [CORNICE, WALL, TOP],
+    [COPING, SHEET, TOP],
+    [STRING, WALL, LINE],
+  ] as const) {
     if (!fine && q === STRING) continue
     mould(m, F, [[BEND, v], [B, v]], fine ? q : [q[0], q[q.length - 2], q[q.length - 1]], pr) // prettier-ignore
     mould(m, f, [[0, v], [l, v]], fine ? q : [q[0], q[q.length - 2], q[q.length - 1]], pr) // prettier-ignore
@@ -90,31 +113,61 @@ function shop(fine: boolean): Part {
   F.panel(m, NICHE[0], NICHE[1], NICHE[2], NICHE[3], -0.29, GREY)
   F.block(m, NICHE[2] - 0.1, 0.95, NICHE[2] - 0.07, 1.1, -0.29, -0.25, STEEL)
   // white strips beside the glass door, the door itself with its frosted leaves
-  for (const [a, b] of [[0.15, 0.28], [1.69, 1.82]]) F.block(m, a, 0, b, LINE - 0.18, 0, 0.03, WALL)
+  for (const [a, b] of [
+    [0.15, 0.28],
+    [1.69, 1.82],
+  ])
+    F.block(m, a, 0, b, LINE - 0.18, 0, 0.03, WALL)
   F.panel(m, DOOR[0], 0.06, DOOR[2], 2.22, -0.13, paint('#8c9896'))
   F.panel(m, 0.985, 0.06, 0.993, 2.22, -0.127, paint('#4b5150'))
   F.panel(m, DOOR[0], 2.215, DOOR[2], 2.235, -0.125, paint('#4b5150'))
-  for (const [a, b] of [[0.3, 0.46], [0.84, 1.14], [1.55, 1.68]]) F.block(m, a, 2.18, b, 2.3, -0.13, -0.1, STEEL)
+  for (const [a, b] of [
+    [0.3, 0.46],
+    [0.84, 1.14],
+    [1.55, 1.68],
+  ])
+    F.block(m, a, 2.18, b, 2.3, -0.13, -0.1, STEEL)
   F.block(m, 0.84, 0.03, 1.14, 0.12, -0.13, -0.1, STEEL)
   for (const u of [0.92, 1.06]) {
     tube(m, [F.at(u, 0.75, -0.07), F.at(u, 1.38, -0.07)], 0.013, 5, STEEL)
     for (const v of [0.8, 1.33]) F.block(m, u - 0.01, v - 0.01, u + 0.01, v + 0.01, -0.13, -0.07, STEEL)
   }
-  out.clear.face([F.at(DOOR[0], 2.24, -0.13), F.at(DOOR[2], 2.24, -0.13), F.at(DOOR[2], DOOR[3], -0.13), F.at(DOOR[0], DOOR[3], -0.13)], 'plain')
+  out.clear.face(
+    [F.at(DOOR[0], 2.24, -0.13), F.at(DOOR[2], 2.24, -0.13), F.at(DOOR[2], DOOR[3], -0.13), F.at(DOOR[0], DOOR[3], -0.13)],
+    'plain',
+  )
   // shop windows in black frames over a grey step
   F.block(m, 1.95, -0.15, 9.9, 0.17, 0, 0.05, PLINTH)
   for (const [u0, v0, u1, v1, deep] of SHOW) {
     const d = -deep + 0.02
     F.block(m, u0, v0 - 0.05, u1, v0 + 0.02, -deep, 0.09, PLINTH)
-    for (const [a, b, c, e] of [[u0, v0, u0 + 0.07, v1], [u1 - 0.07, v0, u1, v1], [u0 + 0.07, v0, u1 - 0.07, v0 + 0.09], [u0 + 0.07, v1 - 0.07, u1 - 0.07, v1]]) F.block(m, a, b, c, e, d - 0.05, d + 0.03, BLACK)
-    out.clear.face([F.at(u0 + 0.07, v0 + 0.09, d), F.at(u1 - 0.07, v0 + 0.09, d), F.at(u1 - 0.07, v1 - 0.07, d), F.at(u0 + 0.07, v1 - 0.07, d)], 'plain')
+    for (const [a, b, c, e] of [
+      [u0, v0, u0 + 0.07, v1],
+      [u1 - 0.07, v0, u1, v1],
+      [u0 + 0.07, v0, u1 - 0.07, v0 + 0.09],
+      [u0 + 0.07, v1 - 0.07, u1 - 0.07, v1],
+    ])
+      F.block(m, a, b, c, e, d - 0.05, d + 0.03, BLACK)
+    out.clear.face(
+      [F.at(u0 + 0.07, v0 + 0.09, d), F.at(u1 - 0.07, v0 + 0.09, d), F.at(u1 - 0.07, v1 - 0.07, d), F.at(u0 + 0.07, v1 - 0.07, d)],
+      'plain',
+    )
   }
   room(out)
   // white light box at right angles to the wall, letters, number
   const BOX = paint('#e2e2de')
   box(m, [1.9, -0.42, 3.0], 0.11, 0.62, 0.72, 0, BOX, true)
   F.block(m, 1.88, 3.6, 1.92, 3.64, 0, 0.12, BLACK)
-  for (const s of [-1, 1]) out.signs.push({ text: 'Klarblick', at: [1.9 + s * 0.058, -0.42, 3.24], bearing: s > 0 ? 90 : 270, w: 0.54, h: 0.15, kind: 'letters', fg: '#2f3231' })
+  for (const s of [-1, 1])
+    out.signs.push({
+      text: 'Klarblick',
+      at: [1.9 + s * 0.058, -0.42, 3.24],
+      bearing: s > 0 ? 90 : 270,
+      w: 0.54,
+      h: 0.15,
+      kind: 'letters',
+      fg: '#2f3231',
+    })
   for (const s of [-1, 1]) { const e = new Face([1.9 + s * 0.056, -0.42, 3.5], [s, 0, 0]); for (const k of [-1, 1]) m.face(Array.from({ length: 8 }, (_, i) => e.at(k * 0.1 + Math.cos((i / 4) * Math.PI) * 0.075, Math.sin((i / 4) * Math.PI) * 0.06, 0.002)), paint('#2f3231')) } // prettier-ignore
   name(out, 'Klarblick', 6.21, 3.33, 1.75, 0.42, '#6f7270', 0.012)
   name(out, 'Klarblick', 6.2, 3.35, 1.75, 0.42, '#262827', 0.035)
@@ -137,16 +190,47 @@ function room(out: Part) {
     const a = 0.75 + i * 1.22
     quad([a, y1 - 0.08], [a + 1.05, y1 - 0.08], 0.75, 2.55, paint('#a9aaa6'))
     quad([a, y1 - 0.1], [a + 1.05, y1 - 0.1], 2.55, 2.62, { mat: 'glow', tint: '#fff4de' })
-    for (let k = 0; k < 5; k++) for (let j = 0; j < 3; j++) quad([a + 0.14 + j * 0.29, y1 - 0.09], [a + 0.34 + j * 0.29, y1 - 0.09], 0.98 + k * 0.32, 1.05 + k * 0.32, paint(['#2b2b2b', '#5a3b28', '#3c4650'][(i + k + j) % 3]))
+    for (let k = 0; k < 5; k++)
+      for (let j = 0; j < 3; j++)
+        quad(
+          [a + 0.14 + j * 0.29, y1 - 0.09],
+          [a + 0.34 + j * 0.29, y1 - 0.09],
+          0.98 + k * 0.32,
+          1.05 + k * 0.32,
+          paint(['#2b2b2b', '#5a3b28', '#3c4650'][(i + k + j) % 3]),
+        )
   }
-  for (const [a, b, y] of [[2.5, 4.3, 1.7], [5.2, 6.3, 2.0], [6.9, 8.8, 1.6]]) {
+  for (const [a, b, y] of [
+    [2.5, 4.3, 1.7],
+    [5.2, 6.3, 2.0],
+    [6.9, 8.8, 1.6],
+  ]) {
     box(m, [(a + b) / 2, y, 1.0], b - a, 0.6, 0.06, 0, paint('#c9a271'))
     box(m, [(a + b) / 2, y, 0.3], b - a - 0.5, 0.36, 0.7, 0, paint('#cfcfca'))
     for (let x = a + 0.25; x < b - 0.1; x += 0.34) box(m, [x, y - 0.05, 1.06], 0.2, 0.3, 0.05, 0, paint('#efefec'))
   }
   for (const u of [3.0, 3.9, 5.7, 7.4, 8.3]) {
-    lathe(m, [u, 1.75, 2.45], [[0.19, 0], [0.12, 0.12], [0.02, 0.16]], 8, paint('#3a3d3f'))
-    lathe(m, [u, 1.75, 2.46], [[0.001, 0], [0.17, 0.001]], 8, { mat: 'glow', tint: '#fff1d6' })
+    lathe(
+      m,
+      [u, 1.75, 2.45],
+      [
+        [0.19, 0],
+        [0.12, 0.12],
+        [0.02, 0.16],
+      ],
+      8,
+      paint('#3a3d3f'),
+    )
+    lathe(
+      m,
+      [u, 1.75, 2.46],
+      [
+        [0.001, 0],
+        [0.17, 0.001],
+      ],
+      8,
+      { mat: 'glow', tint: '#fff1d6' },
+    )
   }
   out.put(shine(inside, 0, 1.7), [0, 0, 0])
   // hidden skins against the sun
@@ -166,7 +250,31 @@ function rest(out: Part, fine: boolean) {
       n = l > 1.5 ? Math.max(1, Math.floor(l / 1.9)) : 0
     f.panel(m, 0, z0, l, z1, 0, wall)
     f.panel(out.hit, 0, -0.3, l, Math.min(4, z1), 0, 'plain')
-    if (fine || l > 4) for (const v of rows) for (let i = 0; i < n; i++) out.panes.add(f, (l * (i + 0.5)) / n - 0.5, v, (l * (i + 0.5)) / n + 0.5, v + 1.5, 0.03, { w: 1, h: 1.5, sill: 0, sashes: 2, transom: 0.7, bars: [1, 1], frame: '#dcdcd6', fw: 0.06, deep: 0.1, arch: 0, room: 'office' }, ((i * 7 + v) * 0.137) % 1)
+    if (fine || l > 4)
+      for (const v of rows)
+        for (let i = 0; i < n; i++)
+          out.panes.add(
+            f,
+            (l * (i + 0.5)) / n - 0.5,
+            v,
+            (l * (i + 0.5)) / n + 0.5,
+            v + 1.5,
+            0.03,
+            {
+              w: 1,
+              h: 1.5,
+              sill: 0,
+              sashes: 2,
+              transom: 0.7,
+              bars: [1, 1],
+              frame: '#dcdcd6',
+              fw: 0.06,
+              deep: 0.1,
+              arch: 0,
+              room: 'office',
+            },
+            ((i * 7 + v) * 0.137) % 1,
+          )
   }
   side([10.36, 0], foot[0], 4.4, ROOF, [])
   side(foot[0], foot[1], 4.4, ROOF, [])
@@ -179,7 +287,10 @@ function rest(out: Part, fine: boolean) {
     ring = turn ? low : [...low].reverse()
   if (fine) ring.forEach((p, i) => side(p, ring[(i + 1) % ring.length], -0.2, 4.6, [1]))
   else ring.forEach((p, i) => side(p, ring[(i + 1) % ring.length], -0.2, 4.6, []))
-  m.face(ring.map((p): V3 => [p[0], p[1], 4.53]), FLAT)
+  m.face(
+    ring.map((p): V3 => [p[0], p[1], 4.53]),
+    FLAT,
+  )
   if (!fine) return
   // a skylight and the opening of a small light well, as the aerial picture shows them
   box(m, [1.45, 6.9, ROOF], 1.3, 0.8, 0.35, 0.8, SHEET, true)

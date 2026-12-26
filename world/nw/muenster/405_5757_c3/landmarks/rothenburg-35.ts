@@ -45,7 +45,12 @@ const PL = -0.73, // party walls
   BASE = 4.62,
   C = 0.12705, // one course
   H = 0.12441, // half a brick
-  COURSES: V2[] = [[0, 7], [23, 31], [47, 55], [71, 78]], // the bands between the windows, from below; prettier-ignore
+  COURSES: V2[] = [
+    [0, 7],
+    [23, 31],
+    [47, 55],
+    [71, 78],
+  ], // the bands between the windows, from below; prettier-ignore
   BANDS = COURSES.map((n): V2 => [BASE + n[0] * C, BASE + n[1] * C]),
   PIERS: V2[] = [[BAY[0] + 15 * H, BAY[0] + 29 * H], [BAY[0] + 41 * H, BAY[0] + 54 * H]], // prettier-ignore
   STEP = 11.5, // here the concrete ends and the top floor steps back at both sides
@@ -102,7 +107,8 @@ function shell(out: Part, fine: boolean) {
   }
   const r = random('clinker35'),
     // a narrow side looking left (-1) or right (1), from the depth d to the front
-    side = (x: number, to: number, d: number, n0: number, n1: number) => clinker(m, new Face([x, to > 0 ? -OUT : -d, 0], [to, 0, 0]), 0, OUT - d, n0, n1, 0, r)
+    side = (x: number, to: number, d: number, n0: number, n1: number) =>
+      clinker(m, new Face([x, to > 0 ? -OUT : -d, 0], [to, 0, 0]), 0, OUT - d, n0, n1, 0, r)
   COURSES.forEach(([n0, n1], i) => {
     const d = i === 3 ? -BACK : WALL
     clinker(m, F, a, b, n0, n1, OUT, r)
@@ -118,7 +124,12 @@ function shell(out: Part, fine: boolean) {
       side(u1, 1, GLASS, n1, n2)
     }
     // sill and soffit of the three openings
-    for (const [u0, u1, g] of [[a, PIERS[0][0], e], [PIERS[0][1], PIERS[1][0], GLASS], [PIERS[1][1], b, e]]) { // prettier-ignore
+    for (const [u0, u1, g] of [
+      [a, PIERS[0][0], e],
+      [PIERS[0][1], PIERS[1][0], GLASS],
+      [PIERS[1][1], b, e],
+    ]) {
+      // prettier-ignore
       quad(m, [F.at(u0, v0, OUT), F.at(u1, v0, OUT), F.at(u1, v0, g), F.at(u0, v0, g)], BRICK)
       quad(m, [F.at(u0, v1, g), F.at(u1, v1, g), F.at(u1, v1, OUT), F.at(u0, v1, OUT)], g < GLASS ? DIM : BRICK)
     }
@@ -184,7 +195,11 @@ function plates(out: Part, fine: boolean) {
     F.block(m, PILLAR[0], -0.4, PILLAR[1], HEAD, -0.37, 0)
     return
   }
-  for (const [u0, u1] of [[PL, 0.02], [8.04, PR]]) { // prettier-ignore
+  for (const [u0, u1] of [
+    [PL, 0.02],
+    [8.04, PR],
+  ]) {
+    // prettier-ignore
     F.block(m, u0, 4.62 + j, u1, 7.95 - j, d0, WALL)
     F.block(m, u0, 7.95 + j, u1, STEP - 0.05, d0, WALL)
     F.block(m, u0 - 0.01, STEP - 0.05, u1 + 0.01, STEP + 0.02, -BACK, WALL + 0.03, CAP)
@@ -202,7 +217,8 @@ function plates(out: Part, fine: boolean) {
   for (const f of [F, new Face([PILLAR[1], 0, 0], [1, 0, 0])]) {
     const u = f === F ? PILLAR[0] + 0.05 : 0.03
     f.block(m, u, 1.05, u + (f === F ? 0.4 : 0.31), 2.25, 0, 0.014, { mat: 'paint', tint: '#c4cbcf' })
-    for (const v of [1.34, 1.62, 1.95]) f.panel(m, u + 0.02, v, u + (f === F ? 0.38 : 0.29), v + 0.01, 0.0155, { mat: 'paint', tint: '#6f787d' })
+    for (const v of [1.34, 1.62, 1.95])
+      f.panel(m, u + 0.02, v, u + (f === F ? 0.38 : 0.29), v + 0.01, 0.0155, { mat: 'paint', tint: '#6f787d' })
   }
 }
 
@@ -304,7 +320,8 @@ function room(out: Part) {
   // a table with boots in the middle
   box(m, [2.85, 2.7, 0.78], 1.5, 0.8, 0.05, 0, { mat: 'wood', tint: '#b2926b' }, true)
   for (const s of [-1, 1]) box(m, [2.85 + s * 0.66, 2.7, z0], 0.06, 0.7, 0.74)
-  for (let k = 0; k < 8; k++) box(m, [2.3 + (k % 4) * 0.36, 2.52 + Math.floor(k / 4) * 0.36, 0.83], 0.11, 0.27, 0.13, 0.1, { mat: 'paint', tint: TINTS[(k * 3) % 7] })
+  for (let k = 0; k < 8; k++)
+    box(m, [2.3 + (k % 4) * 0.36, 2.52 + Math.floor(k / 4) * 0.36, 0.83], 0.11, 0.27, 0.13, 0.1, { mat: 'paint', tint: TINTS[(k * 3) % 7] })
   shine(w, 0, 0.42)
   const add = (p: Part, x: number, y: number, t = 0) => w.put(shine(p, 0, 0.8), [x, y, z0], t)
   add(figure('#b5533f', '#4a4f52'), 0.45, 0.42, 0.25)
@@ -337,7 +354,11 @@ function front(out: Part, fine: boolean) {
   // the door: two leaves of glass with long bars to pull
   for (const u of [2.82, 2.87]) F.block(m, u - 0.012, 0.13, u + 0.012, TRANSOM, -0.06, -0.01)
   F.block(m, SHOP[1], 2.3, SHOP[2], 2.34, -0.07, -0.01)
-  for (const u of [2.72, 2.97]) tube(m, [F.at(u, 0.75, -0.02), F.at(u, 0.75, 0.05), F.at(u, 1.95, 0.05), F.at(u, 1.95, -0.02)], 0.014, 6, { mat: 'metal', tint: '#c3c7c9' })
+  for (const u of [2.72, 2.97])
+    tube(m, [F.at(u, 0.75, -0.02), F.at(u, 0.75, 0.05), F.at(u, 1.95, 0.05), F.at(u, 1.95, -0.02)], 0.014, 6, {
+      mat: 'metal',
+      tint: '#c3c7c9',
+    })
   for (let i = 0; i < 3; i++)
     for (const [v0, v1] of [[0.13, TRANSOM], [TRANSOM, HEAD - 0.08]]) out.clear.face([F.at(SHOP[i], v0, -0.04), F.at(SHOP[i + 1], v0, -0.04), F.at(SHOP[i + 1], v1, -0.04), F.at(SHOP[i], v1, -0.04)], 'plain') // prettier-ignore
   room(out)
@@ -346,7 +367,12 @@ function passage(out: Part, fine: boolean) {
   const m = out.m,
     x0 = PILLAR[1],
     x1 = (y: number) => GATE - 0.077 * y,
-    G = [[0.038, 0.103], [0.186, 0.228], [0.267, 0.3], [0.31, 0.344]], // the ground as the block has it, a finger above: left and right, every 2 m
+    G = [
+      [0.038, 0.103],
+      [0.186, 0.228],
+      [0.267, 0.3],
+      [0.31, 0.344],
+    ], // the ground as the block has it, a finger above: left and right, every 2 m
     side: Paint = { mat: 'plaster', tint: '#8e8a83' }
   // the paving throws light up at the ceiling; the game does not know that, so it shines a little itself
   const lid = new Part()
@@ -357,7 +383,13 @@ function passage(out: Part, fine: boolean) {
   quad(m, [[x0, DEEP, -0.5], [x1(DEEP), DEEP, -0.5], [x1(DEEP), DEEP, HEAD], [x0, DEEP, HEAD]], side) // prettier-ignore
   m.paint({ mat: 'paving-small', tint: '#878076' })
   for (let i = 0; i < 3; i++) quad(m, [[x0, i * 2, G[i][0]], [x1(i * 2), i * 2, G[i][1]], [x1(i * 2 + 2), i * 2 + 2, G[i + 1][1]], [x0, i * 2 + 2, G[i + 1][0]]]) // prettier-ignore
-  const hit = (p: V2, q: V2) => out.hit.face([[...p, -0.6], [...q, -0.6], [...q, HEAD], [...p, HEAD]])
+  const hit = (p: V2, q: V2) =>
+    out.hit.face([
+      [...p, -0.6],
+      [...q, -0.6],
+      [...q, HEAD],
+      [...p, HEAD],
+    ])
   hit([PL - 1.15, 0], [x0, 0])
   hit([x0, 0], [x0, DEEP])
   hit([x0, DEEP], [x1(DEEP), DEEP])
@@ -387,13 +419,39 @@ function body(out: Part, fine: boolean) {
     h = -PANE
   quad(m, [[...B0, -0.3], [PL, 0.04, -0.3], [PL, 0.04, STEP], [PL - 0.08, BACK, STEP], [PL - 0.08, BACK, z], [...B0, z]] as V3[], CLAD) // prettier-ignore
   quad(m, [[PR, 0.1, -0.3], [...B1, -0.3], [...B1, z], [PR - 0.07, BACK, z], [PR - 0.07, BACK, STEP], [PR, 0.1, STEP]] as V3[], CLAD) // prettier-ignore
-  quad(m, [[...B1, -0.3], [...B0, -0.3], [...B0, z], [...B1, z]] as V3[], { mat: 'plaster', tint: '#cdc9be' })
-  quad(m, [[BAY[0], -0.1, z], [BAY[1], -0.1, z], [BAY[1], BACK, z], [PR - 0.07, BACK, z], [...B1, z], [...B0, z], [PL - 0.08, BACK, z], [BAY[0], BACK, z]] as V3[], FLAT)
+  quad(
+    m,
+    [
+      [...B1, -0.3],
+      [...B0, -0.3],
+      [...B0, z],
+      [...B1, z],
+    ] as V3[],
+    { mat: 'plaster', tint: '#cdc9be' },
+  )
+  quad(
+    m,
+    [
+      [BAY[0], -0.1, z],
+      [BAY[1], -0.1, z],
+      [BAY[1], BACK, z],
+      [PR - 0.07, BACK, z],
+      [...B1, z],
+      [...B0, z],
+      [PL - 0.08, BACK, z],
+      [BAY[0], BACK, z],
+    ] as V3[],
+    FLAT,
+  )
   quad(m, [[x0, h, z], [TOP[0], h, zr], [TOP[0], 13.8, zr], [x0, 13.55, z]], SLATE) // prettier-ignore
   quad(m, [[TOP[0], h, zr], [x1, h, z], [x1, 13.85, z], [TOP[0], 13.8, zr]]) // prettier-ignore
   quad(m, [[x1, 13.85, z], [x0, 13.55, z], [TOP[0], 13.8, zr]], CLAD) // prettier-ignore
   // boxes of sheet metal in both slopes
-  for (const [a, b, y0, y1] of [[0.7, 2.75, 3, 11.6], [5.7, 7.7, 3.9, 11.7]]) { // prettier-ignore
+  for (const [a, b, y0, y1] of [
+    [0.7, 2.75, 3, 11.6],
+    [5.7, 7.7, 3.9, 11.7],
+  ]) {
+    // prettier-ignore
     prism(m, [[a, y0], [b, y0], [b, y1], [a, y1]], z, 16.92, { mat: 'paint', tint: '#7f878c' }, { mat: 'roof-flat', tint: '#84867f' }) // prettier-ignore
     out.panes.add(F, a + 0.3, z + 0.5, b - 0.45, 16.4, -y0 + 0.02, { ...WIN, transom: 0, sashes: 2, h: 1.4 }, 0.4, 3)
   }
@@ -405,7 +463,16 @@ function body(out: Part, fine: boolean) {
   const n = new Face([...B1, 0] as V3, [-0.0488, 0.9988, 0])
   for (const v of [6, 9, 12]) for (const u of [1.6, 3.9, 6.2, 8.5]) out.panes.add(n, u - 0.55, v, u + 0.55, v + 1.5, 0.02, { ...WIN, transom: 0, w: 1.1, h: 1.5, room: 'home' }, random(`n${u}${v}`)(), 2) // prettier-ignore
   if (!fine) return
-  tube(m, [[TOP[0], h + 0.05, zr + 0.02], [TOP[0], 13.8, zr + 0.02]], 0.09, 6, { mat: 'roof-slate', tint: '#43464a' })
+  tube(
+    m,
+    [
+      [TOP[0], h + 0.05, zr + 0.02],
+      [TOP[0], 13.8, zr + 0.02],
+    ],
+    0.09,
+    6,
+    { mat: 'roof-slate', tint: '#43464a' },
+  )
   // turned away from the sun: keeps the light out of the hollow house
   quad(m, [F.at(7.85, 4.7, -0.6), F.at(0.2, 4.7, -0.6), F.at(0.2, z - 0.1, -0.6), F.at(7.85, z - 0.1, -0.6)], DIM)
   quad(m, [F.at(PILLAR[0], 0, -0.6), F.at(SHOP[0], 0, -0.6), F.at(SHOP[0], 4.1, -0.6), F.at(PILLAR[0], 4.1, -0.6)])
@@ -450,7 +517,16 @@ export function build(fine: boolean): Part {
     // a box on the pillar, seen along the street; a plain letter instead of the brand's star
     box(out.m, [6.02, -0.44, 3.1], 0.14, 0.62, 0.62, 0, { mat: 'paint', tint: '#2f5143' }, true)
     F.block(out.m, 5.99, 3.35, 6.05, 3.41, 0, 0.15, STEEL)
-    for (const s of [-1, 1]) out.signs.push({ text: 'W', at: [6.02 + s * 0.075, -0.44, 3.41], bearing: s > 0 ? 90 : 270, w: 0.4, h: 0.36, kind: 'letters', fg: '#eef0ec' })
+    for (const s of [-1, 1])
+      out.signs.push({
+        text: 'W',
+        at: [6.02 + s * 0.075, -0.44, 3.41],
+        bearing: s > 0 ? 90 : 270,
+        w: 0.4,
+        h: 0.36,
+        kind: 'letters',
+        fg: '#eef0ec',
+      })
     houseNo(out, '35', -0.5, 2.1, WALL + 0.01)
   }
   return out

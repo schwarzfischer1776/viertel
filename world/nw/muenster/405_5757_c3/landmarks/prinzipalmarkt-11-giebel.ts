@@ -44,26 +44,116 @@ const flip = (l: readonly V2[]): V2[] => l.map((q): V2 => [-q[0], q[1]]).reverse
   E = 0.545, // half the width of the opening
   M = 0.013, // half the edge of the bar between the lights
   /** Round head of a light, from right to left. */
-  HEAD: V2[] = [0, 30, 60, 90, 120, 150, 180].map(a => [Math.cos((a * Math.PI) / 180) * (E - M) * 0.5, FOOT + Math.sin((a * Math.PI) / 180) * (E - M) * 0.5]),
-  half: V2[] = [[0.25, FOOT + 0.005], [0.19, -0.665], [0.12, -0.655], [0.105, -0.55]],
-  low: V2[] = [[0.212, FOOT - 0.045], [0.158, -0.715], [0.06, -0.69], [0.062, -0.6]],
+  HEAD: V2[] = [0, 30, 60, 90, 120, 150, 180].map(a => [
+    Math.cos((a * Math.PI) / 180) * (E - M) * 0.5,
+    FOOT + Math.sin((a * Math.PI) / 180) * (E - M) * 0.5,
+  ]),
+  half: V2[] = [
+    [0.25, FOOT + 0.005],
+    [0.19, -0.665],
+    [0.12, -0.655],
+    [0.105, -0.55],
+  ],
+  low: V2[] = [
+    [0.212, FOOT - 0.045],
+    [0.158, -0.715],
+    [0.06, -0.69],
+    [0.062, -0.6],
+  ],
   /** Its three leaves: their edge, and the hole behind them. */
   LEAVES: V2[] = [...half, [0, -0.505], ...flip(half)],
   HOLE: V2[] = [...low, [0, -0.553], ...flip(low)],
   /** The bladder between great arch and light on the left: stone edge, and the hole with its leaves. */
-  BLADDER: V2[] = [[-0.54, -0.6], [-0.46, -0.527], [-0.36, -0.474], [-0.255, -0.46], [-0.145, -0.432], [-0.055, -0.355], [-M, -0.235], [-M, -0.028], [-0.17, -0.065], [-0.33, -0.178], [-0.46, -0.355]],
-  EYE: V2[] = [[-0.4, -0.435], [-0.265, -0.4], [-0.175, -0.345], [-0.085, -0.25], [-0.075, -0.115], [-0.145, -0.145], [-0.195, -0.235], [-0.3, -0.28], [-0.38, -0.375]],
+  BLADDER: V2[] = [
+    [-0.54, -0.6],
+    [-0.46, -0.527],
+    [-0.36, -0.474],
+    [-0.255, -0.46],
+    [-0.145, -0.432],
+    [-0.055, -0.355],
+    [-M, -0.235],
+    [-M, -0.028],
+    [-0.17, -0.065],
+    [-0.33, -0.178],
+    [-0.46, -0.355],
+  ],
+  EYE: V2[] = [
+    [-0.4, -0.435],
+    [-0.265, -0.4],
+    [-0.175, -0.345],
+    [-0.085, -0.25],
+    [-0.075, -0.115],
+    [-0.145, -0.145],
+    [-0.195, -0.235],
+    [-0.3, -0.28],
+    [-0.38, -0.375],
+  ],
   /** The four-pointed star in the middle. */
-  STAR: V2[] = [[0, -0.3], [-0.05, -0.385], [-0.16, -0.462], [-0.09, -0.53], [0, -0.655], [0.09, -0.53], [0.16, -0.462], [0.05, -0.385]],
+  STAR: V2[] = [
+    [0, -0.3],
+    [-0.05, -0.385],
+    [-0.16, -0.462],
+    [-0.09, -0.53],
+    [0, -0.655],
+    [0.09, -0.53],
+    [0.16, -0.462],
+    [0.05, -0.385],
+  ],
   /** Corner beside the great arch, and what is left of it at the ground. */
-  CORNER: V2[] = [[-E, -0.012], [-E, -0.47], [-0.47, -0.325], [-0.34, -0.16], [-0.19, -0.052], [-0.085, -0.012]],
-  NOOK: V2[] = [[-0.5, -0.055], [-0.49, -0.29], [-0.24, -0.07]],
+  CORNER: V2[] = [
+    [-E, -0.012],
+    [-E, -0.47],
+    [-0.47, -0.325],
+    [-0.34, -0.16],
+    [-0.19, -0.052],
+    [-0.085, -0.012],
+  ],
+  NOOK: V2[] = [
+    [-0.5, -0.055],
+    [-0.49, -0.29],
+    [-0.24, -0.07],
+  ],
   /** The same corner in an open panel, where the coping rises to the higher pinnacle. */
-  WING: V2[] = [[-E, 0.205], [-E, -0.47], [-0.47, -0.325], [-0.34, -0.16], [-0.19, -0.052], [-0.075, -0.006], [-0.2, 0.032], [-0.36, 0.095]],
-  GAPE: V2[] = [[-0.5, 0.12], [-0.49, -0.19], [-0.42, -0.16], [-0.35, -0.03], [-0.33, 0.04]],
+  WING: V2[] = [
+    [-E, 0.205],
+    [-E, -0.47],
+    [-0.47, -0.325],
+    [-0.34, -0.16],
+    [-0.19, -0.052],
+    [-0.075, -0.006],
+    [-0.2, 0.032],
+    [-0.36, 0.095],
+  ],
+  GAPE: V2[] = [
+    [-0.5, 0.12],
+    [-0.49, -0.19],
+    [-0.42, -0.16],
+    [-0.35, -0.03],
+    [-0.33, 0.04],
+  ],
   /** Coping: its lower edge, which is the edge of the tracery, and its nose, from the higher pinnacle to the lower one. */
-  UNDER: V2[] = [[-0.62, 0.27], [-0.42, 0.16], [-0.22, 0.067], [-0.04, 0.022], [0.13, -0.018], [0.3, -0.118], [0.45, -0.28], [0.555, -0.48], [0.605, -0.72]],
-  OVER: V2[] = [[-0.62, 0.44], [-0.4, 0.305], [-0.19, 0.205], [0, 0.145], [0.19, 0.06], [0.37, -0.07], [0.53, -0.24], [0.65, -0.46], [0.7, -0.7]]
+  UNDER: V2[] = [
+    [-0.62, 0.27],
+    [-0.42, 0.16],
+    [-0.22, 0.067],
+    [-0.04, 0.022],
+    [0.13, -0.018],
+    [0.3, -0.118],
+    [0.45, -0.28],
+    [0.555, -0.48],
+    [0.605, -0.72],
+  ],
+  OVER: V2[] = [
+    [-0.62, 0.44],
+    [-0.4, 0.305],
+    [-0.19, 0.205],
+    [0, 0.145],
+    [0.19, 0.06],
+    [0.37, -0.07],
+    [0.53, -0.24],
+    [0.65, -0.46],
+    [0.7, -0.7],
+  ]
 export const TIP = 2.15, // from the lower edge of a string course to the tip of the arch above it
   SILL = 0.37 // and to the sill of an open panel
 
@@ -82,7 +172,12 @@ function slope(m: Mesh, a: readonly V2[], da: number, b: readonly V2[], db: numb
     j = 0
   while (i + 1 < a.length || j + 1 < l.length) {
     const next = j + 1 === l.length || (i + 1 < a.length && far(a[i + 1], l[j]) <= far(a[i], l[j + 1]))
-    m.face(next ? [F.at(...a[i], da), F.at(...a[i + 1], da), F.at(...l[j], db)] : [F.at(...a[i], da), F.at(...l[j + 1], db), F.at(...l[j], db)], undefined, [], dim)
+    m.face(
+      next ? [F.at(...a[i], da), F.at(...a[i + 1], da), F.at(...l[j], db)] : [F.at(...a[i], da), F.at(...l[j + 1], db), F.at(...l[j], db)],
+      undefined,
+      [],
+      dim,
+    )
     if (next) i++
     else j++
   }
@@ -96,7 +191,11 @@ function net(m: Mesh, top: V2[], foot: number, d: number, deep: number, extra: V
     post = (s: number): V2[] => [[s * C - w, foot], ...shift(HEAD, s * C).reverse(), [s * C + w, foot]],
     holes = [BLADDER, flip(BLADDER), STAR, ...extra],
     back = d - deep
-  m.face(at([[top[top.length - 1][0], foot], ...post(-1), ...post(1), [top[0][0], foot], ...top], 0, d), RIB, holes.map(h => at(h, 0, d)))
+  m.face(
+    at([[top[top.length - 1][0], foot], ...post(-1), ...post(1), [top[0][0], foot], ...top], 0, d),
+    RIB,
+    holes.map(h => at(h, 0, d)),
+  )
   for (const s of [-1, 1]) {
     const x = s * C,
       turn = (l: V2[]) => (s < 0 ? l : flip(l))
@@ -122,7 +221,17 @@ export function blindOf(h: number, seed: number, fine: boolean): Part {
     F.panel(m, -0.03, -h, 0.03, FOOT, 0.02, RIB)
     return out
   }
-  net(m, [[E + 0.01, 0], [-E - 0.01, 0]], -h, 0, deep, [CORNER, flip(CORNER)])
+  net(
+    m,
+    [
+      [E + 0.01, 0],
+      [-E - 0.01, 0],
+    ],
+    -h,
+    0,
+    deep,
+    [CORNER, flip(CORNER)],
+  )
   for (const s of [-1, 1]) slope(m, s < 0 ? CORNER : flip(CORNER), 0, s < 0 ? NOOK : flip(NOOK), -0.1, RIB, [0.74, 0.42])
   for (const s of [-1, 1]) m.face(at(s < 0 ? NOOK : flip(NOOK), 0, -0.1), tone(RIB, 0.62))
   F.panel(m, -0.5, FOOT - 0.06, 0.5, 0, -deep, { mat: 'plain', tint: GROUND, k: 0.55 })
@@ -133,7 +242,11 @@ export function blindOf(h: number, seed: number, fine: boolean): Part {
     // flat blocks, each with a shade of its own
     for (let i = 0; i < rows; i++) {
       const y = (k: number) => 0.05 - h + ((h + FOOT - 0.105) * k) / rows
-      F.panel(m, x - 0.214, y(i), x + 0.214, y(i + 1), -deep, { mat: 'plain', tint: GROUND, k: [1, 0.93, 1.05, 0.97, 1.08][(i * 3 + (s > 0 ? 2 : 0) + seed) % 5] })
+      F.panel(m, x - 0.214, y(i), x + 0.214, y(i + 1), -deep, {
+        mat: 'plain',
+        tint: GROUND,
+        k: [1, 0.93, 1.05, 0.97, 1.08][(i * 3 + (s > 0 ? 2 : 0) + seed) % 5],
+      })
     }
   }
   return out
@@ -149,8 +262,28 @@ export function openOf(T: number, fine: boolean): Part {
     // the head as one plate, the bar and the jambs below it, the coping as a dark edge
     const top = [0, 2, 4, 6, 8].map(i => UNDER[i]),
       rim = [0, 2, 4, 6, 8].map(i => OVER[i])
-    m.face(at([[-0.62, foot], [-0.5, foot], [-0.5, FOOT], [-0.05, FOOT], [-0.05, foot], [0.05, foot], [0.05, FOOT], [0.5, FOOT], [0.5, foot], [0.605, foot], ...[...top].reverse()], 0, d), tone(RIB, 0.8))
-    for (let i = 0; i + 1 < top.length; i++) m.face([F.at(...top[i], d), F.at(...top[i + 1], d), F.at(...rim[i + 1], d + 0.05), F.at(...rim[i], d + 0.05)], CRUST)
+    m.face(
+      at(
+        [
+          [-0.62, foot],
+          [-0.5, foot],
+          [-0.5, FOOT],
+          [-0.05, FOOT],
+          [-0.05, foot],
+          [0.05, foot],
+          [0.05, FOOT],
+          [0.5, FOOT],
+          [0.5, foot],
+          [0.605, foot],
+          ...[...top].reverse(),
+        ],
+        0,
+        d,
+      ),
+      tone(RIB, 0.8),
+    )
+    for (let i = 0; i + 1 < top.length; i++)
+      m.face([F.at(...top[i], d), F.at(...top[i + 1], d), F.at(...rim[i + 1], d + 0.05), F.at(...rim[i], d + 0.05)], CRUST)
     return out
   }
   net(m, [[0.62, -0.72], ...[...UNDER].reverse()], foot, d, 0.165, [WING], true)
@@ -166,19 +299,39 @@ export function openOf(T: number, fine: boolean): Part {
   const [u, o] = [UNDER[UNDER.length - 1], OVER[OVER.length - 1]]
   m.face([F.at(...u, d), F.at(...u, b), F.at(...o, b), F.at(...o, -0.05)], CRUST)
   // seen from the yard: a plate with the two lights cut out
-  const cut = (s: number): V2[] => [[s * C - 0.214, foot], [s * C - 0.214, -0.77], [s * C, -0.55], [s * C + 0.214, -0.77], [s * C + 0.214, foot]]
+  const cut = (s: number): V2[] => [
+    [s * C - 0.214, foot],
+    [s * C - 0.214, -0.77],
+    [s * C, -0.55],
+    [s * C + 0.214, -0.77],
+    [s * C + 0.214, foot],
+  ]
   m.face(at([[-0.62, foot], ...cut(-1), ...cut(1), [0.62, foot], [0.62, -0.72], ...[...UNDER].reverse()], 0, b).reverse(), tone(RIB, 0.9))
   // a thin iron bar ties the jambs together
   F.panel(m, -0.5, -0.9, 0.5, -0.88, d - 0.08, IRON)
-  for (const [x, y, r] of [[-0.31, 0.258, 0.075], [0.09, 0.105, 0.07], [0.37, -0.075, 0.115]]) bud(m, F.at(x, y, -0.12), 0.45, r)
+  for (const [x, y, r] of [
+    [-0.31, 0.258, 0.075],
+    [0.09, 0.105, 0.07],
+    [0.37, -0.075, 0.115],
+  ])
+    bud(m, F.at(x, y, -0.12), 0.45, r)
   return out
 }
 /** Small folded leaf that stands up on a coping: a lump, wider on top, that leans to the lower side. */
 function bud(m: Mesh, [x, y, z]: V3, lean: number, r: number) {
   m.paint(SPIRE)
   const top: V3 = [x + lean * r, y, z + r * 1.3],
-    low: V3[] = [[x - r * 0.6, y, z - 0.03], [x + 0.1 * r, y - r * 0.6, z - 0.03], [x + r * 0.8, y, z - 0.05]],
-    wide: V3[] = [[x - r * 0.65, y, z + r * 0.8], [x + lean * r, y - r * 0.75, z + r * 0.7], [x + r * 1.15, y, z + r * 0.75], [x + lean * r, y + r * 0.6, z + r * 0.7]]
+    low: V3[] = [
+      [x - r * 0.6, y, z - 0.03],
+      [x + 0.1 * r, y - r * 0.6, z - 0.03],
+      [x + r * 0.8, y, z - 0.05],
+    ],
+    wide: V3[] = [
+      [x - r * 0.65, y, z + r * 0.8],
+      [x + lean * r, y - r * 0.75, z + r * 0.7],
+      [x + r * 1.15, y, z + r * 0.75],
+      [x + lean * r, y + r * 0.6, z + r * 0.7],
+    ]
   for (const i of [0, 1]) m.face([low[i], low[i + 1], wide[i + 1], wide[i]])
   for (let i = 0; i < 4; i++) m.face([wide[i], wide[(i + 1) % 4], top])
 }
@@ -188,14 +341,51 @@ export const H = 0.295 // from the axis of a pinnacle to its corners, which look
 const K = Math.SQRT1_2,
   W = H * Math.SQRT2,
   /** The four sides from the front corner round: half right to the street, half right and half left to the yard, half left to the street. */
-  SIDES = [new Face([0, -H, 0], [K, -K, 0]), new Face([H, 0, 0], [K, K, 0]), new Face([0, H, 0], [-K, K, 0]), new Face([-H, 0, 0], [-K, -K, 0])],
-  CORNERS: V2[] = [[0, -1], [1, 0], [0, 1], [-1, 0]],
-  whole = (l: V2[]): V2[] => [...l, ...l.slice(0, -1).reverse().map((q): V2 => [W - q[0], q[1]])],
+  SIDES = [
+    new Face([0, -H, 0], [K, -K, 0]),
+    new Face([H, 0, 0], [K, K, 0]),
+    new Face([0, H, 0], [-K, K, 0]),
+    new Face([-H, 0, 0], [-K, -K, 0]),
+  ],
+  CORNERS: V2[] = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ],
+  whole = (l: V2[]): V2[] => [
+    ...l,
+    ...l
+      .slice(0, -1)
+      .reverse()
+      .map((q): V2 => [W - q[0], q[1]]),
+  ],
   /** Hood over every side, measured from its feet: lower and upper edge of its moulding. */
-  HOOD = whole([[0.03, 0], [0.055, 0.125], [0.115, 0.215], [W / 2, 0.3]]),
-  RIDGE = whole([[-0.014, 0], [0.022, 0.145], [0.095, 0.28], [W / 2, 0.455]]),
+  HOOD = whole([
+    [0.03, 0],
+    [0.055, 0.125],
+    [0.115, 0.215],
+    [W / 2, 0.3],
+  ]),
+  RIDGE = whole([
+    [-0.014, 0],
+    [0.022, 0.145],
+    [0.095, 0.28],
+    [W / 2, 0.455],
+  ]),
   /** The three-leaved hole under it. */
-  TREFOIL: V2[] = [[0, 0.262], [-0.085, 0.2], [-0.072, 0.13], [-0.142, 0.075], [-0.1, -0.005], [0, -0.04], [0.1, -0.005], [0.142, 0.075], [0.072, 0.13], [0.085, 0.2]].map(([x, y]): V2 => [W / 2 + x, y])
+  TREFOIL: V2[] = [
+    [0, 0.262],
+    [-0.085, 0.2],
+    [-0.072, 0.13],
+    [-0.142, 0.075],
+    [-0.1, -0.005],
+    [0, -0.04],
+    [0.1, -0.005],
+    [0.142, 0.075],
+    [0.072, 0.13],
+    [0.085, 0.2],
+  ].map(([x, y]): V2 => [W / 2 + x, y])
 /** One side of a shaft from z0 up to the feet of its head: a flat field in a thin frame, over it the head with its hole, closed by the line `top` from right to left. */
 function side(m: Mesh, f: Face, z0: number, feet: number, top: V2[], p: Paint) {
   const [a, e, z] = [0.034, -0.022, feet - 0.1],
@@ -207,9 +397,17 @@ function side(m: Mesh, f: Face, z0: number, feet: number, top: V2[], p: Paint) {
   f.panel(m, b, z0, W - b, z, e, tone(p, 0.95))
   m.face([f.at(b, z, e), f.at(W - b, z, e), f.at(W - a, z, 0), f.at(a, z, 0)], tone(p, 0.5))
   // soot and shadow gather under the hood
-  m.face([f.at(0, z, 0), f.at(W, z, 0), ...top.map(q => f.at(q[0], feet + q[1], 0))], tone(p, 1), [], q => 1 - 0.4 * Math.max(0, Math.min(1, (q[2] - feet) / 0.2)))
+  m.face(
+    [f.at(0, z, 0), f.at(W, z, 0), ...top.map(q => f.at(q[0], feet + q[1], 0))],
+    tone(p, 1),
+    [],
+    q => 1 - 0.4 * Math.max(0, Math.min(1, (q[2] - feet) / 0.2)),
+  )
   // the hole is only painted: a hand wide and fifteen metres up nobody sees its depth
-  m.face(TREFOIL.map(q => f.at(q[0], feet + q[1], 0.005)), tone(p, 0.76))
+  m.face(
+    TREFOIL.map(q => f.at(q[0], feet + q[1], 0.005)),
+    tone(p, 0.76),
+  )
 }
 /** Leaf on an edge: root at distance r from the axis, `out` long, with a blunt end that turns up. */
 function crocket(m: Mesh, [c, s]: V2, r: number, z: number, out: number, tall: number, wide: number) {
@@ -250,17 +448,39 @@ export function pinnacleOf(more: number, fine: boolean): Part {
     // the hood swells out of the side towards its upper edge, a slope behind it leans on the spire
     for (let k = 0; k + 1 < RIDGE.length; k++) {
       const [a, b, c, e] = [HOOD[k], HOOD[k + 1], RIDGE[k + 1], RIDGE[k]]
-      m.face([f.at(a[0], feet + a[1], 0), f.at(b[0], feet + b[1], 0), f.at(c[0], feet + c[1], 0.035), f.at(e[0], feet + e[1], 0.035)], tone(SHAFT, 1.14))
+      m.face(
+        [f.at(a[0], feet + a[1], 0), f.at(b[0], feet + b[1], 0), f.at(c[0], feet + c[1], 0.035), f.at(e[0], feet + e[1], 0.035)],
+        tone(SHAFT, 1.14),
+      )
     }
     m.paint(SPIRE)
-    for (const [k, j] of [[0, 2], [2, 3], [3, 4], [4, 6]]) {
+    for (const [k, j] of [
+      [0, 2],
+      [2, 3],
+      [3, 4],
+      [4, 6],
+    ]) {
       const [e, c] = [RIDGE[k], RIDGE[j]],
         lean = (q: V2) => Math.min(0, (slim(feet + q[1]) - H) * K) - 0.02
-      m.face([f.at(e[0], feet + e[1], 0.035), f.at(c[0], feet + c[1], 0.035), f.at(c[0], feet + c[1], lean(c)), f.at(e[0], feet + e[1], lean(e))])
+      m.face([
+        f.at(e[0], feet + e[1], 0.035),
+        f.at(c[0], feet + c[1], 0.035),
+        f.at(c[0], feet + c[1], lean(c)),
+        f.at(e[0], feet + e[1], lean(e)),
+      ])
     }
   }
   m.paint(SHAFT)
-  for (const i of [1, 2]) m.face([[0, foot], [W, foot], [W, feet], [W / 2, feet + 0.42], [0, feet]].map(q => SIDES[i].at(q[0], q[1], 0)))
+  for (const i of [1, 2])
+    m.face(
+      [
+        [0, foot],
+        [W, foot],
+        [W, feet],
+        [W / 2, feet + 0.42],
+        [0, feet],
+      ].map(q => SIDES[i].at(q[0], q[1], 0)),
+    )
   m.paint(SPIRE)
   skin(ring(slim(feet + 0.12), feet + 0.12), ring(slim(neck), neck))
   skin(ring(0.115, neck - 0.02), ring(0.152, neck + 0.012))
@@ -301,9 +521,27 @@ export function endOf(h: number, back: number, fine: boolean): Part {
   if (!fine) f.panel(m, 0, 0, W, h, 0, p)
   else {
     f.panel(m, 0, 0, W, 0.16, 0, p)
-    side(m, f, 0.16, h - 0.36, [[W, 0.36], [0, 0.36]], p)
+    side(
+      m,
+      f,
+      0.16,
+      h - 0.36,
+      [
+        [W, 0.36],
+        [0, 0.36],
+      ],
+      p,
+    )
   }
-  m.face([[0, -H, 0], [0.165, -back, 0], [0.165, -back, h], [0, -H, h]], p)
+  m.face(
+    [
+      [0, -H, 0],
+      [0.165, -back, 0],
+      [0.165, -back, h],
+      [0, -H, h],
+    ],
+    p,
+  )
   if (fine) for (const i of [1, 2]) SIDES[i].panel(m, 0, 0, W, h, 0)
   return out
 }

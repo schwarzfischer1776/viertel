@@ -37,7 +37,8 @@ export function portal(out: Part, fine: boolean) {
     door = new Face([0, DOORS, 0], [0, -1, 0]),
     /** Edges of the three fields of glass. */ fields: V2[] = [[57.25, 59], [59.35, 61.16], [61.51, 63.26]] // prettier-ignore
   up.panel(m, x0, LINTEL, x1, top, -0.12, INNER)
-  for (const [i, [a, b]] of fields.entries()) out.panes.add(up, a, 4.55, b, 9.05, -0.1, { ...LOOK, w: b - a, h: 4.5, fw: 0.03, room: 'hall' }, 0.2 + i * 0.27)
+  for (const [i, [a, b]] of fields.entries())
+    out.panes.add(up, a, 4.55, b, 9.05, -0.1, { ...LOOK, w: b - a, h: 4.5, fw: 0.03, room: 'hall' }, 0.2 + i * 0.27)
   out.hit.face([up.at(x0, LINTEL), up.at(x1, LINTEL), up.at(x1, top), up.at(x0, top)])
   out.hit.face([door.at(x0, LOW), door.at(x1, LOW), door.at(x1, LINTEL), door.at(x0, LINTEL)])
   out.hit.face([left.at(3.83, LOW), left.at(DOORS, LOW), left.at(DOORS, LINTEL), left.at(3.83, LINTEL)])
@@ -48,7 +49,12 @@ export function portal(out: Part, fine: boolean) {
     return
   }
   // frames of the glass wall
-  const bars: V2[] = [[x0 + 0.02, 57.25], [59, 59.35], [61.16, 61.51], [63.26, x1 - 0.02]]
+  const bars: V2[] = [
+    [x0 + 0.02, 57.25],
+    [59, 59.35],
+    [61.16, 61.51],
+    [63.26, x1 - 0.02],
+  ]
   for (const [a, b] of bars) up.block(m, a, 4.55, b, 9.05, -0.12, 0.06, BLACK)
   up.block(m, x0 + 0.02, LINTEL, x1 - 0.02, 4.55, -0.12, 0.08, BLACK)
   up.block(m, x0 + 0.02, 9.05, x1 - 0.02, top - 0.01, -0.12, 0.06, BLACK)
@@ -60,23 +66,62 @@ export function portal(out: Part, fine: boolean) {
     marks = [x0, x0 + 1.75, x0 + 3.455, x1 - 1.75, x1]
   door.block(m, x0, 3.72, x1, LINTEL, -0.06, 0.06, BLACK)
   door.block(m, x0, T, x1, T + 0.14, -0.06, 0.09, BLACK)
-  for (const u of marks.filter((_, i) => i !== 2)) door.block(m, Math.max(x0, u - 0.06), LOW, Math.min(x1, u + 0.06), 3.72, -0.06, 0.06, BLACK)
+  for (const u of marks.filter((_, i) => i !== 2))
+    door.block(m, Math.max(x0, u - 0.06), LOW, Math.min(x1, u + 0.06), 3.72, -0.06, 0.06, BLACK)
   door.panel(m, x0, T + 0.14, x1, 3.72, 0, DARKGLASS)
   for (const i of [0, 3]) out.clear.face([door.at(marks[i] + 0.06, 0.05), door.at(marks[i + 1] - 0.06, 0.05), door.at(marks[i + 1] - 0.06, T), door.at(marks[i] + 0.06, T)], 'plain') // prettier-ignore
-  for (const [u0, u1] of [[marks[1] + 0.06, marks[1] + 0.75], [marks[3] - 0.75, marks[3] - 0.06]]) {
+  for (const [u0, u1] of [
+    [marks[1] + 0.06, marks[1] + 0.75],
+    [marks[3] - 0.75, marks[3] - 0.06],
+  ]) {
     // leaves pushed to the side
     for (const u of [u0, u1 - 0.06]) door.block(m, u, 0.03, u + 0.06, T, -0.1, -0.04, BLACK)
     door.block(m, u0 + 0.06, 0.03, u1 - 0.06, 0.12, -0.1, -0.04, BLACK)
-    out.clear.face([door.at(u0 + 0.06, 0.12, -0.07), door.at(u1 - 0.06, 0.12, -0.07), door.at(u1 - 0.06, T, -0.07), door.at(u0 + 0.06, T, -0.07)], 'plain')
+    out.clear.face(
+      [door.at(u0 + 0.06, 0.12, -0.07), door.at(u1 - 0.06, 0.12, -0.07), door.at(u1 - 0.06, T, -0.07), door.at(u0 + 0.06, T, -0.07)],
+      'plain',
+    )
   }
   const room = hall(x1 - x0 - 0.1, 13, 3.3)
   out.put(room, [x0 + 0.05, DOORS + 0.12, 0])
   skins(m, [[x0 - 0.2, DOORS - 0.1], [x1 + 0.2, DOORS - 0.1], [x1 + 0.2, DOORS + 13.4], [x0 - 0.2, DOORS + 13.4]], 3.35) // prettier-ignore
   // the lamp: a white cylinder between two black caps on a rod
   const at: V3 = [60.1, 2.4, 0]
-  lathe(m, at, [[0.275, 5.72], [0.275, 7.28]], 14, { mat: 'glow', tint: '#efeee8', k: 0.8 })
-  lathe(m, at, [[0.001, 5.6], [0.29, 5.6], [0.29, 5.72], [0.27, 5.72]], 14, BLACK)
-  lathe(m, at, [[0.27, 7.28], [0.29, 7.28], [0.29, 7.4], [0.02, 7.41], [0.02, top]], 14, BLACK)
+  lathe(
+    m,
+    at,
+    [
+      [0.275, 5.72],
+      [0.275, 7.28],
+    ],
+    14,
+    { mat: 'glow', tint: '#efeee8', k: 0.8 },
+  )
+  lathe(
+    m,
+    at,
+    [
+      [0.001, 5.6],
+      [0.29, 5.6],
+      [0.29, 5.72],
+      [0.27, 5.72],
+    ],
+    14,
+    BLACK,
+  )
+  lathe(
+    m,
+    at,
+    [
+      [0.27, 7.28],
+      [0.29, 7.28],
+      [0.29, 7.4],
+      [0.02, 7.41],
+      [0.02, top],
+    ],
+    14,
+    BLACK,
+  )
 }
 
 /** The shop behind the two windows on Rothenburg and the first two on Königsstraße. `k` turns a place on that front into one of the plan. */

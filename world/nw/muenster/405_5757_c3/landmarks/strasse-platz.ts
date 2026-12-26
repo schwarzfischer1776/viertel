@@ -68,7 +68,8 @@ export function toiletStair(text: string, long: number, fine: boolean): Part {
   }
   if (fine) {
     for (const s of [-1, 1]) for (const y of [near, far]) box(m, [s * r, y, H], 0.055, 0.055, TOP - H - 0.02, 0, IRON)
-    const bar = (px: number, py: number, along: boolean) => box(m, [px, py, H + 0.05], along ? 0.018 : 0.045, along ? 0.045 : 0.018, TOP - 0.1 - H - 0.05, 0, IRON)
+    const bar = (px: number, py: number, along: boolean) =>
+      box(m, [px, py, H + 0.05], along ? 0.018 : 0.045, along ? 0.045 : 0.018, TOP - 0.1 - H - 0.05, 0, IRON)
     for (let i = 1; i < 9; i++) bar(-r + (R * i) / 9, near, false)
     const n = Math.round((far - near) / 0.166)
     for (let i = 1; i < n; i++) for (const s of [-1, 1]) bar(s * r, near + ((far - near) * i) / n, true)
@@ -78,7 +79,16 @@ export function toiletStair(text: string, long: number, fine: boolean): Part {
       box(m, [s * r, (near + far) / 2, H + 0.09], 0.012, far - near, 0.35, 0, IRON)
     }
   box(m, [0, near, TOP], R + 0.04, 0.1, 0.22, 0, { mat: 'paint', tint: '#5f5953' }, true)
-  if (fine) out.signs.push({ text, at: [text.length > 6 ? 0.1 : 0.12, near - 0.056, TOP + 0.11], bearing: 180, w: 0.88, h: 0.135, kind: 'letters', fg: '#e8dfae' })
+  if (fine)
+    out.signs.push({
+      text,
+      at: [text.length > 6 ? 0.1 : 0.12, near - 0.056, TOP + 0.11],
+      bearing: 180,
+      w: 0.88,
+      h: 0.135,
+      kind: 'letters',
+      fg: '#e8dfae',
+    })
   box(out.hit, [0, near, 0], R + 0.1, 0.12, TOP + 0.2, 0, 'plain')
   for (const s of [-1, 1]) box(out.hit, [s * r, long / 2, 0], 0.12, long, TOP, 0, 'plain')
   return out

@@ -23,7 +23,8 @@ export const P = (u: number, v: number, d = 0): V3 => F.at(u, v, d)
 export function stack(m: Mesh, at: V3, rings: readonly (readonly [number, number, number])[], p?: Paint) {
   if (p) m.paint(p)
   const c = rings.map(([z, a, b]): V3[] => [[at[0] - a, at[1] - b, at[2] + z], [at[0] + a, at[1] - b, at[2] + z], [at[0] + a, at[1] + b, at[2] + z], [at[0] - a, at[1] + b, at[2] + z]]) // prettier-ignore
-  for (let i = 0; i + 1 < c.length; i++) for (let k = 0; k < 4; k++) m.face([c[i][k], c[i][(k + 1) % 4], c[i + 1][(k + 1) % 4], c[i + 1][k]])
+  for (let i = 0; i + 1 < c.length; i++)
+    for (let k = 0; k < 4; k++) m.face([c[i][k], c[i][(k + 1) % 4], c[i + 1][(k + 1) % 4], c[i + 1][k]])
   m.face(c[c.length - 1])
 }
 /** Pointed stud on a square foot. */
@@ -34,20 +35,33 @@ export function stud(m: Mesh, u: number, v: number, r: number, d: number, h = r)
 /** Moulding along the front that steps forward over what carries it: `line` runs from left to right, [u, distance before the wall]. Its ends are closed
  *  here, because the caps of sweep() look inwards. */
 export function ledge(m: Mesh, line: readonly V2[], z: number, profile: readonly V2[], p: Paint, caps = true) {
-  sweep(m, line.map(([u, d]): V2 => [u, -d]), profile, z, p, false, false)
+  sweep(
+    m,
+    line.map(([u, d]): V2 => [u, -d]),
+    profile,
+    z,
+    p,
+    false,
+    false,
+  )
   if (!caps) return
   for (const e of [0, line.length - 1]) {
     const [a, b] = e ? [line[e - 1], line[e]] : [line[0], line[1]],
       l = Math.hypot(b[0] - a[0], b[1] - a[1]),
       n: V2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
       top = profile[profile.length - 1],
-      c = [...profile, ...(top[0] > 0.001 ? [[0, top[1]] as V2] : [])].map(q => P(line[e][0] + n[0] * q[0], z + q[1], line[e][1] + n[1] * q[0]))
+      c = [...profile, ...(top[0] > 0.001 ? [[0, top[1]] as V2] : [])].map(q =>
+        P(line[e][0] + n[0] * q[0], z + q[1], line[e][1] + n[1] * q[0]),
+      )
     m.face(e ? c.reverse() : c)
   }
 }
 /** Flat polygon at distance d with its rim back to d0. */
 export function plate(m: Mesh, ring: readonly V2[], d: number, d0: number, p?: Paint) {
-  m.face(ring.map(q => P(q[0], q[1], d)), p)
+  m.face(
+    ring.map(q => P(q[0], q[1], d)),
+    p,
+  )
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
     m.face([P(a[0], a[1], d), P(a[0], a[1], d0), P(b[0], b[1], d0), P(b[0], b[1], d)])
@@ -67,14 +81,33 @@ export function obelisk(h: number, fine: boolean): Part {
   stack(o.m, [0, 0, 0.51 * k], r([[0, 0.125], [0.46, 0.055], [0.465, 0.085], [0.5, 0.085]]), TRIM) // prettier-ignore
   // a boss on the face of the shaft and the flat ball on top
   o.m.face([P(-0.05, 0.62 * k, 0.12), P(0, 0.56 * k, 0.12), P(0.05, 0.62 * k, 0.12), P(0, 0.74 * k, 0.1)], { ...TRIM, k: 1.05 })
-  lathe(o.m, [0, 0, 1.01 * k], [[0.03, 0], [0.03, 0.05], [0.075, 0.1], [0, 0.18]], 6, TRIM)
+  lathe(
+    o.m,
+    [0, 0, 1.01 * k],
+    [
+      [0.03, 0],
+      [0.03, 0.05],
+      [0.075, 0.1],
+      [0, 0.18],
+    ],
+    6,
+    TRIM,
+  )
   return o
 }
 /** Fluted urn with a lid, 0.95 m high; origin in the middle of its foot. */
 export function urn(fine: boolean): Part {
   const o = new Part()
   if (!fine) {
-    stack(o.m, [0, 0, 0], [[0, 0.17, 0.17], [0.95, 0.06, 0.06]], TRIM)
+    stack(
+      o.m,
+      [0, 0, 0],
+      [
+        [0, 0.17, 0.17],
+        [0.95, 0.06, 0.06],
+      ],
+      TRIM,
+    )
     return o
   }
   box(o.m, [0, 0, 0], 0.36, 0.36, 0.06, 0, TRIM)
@@ -90,14 +123,40 @@ export function keystone(m: Mesh, u: number, v: number, h: number, a: number, b:
   m.face([P(u + a, v, d), P(u + a, v, 0), P(u + b, v + s, 0), P(u + b, v + s, d + 0.03)])
   m.face([P(u - a, v, 0), P(u + a, v, 0), P(u + a, v, d), P(u - a, v, d)])
   // the raised field on its face
-  m.face([P(u - a * 0.5, v + 0.03, d + 0.017), P(u + a * 0.5, v + 0.03, d + 0.017), P(u + b * 0.62, v + s - 0.03, d + 0.045), P(u - b * 0.62, v + s - 0.03, d + 0.045)], { ...TRIM, k: 1.07 })
+  m.face(
+    [
+      P(u - a * 0.5, v + 0.03, d + 0.017),
+      P(u + a * 0.5, v + 0.03, d + 0.017),
+      P(u + b * 0.62, v + s - 0.03, d + 0.045),
+      P(u - b * 0.62, v + s - 0.03, d + 0.045),
+    ],
+    { ...TRIM, k: 1.07 },
+  )
   ledge(m, [[u - b, 0], [u - b, d + 0.03], [u + b, d + 0.03], [u + b, 0]], v + h, [[0, -0.05], [0.035, -0.02], [0.04, -0.008]], TRIM) // prettier-ignore
   ledge(m, [[u - b, 0], [u - b, d + 0.03], [u + b, d + 0.03], [u + b, 0]], v + h, [[0.035, -0.008], [0.045, -0.008], [0.045, 0.002], [0, 0.025]], SHEET) // prettier-ignore
 }
 export type Pane = { v0: number; v1: number; look?: Partial<WindowLook> }
-const LOOK: WindowLook = { w: 1, h: 1.3, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#e4e2da', fw: 0.06, deep: 0.185, arch: 0, room: 'home' }
+const LOOK: WindowLook = {
+  w: 1,
+  h: 1.3,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#e4e2da',
+  fw: 0.06,
+  deep: 0.185,
+  arch: 0,
+  room: 'home',
+}
 /** Window with all that frames it. Origin in the middle of its lower edge; `panes` are its lights from below. */
-export function window(w: number, h: number, panes: Pane[], fine: boolean, o: { side: [number, number]; key: number; seed: number; sill?: boolean }): Part {
+export function window(
+  w: number,
+  h: number,
+  panes: Pane[],
+  fine: boolean,
+  o: { side: [number, number]; key: number; seed: number; sill?: boolean },
+): Part {
   const part = new Part(),
     m = part.m,
     D = 0.185,
@@ -111,7 +170,16 @@ export function window(w: number, h: number, panes: Pane[], fine: boolean, o: { 
   m.face([P(a, 0, -D), P(a, 0, 0), P(a, h, 0), P(a, h, -D)])
   m.face([P(-a, h, -D), P(a, h, -D), P(a, h, 0), P(-a, h, 0)], { ...WALL, k: 0.72 })
   panes.forEach((p, i) => {
-    part.panes.add(F, -a + 0.02, p.v0, a - 0.02, p.v1, -D + 0.012, { ...LOOK, w: w - 0.04, h: p.v1 - p.v0, ...p.look }, random(`p${o.seed}${i}`)())
+    part.panes.add(
+      F,
+      -a + 0.02,
+      p.v0,
+      a - 0.02,
+      p.v1,
+      -D + 0.012,
+      { ...LOOK, w: w - 0.04, h: p.v1 - p.v0, ...p.look },
+      random(`p${o.seed}${i}`)(),
+    )
     // white wood round the lights
     F.panel(m, -a, i ? panes[i - 1].v1 : 0, a, p.v0, -D + (i ? 0.03 : 0.012), WHITE)
     if (i) F.panel(m, -a, panes[i - 1].v1 - 0.012, a, panes[i - 1].v1, -D + 0.022, { ...WHITE, k: 0.5 })
@@ -173,13 +241,39 @@ export function bracket(m: Mesh, u: number, v0: number, v1: number, w: number, d
   ledge(m, [[u - a, 0], [u - a, d - 0.01], [u + a, d - 0.01], [u + a, 0]], v0 - 0.02, [[0, -0.06], [0.03, -0.045], [0.03, -0.008], [0, 0.002]], TRIM) // prettier-ignore
   if (drop) {
     const r = 0.125
-    plate(m, [[u - r, v0 - 0.08], ...[6, 7, 8, 9, 10, 11, 12].map((i): V2 => [u + Math.cos((i / 6) * Math.PI) * r, v0 - 0.13 + Math.sin((i / 6) * Math.PI) * r]), [u + r, v0 - 0.08]], d - 0.02, 0, TRIM)
-    lathe(m, P(u, v0 - 0.16, d - 0.02), [[0.045, -0.03], [0.05, 0], [0.03, 0.035], [0, 0.045]], 7, { ...TRIM, k: 0.96 })
+    plate(
+      m,
+      [
+        [u - r, v0 - 0.08],
+        ...[6, 7, 8, 9, 10, 11, 12].map((i): V2 => [u + Math.cos((i / 6) * Math.PI) * r, v0 - 0.13 + Math.sin((i / 6) * Math.PI) * r]),
+        [u + r, v0 - 0.08],
+      ],
+      d - 0.02,
+      0,
+      TRIM,
+    )
+    lathe(
+      m,
+      P(u, v0 - 0.16, d - 0.02),
+      [
+        [0.045, -0.03],
+        [0.05, 0],
+        [0.03, 0.035],
+        [0, 0.045],
+      ],
+      7,
+      { ...TRIM, k: 0.96 },
+    )
   } else
     for (let i = 0; i < 5; i++) {
       const x = u - a + 0.045 + (i * (w - 0.09)) / 4
       m.paint({ ...TRIM, k: 0.95 })
-      m.face([P(x - 0.026, v0 - 0.17, 0.02), P(x + 0.026, v0 - 0.17, 0.02), P(x + 0.012, v0 - 0.08, d - 0.01), P(x - 0.012, v0 - 0.08, d - 0.01)])
+      m.face([
+        P(x - 0.026, v0 - 0.17, 0.02),
+        P(x + 0.026, v0 - 0.17, 0.02),
+        P(x + 0.012, v0 - 0.08, d - 0.01),
+        P(x - 0.012, v0 - 0.08, d - 0.01),
+      ])
       m.face([P(x - 0.026, v0 - 0.17, 0), P(x - 0.026, v0 - 0.17, 0.02), P(x - 0.012, v0 - 0.08, d - 0.01), P(x - 0.012, v0 - 0.08, 0)])
       m.face([P(x + 0.026, v0 - 0.17, 0.02), P(x + 0.026, v0 - 0.17, 0), P(x + 0.012, v0 - 0.08, 0), P(x + 0.012, v0 - 0.08, d - 0.01)])
     }
@@ -262,8 +356,18 @@ function rail(w: number, seed: number): Part {
   for (let x = -w / 2 + 0.07; x < w / 2 - 0.05; x += 0.1) {
     const [y, z] = [-0.21 + r.range(-0.02, 0.02), r.range(0.42, 0.7)]
     o.m.paint({ mat: 'paint', tint: r.pick(CLOTH), k: r.range(0.85, 1.1) })
-    o.m.face([[x - 0.035, y, z], [x + 0.035, y, z], [x + 0.035, y, 1.42], [x - 0.035, y, 1.42]])
-    o.m.face([[x - 0.035, y + 0.42, z], [x - 0.035, y, z], [x - 0.035, y, 1.42], [x - 0.035, y + 0.42, 1.42]])
+    o.m.face([
+      [x - 0.035, y, z],
+      [x + 0.035, y, z],
+      [x + 0.035, y, 1.42],
+      [x - 0.035, y, 1.42],
+    ])
+    o.m.face([
+      [x - 0.035, y + 0.42, z],
+      [x - 0.035, y, z],
+      [x - 0.035, y, 1.42],
+      [x - 0.035, y + 0.42, 1.42],
+    ])
   }
   return shine(o, 0, 0.7)
 }
@@ -283,7 +387,11 @@ export function room(out: Part, u0: number, u1: number, z0: number, z1: number) 
   q([u0, y0, z0], [u0, y1, z0], [u0, y1, z1], [u0, y0, z1])
   q([u1, y1, z0], [u1, y0, z0], [u1, y0, z1], [u1, y1, z1])
   // shelves with bales of cloth; a door-high gap behind the entrance leads on into the house
-  for (const [a, b] of [[u0 + 0.12, 3.35], [5.02, u1 - 0.12]]) { // prettier-ignore
+  for (const [a, b] of [
+    [u0 + 0.12, 3.35],
+    [5.02, u1 - 0.12],
+  ]) {
+    // prettier-ignore
     for (let i = 0; i < 5; i++) {
       const [v, d] = [z0 + 0.42 + i * 0.44, -y1 + 0.34]
       F.panel(m, a, v, b, v + 0.03, d, { mat: 'wood', tint: '#a98a63' })
@@ -291,7 +399,7 @@ export function room(out: Part, u0: number, u1: number, z0: number, z1: number) 
       else m.face([P(a, v, -y1), P(b, v, -y1), P(b, v, d), P(a, v, d)])
     }
     for (let i = 0; i < 4; i++)
-      for (let x = a + 0.04; x < b - 0.2; ) {
+      for (let x = a + 0.04; x < b - 0.2;) {
         const s = r.range(0.2, 0.34),
           h = r.range(0.14, 0.34)
         // only the front and the top of a bale show

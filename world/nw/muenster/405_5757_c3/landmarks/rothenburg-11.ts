@@ -53,7 +53,16 @@ function dormer(fine: boolean): Part {
   }
   // glass: two doors with a fixed point above them, a low pane before them as a rail
   const w = 0.66
-  out.panes.add(f, -w, 0.1, w, 1.72, -deep, { w: 1.3, h: 1.6, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#4a4742', fw: 0.05, deep: 0, arch: 0, room: 'office' }, 0.35)
+  out.panes.add(
+    f,
+    -w,
+    0.1,
+    w,
+    1.72,
+    -deep,
+    { w: 1.3, h: 1.6, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#4a4742', fw: 0.05, deep: 0, arch: 0, room: 'office' },
+    0.35,
+  )
   m.face([[-0.86, 0.05], [0.86, 0.05], [0.84, 1.0], [0.68, 1.72], [0.36, 2.35], [0, 2.86], [-0.36, 2.35], [-0.68, 1.72], [-0.84, 1.0]].map(q => f.at(q[0], q[1], -deep - 0.02)), GLASS) // prettier-ignore
   f.panel(m, -w, 1.7, w, 1.77, -deep + 0.02, BRONZE)
   m.face([f.at(-0.85, 0.02, 0), f.at(0.85, 0.02, 0), f.at(0.85, 0.02, -deep), f.at(-0.85, 0.02, -deep)], SHEET)
@@ -72,14 +81,40 @@ function entrance(m: Mesh, f: Face, u: number) {
   m.face([f.at(u - 1.35, 0.035, 0), f.at(u + 1.35, 0.035, 0), f.at(u + 1.35, 0.035, -0.34), f.at(u - 1.35, 0.035, -0.34)], PLINTH)
 }
 
-type Ground = { /** Bays with a door. */ doors: number[]; /** Behind the glass of each bay. */ room: (i: number) => 'shop' | 'office' | 'clothes' | 'bags'; /** Small high windows instead of shop windows. */ high?: boolean }
+type Ground = {
+  /** Bays with a door. */ doors: number[]
+  /** Behind the glass of each bay. */ room: (i: number) => 'shop' | 'office' | 'clothes' | 'bags'
+  /** Small high windows instead of shop windows. */ high?: boolean
+}
 /** One street front between the ends `a` (left) and `b`, with bays at `at` and its slope of roof up to the points `c`, `d`. */
 function street(out: Part, a: V2, b: V2, c: V2, d: V2, at: number[], step: number, lance: Part, g: Ground, fine: boolean) {
   const m = out.m,
     { f, L } = sheet(a, b, 0),
     holes: V2[][] = [],
-    look = (w: number, h: number, sashes: number, room: WindowLook['room']): WindowLook => ({ w, h, sill: 0, sashes, transom: 0, bars: [1, 1], frame: '#3a332d', fw: 0.06, deep: 0, arch: 0, room }),
-    opening = (u0: number, v0: number, u1: number, v1: number, deep: number, l: WindowLook, seed: number, sill: boolean, goods?: 'clothes' | 'bags') => {
+    look = (w: number, h: number, sashes: number, room: WindowLook['room']): WindowLook => ({
+      w,
+      h,
+      sill: 0,
+      sashes,
+      transom: 0,
+      bars: [1, 1],
+      frame: '#3a332d',
+      fw: 0.06,
+      deep: 0,
+      arch: 0,
+      room,
+    }),
+    opening = (
+      u0: number,
+      v0: number,
+      u1: number,
+      v1: number,
+      deep: number,
+      l: WindowLook,
+      seed: number,
+      sill: boolean,
+      goods?: 'clothes' | 'bags',
+    ) => {
       if (!fine) return out.panes.add(f, u0, v0, u1, v1, 0.02, { ...l, fw: 0.09 }, seed)
       if (goods) out.on(f, display(u1 - u0, v1 - v0, goods, `${goods} ${u0.toFixed(1)}`), u0, v0, -deep)
       else out.panes.add(f, u0, v0, u1, v1, -deep, l, seed)
@@ -92,19 +127,40 @@ function street(out: Part, a: V2, b: V2, c: V2, d: V2, at: number[], step: numbe
       if (sill) {
         f.panel(m, u0 - 0.05, v0 - 0.09, u1 + 0.05, v0, 0.06, CUT)
         m.face([f.at(u0 - 0.05, v0, 0.06), f.at(u1 + 0.05, v0, 0.06), f.at(u1 + 0.05, v0 + 0.03, 0), f.at(u0 - 0.05, v0 + 0.03, 0)], CUT)
-        m.face([f.at(u0 - 0.05, v0 - 0.09, 0), f.at(u1 + 0.05, v0 - 0.09, 0), f.at(u1 + 0.05, v0 - 0.09, 0.06), f.at(u0 - 0.05, v0 - 0.09, 0.06)], CUT)
+        m.face(
+          [
+            f.at(u0 - 0.05, v0 - 0.09, 0),
+            f.at(u1 + 0.05, v0 - 0.09, 0),
+            f.at(u1 + 0.05, v0 - 0.09, 0.06),
+            f.at(u0 - 0.05, v0 - 0.09, 0.06),
+          ],
+          CUT,
+        )
         out.stain('sill', f, u0 - 0.1, v0 - 0.9, u1 + 0.1, v0 - 0.09, 0.4)
       }
     }
   at.forEach((u, i) => {
-    if (!fine) for (const v0 of [6.15, 9.45]) out.panes.add(f, u - 1.34, v0, u + 1.34, v0 + 2.05, 0.02, { ...look(2.7, 2.05, 2, 'office'), fw: 0.12 }, u * 0.1)
+    if (!fine)
+      for (const v0 of [6.15, 9.45])
+        out.panes.add(f, u - 1.34, v0, u + 1.34, v0 + 2.05, 0.02, { ...look(2.7, 2.05, 2, 'office'), fw: 0.12 }, u * 0.1)
     if (fine) for (const [v0, v1] of [[6.15, 8.2], [9.45, 11.5]]) for (const s of [-1, 1]) opening(u + s * 0.78 - 0.56, v0, u + s * 0.78 + 0.56, v1, 0.26, look(1.12, 2.05, 1, 'office'), u * 0.1 + v0 * 0.07 + s * 0.2, true) // prettier-ignore
     const door = g.doors.includes(i),
       r = g.room(i),
       goods = r === 'clothes' || r === 'bags' ? r : undefined,
       room = r === 'office' ? 'office' : 'shop'
     if (g.high && !door) opening(u - 1.3, 1.7, u + 1.3, 3.3, 0.26, look(2.6, 1.6, 2, room), u * 0.07, true)
-    else opening(u - 1.35, door ? 0.03 : 0.45, u + 1.35, 3.55, 0.34, look(2.7, 3.1, door ? 3 : 2, room), room === 'office' ? u * 0.13 : 0.62, false, door ? undefined : goods)
+    else
+      opening(
+        u - 1.35,
+        door ? 0.03 : 0.45,
+        u + 1.35,
+        3.55,
+        0.34,
+        look(2.7, 3.1, door ? 3 : 2, room),
+        room === 'office' ? u * 0.13 : 0.62,
+        false,
+        door ? undefined : goods,
+      )
     // hidden sheet behind the glass, so that no sun shines through; behind a lit room it lies further back
     const lit = goods && !door,
       [s0, s1] = [Math.max(0.6, u - step / 2), Math.min(L - 0.6, u + step / 2)]
@@ -130,7 +186,11 @@ function street(out: Part, a: V2, b: V2, c: V2, d: V2, at: number[], step: numbe
     [u0, u1] = [rise(c), rise(d)]
   for (let u = 0.45; u < L; u += step / 4) {
     const lo = EAVES + 0.1,
-      hi = Math.min(TOP, u < u0 ? EAVES + (TOP - EAVES) * (u / u0) : TOP, u > u1 ? EAVES + ((TOP - EAVES) * (L - u)) / Math.max(0.01, L - u1) : TOP),
+      hi = Math.min(
+        TOP,
+        u < u0 ? EAVES + (TOP - EAVES) * (u / u0) : TOP,
+        u > u1 ? EAVES + ((TOP - EAVES) * (L - u)) / Math.max(0.01, L - u1) : TOP,
+      ),
       cuts = set.filter(q => Math.abs(q[0] - u) < 1).map((q): V2 => [q[1] - 0.1, q[1] + 3.1])
     let v = lo
     for (const [p, q] of [...cuts.sort((x, y) => x[0] - y[0]), [hi, hi]]) {
@@ -172,17 +232,41 @@ export function build(fine: boolean): Part {
     se = meet(e0, et, s0, st),
     nw: V2 = [28.06, RUN],
     sw: V2 = [17.1, 28.8]
-  const north = street(out, NE, NW, ne, nw, set(7, 3.7, 3.65), 3.65, lance, { doors: [1, 5], room: i => (i < 3 ? 'clothes' : i < 5 ? 'office' : 'bags') }, fine),
+  const north = street(
+      out,
+      NE,
+      NW,
+      ne,
+      nw,
+      set(7, 3.7, 3.65),
+      3.65,
+      lance,
+      { doors: [1, 5], room: i => (i < 3 ? 'clothes' : i < 5 ? 'office' : 'bags') },
+      fine,
+    ),
     east = street(out, SE, NE, se, ne, set(6, 3.04, 3.6), 3.6, lance, { doors: [3], room: () => 'office' }, fine)
   street(out, SW, SE, sw, se, set(6, 3.05, 3.6), 3.6, lance, { doors: [1], room: () => 'office', high: true }, fine)
-  const sign = (f: Face, text: string, u: number, w: number) => out.signs.push({ text, at: f.at(u, 4.55, 0.05), bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI, w, h: 0.5, kind: 'letters', fg: '#38322c' })
+  const sign = (f: Face, text: string, u: number, w: number) =>
+    out.signs.push({
+      text,
+      at: f.at(u, 4.55, 0.05),
+      bearing: (Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI,
+      w,
+      h: 0.5,
+      kind: 'letters',
+      fg: '#38322c',
+    })
   if (fine) {
     sign(north, 'Kleiderwerk', 7.35, 3.6)
     sign(north, 'Ranzen', 21.95, 2.3)
     sign(east, 'Bankhaus Taler', 13.8, 4.2)
   }
   // walls to the yard and to the neighbours as the survey has them, all up to the flat roof
-  for (const w of without('00009OwC', '00009OwC/39', '00009OwC/40', '00009OwC/41', '00009OwC/42', '00009OwC/43', '00009OwC/38')) m.face(w.map(q => [q[0], q[1], q[2] > 1 ? TOP : q[2]] as V3), YARD)
+  for (const w of without('00009OwC', '00009OwC/39', '00009OwC/40', '00009OwC/41', '00009OwC/42', '00009OwC/43', '00009OwC/38'))
+    m.face(
+      w.map(q => [q[0], q[1], q[2] > 1 ? TOP : q[2]] as V3),
+      YARD,
+    )
   const party = (a: V2, b: V2, over: V2, atA: boolean) =>
     m.face(atA ? [[...a, -0.2], [...b, -0.2], [...b, TOP], [...over, TOP], [...a, EAVES]] : [[...a, -0.2], [...b, -0.2], [...b, EAVES], [...over, TOP], [...a, TOP]], YARD) // prettier-ignore
   party(NW, [27.47, 7.75], nw, true)
@@ -192,14 +276,24 @@ export function build(fine: boolean): Part {
     yard = foot.filter(q => q[0] > 17 && q[1] > 7 && q[1] < 27),
     from = yard.findIndex(q => q[0] === 27.47),
     round = [...yard.slice(from), ...yard.slice(0, from)]
-  m.face([ne, nw, ...round, sw, se].map(q => [q[0], q[1], TOP] as V3), PLANTS)
-  for (const [a, b] of [[ne, nw], [se, ne], [sw, se]] as [V2, V2][]) {
+  m.face(
+    [ne, nw, ...round, sw, se].map(q => [q[0], q[1], TOP] as V3),
+    PLANTS,
+  )
+  for (const [a, b] of [
+    [ne, nw],
+    [se, ne],
+    [sw, se],
+  ] as [V2, V2][]) {
     const { f, L } = sheet(a, b, 0)
     if (fine) f.block(m, 0, TOP - 0.12, L, TOP + 0.3, -0.35, 0.04, RIM)
     else f.panel(m, 0, TOP - 0.12, L, TOP + 0.3, 0.04, RIM)
   }
   const court: V2[] = [[7.66, 17.53], [8.2, 10.05], [15.49, 10.58], [14.94, 18.06]] // prettier-ignore
-  m.face(court.map(q => [q[0], q[1], TOP + 0.06] as V3), GLASS)
+  m.face(
+    court.map(q => [q[0], q[1], TOP + 0.06] as V3),
+    GLASS,
+  )
   if (fine) {
     court.forEach((a, i) => {
       const b = court[(i + 1) % 4],

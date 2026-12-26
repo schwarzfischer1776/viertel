@@ -43,7 +43,10 @@ export function build(fine: boolean): Part {
   out.put(laube({ left: LEFT, right: RIGHT, L, mid: L25, t: DEEP, arcs: [ARCS_LEFT * 2, ARCS_RIGHT * 2] }, fine), [0, 0, 0])
 
   // ---- roofs: a short piece behind the gables, then the body of the house as the kit builds it
-  const front = (q: V3): [V3, V3] => [[q[0], 0.42, q[2]], [q[0], Y, q[2]]]
+  const front = (q: V3): [V3, V3] => [
+    [q[0], 0.42, q[2]],
+    [q[0], Y, q[2]],
+  ]
   roof(out, { left: front([0, Y, 12.4]), ridge: front(r1), right: front(v), tile: TILE, back: PALE }, fine)
   roof(out, { left: front(v), ridge: front(r2), right: front([L, Y, 12.9]), tile: TILE, back: PALE }, fine)
   const dn = (q: V3, z = -0.5): V3 => [q[0], q[1], z]
@@ -51,44 +54,139 @@ export function build(fine: boolean): Part {
     out,
     {
       id: 'prinzipalmarkt-25',
-      foot: [[a[0], Y], [e[0], Y], [E[0], B], [A[0], B]],
+      foot: [
+        [a[0], Y],
+        [e[0], Y],
+        [E[0], B],
+        [A[0], B],
+      ],
       walls: [
         [dn(a, 9), dn(e, 9), e, r2, v, r1, a],
         [dn(e), dn(E), E, e],
         [dn(E), dn(A), A, R1, V, R2, E],
         [dn(A), dn(a), a, A],
       ],
-      roofs: [[a, r1, R1, A], [r1, v, V, R1], [v, r2, R2, V], [r2, e, E, R2]],
-      near: [
-        { top: 17.5, ring: [[-10.7, 3.6], [-9.7, 17.6], [-8.7, 17.4], [-8.7, 17.3], [-0.5, 16.8], [-0.1, 3.3]] },
-        { top: 19.8, ring: [[14.1, 3.4], [14.2, 11.7], [22.2, 10.9], [21.1, 3.1]] },
-        { top: 19.1, ring: [[22.2, 10.9], [14.5, 11.7], [14.5, 16.6], [12.2, 16.6], [12.2, 20.4], [10.5, 23.8], [9.6, 27.8], [23.4, 27.9]] },
-        { top: 11.4, ring: [[10.4, 24.2], [10.5, 23.8], [12.2, 20.4], [12.2, 15.5], [8.8, 15.5], [8.8, 23.4]] },
-        { top: 19.8, ring: [[-0.2, 22.6], [8.8, 22.6], [8.8, 15.5], [-0.5, 15.5], [-0.5, 16.8]] },
+      roofs: [
+        [a, r1, R1, A],
+        [r1, v, V, R1],
+        [v, r2, R2, V],
+        [r2, e, E, R2],
       ],
-      edit: { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc9bc' }, roof: TILE, chimneys: 2, skylights: 0, sides: { s: { rows: [] } } },
+      near: [
+        {
+          top: 17.5,
+          ring: [
+            [-10.7, 3.6],
+            [-9.7, 17.6],
+            [-8.7, 17.4],
+            [-8.7, 17.3],
+            [-0.5, 16.8],
+            [-0.1, 3.3],
+          ],
+        },
+        {
+          top: 19.8,
+          ring: [
+            [14.1, 3.4],
+            [14.2, 11.7],
+            [22.2, 10.9],
+            [21.1, 3.1],
+          ],
+        },
+        {
+          top: 19.1,
+          ring: [
+            [22.2, 10.9],
+            [14.5, 11.7],
+            [14.5, 16.6],
+            [12.2, 16.6],
+            [12.2, 20.4],
+            [10.5, 23.8],
+            [9.6, 27.8],
+            [23.4, 27.9],
+          ],
+        },
+        {
+          top: 11.4,
+          ring: [
+            [10.4, 24.2],
+            [10.5, 23.8],
+            [12.2, 20.4],
+            [12.2, 15.5],
+            [8.8, 15.5],
+            [8.8, 23.4],
+          ],
+        },
+        {
+          top: 19.8,
+          ring: [
+            [-0.2, 22.6],
+            [8.8, 22.6],
+            [8.8, 15.5],
+            [-0.5, 15.5],
+            [-0.5, 16.8],
+          ],
+        },
+      ],
+      edit: {
+        style: 'town-plaster',
+        wall: { mat: 'plaster', tint: '#cfc9bc' },
+        roof: TILE,
+        chimneys: 2,
+        skylights: 0,
+        sides: { s: { rows: [] } },
+      },
     },
     fine,
   )
   if (!fine) return out
 
   // ---- thin iron stays from the stones on top back to the ridges
-  for (const [from, to] of [[[3.89, 0.5, 20.25], [3.93, 4.6, 19.55]], [[10.12, 0.45, 18.85], [10.95, 3.4, 18.42]]] as [V3, V3][]) tube(m, [from, to], 0.013, 3, DARK)
+  for (const [from, to] of [
+    [
+      [3.89, 0.5, 20.25],
+      [3.93, 4.6, 19.55],
+    ],
+    [
+      [10.12, 0.45, 18.85],
+      [10.95, 3.4, 18.42],
+    ],
+  ] as [V3, V3][])
+    tube(m, [from, to], 0.013, 3, DARK)
   // ---- what hangs on the walls: the lamps at the left wall of each house, the pipes at the right one
   const lamp = lampOf(true)
   out.on(F, lamp, -0.2, 3.42)
   out.on(F, lamp, L25 + 0.15, 3.42)
-  rainPipe(out, [F.at(7.64, 12.42, 0.09), F.at(7.64, 3.86, 0.09), F.at(7.7, 3.62, 0.13), F.at(7.7, 0.7, 0.13)], PIPE, [2.3, 6.9, 9.4].map(z => F.at(z < 3 ? 7.7 : 7.64, z, z < 3 ? 0.13 : 0.09)))
-  tube(m, [F.at(7.7, 0.78, 0.13), F.at(7.72, 0.55, 0.14), F.at(7.74, 0.35, 0.14), F.at(7.74, -0.2, 0.14)], 0.06, 6, { mat: 'metal', tint: '#7a463a' })
+  rainPipe(
+    out,
+    [F.at(7.64, 12.42, 0.09), F.at(7.64, 3.86, 0.09), F.at(7.7, 3.62, 0.13), F.at(7.7, 0.7, 0.13)],
+    PIPE,
+    [2.3, 6.9, 9.4].map(z => F.at(z < 3 ? 7.7 : 7.64, z, z < 3 ? 0.13 : 0.09)),
+  )
+  tube(m, [F.at(7.7, 0.78, 0.13), F.at(7.72, 0.55, 0.14), F.at(7.74, 0.35, 0.14), F.at(7.74, -0.2, 0.14)], 0.06, 6, {
+    mat: 'metal',
+    tint: '#7a463a',
+  })
   // the big funnel between Nos 26 and 27
   const u = L25 + 6.28,
-    ring = (w: number, d: number, z: number): V3[] => [F.at(u - w, z, 0.02 + d), F.at(u + w, z, 0.02 + d), F.at(u + w, z, 0.02), F.at(u - w, z, 0.02)],
+    ring = (w: number, d: number, z: number): V3[] => [
+      F.at(u - w, z, 0.02 + d),
+      F.at(u + w, z, 0.02 + d),
+      F.at(u + w, z, 0.02),
+      F.at(u - w, z, 0.02),
+    ],
     funnel = [ring(0.1, 0.16, 11.68), ring(0.235, 0.33, 12.42), ring(0.285, 0.37, 12.44), ring(0.285, 0.37, 12.6)]
   m.paint(DARK)
-  for (let i = 0; i + 1 < funnel.length; i++) for (const k of [0, 1, 3]) m.face([funnel[i][k], funnel[i][(k + 1) % 4], funnel[i + 1][(k + 1) % 4], funnel[i + 1][k]])
+  for (let i = 0; i + 1 < funnel.length; i++)
+    for (const k of [0, 1, 3]) m.face([funnel[i][k], funnel[i][(k + 1) % 4], funnel[i + 1][(k + 1) % 4], funnel[i + 1][k]])
   m.face(funnel[3])
   toward(m, funnel[0], [0, 0, -1])
-  rainPipe(out, [F.at(u, 11.7, 0.1), F.at(u, 2.5, 0.1), F.at(u + 0.09, 2.1, 0.17), F.at(u + 0.09, 0.05, 0.17)], DARK, [1.2, 4.6, 7.2, 9.6].map(z => F.at(z < 2.3 ? u + 0.09 : u, z, z < 2.3 ? 0.17 : 0.1)))
+  rainPipe(
+    out,
+    [F.at(u, 11.7, 0.1), F.at(u, 2.5, 0.1), F.at(u + 0.09, 2.1, 0.17), F.at(u + 0.09, 0.05, 0.17)],
+    DARK,
+    [1.2, 4.6, 7.2, 9.6].map(z => F.at(z < 2.3 ? u + 0.09 : u, z, z < 2.3 ? 0.17 : 0.1)),
+  )
   return out
 }
 export default landmark({

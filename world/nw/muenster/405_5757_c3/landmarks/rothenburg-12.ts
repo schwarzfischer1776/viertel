@@ -9,7 +9,22 @@ import { box, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { circle, course, F, houseNo, name, reveal, site } from './markt-parts.ts'
 import { P, plate, SHEET } from './rothenburg-3-teile.ts'
-import { bottle, cheese, doors, frame, glass, ham, light, parcels, pier, pyramid, slabs, soffit, STEEL, store } from './rothenburg-12-laden.ts'
+import {
+  bottle,
+  cheese,
+  doors,
+  frame,
+  glass,
+  ham,
+  light,
+  parcels,
+  pier,
+  pyramid,
+  slabs,
+  soffit,
+  STEEL,
+  store,
+} from './rothenburg-12-laden.ts'
 import { HOUSES, PLACE, SITE, without } from './rothenburg-12-plan.ts'
 import { arch, AXIS, bells, clock, hood as canopy, line, NICHE, oriel, SAND, shrine } from './rothenburg-12-uhr.ts'
 import { BRICK, dim, dormer, flowers, frieze, hood, leads, lunette, PALE, scroll, window, ZINC } from './rothenburg-12-ziegel.ts'
@@ -25,7 +40,19 @@ const L = 5.28,
   EDGE: V2 = [2.5, 16.31],
   slope = (z: number) => FOOT[0] + ((z - FOOT[1]) * (EDGE[0] - FOOT[0])) / (EDGE[1] - FOOT[1]),
   TILES: Paint = { mat: 'roof-tile', tint: '#5f524b' }
-const LOOK: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#463b3c', fw: 0.05, deep: 0.1, arch: 0, room: 'home' }
+const LOOK: WindowLook = {
+  w: 1,
+  h: 1,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#463b3c',
+  fw: 0.05,
+  deep: 0.1,
+  arch: 0,
+  room: 'home',
+}
 
 /** Leaded window of No 12 in a bevelled opening: outer edge, and how far frame and glass lie inside and behind it. */
 function leaded(out: Part, u0: number, v0: number, u1: number, v1: number, e: number, D: number, seed: number, fine: boolean) {
@@ -49,13 +76,33 @@ function twelve(fine: boolean): Part {
     high: V2 = [0.724, 1.653],
     rect = ([a, b]: V2, v0: number, v1: number): V3[] => [P(a, v0), P(b, v0), P(b, v1), P(a, v1)],
     niche: V2[] = [[AXIS - 1.055, 4.95], [AXIS + 1.055, 4.95], ...arch(fine ? 10 : 4)], // prettier-ignore
-    holes = [rect(low, 4.9, 6.45), rect(mirror(low), 4.9, 6.45), rect(high, 8.666, 10.296), rect(mirror(high), 8.666, 10.296), niche.map(q => P(...q))]
+    holes = [
+      rect(low, 4.9, 6.45),
+      rect(mirror(low), 4.9, 6.45),
+      rect(high, 8.666, 10.296),
+      rect(mirror(high), 8.666, 10.296),
+      niche.map(q => P(...q)),
+    ]
   m.face(rect([0, L], 4.76, 11.83), STONE, fine ? holes : [])
   out.hit.face(rect([0, L], -0.3, 11.9))
   for (const [i, [a, b]] of [low, mirror(low)].entries()) leaded(out, a, 4.9, b, 6.45, 0.08, 0.1, 0.3 + i * 0.4, fine)
   for (const [i, [a, b]] of [high, mirror(high)].entries()) leaded(out, a, 8.666, b, 10.296, 0.055, 0.09, 0.2 + i * 0.5, fine)
   course(out, 0, L, 11.56, [[0, -0.07], [0.03, -0.06], [0.034, -0.03], [0.018, -0.02], [0.018, 0], [0.045, 0.015], [0.045, 0.04], [0, 0.055]], SAND, fine) // prettier-ignore
-  course(out, 0, L, 11.94, [[0, -0.13], [0.13, -0.125], [0.165, -0.11], [0.17, 0]], SAND, fine, 0.3)
+  course(
+    out,
+    0,
+    L,
+    11.94,
+    [
+      [0, -0.13],
+      [0.13, -0.125],
+      [0.165, -0.11],
+      [0.17, 0],
+    ],
+    SAND,
+    fine,
+    0.3,
+  )
   F.block(m, -0.02, 11.94, L + 0.01, 12.05, 0, 0.21, ZINC)
   F.block(m, 0, 4.7, L, 4.82, 0, 0.1, dim(SAND, 1.03))
   out.put(clock(fine), [0, 0, 0])
@@ -128,7 +175,11 @@ function thirteen(out: Part, fine: boolean) {
   ROW.forEach(([u, w], i) => {
     out.put(window(w, first, [5.53, 6.28], i ? 2 : 3, i, fine), [u, 0, 0])
     out.put(window(w, second, [9.0, 9.68], i ? 2 : 3, i + 3, fine), [u, 0, 0])
-    for (const [v, k] of [[4.79, 0], [8.42, 7]]) // prettier-ignore
+    for (const [v, k] of [
+      [4.79, 0],
+      [8.42, 7],
+    ])
+      // prettier-ignore
       if (i) out.put(flowers(w - 0.04, i + k, k > 0, fine), P(u, v), 0)
       else for (const s of [-1, 1]) out.put(flowers(w / 2 - 0.03, s + 2 + k, k > 0, fine), P(u + (s * w) / 4, v), 0)
   })
@@ -157,8 +208,10 @@ function thirteen(out: Part, fine: boolean) {
   plate(m, circle(0.135, 9, 7.72, 7.62), 0.035, 0, PALE)
   plate(m, circle(0.13, 9, 7.74, 10.95), 0.03, 0, { mat: 'paint', tint: '#a58c5c' })
   // gaps between the small blocks of the string and the flutes under the cornice: dark strips do, so high up
-  for (let i = 0, n = 58; i < n; i++) line(m, [A + ((i + 0.5) * (B - A)) / n, 8.06], [A + ((i + 0.5) * (B - A)) / n, 8.135], 0.052, 0.059, dim(PALE, 0.5))
-  for (let i = 0, n = 50; i < n; i++) line(m, [A + ((i + 0.5) * (B - A)) / n, 11.51], [A + ((i + 0.5) * (B - A)) / n, 11.65], 0.045, 0.03, dim(PALE, 0.7))
+  for (let i = 0, n = 58; i < n; i++)
+    line(m, [A + ((i + 0.5) * (B - A)) / n, 8.06], [A + ((i + 0.5) * (B - A)) / n, 8.135], 0.052, 0.059, dim(PALE, 0.5))
+  for (let i = 0, n = 50; i < n; i++)
+    line(m, [A + ((i + 0.5) * (B - A)) / n, 11.51], [A + ((i + 0.5) * (B - A)) / n, 11.65], 0.045, 0.03, dim(PALE, 0.7))
 
   // ground floor
   const TOP = 3.28,
@@ -192,13 +245,26 @@ function thirteen(out: Part, fine: boolean) {
     w => {
       F.panel(w.m, 2.58, 0.06, 3.42, 2.2, -2.885, { mat: 'paint', tint: '#2f2a24', k: 0.7 })
       // cheese and bottles in the windows, hams on a rail over the counter
-      for (const [x, tints] of [[0.92, 0], [5.62, 3]] as const) { // prettier-ignore
+      for (const [x, tints] of [
+        [0.92, 0],
+        [5.62, 3],
+      ] as const) {
+        // prettier-ignore
         box(w.m, [x, 0.5, 0.06], 0.86, 0.45, 0.5, 0, { mat: 'wood', tint: '#7d5b3c' })
         w.put(cheese(0.15, 0.13, '#d0a24a'), [x - 0.22, 0.5, 0.56], 0)
         w.put(cheese(0.12, 0.1, '#c8b98c'), [x - 0.2, 0.52, 0.69], 0)
         for (const [i, d] of [0.02, 0.15, 0.28].entries()) w.put(bottle(0.045, 0.34 - i * 0.05, GOODS[(i + tints) % 8], ['#8c2f2a', '#c9a45c', '#2c2c2c'][i]), [x + d, 0.44 + (i % 2) * 0.12, 0.56], 0) // prettier-ignore
       }
-      tube(w.m, [[3.7, 1.95, 2.5], [5.5, 1.95, 2.5]], 0.012, 4, STEEL)
+      tube(
+        w.m,
+        [
+          [3.7, 1.95, 2.5],
+          [5.5, 1.95, 2.5],
+        ],
+        0.012,
+        4,
+        STEEL,
+      )
       for (const [x, l, r] of [[3.95, 0.52, 0.12], [4.3, 0.42, 0.045], [4.5, 0.46, 0.05], [4.85, 0.56, 0.13], [5.2, 0.4, 0.045]]) w.put(ham(l, r, l > 0.5 ? '#9c5a3c' : '#7e3a2c'), [x, 1.95, 2.5], 0.2) // prettier-ignore
       w.put(cheese(0.17, 0.12, '#d2ad5c'), [4.0, 1.95, 1.05], 0)
       w.put(bottle(0.06, 0.26, '#b98a3f', '#d9cfae'), [4.4, 1.92, 1.05], 0)
@@ -206,11 +272,51 @@ function thirteen(out: Part, fine: boolean) {
   )
   // hall behind the house door
   m.paint({ mat: 'plaster', tint: '#8d857a' })
-  m.face([[6.6, 1.5, 0.05], [7.8, 1.5, 0.05], [7.8, 1.5, 3.25], [6.6, 1.5, 3.25]], dim(SAND, 0.55))
-  m.face([[6.6, 0.16, 0.05], [7.8, 0.16, 0.05], [7.8, 1.5, 0.05], [6.6, 1.5, 0.05]], { mat: 'stone', tint: '#77716a' })
-  m.face([[6.6, 0.16, 0.05], [6.6, 1.5, 0.05], [6.6, 1.5, 3.25], [6.6, 0.16, 3.25]], dim(SAND, 0.5))
-  m.face([[7.8, 1.5, 0.05], [7.8, 0.16, 0.05], [7.8, 0.16, 3.25], [7.8, 1.5, 3.25]], dim(SAND, 0.5))
-  m.face([[6.6, 1.5, 3.25], [7.8, 1.5, 3.25], [7.8, 0.16, 3.25], [6.6, 0.16, 3.25]], dim(SAND, 0.45))
+  m.face(
+    [
+      [6.6, 1.5, 0.05],
+      [7.8, 1.5, 0.05],
+      [7.8, 1.5, 3.25],
+      [6.6, 1.5, 3.25],
+    ],
+    dim(SAND, 0.55),
+  )
+  m.face(
+    [
+      [6.6, 0.16, 0.05],
+      [7.8, 0.16, 0.05],
+      [7.8, 1.5, 0.05],
+      [6.6, 1.5, 0.05],
+    ],
+    { mat: 'stone', tint: '#77716a' },
+  )
+  m.face(
+    [
+      [6.6, 0.16, 0.05],
+      [6.6, 1.5, 0.05],
+      [6.6, 1.5, 3.25],
+      [6.6, 0.16, 3.25],
+    ],
+    dim(SAND, 0.5),
+  )
+  m.face(
+    [
+      [7.8, 1.5, 0.05],
+      [7.8, 0.16, 0.05],
+      [7.8, 0.16, 3.25],
+      [7.8, 1.5, 3.25],
+    ],
+    dim(SAND, 0.5),
+  )
+  m.face(
+    [
+      [6.6, 1.5, 3.25],
+      [7.8, 1.5, 3.25],
+      [7.8, 0.16, 3.25],
+      [6.6, 0.16, 3.25],
+    ],
+    dim(SAND, 0.45),
+  )
   // name on a board behind the glass over the door, and on the sign that hangs out
   const BOARD: Paint = { mat: 'paint', tint: '#34493b' }
   F.panel(m, 2.52, 2.62, 4.02, 3.1, -0.26, BOARD)
@@ -229,16 +335,50 @@ function above(out: Part, fine: boolean) {
     [a, b] = [-4.9, 8.21]
   // flat strip behind the gutters, the steep slope with dark tiles and the boards under its upper edge
   m.face([[-4.86, 0.25, 12.02], [A, -0.05, 12.02], [B, -0.05, 12.02], [b, y0, z0], [a, y0, z0]], dim(ZINC, 0.8)) // prettier-ignore
-  m.face([[a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1]], TILES)
+  m.face(
+    [
+      [a, y0, z0],
+      [b, y0, z0],
+      [b, y1, z1],
+      [a, y1, z1],
+    ],
+    TILES,
+  )
   const BOARDS: Paint = { mat: 'wood', tint: '#5e3a30' }
-  m.face([[a, 2.32, 16.02], [b, 2.32, 16.02], [b, 2.12, 16.3], [a, 2.12, 16.3]], BOARDS)
-  m.face([[a, 2.42, 16.03], [b, 2.42, 16.03], [b, 2.32, 16.02], [a, 2.32, 16.02]], dim(BOARDS, 0.6))
-  for (const u of [-3.69, -0.68, 2.25, 5.05, 7.0]) out.put(dormer(1.32, 2.12, z => slope(z + 12.03) - 1.15, fine), [u, 1.15, 12.03], 0)
+  m.face(
+    [
+      [a, 2.32, 16.02],
+      [b, 2.32, 16.02],
+      [b, 2.12, 16.3],
+      [a, 2.12, 16.3],
+    ],
+    BOARDS,
+  )
+  m.face(
+    [
+      [a, 2.42, 16.03],
+      [b, 2.42, 16.03],
+      [b, 2.32, 16.02],
+      [a, 2.32, 16.02],
+    ],
+    dim(BOARDS, 0.6),
+  )
+  for (const u of [-3.69, -0.68, 2.25, 5.05, 7.0])
+    out.put(
+      dormer(1.32, 2.12, z => slope(z + 12.03) - 1.15, fine),
+      [u, 1.15, 12.03],
+      0,
+    )
   const plain = { gutter: false, course: 'none', cornice: 'none', surround: 'none', quoins: false, dormers: 'none', chimneys: 0, skylights: 0, gable: 'none', verge: 0, eave: 0, door: 'none', shop: [] } as unknown as House['edit'], // prettier-ignore
     lay = (id: string, walls: V3[][], roofs: V3[][], foot: V2[], edit: House['edit']) => {
       const part = new Part()
       // the kit lays its tiles 0.13 m above the planes it is given
-      raise({ id, z: -0.06, foot, walls, roofs: roofs.map(r => r.map((q): V3 => [q[0], q[1], q[2] - 0.13])), edit: { ...plain, ...edit } }, PLACE, part, false)
+      raise(
+        { id, z: -0.06, foot, walls, roofs: roofs.map(r => r.map((q): V3 => [q[0], q[1], q[2] - 0.13])), edit: { ...plain, ...edit } },
+        PLACE,
+        part,
+        false,
+      )
       out.put(part, [0, 0, 0])
     }
   // its gables: plain brick, the neighbours cover most of them
@@ -248,9 +388,7 @@ function above(out: Part, fine: boolean) {
   // No 13: ridge and rear slope as the survey has them, the front slope down to the edge of the mansard
   lay(
     'DENW49AL00009Owg',
-    [
-      ...without('00009Owg', '00009Owg/2').filter(w => w.every(q => q[1] > 12) && Math.abs(w[0][0] - w[1][0]) > 1),
-    ],
+    [...without('00009Owg', '00009Owg/2').filter(w => w.every(q => q[1] > 12) && Math.abs(w[0][0] - w[1][0]) > 1)],
     [
       [[0.27, 2.1, 16.33], [8.24, 2.1, 16.33], [8.25, 5.8, 20.26], [0.33, 5.94, 20.26]], // prettier-ignore
       [[8.36, 12.35, 16.2], [0.7, 12.5, 16.2], [0.33, 5.94, 20.26], [8.25, 5.8, 20.26]], // prettier-ignore

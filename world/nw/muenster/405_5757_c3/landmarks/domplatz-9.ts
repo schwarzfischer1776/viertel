@@ -74,8 +74,18 @@ function walls(out: Part, fine: boolean) {
   const pilaster = (w: number, foot: number) => giant({ w, foot, top: 13.57, cap: 1.26 }, fine),
     [outer, inner] = [pilaster(1.02, STRING), pilaster(0.9, 4.74)]
   headFront(out, f, MID, HALF, fine, {
-    piers: [[-4.53, outer], [-1.555, inner], [1.555, inner], [4.53, outer]],
-    notch: [[-1.17, 4.1], [-1.17, 4.45], [1.17, 4.45], [1.17, 4.1]],
+    piers: [
+      [-4.53, outer],
+      [-1.555, inner],
+      [1.555, inner],
+      [4.53, outer],
+    ],
+    notch: [
+      [-1.17, 4.1],
+      [-1.17, 4.45],
+      [1.17, 4.45],
+      [1.17, 4.1],
+    ],
   })
   groundWall(out, f, MID - HALF, MID - 1.97, [MID - 3.17], fine)
   groundWall(out, f, MID + 1.97, MID + HALF, [MID + 3.17], fine)
@@ -105,7 +115,11 @@ function walls(out: Part, fine: boolean) {
   runs(out, [[21.97, 0.6], ...o.se, ...o.ne, ...o.nw], fine, [[21.97, 0.6], SE, NE, ...o.nw])
   runs(out, [o.nw[o.nw.length - 1], END], fine)
   if (!fine) return
-  for (const l of [[INNER, ...o.se, on(MID - 1.97)], [on(MID + 1.97), ...o.ne, north[1]]]) { // prettier-ignore
+  for (const l of [
+    [INNER, ...o.se, on(MID - 1.97)],
+    [on(MID + 1.97), ...o.ne, north[1]],
+  ]) {
+    // prettier-ignore
     sweep(m, l, [[0.06, LOW], [0.06, 0.66]], 0, EDGE, false, false) // prettier-ignore
     sweep(m, l, [[0.06, 0.65], [0.1, 0.65], [0.1, 0.69], [0, 0.72]], 0, { mat: 'stone', tint: '#4b4844' }, false, false) // prettier-ignore
   }
@@ -136,7 +150,19 @@ function roofs(out: Part, fine: boolean) {
   slope(m, a, g, h)
   slope(m, h, g, d)
   // flat-roofed lift tower of the house behind, as high as the ridge
-  prism(m, [[3.3, 4.45], [10.9, 4.4], [10.9, 8.85], [3.3, 8.9]], 17, 21, EDGE, FLAT)
+  prism(
+    m,
+    [
+      [3.3, 4.45],
+      [10.9, 4.4],
+      [10.9, 8.85],
+      [3.3, 8.9],
+    ],
+    17,
+    21,
+    EDGE,
+    FLAT,
+  )
   const brow = lunetteOf(fine),
     // on a slope through p and r (its foot line, left to right) that reaches the ridge after `run` metres
     eye = (p: V3, r: V3, u: number, back: number, run: number) => {
@@ -152,7 +178,19 @@ function roofs(out: Part, fine: boolean) {
   under(m, s, a, k, t)
   under(m, a, b, e, g)
   under(m, b, c, e)
-  prism(m, [[27.3, -9.15], [28.1, -9.15], [28.1, -8.4], [27.3, -8.4]], 23, 24.75, BRICK, LEAD)
+  prism(
+    m,
+    [
+      [27.3, -9.15],
+      [28.1, -9.15],
+      [28.1, -8.4],
+      [27.3, -8.4],
+    ],
+    23,
+    24.75,
+    BRICK,
+    LEAD,
+  )
   tube(m, [t, k, h], 0.07, 5, LEAD)
   tube(m, [e, g], 0.07, 5, LEAD)
   for (const p of [b, c]) tube(m, [p, e], 0.05, 4, LEAD)
@@ -167,11 +205,23 @@ function garden(out: Part, fine: boolean) {
     to: V2 = [33.95, -23.8],
     gate = ringOf(0.72, -0.1, 1.04, 2.14, 0.42, 8), // hole
     skin: Paint = { mat: 'plaster', tint: '#cdc5ab' }
-  for (const [a, b, back] of [[from, to, 0], [[to[0] + 0.24, to[1]], [from[0] + 0.24, from[1]], 1]] as [V2, V2, number][]) {
+  for (const [a, b, back] of [
+    [from, to, 0],
+    [[to[0] + 0.24, to[1]], [from[0] + 0.24, from[1]], 1],
+  ] as [V2, V2, number][]) {
     const { f, L } = sheet(a, b, 0),
       hole = back ? gate.map((q): V2 => [L - q[0], q[1]]).reverse() : gate
     f.panel(out.hit, 0, LOW, L, 2.45, 0)
-    m.face([[0, LOW], [L, LOW], [L, 2.45], [0, 2.45]].map(q => f.at(q[0], q[1])), skin, [hole.map(q => f.at(...q))])
+    m.face(
+      [
+        [0, LOW],
+        [L, LOW],
+        [L, 2.45],
+        [0, 2.45],
+      ].map(q => f.at(q[0], q[1])),
+      skin,
+      [hole.map(q => f.at(...q))],
+    )
     if (!fine) continue
     if (!back) cut(m, f, gate, 0, -0.24, skin)
     // laths, seen from both sides

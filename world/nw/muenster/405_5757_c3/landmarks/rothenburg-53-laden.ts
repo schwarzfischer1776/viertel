@@ -26,11 +26,22 @@ function pier(out: Part, u0: number, u1: number, tints: [string, string, string,
   const m = out.m,
     v = [LOW, 0.85, 1.76, 2.67, TOP + 0.05]
   box(m, [(u0 + u1) / 2, D / 2 + 0.03, LOW], u1 - u0 - 0.03, D + 0.03, TOP - LOW, 0, MORTAR)
-  for (let i = 0; i < 4; i++) box(m, [(u0 + u1) / 2, D / 2 + 0.03, v[i] + 0.003], u1 - u0, D + 0.06, v[i + 1] - v[i] - 0.006, 0, { ...SLAB, tint: tints[i] })
+  for (let i = 0; i < 4; i++)
+    box(m, [(u0 + u1) / 2, D / 2 + 0.03, v[i] + 0.003], u1 - u0, D + 0.06, v[i + 1] - v[i] - 0.006, 0, { ...SLAB, tint: tints[i] })
   box(out.hit, [(u0 + u1) / 2, D / 2, LOW], u1 - u0, D, TOP - LOW, 0, 'plain')
 }
 /** Room behind a shop window: floor, walls, ceiling, everything lit by its own lamps. */
-function room(out: Part, u0: number, u1: number, depth: number, z: number, rise: [number, number, number, number], walls: string, k: number, goods: (p: Part) => void) {
+function room(
+  out: Part,
+  u0: number,
+  u1: number,
+  depth: number,
+  z: number,
+  rise: [number, number, number, number],
+  walls: string,
+  k: number,
+  goods: (p: Part) => void,
+) {
   const m = out.m,
     lit = new Part(),
     inside = new Part(),
@@ -96,12 +107,21 @@ export function bakery(out: Part) {
       r = random('brot'),
       CRUST = ['#8a5527', '#9c6430', '#7a4a22', '#b07a3f']
     // the shelves right behind the glass
-    for (const [a, b] of [[0.78, 1.52], [1.66, 1.98], [2.12, 3.5]]) {
+    for (const [a, b] of [
+      [0.78, 1.52],
+      [1.66, 1.98],
+      [2.12, 3.5],
+    ]) {
       box(i, [(a + b) / 2, 1.24, 0.2], b - a, 0.5, 0.42, 0, WOOD)
-      for (const [v, y] of [[0.66, 1.2], [1.0, 1.28], [1.33, 1.36]]) {
+      for (const [v, y] of [
+        [0.66, 1.2],
+        [1.0, 1.28],
+        [1.33, 1.36],
+      ]) {
         i.face([[a, y - 0.26, v], [b, y - 0.26, v], [b, y + 0.26, v + 0.16], [a, y + 0.26, v + 0.16]], WOOD) // prettier-ignore
         i.face([[a, y - 0.27, v - 0.03], [b, y - 0.27, v - 0.03], [b, y - 0.27, v + 0.07], [a, y - 0.27, v + 0.07]]) // prettier-ignore
-        for (let x = a + 0.17; x < b - 0.1; x += r.range(0.3, 0.42)) loaf(i, [x, y - 0.03, v + 0.13], r.range(0.11, 0.14), r.pick(CRUST), r() * 6)
+        for (let x = a + 0.17; x < b - 0.1; x += r.range(0.3, 0.42))
+          loaf(i, [x, y - 0.03, v + 0.13], r.range(0.11, 0.14), r.pick(CRUST), r() * 6)
       }
     }
     // a rack with rolls beside the door
@@ -118,17 +138,50 @@ export function bakery(out: Part) {
       for (let x = 1.0; x < 6.9; x += r.range(0.42, 0.7)) i.face([[0, 0.02], [0.3, 0.02], [0.33, 0.08], [0.27, 0.16], [0.15, 0.19], [0.04, 0.16], [-0.02, 0.08]].map(([a, c]): V3 => [x + a, 2.62, v + c]), paint(r.pick(CRUST))) // prettier-ignore
     }
     for (const u of [2.1, 3.25, 3.95, 5.4]) {
-      lathe(i, [u, 1.75, 2.12], [[0.17, 0], [0.13, 0.12], [0.04, 0.2]], 8, paint('#a5673c'))
-      lathe(i, [u, 1.75, 2.13], [[0.001, 0.0], [0.15, 0.001]], 8, { mat: 'glow', tint: '#ffe9bf' })
+      lathe(
+        i,
+        [u, 1.75, 2.12],
+        [
+          [0.17, 0],
+          [0.13, 0.12],
+          [0.04, 0.2],
+        ],
+        8,
+        paint('#a5673c'),
+      )
+      lathe(
+        i,
+        [u, 1.75, 2.13],
+        [
+          [0.001, 0.0],
+          [0.15, 0.001],
+        ],
+        8,
+        { mat: 'glow', tint: '#ffe9bf' },
+      )
       box(i, [u, 1.75, 2.3], 0.012, 0.012, 1.1, 0, BLACK)
     }
   })
   // black posts, fixed panes and the double door
-  for (const [a, b] of [[u0, u0 + 0.05], [1.54, 1.63], [1.99, 2.1], [4.08, 4.17], [6.43, 6.49], [u1 - 0.05, u1]]) F.block(m, a, 0, b, TOP, -D - 0.05, -D + 0.03, BLACK)
+  for (const [a, b] of [
+    [u0, u0 + 0.05],
+    [1.54, 1.63],
+    [1.99, 2.1],
+    [4.08, 4.17],
+    [6.43, 6.49],
+    [u1 - 0.05, u1],
+  ])
+    F.block(m, a, 0, b, TOP, -D - 0.05, -D + 0.03, BLACK)
   F.block(m, u0, TOP - 0.1, u1, TOP, -D - 0.05, -D + 0.03, BLACK)
   out.clear.face([F.at(u0, 0.04, -D), F.at(u1, 0.04, -D), F.at(u1, TOP, -D), F.at(u0, TOP, -D)], 'plain')
   out.hit.face([F.at(u0, LOW, -D), F.at(u1, LOW, -D), F.at(u1, TOP, -D), F.at(u0, TOP, -D)])
-  for (const v of [0.07, 2.13]) for (const [a, b] of [[4.42, 4.58], [5.24, 5.56], [6.22, 6.4]]) F.block(m, a, v, b, v + 0.06, -D - 0.02, -D + 0.02, STEEL)
+  for (const v of [0.07, 2.13])
+    for (const [a, b] of [
+      [4.42, 4.58],
+      [5.24, 5.56],
+      [6.22, 6.4],
+    ])
+      F.block(m, a, v, b, v + 0.06, -D - 0.02, -D + 0.02, STEEL)
   F.panel(m, 4.2, 2.195, 6.43, 2.21, -D + 0.005, paint('#33373a'))
   F.panel(m, 5.395, 0.05, 5.405, 2.19, -D + 0.005, paint('#33373a'))
   for (const u of [5.24, 5.56]) {
@@ -167,30 +220,108 @@ export function coffee(out: Part) {
     for (let k = 0; k < 4; k++) {
       const v = 1.05 + k * 0.2
       box(i, [show + 1.35, 1.38 + k * 0.05, v - 0.02], 1.9, 0.2, 0.015, 0, paint('#3b3633'))
-      for (let x = show + 0.48; x < show + 2.25; x += 0.18) lathe(i, [x, 1.33 + k * 0.05, v], [[0.03, 0], [0.045, 0.08]], 6, paint(r() < 0.25 ? '#b9c4c4' : '#e2dfd6'))
+      for (let x = show + 0.48; x < show + 2.25; x += 0.18)
+        lathe(
+          i,
+          [x, 1.33 + k * 0.05, v],
+          [
+            [0.03, 0],
+            [0.045, 0.08],
+          ],
+          6,
+          paint(r() < 0.25 ? '#b9c4c4' : '#e2dfd6'),
+        )
     }
     box(i, [show + 1.2, 1.45, 1.86], 1.6, 0.2, 0.03, 0, paint('#a4532a'))
-    for (let k = 0; k < 9; k++) lathe(i, [show + 0.5 + k * 0.17, 1.42, 1.89 + (k % 3) * 0.09], [[0.02, 0], [r.range(0.05, 0.075), 0.06], [0.02, 0.12]], 5, paint(r.pick(['#b8402f', '#c85a44', '#a83328'])))
-    for (const [x, w, h, t] of [[0.2, 0.17, 0.17, '#8c7a86'], [0.4, 0.17, 0.17, '#b9a9b0'], [0.21, 0.16, 0.34, '#5b4a58'], [0.62, 0.12, 0.13, '#7d6a4f'], [0.98, 0.2, 0.09, '#8fb8a8'], [1.2, 0.2, 0.17, '#7fae9e']] as const) box(i, [show + x, 1.12, 0.67], w, 0.16, h, 0, paint(t))
-    for (const [x, q] of [[1.75, 0.2], [2.12, 0.22]]) lump(i, [show + x, 1.14, 0.67 + q * 0.7], q, paint('#a58a5e'), 0.8, 7, 7)
+    for (let k = 0; k < 9; k++)
+      lathe(
+        i,
+        [show + 0.5 + k * 0.17, 1.42, 1.89 + (k % 3) * 0.09],
+        [
+          [0.02, 0],
+          [r.range(0.05, 0.075), 0.06],
+          [0.02, 0.12],
+        ],
+        5,
+        paint(r.pick(['#b8402f', '#c85a44', '#a83328'])),
+      )
+    for (const [x, w, h, t] of [
+      [0.2, 0.17, 0.17, '#8c7a86'],
+      [0.4, 0.17, 0.17, '#b9a9b0'],
+      [0.21, 0.16, 0.34, '#5b4a58'],
+      [0.62, 0.12, 0.13, '#7d6a4f'],
+      [0.98, 0.2, 0.09, '#8fb8a8'],
+      [1.2, 0.2, 0.17, '#7fae9e'],
+    ] as const)
+      box(i, [show + x, 1.12, 0.67], w, 0.16, h, 0, paint(t))
+    for (const [x, q] of [
+      [1.75, 0.2],
+      [2.12, 0.22],
+    ])
+      lump(i, [show + x, 1.14, 0.67 + q * 0.7], q, paint('#a58a5e'), 0.8, 7, 7)
     // shelves with tins and bags at the back
     for (let k = 0; k < 5; k++) {
       const v = 0.6 + k * 0.45
       box(i, [1.75, 2.95, v], 2.5, 0.28, 0.03, 0, WOOD)
-      for (let x = 0.56; x < 2.9; x += 0.19) if (r() < 0.9) side(i, [x, 2.8], [x + 0.14, 2.8], v + 0.03, v + r.range(0.18, 0.34), paint(r.pick(['#7a2f27', '#c0a15a', '#3d5a4a', '#8a6a48', '#d6cdbb', '#4a3a30'])))
+      for (let x = 0.56; x < 2.9; x += 0.19)
+        if (r() < 0.9)
+          side(
+            i,
+            [x, 2.8],
+            [x + 0.14, 2.8],
+            v + 0.03,
+            v + r.range(0.18, 0.34),
+            paint(r.pick(['#7a2f27', '#c0a15a', '#3d5a4a', '#8a6a48', '#d6cdbb', '#4a3a30'])),
+          )
     }
     box(i, [1.35, 2.2, Z], 1.5, 0.5, 0.98, 0, paint('#4e3a2a'))
     box(i, [1.35, 2.18, Z + 0.98], 1.6, 0.6, 0.05, 0, WOOD)
     box(i, [1.0, 2.2, Z + 1.03], 0.6, 0.4, 0.36, 0, paint('#8f9496'))
-    for (const x of [1.5, 1.66, 1.82]) lathe(i, [x, 2.1, Z + 1.03], [[0.055, 0], [0.055, 0.17], [0.03, 0.2]], 6, paint('#6b4a30'))
-    for (const u of [1.0, 1.9]) lathe(i, [u, 1.6, 2.5], [[0.14, 0], [0.11, 0.1], [0.03, 0.16]], 8, paint('#8f8b84'))
-    for (const u of [1.0, 1.9]) lathe(i, [u, 1.6, 2.51], [[0.001, 0], [0.12, 0.001]], 8, { mat: 'glow', tint: '#ffe9bf' })
+    for (const x of [1.5, 1.66, 1.82])
+      lathe(
+        i,
+        [x, 2.1, Z + 1.03],
+        [
+          [0.055, 0],
+          [0.055, 0.17],
+          [0.03, 0.2],
+        ],
+        6,
+        paint('#6b4a30'),
+      )
+    for (const u of [1.0, 1.9])
+      lathe(
+        i,
+        [u, 1.6, 2.5],
+        [
+          [0.14, 0],
+          [0.11, 0.1],
+          [0.03, 0.16],
+        ],
+        8,
+        paint('#8f8b84'),
+      )
+    for (const u of [1.0, 1.9])
+      lathe(
+        i,
+        [u, 1.6, 2.51],
+        [
+          [0.001, 0],
+          [0.12, 0.001],
+        ],
+        8,
+        { mat: 'glow', tint: '#ffe9bf' },
+      )
   })
   // plinth of grey marble, dark ledge, glass; the entrance stands open
   F.block(m, show, 0.0, u1, 0.56, -D - 0.1, -D + 0.02, { mat: 'stone', tint: '#83868a' })
   F.block(m, show, 0.0, u1, 0.14, -D - 0.1, -D + 0.035, paint('#7d5f43'))
   F.block(m, show - 0.04, 0.56, u1, 0.66, -D - 0.1, -D + 0.07, paint('#2c2f32'))
-  for (const [a, b] of [[show - 0.03, show + 0.03], [u1 - 0.04, u1]]) F.block(m, a, 0.66, b, TOP, -D - 0.03, -D + 0.03, TIN)
+  for (const [a, b] of [
+    [show - 0.03, show + 0.03],
+    [u1 - 0.04, u1],
+  ])
+    F.block(m, a, 0.66, b, TOP, -D - 0.03, -D + 0.03, TIN)
   F.block(m, u0, TOP - 0.12, u1, TOP, -D - 0.05, -D + 0.03, TIN)
   out.clear.face([F.at(show, 0.66, -D), F.at(u1, 0.66, -D), F.at(u1, TOP, -D), F.at(show, TOP, -D)], 'plain')
   const w = new Face([show, 1.75, 0], [-1, 0, 0])
@@ -199,11 +330,35 @@ export function coffee(out: Part) {
   // the leaf of the door, folded back along the pier
   const leaf = new Face([u0 + 0.06, D, 0], [1, 0, 0])
   out.clear.face([leaf.at(0, Z), leaf.at(0.9, Z), leaf.at(0.9, 2.3), leaf.at(0, 2.3)], 'plain')
-  for (const [a, b, c, d] of [[0, 0.05, Z, 2.3], [0.85, 0.9, Z, 2.3], [0, 0.9, Z, Z + 0.1], [0, 0.9, 2.25, 2.3]]) leaf.block(m, a, c, b, d, -0.02, 0.02, TIN)
+  for (const [a, b, c, d] of [
+    [0, 0.05, Z, 2.3],
+    [0.85, 0.9, Z, 2.3],
+    [0, 0.9, Z, Z + 0.1],
+    [0, 0.9, 2.25, 2.3],
+  ])
+    leaf.block(m, a, c, b, d, -0.02, 0.02, TIN)
   F.block(m, u0, 2.3, show, 2.36, -D - 0.03, -D + 0.03, TIN)
   out.clear.face([F.at(u0, 2.36, -D), F.at(show, 2.36, -D), F.at(show, TOP, -D), F.at(u0, TOP, -D)], 'plain')
   // one can step inside as far as the counter
-  for (const q of [[[show, D], [u1, D]], [[u0, 1.8], [show, 1.8]], [[u0, D], [u0, 1.8]], [[show, 1.8], [show, D]]] as const) side(out.hit, q[0], q[1], LOW, TOP, 'plain')
+  for (const q of [
+    [
+      [show, D],
+      [u1, D],
+    ],
+    [
+      [u0, 1.8],
+      [show, 1.8],
+    ],
+    [
+      [u0, D],
+      [u0, 1.8],
+    ],
+    [
+      [show, 1.8],
+      [show, D],
+    ],
+  ] as const)
+    side(out.hit, q[0], q[1], LOW, TOP, 'plain')
   awning(out, 0.05, 5.35, '#dcb970', paint('#8d9295'), paint('#b3713d'))
   lettering(out, 'Rosmarin', 2.9, 4.05, 3.4, 0.62, '#7d3c08')
   out.signs.push({ text: '53–54', at: F.at(5.68, 2.42, 0.014), bearing: 180, w: 0.42, h: 0.14, kind: 'letters', fg: '#35312c' })

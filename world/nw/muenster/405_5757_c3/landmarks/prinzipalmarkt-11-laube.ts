@@ -31,7 +31,13 @@ const on = (mid: number, s: number, e = 0): V2 => {
 const FEW = [0, 0.4, 0.75, 1],
   LEFT = [0, 0.155, 0.205, 0.34, 0.5, 0.67, 0.84, 1],
   cut = (s: number) => (Math.min(s, 2 - s) > 0.16 ? CUT : 0),
-  both = (l: number[]) => [...l, ...l.slice(0, -1).reverse().map(s => 2 - s)]
+  both = (l: number[]) => [
+    ...l,
+    ...l
+      .slice(0, -1)
+      .reverse()
+      .map(s => 2 - s),
+  ]
 /** Lower edge of the wall over an arch, from the left foot to the right one. The feet dip into the slabs, or a gap would show from below. */
 const DIP = 0.03
 export const edgeOf = (mid: number, fine: boolean): V2[] =>
@@ -41,7 +47,8 @@ export const edgeOf = (mid: number, fine: boolean): V2[] =>
   })
 
 /** Is this point of the wall inside an arch? */
-export const inArch = (mid: number, u: number, v: number): boolean => v > SPRING && Math.hypot(Math.abs(u - mid) + HALF, v - SPRING) < R + CUT + 0.03
+export const inArch = (mid: number, u: number, v: number): boolean =>
+  v > SPRING && Math.hypot(Math.abs(u - mid) + HALF, v - SPRING) < R + CUT + 0.03
 
 /** The stones of an arch: face, hollow edge and underside through a wall `deep` thick. */
 export function arch(m: Mesh, f: Face, mid: number, deep: number, seed: number, fine: boolean) {
@@ -84,11 +91,25 @@ export function arch(m: Mesh, f: Face, mid: number, deep: number, seed: number, 
       true,
     )
     m.paint({ mat: 'dressed', tint: '#a99a7f', uv: 1.2, turn: true })
-    m.sheet(2, S.length, (row, c) => ({ p: f.at(on(mid, S[c])[0], on(mid, S[c])[1] - (S[c] % 2 ? 0 : DIP), row ? -deep - 0.015 : cut(S[c]) ? -CUT : LIP), n: out(S[c], 1, 0), u: S[c] * 2.35 + seed, v: row ? deep : 0 }), true)
+    m.sheet(
+      2,
+      S.length,
+      (row, c) => ({
+        p: f.at(on(mid, S[c])[0], on(mid, S[c])[1] - (S[c] % 2 ? 0 : DIP), row ? -deep - 0.015 : cut(S[c]) ? -CUT : LIP),
+        n: out(S[c], 1, 0),
+        u: S[c] * 2.35 + seed,
+        v: row ? deep : 0,
+      }),
+      true,
+    )
     // stones on the face; the lowest one is part of the block both arches spring from
     for (let i = 2; i + 1 < LEFT.length; i++) {
       const [a, b] = side ? [S[S.length - 2 - i], S[S.length - 1 - i]] : [S[i], S[i + 1]],
-        stone = (e: number, far: number, d: number, p: Paint) => m.face([on(mid, a + e, CUT), on(mid, a + e, far), on(mid, b - e, far), on(mid, b - e, CUT)].reverse().map(q => f.at(...q, d)), p)
+        stone = (e: number, far: number, d: number, p: Paint) =>
+          m.face(
+            [on(mid, a + e, CUT), on(mid, a + e, far), on(mid, b - e, far), on(mid, b - e, CUT)].reverse().map(q => f.at(...q, d)),
+            p,
+          )
       // every stone lies on a slightly larger dark one: what looks out is the joint
       stone(0, RING + 0.01, LIP, JOINT)
       stone(0.0028, RING, LIP + 0.005, { mat: 'plain', tint: r.pick(RINGS), k: r.range(0.94, 1.05) })
@@ -116,24 +137,172 @@ export function columnOf(fine: boolean): Part {
     return out
   }
   // foot: a dark plinth with a slanting edge, then an eight-sided block
-  sweep(m, EIGHT(0.415), [[0.065, -0.25], [0.055, 0.168]], 0, FOOT, true)
-  sweep(m, EIGHT(0.415), [[0.055, 0.168], [0.048, 0.18]], 0, GAP, true)
-  sweep(m, EIGHT(0.415), [[0.048, 0.18], [0, 0.245]], 0, { ...FOOT, k: 1.25 }, true)
-  sweep(m, EIGHT(0.415), [[0, 0.245], [0, 0.722]], 0, STONE, true)
+  sweep(
+    m,
+    EIGHT(0.415),
+    [
+      [0.065, -0.25],
+      [0.055, 0.168],
+    ],
+    0,
+    FOOT,
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.415),
+    [
+      [0.055, 0.168],
+      [0.048, 0.18],
+    ],
+    0,
+    GAP,
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.415),
+    [
+      [0.048, 0.18],
+      [0, 0.245],
+    ],
+    0,
+    { ...FOOT, k: 1.25 },
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.415),
+    [
+      [0, 0.245],
+      [0, 0.722],
+    ],
+    0,
+    STONE,
+    true,
+  )
   m.face(EIGHT(0.415).map((q): V3 => [q[0], q[1], 0.722]))
   // two rolls with a gap between them, a hollow, a thin ring; then the shaft in two drums
-  lathe(m, [0, 0, 0], [[0.4, 0.716], [0.447, 0.736], [0.422, 0.763]], ROUND, { ...STONE, k: 1.04 })
-  lathe(m, [0, 0, 0], [[0.422, 0.763], [0.464, 0.784]], ROUND, GAP)
-  lathe(m, [0, 0, 0], [[0.464, 0.784], [0.445, 0.818], [0.38, 0.893]], ROUND, { ...STONE, k: 1.04 })
-  lathe(m, [0, 0, 0], [[0.38, 0.893], [0.378, 1.437]], ROUND, STONE)
-  lathe(m, [0, 0, 0], [[0.378, 1.437], [0.377, 1.445]], ROUND, { ...STONE, k: 0.55 })
-  lathe(m, [0, 0, 0], [[0.377, 1.445], [0.374, 2.0]], ROUND, { ...STONE, tint: '#cab999' })
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.4, 0.716],
+      [0.447, 0.736],
+      [0.422, 0.763],
+    ],
+    ROUND,
+    { ...STONE, k: 1.04 },
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.422, 0.763],
+      [0.464, 0.784],
+    ],
+    ROUND,
+    GAP,
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.464, 0.784],
+      [0.445, 0.818],
+      [0.38, 0.893],
+    ],
+    ROUND,
+    { ...STONE, k: 1.04 },
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.38, 0.893],
+      [0.378, 1.437],
+    ],
+    ROUND,
+    STONE,
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.378, 1.437],
+      [0.377, 1.445],
+    ],
+    ROUND,
+    { ...STONE, k: 0.55 },
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.377, 1.445],
+      [0.374, 2.0],
+    ],
+    ROUND,
+    { ...STONE, tint: '#cab999' },
+  )
   // head: ring, bell, two eight-sided rolls, a neck that runs out to the square slab
-  lathe(m, [0, 0, 0], [[0.374, 1.994], [0.412, 2.011], [0.39, 2.045], [0.462, 2.138]], ROUND, HEAD)
-  sweep(m, EIGHT(0.47), [[-0.06, 2.134], [0.028, 2.146], [0.018, 2.19]], 0, HEAD, true)
-  sweep(m, EIGHT(0.47), [[0.018, 2.19], [-0.004, 2.208]], 0, GAP, true)
-  sweep(m, EIGHT(0.47), [[-0.002, 2.208], [-0.014, 2.262]], 0, { ...HEAD, k: 1.08 }, true)
-  sweep(m, EIGHT(0.47), [[-0.014, 2.262], [-0.045, 2.38]], 0, { ...HEAD, k: 0.72 }, true)
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.374, 1.994],
+      [0.412, 2.011],
+      [0.39, 2.045],
+      [0.462, 2.138],
+    ],
+    ROUND,
+    HEAD,
+  )
+  sweep(
+    m,
+    EIGHT(0.47),
+    [
+      [-0.06, 2.134],
+      [0.028, 2.146],
+      [0.018, 2.19],
+    ],
+    0,
+    HEAD,
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.47),
+    [
+      [0.018, 2.19],
+      [-0.004, 2.208],
+    ],
+    0,
+    GAP,
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.47),
+    [
+      [-0.002, 2.208],
+      [-0.014, 2.262],
+    ],
+    0,
+    { ...HEAD, k: 1.08 },
+    true,
+  )
+  sweep(
+    m,
+    EIGHT(0.47),
+    [
+      [-0.014, 2.262],
+      [-0.045, 2.38],
+    ],
+    0,
+    { ...HEAD, k: 0.72 },
+    true,
+  )
   // on the cut corners a tongue reaches out to the corner of the slab
   m.paint(HEAD)
   for (let i = 0; i < 4; i++) {
@@ -144,10 +313,51 @@ export function columnOf(fine: boolean): Part {
     m.face([at(0.505, 0.06, 2.15), at(0.43, 0.07, 2.26), at(0.44, 0.05, 2.376), at(0.62, 0.03, 2.376)])
     m.face([at(0.43, -0.07, 2.26), at(0.505, -0.06, 2.15), at(0.62, -0.03, 2.376), at(0.44, -0.05, 2.376)])
   }
-  const slab: V2[] = [[-0.465, y0 + 0.035], [0.465, y0 + 0.035], [0.465, y1 - 0.035], [-0.465, y1 - 0.035]]
-  m.face([...slab].reverse().map((q): V3 => [q[0] + Math.sign(q[0]) * 0.014, q[1] + Math.sign(q[1]) * 0.014, 2.375]), { ...HEAD, k: 0.6 })
-  sweep(m, slab, [[0.012, 2.374], [0.035, 2.388], [0.035, 2.43]], 0, HEAD, true)
-  sweep(m, slab, [[0.004, 2.43], [0.004, 2.456], [0.035, 2.459]], 0, GAP, true)
-  sweep(m, slab, [[0.035, 2.459], [0.035, 2.505], [-0.09, 2.54]], 0, { ...HEAD, k: 1.12 }, true)
+  const slab: V2[] = [
+    [-0.465, y0 + 0.035],
+    [0.465, y0 + 0.035],
+    [0.465, y1 - 0.035],
+    [-0.465, y1 - 0.035],
+  ]
+  m.face(
+    [...slab].reverse().map((q): V3 => [q[0] + Math.sign(q[0]) * 0.014, q[1] + Math.sign(q[1]) * 0.014, 2.375]),
+    { ...HEAD, k: 0.6 },
+  )
+  sweep(
+    m,
+    slab,
+    [
+      [0.012, 2.374],
+      [0.035, 2.388],
+      [0.035, 2.43],
+    ],
+    0,
+    HEAD,
+    true,
+  )
+  sweep(
+    m,
+    slab,
+    [
+      [0.004, 2.43],
+      [0.004, 2.456],
+      [0.035, 2.459],
+    ],
+    0,
+    GAP,
+    true,
+  )
+  sweep(
+    m,
+    slab,
+    [
+      [0.035, 2.459],
+      [0.035, 2.505],
+      [-0.09, 2.54],
+    ],
+    0,
+    { ...HEAD, k: 1.12 },
+    true,
+  )
   return out
 }

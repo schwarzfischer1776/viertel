@@ -44,7 +44,17 @@ const FLOORS = [
 
 /** Scrollwork in a flat arch: two big scrolls, two small ones and a shell between them. */
 function scrolls(m: Mesh, v: number, p: Paint) {
-  for (const l of [scroll(0.27, v + 0.21, 0.19, 1.9, 7.4, 8), scroll(0.63, v + 0.16, 0.13, -1.2, -6, 6), [[0.1, v + 0.06], [0.26, v + 0.03], [0.46, v + 0.1], [0.55, v + 0.24]] as V2[]]) { // prettier-ignore
+  for (const l of [
+    scroll(0.27, v + 0.21, 0.19, 1.9, 7.4, 8),
+    scroll(0.63, v + 0.16, 0.13, -1.2, -6, 6),
+    [
+      [0.1, v + 0.06],
+      [0.26, v + 0.03],
+      [0.46, v + 0.1],
+      [0.55, v + 0.24],
+    ] as V2[],
+  ]) {
+    // prettier-ignore
     ribbon(m, F, l, 0.055, 0.02, 0.1, p, 1)
     ribbon(m, F, flip(l), 0.055, 0.02, 0.1, undefined, 1)
   }
@@ -75,7 +85,14 @@ export function axis(fine: boolean): Part {
   F.panel(m, -0.675, 7.05, 0.675, 7.67, 0.062, BRICK)
   ribbon(m, F, [[-0.89, 7.78], [-0.89, 7.02], [-0.78, 6.92], [-0.42, 6.92], [-0.42, 6.84], [0.42, 6.84], [0.42, 6.92], [0.78, 6.92], [0.89, 7.02], [0.89, 7.78]], 0.06, 0.05, 0.085, STONE, 2) // prettier-ignore
   // second floor: sill, half pilasters with leafy heads, arch of upright bricks, keystone
-  solidOf(m, F, -1.39, 1.39, [[0, 7.93], [0.24, 7.94], [0.3, 8.0], [0.33, 8.06], [0.33, 8.1], [0, 8.13]])
+  solidOf(m, F, -1.39, 1.39, [
+    [0, 7.93],
+    [0.24, 7.94],
+    [0.3, 8.0],
+    [0.33, 8.06],
+    [0.33, 8.1],
+    [0, 8.13],
+  ])
   for (const s of [-1, 1]) {
     const c = s * 1.1
     F.block(m, c - 0.115, 8.12, c + 0.115, 9.56, 0, 0.12)
@@ -100,7 +117,13 @@ export function axis(fine: boolean): Part {
   F.block(m, -1.24, 13.2, 1.24, 13.56, 0, 0.06)
   F.block(m, -1.05, 13.27, 1.05, 13.42, 0, 0.1)
   F.block(m, -1.09, 13.42, 1.09, 13.58, 0, 0.14)
-  solidOf(m, F, -1.14, 1.14, [[0, 11.42], [0.12, 11.43], [0.16, 11.48], [0.16, 11.54], [0, 11.58]])
+  solidOf(m, F, -1.14, 1.14, [
+    [0, 11.42],
+    [0.12, 11.43],
+    [0.16, 11.48],
+    [0.16, 11.54],
+    [0, 11.58],
+  ])
   for (const s of [-1, 1]) {
     F.block(m, s * 0.82 - 0.215, 11.33, s * 0.82 + 0.215, 11.42, 0, 0.12)
     F.block(m, s * 0.82 - 0.12, 11.22, s * 0.82 + 0.12, 11.33, 0, 0.09)
@@ -135,8 +158,28 @@ export function sideLow(fine: boolean): Part {
     cut(m, F, lights[i], 0.04, -0.24)
     glass(out, F, u, 0.8, { w: 0.77, h: 2.13, d: -0.24, cols: [3], rows: [2, 2], split: 0.55, room: 'office', seed: 51 + i }, true) // prettier-ignore
   })
-  ribbon(m, F, [[-1.2, 0.78], [-1.2, 3.15], [1.2, 3.15], [1.2, 0.78]], 0.1, 0.04, 0.09, STONE)
-  solidOf(m, F, -1.28, 1.28, [[0, 0.54], [0.1, 0.56], [0.15, 0.62], [0.16, 0.7], [0.16, 0.74], [0.04, 0.79]])
+  ribbon(
+    m,
+    F,
+    [
+      [-1.2, 0.78],
+      [-1.2, 3.15],
+      [1.2, 3.15],
+      [1.2, 0.78],
+    ],
+    0.1,
+    0.04,
+    0.09,
+    STONE,
+  )
+  solidOf(m, F, -1.28, 1.28, [
+    [0, 0.54],
+    [0.1, 0.56],
+    [0.15, 0.62],
+    [0.16, 0.7],
+    [0.16, 0.74],
+    [0.04, 0.79],
+  ])
   F.panel(m, -1.5, 3.5, 1.5, 4.02, 0.03, PALE)
   F.block(m, -1.5, LOW, 1.5, 0.4, 0, 0.08, FOOT)
   out.stain('damp', F, -1.4, -0.05, 1.4, 0.36, 0.5, 0.09)
@@ -147,7 +190,13 @@ const OAK: Paint = { mat: 'lacquer', tint: '#a45628' },
   /** What one sees through the openings of the door. */ GAP: Paint = { mat: 'lacquer', tint: '#17191a' }
 /** Cuts a polygon to the frame a…b × c…e. */
 function within(l: V2[], a: number, b: number, c: number, e: number): V2[] {
-  for (const [axis, at, s] of [[0, a, 1], [0, b, -1], [1, c, 1], [1, e, -1]] as const) { // prettier-ignore
+  for (const [axis, at, s] of [
+    [0, a, 1],
+    [0, b, -1],
+    [1, c, 1],
+    [1, e, -1],
+  ] as const) {
+    // prettier-ignore
     const out: V2[] = []
     l.forEach((p, i) => {
       const q = l[(i + 1) % l.length],
@@ -171,7 +220,11 @@ function leaf(out: Part, u: number, v: number, w: number, h: number, turn: boole
     const x = (turn ? b : a) + (turn ? -1 : 1) * j * 0.195 * W
     for (let y = e - (j % 2 ? 0.18 : 0.69) * P; y > c - 0.17; y -= P) {
       const l = within([[x, y - 0.185], [x + 0.066, y - 0.07], [x + 0.066, y + 0.07], [x, y + 0.185], [x - 0.066, y + 0.07], [x - 0.066, y - 0.07]], a, b, c, e) // prettier-ignore
-      if (l.length > 2) m.face(l.map(q => F.at(...q, d + 0.004)), GAP)
+      if (l.length > 2)
+        m.face(
+          l.map(q => F.at(...q, d + 0.004)),
+          GAP,
+        )
     }
   }
 }
@@ -185,20 +238,68 @@ export function portal(fine: boolean): Part {
     return out
   }
   cut(m, F, ringOf(0, 0, 2 * w, h), 0.06, -0.42, STONE)
-  ribbon(m, F, [[-1.115, 0], [-1.115, 3.22], [1.115, 3.22], [1.115, 0]], 0.31, 0, 0.06, STONE)
-  ribbon(m, F, [[-1.235, 0], [-1.235, 3.34], [1.235, 3.34], [1.235, 0]], 0.07, 0.06, 0.1)
+  ribbon(
+    m,
+    F,
+    [
+      [-1.115, 0],
+      [-1.115, 3.22],
+      [1.115, 3.22],
+      [1.115, 0],
+    ],
+    0.31,
+    0,
+    0.06,
+    STONE,
+  )
+  ribbon(
+    m,
+    F,
+    [
+      [-1.235, 0],
+      [-1.235, 3.34],
+      [1.235, 3.34],
+      [1.235, 0],
+    ],
+    0.07,
+    0.06,
+    0.1,
+  )
   for (const s of [-1, 1]) for (let i = 0; i < 7; i++) F.block(m, s * 1.12 - 0.05, 0.42 + i * 0.375, s * 1.12 + 0.05, 0.58 + i * 0.375, 0.06, 0.1) // prettier-ignore
   // shield (left blank) and scrolls
   const mass: V2[] = [[0.3, 3.88], [0.5, 3.91], [0.72, 3.86], [0.9, 3.77], [1.08, 3.73], [1.21, 3.6], [1.31, 3.41]], // prettier-ignore
     ring = [[-1.31, 3.4] as V2, [1.31, 3.4] as V2, ...[...mass].reverse(), ...mass.map((q): V2 => [-q[0], q[1]])]
-  m.face(ring.map(q => F.at(...q, 0.075)), STONE)
+  m.face(
+    ring.map(q => F.at(...q, 0.075)),
+    STONE,
+  )
   cut(m, F, [...ring].reverse(), 0.075, 0)
   for (const s of [-1, 1]) for (const [u, v, r] of [[0.33, 3.8, 0.07], [0.62, 3.83, 0.06], [0.68, 3.5, 0.07], [0.99, 3.68, 0.055], [1.24, 3.47, 0.06], [0.34, 3.48, 0.06], [0.88, 3.45, 0.05], [0.2, 3.32, 0.055]]) bud(m, F, s * u, v, r, r * 0.8, 0.07, 0.17) // prettier-ignore
   const key: V2[] = [[-0.17, 3.12], [0.17, 3.12], [0.27, 3.5], [0.24, 3.92], [-0.24, 3.92], [-0.27, 3.5]] // prettier-ignore
   m.face(key.map(q => F.at(...q, 0.2)), STONE) // prettier-ignore
   cut(m, F, [...key].reverse(), 0.2, 0)
   disc(m, F, 0, 3.6, 0.17, 0.2, 0.25, undefined, 12, 1.35)
-  for (const l of [scroll(0.46, 3.68, 0.25, 2.2, -7.6, 9), scroll(0.86, 3.6, 0.17, 2.4, -7, 7), scroll(1.12, 3.56, 0.12, 2.4, 6.4, 6), scroll(0.17, 3.98, 0.1, -0.4, 5.5, 5), scroll(0.16, 3.19, 0.09, 1.2, -5.5, 5), [[0.24, 3.5], [0.45, 3.42], [0.72, 3.44], [0.95, 3.4], [1.2, 3.42]], [[0.62, 3.86], [0.8, 3.82], [0.98, 3.72], [1.12, 3.7]]] as V2[][]) { // prettier-ignore
+  for (const l of [
+    scroll(0.46, 3.68, 0.25, 2.2, -7.6, 9),
+    scroll(0.86, 3.6, 0.17, 2.4, -7, 7),
+    scroll(1.12, 3.56, 0.12, 2.4, 6.4, 6),
+    scroll(0.17, 3.98, 0.1, -0.4, 5.5, 5),
+    scroll(0.16, 3.19, 0.09, 1.2, -5.5, 5),
+    [
+      [0.24, 3.5],
+      [0.45, 3.42],
+      [0.72, 3.44],
+      [0.95, 3.4],
+      [1.2, 3.42],
+    ],
+    [
+      [0.62, 3.86],
+      [0.8, 3.82],
+      [0.98, 3.72],
+      [1.12, 3.7],
+    ],
+  ] as V2[][]) {
+    // prettier-ignore
     ribbon(m, F, l, 0.075, 0.02, 0.15, undefined, 1)
     ribbon(m, F, flip(l), 0.075, 0.02, 0.15, undefined, 1)
   }
@@ -223,8 +324,37 @@ export function pier(fine: boolean): Part {
   F.block(m, -0.37, LOW, 0.37, 4.02, 0.12, 0.25)
   F.block(m, -0.66, LOW, 0.66, 0.3, 0.1, 0.17)
   F.block(m, -0.42, LOW, 0.42, 0.34, 0.17, 0.31)
-  solidOf(m, F, -0.7, 0.7, [[0, 3.32], [0.13, 3.33], [0.2, 3.4], [0.22, 3.42], [0.22, 3.5], [0, 3.53]], STONE)
-  solidOf(m, F, -0.46, 0.46, [[0.2, 3.32], [0.26, 3.33], [0.33, 3.4], [0.35, 3.42], [0.35, 3.5], [0.2, 3.53]], undefined, 0.2)
+  solidOf(
+    m,
+    F,
+    -0.7,
+    0.7,
+    [
+      [0, 3.32],
+      [0.13, 3.33],
+      [0.2, 3.4],
+      [0.22, 3.42],
+      [0.22, 3.5],
+      [0, 3.53],
+    ],
+    STONE,
+  )
+  solidOf(
+    m,
+    F,
+    -0.46,
+    0.46,
+    [
+      [0.2, 3.32],
+      [0.26, 3.33],
+      [0.33, 3.4],
+      [0.35, 3.42],
+      [0.35, 3.5],
+      [0.2, 3.53],
+    ],
+    undefined,
+    0.2,
+  )
   out.stain('ledge', F, -0.36, 2.5, 0.36, 3.3, 0.5, 0.262)
   out.stain('damp', F, -0.4, -0.1, 0.4, 0.5, 0.6, 0.32)
   return out
@@ -306,12 +436,28 @@ export function mouldings(out: Part, fine: boolean) {
     crown: V2[] = [[0.16, 14.28], [0.2, 14.35], [0.36, 14.45], [0.6, 14.52], [0.8, 14.55], [0.8, 14.63], [0.85, 14.65], [0.88, 14.78], [0.95, 14.9], [0.97, 15.0]] // prettier-ignore
   lay([bow(-edge), bow(-edge, 0.2), ...range(-5.6, 5.6, 6).map(u => bow(u, 0.2)), bow(edge, 0.2), bow(edge)], beam, STONE)
   // its underside, which one sees from the yard
-  range(-edge, edge, 6).slice(1).forEach((u, i, l) => {
-    const a = i ? l[i - 1] : -edge
-    m.face([up(bow(a, 0.22), 13.64), up(bow(a, -0.05), 13.64), up(bow(u, -0.05), 13.64), up(bow(u, 0.22), 13.64)], STONE) // prettier-ignore
-  })
-  lay(line(true).slice(0, 6), beam.map((q): V2 => [q[0], q[1] + 0.12]).slice(0, 8).concat([[0.06, 14.3]]), STONE)
-  lay(line(true).slice(-6), beam.map((q): V2 => [q[0], q[1] + 0.12]).slice(0, 8).concat([[0.06, 14.3]]), STONE)
+  range(-edge, edge, 6)
+    .slice(1)
+    .forEach((u, i, l) => {
+      const a = i ? l[i - 1] : -edge
+      m.face([up(bow(a, 0.22), 13.64), up(bow(a, -0.05), 13.64), up(bow(u, -0.05), 13.64), up(bow(u, 0.22), 13.64)], STONE) // prettier-ignore
+    })
+  lay(
+    line(true).slice(0, 6),
+    beam
+      .map((q): V2 => [q[0], q[1] + 0.12])
+      .slice(0, 8)
+      .concat([[0.06, 14.3]]),
+    STONE,
+  )
+  lay(
+    line(true).slice(-6),
+    beam
+      .map((q): V2 => [q[0], q[1] + 0.12])
+      .slice(0, 8)
+      .concat([[0.06, 14.3]]),
+    STONE,
+  )
   lay(whole, crown, STONE)
   lay(whole, [[0.97, 15.0], [0.97, 15.03], [-0.45, 15.12]], LEAD) // prettier-ignore
 }
@@ -390,11 +536,15 @@ export function attic(out: Part, fine: boolean) {
     l.slice(1).forEach((b, i) => sheet(l[i], b, 0).f.panel(m, 0, 14.9, Math.hypot(b[0] - l[i][0], b[1] - l[i][1]), 17.12, 0, BRICK)) // prettier-ignore
     sweep(m, l, fine ? [[0, 17.02], [0.07, 17.04], [0.09, 17.18], [0.16, 17.22], [0.26, 17.34], [0.32, 17.38], [0.32, 17.5]] : [[0, 17.02], [0.32, 17.5]], 0, STONE, false, false) // prettier-ignore
     sweep(m, l, [[0.33, 17.48], [0.34, 17.54], [-0.2, 17.6]], 0, GREEN, false, false) // prettier-ignore
-    m.face([...l, [AX + s * 2.6, 5.2] as V2].map(q => up(q, 17.52)), LEAD)
+    m.face(
+      [...l, [AX + s * 2.6, 5.2] as V2].map(q => up(q, 17.52)),
+      LEAD,
+    )
     if (!fine) continue
     const f = faceAt(s * 6.1, d)
     f.block(m, -0.62, 15.2, 0.62, 17.06, 0, 0.07, STONE)
-    for (const q of [scroll(0.3, 16.82, 0.12, 1.6, 5.6, 5), flip(scroll(0.3, 16.82, 0.12, 1.6, 5.6, 5))]) ribbon(m, f, q, 0.06, 0.07, 0.13, undefined, 1)
+    for (const q of [scroll(0.3, 16.82, 0.12, 1.6, 5.6, 5), flip(scroll(0.3, 16.82, 0.12, 1.6, 5.6, 5))])
+      ribbon(m, f, q, 0.06, 0.07, 0.13, undefined, 1)
   }
   // small saddle roof from the pediment back into the hip
   const zt = APEX + 0.08,
@@ -426,7 +576,16 @@ export function attic(out: Part, fine: boolean) {
   tube(m, [A, B], 0.06, 5, GREEN)
   tube(m, [base[0], A], 0.05, 4, LEAD)
   tube(m, [base[4], B], 0.05, 4, LEAD)
-  tube(m, [[7.53, 7.3, 21.3], [7.53, 7.3, 27]], 0.04, 5, { mat: 'paint', tint: '#c9c9c4' })
+  tube(
+    m,
+    [
+      [7.53, 7.3, 21.3],
+      [7.53, 7.3, 27],
+    ],
+    0.04,
+    5,
+    { mat: 'paint', tint: '#c9c9c4' },
+  )
 }
 /** Rain pipe in the corner between bay and wing, coming from the gutter of the wing. */
 function pipes(out: Part) {

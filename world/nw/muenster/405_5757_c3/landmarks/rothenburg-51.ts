@@ -43,9 +43,27 @@ let seed = 0
 const pane = (u0: number, u1: number, v0: number, v1: number, fine: boolean): Spot => ({
   u: (u0 + u1) / 2,
   v: v0 + 0.08,
-  win: windowOf({ w: u1 - u0 - 0.2, h: v1 - v0 - 0.18, p: FRAME, frameW: 0.1, frameD: 0.018, sashes: 2, transom: 0, bars: [2, v0 > 13 ? 3 : 4], frame: '#e4e3dc', fw: 0.07, deep: 0.15, sillOut: [0.045, 0.08, 0.1], seed: ++seed }, fine),
+  win: windowOf(
+    {
+      w: u1 - u0 - 0.2,
+      h: v1 - v0 - 0.18,
+      p: FRAME,
+      frameW: 0.1,
+      frameD: 0.018,
+      sashes: 2,
+      transom: 0,
+      bars: [2, v0 > 13 ? 3 : 4],
+      frame: '#e4e3dc',
+      fw: 0.07,
+      deep: 0.15,
+      sillOut: [0.045, 0.08, 0.1],
+      seed: ++seed,
+    },
+    fine,
+  ),
 })
-const rows = (cols: readonly (readonly [number, number])[], fine: boolean): Spot[] => ROWS.flatMap(([a, b]) => cols.map(([u0, u1]) => pane(u0, u1, a, b, fine)))
+const rows = (cols: readonly (readonly [number, number])[], fine: boolean): Spot[] =>
+  ROWS.flatMap(([a, b]) => cols.map(([u0, u1]) => pane(u0, u1, a, b, fine)))
 
 // ---- brick front --------------------------------------------------------------------------------------------------
 /** Hanging curve of the wings: distance from the axis and height, from the corner of the house up to the middle. */
@@ -104,7 +122,13 @@ function bay(fine: boolean): Part {
   const side: V2[] = [[0.0, 4.5], [0.08, 4.52], [0.17, 4.62], [0.2, 4.74], [0.27, 4.84]] // prettier-ignore
   for (const u of [4.32, 5.76, AX, 8.66, 10.1]) {
     m.paint(WHITE)
-    for (let i = 0; i + 1 < side.length; i++) m.face([F.at(u - 0.15, side[i][1], side[i][0] - OUT), F.at(u + 0.15, side[i][1], side[i][0] - OUT), F.at(u + 0.15, side[i + 1][1], side[i + 1][0] - OUT), F.at(u - 0.15, side[i + 1][1], side[i + 1][0] - OUT)])
+    for (let i = 0; i + 1 < side.length; i++)
+      m.face([
+        F.at(u - 0.15, side[i][1], side[i][0] - OUT),
+        F.at(u + 0.15, side[i][1], side[i][0] - OUT),
+        F.at(u + 0.15, side[i + 1][1], side[i + 1][0] - OUT),
+        F.at(u - 0.15, side[i + 1][1], side[i + 1][0] - OUT),
+      ])
     for (const s of [-1, 1]) { const q = [F.at(u + s * 0.15, 4.84, -OUT), ...side.map(([d, v]) => F.at(u + s * 0.15, v, d - OUT))]; m.face(s > 0 ? q.reverse() : q, SHADE) } // prettier-ignore
   }
   return out
@@ -123,8 +147,15 @@ function ground(out: Part, fine: boolean) {
     all = [SHOP, DOOR, SIDE],
     ring: V2[] = [[0, -0.2], ...all.flatMap((h): V2[] => [[h.u0, -0.2], ...top(h, n), [h.u1, -0.2]]), [L, -0.2], [L, FOOT], [0, FOOT]] // prettier-ignore
   m.face(ring.map(q => F.at(q[0], q[1])), WHITE) // prettier-ignore
-  for (const [a, b] of [[0, 0.97], [6.95, 7.55], [9.95, 10.6], [13, L]]) box(out.hit, [(a + b) / 2, 0.35, -0.3], b - a, 0.7, 3.9, 0, 'plain')
-  for (const h of all) out.hit.face([F.at(h.u0, -0.3, -h.deep), F.at(h.u1, -0.3, -h.deep), F.at(h.u1, 3.5, -h.deep), F.at(h.u0, 3.5, -h.deep)], 'plain')
+  for (const [a, b] of [
+    [0, 0.97],
+    [6.95, 7.55],
+    [9.95, 10.6],
+    [13, L],
+  ])
+    box(out.hit, [(a + b) / 2, 0.35, -0.3], b - a, 0.7, 3.9, 0, 'plain')
+  for (const h of all)
+    out.hit.face([F.at(h.u0, -0.3, -h.deep), F.at(h.u1, -0.3, -h.deep), F.at(h.u1, 3.5, -h.deep), F.at(h.u0, 3.5, -h.deep)], 'plain')
   if (!fine) {
     for (const h of all) F.panel(m, h.u0, -0.2, h.u1, h.spring, -h.deep / 2, paint('#33363a'))
     F.block(m, 0, 4.85, L, 5.08, 0, 0.1, WHITE)
@@ -133,7 +164,11 @@ function ground(out: Part, fine: boolean) {
   // jambs and soffits of the three recesses
   for (const h of all) {
     const l: V2[] = [[h.u0, -0.2], ...top(h, n), [h.u1, -0.2]] // prettier-ignore
-    for (let i = 0; i + 1 < l.length; i++) m.face([F.at(...l[i], -h.deep - 0.05), F.at(...l[i + 1], -h.deep - 0.05), F.at(...l[i + 1], 0), F.at(...l[i], 0)], i && i < l.length - 2 ? SHADE : WHITE)
+    for (let i = 0; i + 1 < l.length; i++)
+      m.face(
+        [F.at(...l[i], -h.deep - 0.05), F.at(...l[i + 1], -h.deep - 0.05), F.at(...l[i + 1], 0), F.at(...l[i], 0)],
+        i && i < l.length - 2 ? SHADE : WHITE,
+      )
   }
   for (const h of all) {
     m.face([[h.u0, -0.02, 0.06], [h.u1, -0.02, 0.075], [h.u1, h.deep, 0.13], [h.u0, h.deep, 0.115]], { mat: 'plaster', tint: '#aca79b' }) // prettier-ignore
@@ -155,7 +190,16 @@ function ground(out: Part, fine: boolean) {
   name(out, 'Tornister', 4.0, 3.1, 2.5, 0.62, '#565a5c', 0.06)
   box(m, [0.8, -0.44, 2.78], 0.07, 0.66, 0.4, 0, paint('#26282a'), true)
   for (const v of [2.85, 3.1]) F.block(m, 0.78, v, 0.82, v + 0.03, 0, 0.12, BLACK)
-  for (const s of [-1, 1]) out.signs.push({ text: 'Tornister', at: [0.8 + s * 0.037, -0.44, 2.98], bearing: s > 0 ? 90 : 270, w: 0.56, h: 0.17, kind: 'letters', fg: '#dcdad2' })
+  for (const s of [-1, 1])
+    out.signs.push({
+      text: 'Tornister',
+      at: [0.8 + s * 0.037, -0.44, 2.98],
+      bearing: s > 0 ? 90 : 270,
+      w: 0.56,
+      h: 0.17,
+      kind: 'letters',
+      fg: '#dcdad2',
+    })
 }
 /** A bag of box shape with a handle. */
 function bag(m: Mesh, x: number, y: number, z: number, w: number, h: number, tint: string) {
@@ -183,7 +227,8 @@ function room(out: Part, u0: number, u1: number, y0: number, y1: number, z1: num
   quad([u1, y1], [u1, y0], 0, z1, paint('#524b43'))
   for (const v of [0.75, 1.3, 1.85]) {
     box(m, [(u0 + u1) / 2, y1 - 0.16, v], u1 - u0 - 0.3, 0.3, 0.03, 0, paint('#c4a272'))
-    for (let x = u0 + 0.4; x < u1 - 0.3; x += r.range(0.42, 0.62)) bag(m, x, y1 - 0.18, v + 0.03, r.range(0.22, 0.34), r.range(0.18, 0.27), r.pick(LEATHER))
+    for (let x = u0 + 0.4; x < u1 - 0.3; x += r.range(0.42, 0.62))
+      bag(m, x, y1 - 0.18, v + 0.03, r.range(0.22, 0.34), r.range(0.18, 0.27), r.pick(LEATHER))
   }
   for (let x = u0 + 0.6; x < u1 - 0.3; x += 1.1) m.face([[x, y0 + 0.5, z1 - 0.02], [x, y0 + 1.6, z1 - 0.02], [x + 0.12, y0 + 1.6, z1 - 0.02], [x + 0.12, y0 + 0.5, z1 - 0.02]], { mat: 'glow', tint: '#fff2d8' }) // prettier-ignore
   goods(m)
@@ -193,7 +238,13 @@ function room(out: Part, u0: number, u1: number, y0: number, y1: number, z1: num
 }
 /** Pane with a frame round it, d metres behind the front. */
 function glazed(out: Part, u0: number, v0: number, u1: number, v1: number, d: number, p: Paint, w = 0.06) {
-  for (const [a, b, c, e] of [[u0, v0, u0 + w, v1], [u1 - w, v0, u1, v1], [u0 + w, v0, u1 - w, v0 + w], [u0 + w, v1 - w, u1 - w, v1]]) F.block(out.m, a, b, c, e, -d - 0.05, -d + 0.03, p)
+  for (const [a, b, c, e] of [
+    [u0, v0, u0 + w, v1],
+    [u1 - w, v0, u1, v1],
+    [u0 + w, v0, u1 - w, v0 + w],
+    [u0 + w, v1 - w, u1 - w, v1],
+  ])
+    F.block(out.m, a, b, c, e, -d - 0.05, -d + 0.03, p)
   out.clear.face([F.at(u0 + w, v0 + w, -d), F.at(u1 - w, v0 + w, -d), F.at(u1 - w, v1 - w, -d), F.at(u0 + w, v1 - w, -d)], 'plain')
 }
 function handle(m: Mesh, u: number, d: number) {
@@ -222,9 +273,21 @@ function bags(out: Part) {
   room(out, SHOP.u0, q, D + 0.02, 3.4, 2.44, i => {
     const r = random('auslage')
     box(i, [2.4, D + 0.42, 0.2], 2.7, 0.62, 0.22, 0, paint('#d6d3cb'))
-    for (const [x, z, w, h] of [[1.35, 0.42, 0.36, 0.3], [1.85, 0.42, 0.28, 0.4], [2.4, 0.42, 0.42, 0.28], [2.98, 0.42, 0.3, 0.34], [3.45, 0.42, 0.26, 0.24]]) bag(i, x, D + 0.38, z, w, h, r.pick(LEATHER))
+    for (const [x, z, w, h] of [
+      [1.35, 0.42, 0.36, 0.3],
+      [1.85, 0.42, 0.28, 0.4],
+      [2.4, 0.42, 0.42, 0.28],
+      [2.98, 0.42, 0.3, 0.34],
+      [3.45, 0.42, 0.26, 0.24],
+    ])
+      bag(i, x, D + 0.38, z, w, h, r.pick(LEATHER))
     box(i, [2.1, D + 0.6, 0.98], 1.7, 0.24, 0.025, 0, paint('#d6d3cb'))
-    for (const [x, w, h] of [[1.55, 0.3, 0.26], [2.1, 0.24, 0.3], [2.62, 0.32, 0.22]]) bag(i, x, D + 0.6, 1.005, w, h, r.pick(LEATHER))
+    for (const [x, w, h] of [
+      [1.55, 0.3, 0.26],
+      [2.1, 0.24, 0.3],
+      [2.62, 0.32, 0.22],
+    ])
+      bag(i, x, D + 0.6, 1.005, w, h, r.pick(LEATHER))
     for (const x of [1.3, 2.9]) box(i, [x, D + 0.6, 0.42], 0.03, 0.03, 0.58, 0, STEEL)
   })
 }
@@ -279,7 +342,31 @@ function rest(out: Part, fine: boolean) {
       k = l > 1.5 ? Math.max(1, Math.floor(l / 1.9)) : 0
     f.panel(m, 0, z0, l, z1, 0, yard)
     f.panel(out.hit, 0, -0.3, l, Math.min(4, z1), 0, 'plain')
-    if (fine) for (const v of rowsAt) for (let i = 0; i < k; i++) out.panes.add(f, (l * (i + 0.5)) / k - 0.5, v, (l * (i + 0.5)) / k + 0.5, v + 1.5, 0.03, { w: 1, h: 1.5, sill: 0, sashes: 2, transom: 0.7, bars: [1, 1], frame: '#dcdcd6', fw: 0.06, deep: 0.1, arch: 0, room: 'office' }, ((i * 7 + v) * 0.137) % 1)
+    if (fine)
+      for (const v of rowsAt)
+        for (let i = 0; i < k; i++)
+          out.panes.add(
+            f,
+            (l * (i + 0.5)) / k - 0.5,
+            v,
+            (l * (i + 0.5)) / k + 0.5,
+            v + 1.5,
+            0.03,
+            {
+              w: 1,
+              h: 1.5,
+              sill: 0,
+              sashes: 2,
+              transom: 0.7,
+              bars: [1, 1],
+              frame: '#dcdcd6',
+              fw: 0.06,
+              deep: 0.1,
+              arch: 0,
+              room: 'office',
+            },
+            ((i * 7 + v) * 0.137) % 1,
+          )
   }
   side([13.32, 11.82], [5, 11.85], -0.2, HIGH, [1, 5.4, 8.3, 11.3])
   m.face([[13.32, 11.82, HIGH], [5, 11.85, HIGH], [5, 11.85, 17.7], top(11.82)], yard) // prettier-ignore
@@ -303,10 +390,28 @@ function rest(out: Part, fine: boolean) {
   if (!fine) return
   const d = new Face([x1, y0, 0], [1, 0, 0])
   for (const y of [0.35, 1.75]) {
-    out.panes.add(d, y, 13.86, y + 1, 14.56, 0.03, { w: 1, h: 0.7, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#e2e2dc', fw: 0.07, deep: 0.05, arch: 0, room: 'office' }, 0.3 + y / 4)
+    out.panes.add(
+      d,
+      y,
+      13.86,
+      y + 1,
+      14.56,
+      0.03,
+      { w: 1, h: 0.7, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#e2e2dc', fw: 0.07, deep: 0.05, arch: 0, room: 'office' },
+      0.3 + y / 4,
+    )
   }
   // pale vent pipe on the slope, dark sheet along the eave, gutter pipes
-  tube(m, [[12.85, 2.7, 14.6], [12.85, 2.7, 17.2]], 0.09, 8, paint('#c9cbc8'))
+  tube(
+    m,
+    [
+      [12.85, 2.7, 14.6],
+      [12.85, 2.7, 17.2],
+    ],
+    0.09,
+    8,
+    paint('#c9cbc8'),
+  )
   const [a, b]: V3[] = [[right(Y), Y, EAVE], [right(STEP), STEP, EAVE]] // prettier-ignore
   m.face([[a[0] + 0.1, a[1], a[2] - 0.1], [b[0] + 0.1, b[1], b[2] - 0.1], [b[0] + 0.12, b[1], b[2] + 0.05], [a[0] + 0.12, a[1], a[2] + 0.05]], paint('#6f7678')) // prettier-ignore
   m.face([[a[0] + 0.12, a[1], a[2] + 0.05], [b[0] + 0.12, b[1], b[2] + 0.05], [b[0] - 0.1, b[1], b[2] + 0.06], [a[0] - 0.1, a[1], a[2] + 0.06]]) // prettier-ignore

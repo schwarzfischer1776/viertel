@@ -11,7 +11,11 @@ export const tone = (p: Paint, k: number): Paint => (typeof p === 'object' ? { .
 const area = (r: readonly V2[]) => r.reduce((s, a, i) => s + a[0] * r[(i + 1) % r.length][1] - a[1] * r[(i + 1) % r.length][0], 0)
 /** Flat shape on the front, whichever way round it was written down. */
 export function flat(m: Mesh, ring: readonly V2[], d: number, p?: Paint, holes: readonly (readonly V2[])[] = []) {
-  m.face((area(ring) < 0 ? [...ring].reverse() : ring).map(q => F.at(q[0], q[1], d)), p, holes.map(h => h.map(q => F.at(q[0], q[1], d))))
+  m.face(
+    (area(ring) < 0 ? [...ring].reverse() : ring).map(q => F.at(q[0], q[1], d)),
+    p,
+    holes.map(h => h.map(q => F.at(q[0], q[1], d))),
+  )
 }
 /** Face that has to look towards `out`. */
 export function toward(m: Mesh, q: V3[], out: V3, p?: Paint) {
@@ -30,10 +34,41 @@ export function bar(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: nu
   }
 }
 /** Pane with lead bars, across and down. The window shader draws every bar 2.6 cm wide; told that the pane is `k` times as large as it is, it draws them as thin as lead. */
-export function leaded(out: Part, u0: number, v0: number, u1: number, v1: number, d: number, bars: readonly [number, number], seed: number, k = 2.2) {
+export function leaded(
+  out: Part,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  d: number,
+  bars: readonly [number, number],
+  seed: number,
+  k = 2.2,
+) {
   const { uv, dim } = out.panes,
     [a, b] = [uv.length, dim.length]
-  out.panes.add(F, u0, v0, u1, v1, d, { w: u1 - u0, h: v1 - v0, sill: 0, sashes: 1, transom: 0, bars: [bars[0], bars[1]], frame: '#2e2e2c', fw: 0.012, deep: 0.2, arch: 0, room: 'office' }, seed)
+  out.panes.add(
+    F,
+    u0,
+    v0,
+    u1,
+    v1,
+    d,
+    {
+      w: u1 - u0,
+      h: v1 - v0,
+      sill: 0,
+      sashes: 1,
+      transom: 0,
+      bars: [bars[0], bars[1]],
+      frame: '#2e2e2c',
+      fw: 0.012,
+      deep: 0.2,
+      arch: 0,
+      room: 'office',
+    },
+    seed,
+  )
   for (let i = a; i < uv.length; i++) uv[i] *= k
   for (let i = b; i < dim.length; i += 4) {
     dim[i] *= k
@@ -69,12 +104,33 @@ export const arcade = (L: number, bows: readonly Bow[], n: number, grow = 0): V2
   [L, bows[bows.length - 1].foot],
 ]
 /** The stones of such an arch: they lie flush in the wall, their front edge is cut off, and they reach through the wall. `lo` and `hi` bound the ring where two arches meet on one column, `span` says between which angles the edge is cut, `vary` how much the stones differ. */
-export function voussoirs(m: Mesh, b: Bow, o: { w: number; t: number; n: number; cut: number; span: V2; vary?: number; p: Paint; edge?: Paint; joint?: Paint; lo: number; hi: number; seed: number }) {
+export function voussoirs(
+  m: Mesh,
+  b: Bow,
+  o: {
+    w: number
+    t: number
+    n: number
+    cut: number
+    span: V2
+    vary?: number
+    p: Paint
+    edge?: Paint
+    joint?: Paint
+    lo: number
+    hi: number
+    seed: number
+  },
+) {
   const { w, t, n, cut, p, lo, hi } = o,
     r = random(`bogen${o.seed}`),
     k = n * 2,
     side = (u: number) => Math.min(hi, Math.max(lo, u)),
-    [a, c, e] = [bow(b.c, b.v, b.r, 180, 0, k), bow(b.c, b.v, b.r + cut, 180, 0, k), bow(b.c, b.v, b.r + w, 180, 0, k).map((q): V2 => [side(q[0]), q[1]])],
+    [a, c, e] = [
+      bow(b.c, b.v, b.r, 180, 0, k),
+      bow(b.c, b.v, b.r + cut, 180, 0, k),
+      bow(b.c, b.v, b.r + w, 180, 0, k).map((q): V2 => [side(q[0]), q[1]]),
+    ],
     lip = 0.004
   for (let i = 0; i < k; i++) {
     // the cut runs out a hand above the slab
@@ -98,7 +154,12 @@ export function voussoirs(m: Mesh, b: Bow, o: { w: number; t: number; n: number;
     for (let i = 2; i < k; i += 2) {
       const l = Math.hypot(e[i][0] - c[i][0], e[i][1] - c[i][1]) / 0.006,
         [x, y] = [(e[i][1] - c[i][1]) / l, (c[i][0] - e[i][0]) / l]
-      m.face([F.at(c[i][0] - x, c[i][1] - y, lip + 0.002), F.at(c[i][0] + x, c[i][1] + y, lip + 0.002), F.at(e[i][0] + x, e[i][1] + y, lip + 0.002), F.at(e[i][0] - x, e[i][1] - y, lip + 0.002)])
+      m.face([
+        F.at(c[i][0] - x, c[i][1] - y, lip + 0.002),
+        F.at(c[i][0] + x, c[i][1] + y, lip + 0.002),
+        F.at(e[i][0] + x, e[i][1] + y, lip + 0.002),
+        F.at(e[i][0] - x, e[i][1] - y, lip + 0.002),
+      ])
     }
   }
   if (b.v - b.foot < 0.01) return
@@ -127,11 +188,27 @@ export function stepped(out: Part, o: Cornice, p: Paint, cover: Paint | null, fi
     F.block(out.m, u0 - end[0], v + end[1] * 0.4, u1 + end[0], v + end[1] + (cover ? 0.03 : 0), 0, step + end[0], p)
     return
   }
-  const path = strips.flatMap(([a, b], i): V2[] => [[a, i ? 0 : deep], [a, -step], [b, -step], [b, i < strips.length - 1 ? 0 : deep]])
+  const path = strips.flatMap(([a, b], i): V2[] => [
+    [a, i ? 0 : deep],
+    [a, -step],
+    [b, -step],
+    [b, i < strips.length - 1 ? 0 : deep],
+  ])
   sweep(out.m, path, profile, v, p, false, false) // open on top where no sheet lies: nobody sees it from above
   if (cover) {
     const [e, z, y] = [step + end[0] + 0.014, v + end[1] + 0.026, Math.max(0, deep - 0.05)]
-    sweep(out.m, path, [[end[0] - 0.004, end[1] - 0.004], [end[0] + 0.014, end[1] + 0.026]], v, cover, false, false)
+    sweep(
+      out.m,
+      path,
+      [
+        [end[0] - 0.004, end[1] - 0.004],
+        [end[0] + 0.014, end[1] + 0.026],
+      ],
+      v,
+      cover,
+      false,
+      false,
+    )
     out.m.face([F.at(u0 - e + step, z, e), F.at(u1 + e - step, z, e), F.at(u1 + e - step, z + 0.02, -y), F.at(u0 - e + step, z + 0.02, -y)])
   }
   if (dirt) out.stain('ledge', F, u0, v - 0.7, u1, v, dirt)
@@ -141,7 +218,12 @@ export function leaves(m: Mesh, u0: number, v0: number, u1: number, v1: number, 
   const [u, v, w, h] = [(u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2, (v1 - v0) / 2]
   F.panel(m, u0, v0, u1, v1, d, tone(p, 0.8))
   m.paint(tone(p, 1.04))
-  for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+  for (const [x, y] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ]) {
     const tip = F.at(u + x * w * 0.88, v + y * h * 0.86, d + 0.022)
     toward(m, [F.at(u, v, d + 0.012), F.at(u + x * w * 0.75, v + y * h * 0.12, d + 0.006), tip], [0, -1, 0])
     toward(m, [F.at(u, v, d + 0.012), F.at(u + x * w * 0.2, v + y * h * 0.8, d + 0.006), tip], [0, -1, 0])
@@ -200,16 +282,28 @@ export function bracketOf(p: Paint, w = 0.33, h = 0.29): Part {
       [l, g] = [Math.min(a, b), Math.max(a, b)]
     m.paint(tone(p, 0.94))
     m.face([F.at(l - 0.008, -h, 0.05), F.at(g + 0.008, -h, 0.05), F.at(g - 0.01, -0.12, 0.075), F.at(l + 0.01, -0.12, 0.075)])
-    toward(m, [F.at(a + s * 0.008, -h, 0), F.at(a + s * 0.008, -h, 0.05), F.at(a - s * 0.01, -0.12, 0.075), F.at(a - s * 0.01, -0.12, 0)], [s, 0, 0])
+    toward(
+      m,
+      [F.at(a + s * 0.008, -h, 0), F.at(a + s * 0.008, -h, 0.05), F.at(a - s * 0.01, -0.12, 0.075), F.at(a - s * 0.01, -0.12, 0)],
+      [s, 0, 0],
+    )
   }
   m.paint(tone(p, 1.04))
-  for (const [u, v, q] of [[-0.055, -0.135, 0.056], [0.056, -0.13, 0.054], [0, -0.215, 0.06]]) knob(m, u, v, q, 0.055, 0.065, 5, true)
+  for (const [u, v, q] of [
+    [-0.055, -0.135, 0.056],
+    [0.056, -0.13, 0.054],
+    [0, -0.215, 0.06],
+  ])
+    knob(m, u, v, q, 0.055, 0.065, 5, true)
   return out
 }
 /** Fluted shaft between u0 and u1, standing `d` before the wall. */
 export function fluted(m: Mesh, u0: number, u1: number, v0: number, v1: number, d: number, p: Paint, n = 5) {
   const w = (u1 - u0) / (n * 2.6 + 1),
-    line: V2[] = [[u0, 0], [u0, d]]
+    line: V2[] = [
+      [u0, 0],
+      [u0, d],
+    ]
   for (let i = 0; i < n; i++) {
     const a = u0 + w * (1 + i * 2.6)
     line.push([a, d], [a + w * 0.8, d - 0.026], [a + w * 1.6, d])
@@ -217,7 +311,10 @@ export function fluted(m: Mesh, u0: number, u1: number, v0: number, v1: number, 
   line.push([u1, d], [u1, 0])
   line.slice(1).forEach((b, i) => {
     const a = line[i]
-    m.face([F.at(a[0], v0, a[1]), F.at(b[0], v0, b[1]), F.at(b[0], v1, b[1]), F.at(a[0], v1, a[1])], tone(p, Math.abs(a[1] - b[1]) > 0.02 && i && i < line.length - 2 ? 0.9 : 1))
+    m.face(
+      [F.at(a[0], v0, a[1]), F.at(b[0], v0, b[1]), F.at(b[0], v1, b[1]), F.at(a[0], v1, a[1])],
+      tone(p, Math.abs(a[1] - b[1]) > 0.02 && i && i < line.length - 2 ? 0.9 : 1),
+    )
   })
 }
 /** Pilaster with strapwork: a hollow ground, on it a pattern of straps, plates and studs that repeats about every 45 cm. */
@@ -227,7 +324,11 @@ export function strapped(m: Mesh, u0: number, u1: number, v0: number, v1: number
     n = Math.round((v1 - v0) / 0.456),
     h = (v1 - v0) / n,
     e = d + 0.012
-  for (const [a, s] of [[u0, -1], [u1, 1]]) toward(m, [F.at(a, v0, 0), F.at(a, v0, d), F.at(a, v1, d), F.at(a, v1, 0)], [s, 0, 0], p)
+  for (const [a, s] of [
+    [u0, -1],
+    [u1, 1],
+  ])
+    toward(m, [F.at(a, v0, 0), F.at(a, v0, d), F.at(a, v1, d), F.at(a, v1, 0)], [s, 0, 0], p)
   F.panel(m, u0, v0, u1, v1, d, tone(p, 0.84))
   m.paint(p)
   F.panel(m, u0, v0, u0 + 0.022, v1, e)
@@ -237,7 +338,12 @@ export function strapped(m: Mesh, u0: number, u1: number, v0: number, v1: number
     // crossed straps with a stud on them, and a plate held by two lugs
     for (const s of [-1, 1]) {
       const [a, b] = [-w + 0.03, w - 0.03]
-      m.face([F.at(c + a, v - s * 0.125 - 0.017, e), F.at(c + b, v + s * 0.125 - 0.017, e), F.at(c + b, v + s * 0.125 + 0.017, e), F.at(c + a, v - s * 0.125 + 0.017, e)])
+      m.face([
+        F.at(c + a, v - s * 0.125 - 0.017, e),
+        F.at(c + b, v + s * 0.125 - 0.017, e),
+        F.at(c + b, v + s * 0.125 + 0.017, e),
+        F.at(c + a, v - s * 0.125 + 0.017, e),
+      ])
     }
     flat(m, bow(c, v, 0.052, 0, 300, 5), e + 0.008, tone(p, 1.05))
     const q = v + h / 2 - (i === n - 1 ? 0.07 : 0)
@@ -269,12 +375,17 @@ export function scales(m: Mesh, outer: readonly V2[], inner: readonly V2[], h: n
       q = [F.at(...a, 0.002), F.at(...b, 0.002), F.at(...c, h * 0.8), F.at(...mid, h), F.at(...e, h * 0.8)]
     m.face(area([a, b, c, e]) > 0 ? q : q.reverse(), tone(p, 1.03))
     m.paint(tone(p, 0.76))
-    for (const [x, y] of [[e, mid], [mid, c]]) toward(m, [F.at(...x, h * 0.9), F.at(...y, h * 0.9), F.at(...y, 0), F.at(...x, 0)], [way[0], 0, way[1]])
+    for (const [x, y] of [
+      [e, mid],
+      [mid, c],
+    ])
+      toward(m, [F.at(...x, h * 0.9), F.at(...y, h * 0.9), F.at(...y, 0), F.at(...x, 0)], [way[0], 0, way[1]])
   }
 }
 /** Flower with five petals. */
 export function flower(m: Mesh, u: number, v: number, r: number, p: Paint, d = 0) {
-  const at = (i: number, k: number, e: number) => F.at(u + Math.cos((i / 10) * Math.PI * 2 + 0.3) * r * k, v + Math.sin((i / 10) * Math.PI * 2 + 0.3) * r * k, d + e)
+  const at = (i: number, k: number, e: number) =>
+    F.at(u + Math.cos((i / 10) * Math.PI * 2 + 0.3) * r * k, v + Math.sin((i / 10) * Math.PI * 2 + 0.3) * r * k, d + e)
   m.paint(p)
   for (let i = 0; i < 10; i += 2) {
     m.face([at(i - 1, 0.45, 0), at(i, 1, 0.008), at(i, 0.45, r * 0.4)])
@@ -282,7 +393,18 @@ export function flower(m: Mesh, u: number, v: number, r: number, p: Paint, d = 0
   }
 }
 /** Half-round top stone with a stepped rim, pierced by drops through which the sky shows. Origin: middle of its lower edge on the front; it is `T` deep. */
-export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** Angle, inner and outer end, half width of every hole. */ drops: readonly (readonly [number, number, number, number])[]; hub?: number; /** Sheet on its round back. */ cover?: Paint }, fine: boolean): Part {
+export function fanOf(
+  o: {
+    r: number
+    T: number
+    p: Paint
+    field: number
+    /** Angle, inner and outer end, half width of every hole. */ drops: readonly (readonly [number, number, number, number])[]
+    hub?: number
+    /** Sheet on its round back. */ cover?: Paint
+  },
+  fine: boolean,
+): Part {
   const out = new Part(),
     m = out.m,
     { r, T, p, field, drops } = o,
@@ -294,7 +416,10 @@ export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** An
     // from afar: a disc with a dark middle
     flat(m, a, e)
     flat(m, bow(0, 0, field, 0, 180, 5), e + 0.02, tone(p, drops.length ? 0.62 : 0.9))
-    m.face([...a].reverse().map(q => F.at(q[0], q[1], -T)), p)
+    m.face(
+      [...a].reverse().map(q => F.at(q[0], q[1], -T)),
+      p,
+    )
     return out
   }
   for (let i = 0; i < n; i++) {
@@ -314,7 +439,8 @@ export function fanOf(o: { r: number; T: number; p: Paint; field: number; /** An
   for (const h of holes)
     h.forEach((q, i) => {
       const k = h[(i + 1) % h.length]
-      if (k[0] - q[0] < 0.75 * Math.hypot(k[0] - q[0], k[1] - q[1])) m.face([F.at(...q, -0.03), F.at(...k, -0.03), F.at(...k, -T), F.at(...q, -T)])
+      if (k[0] - q[0] < 0.75 * Math.hypot(k[0] - q[0], k[1] - q[1]))
+        m.face([F.at(...q, -0.03), F.at(...k, -0.03), F.at(...k, -T), F.at(...q, -T)])
     })
   if (o.hub) {
     flat(m, bow(0, 0, o.hub, 0, 180, 5), -0.02, tone(p, 1.05))
@@ -343,7 +469,12 @@ export function upright(m: Mesh, ring: readonly V2[], z0: number, z1: number, ha
   ring.forEach((a, i) => {
     if (half && i === ring.length - 1) return
     const b = ring[(i + 1) % ring.length]
-    m.face([[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]])
+    m.face([
+      [a[0], a[1], z0],
+      [b[0], b[1], z0],
+      [b[0], b[1], z1],
+      [a[0], a[1], z1],
+    ])
   })
 }
 /** Foot of a round column: a dark eight-sided plinth `h` high, a light disc of the same shape, a bulging ring. It ends 0.22 above the plinth. */
@@ -352,8 +483,23 @@ function footOf(m: Mesh, r: number, a: number, h: number, half: Half, o: Stones)
     z = h + 0.105
   upright(m, ring, -0.25, h, half, o.plinth)
   upright(m, ring, h, z, half, o.p)
-  m.face(ring.map(q => [q[0], q[1], z] as V3), o.p)
-  lathe(m, [0, 0, z], [[r + 0.05, 0], [r + 0.062, 0.042], [r + 0.03, 0.083], [r, 0.115]], half ? 8 : 16, o.p, ...angles(half))
+  m.face(
+    ring.map(q => [q[0], q[1], z] as V3),
+    o.p,
+  )
+  lathe(
+    m,
+    [0, 0, z],
+    [
+      [r + 0.05, 0],
+      [r + 0.062, 0.042],
+      [r + 0.03, 0.083],
+      [r, 0.115],
+    ],
+    half ? 8 : 16,
+    o.p,
+    ...angles(half),
+  )
 }
 /** Round column of No 25 on its own axis: drums with light joints, a ring under the neck, a cushion of eggs under a square slab. */
 export function columnOf(o: Stones & { r: number; joints: readonly number[]; half?: Half }): Part {
@@ -363,27 +509,111 @@ export function columnOf(o: Stones & { r: number; joints: readonly number[]; hal
     [from, to] = angles(half),
     turn = (l: V2[], q: Paint) => lathe(m, [0, 0, 0], l, half ? 8 : 16, q, from, to)
   footOf(m, r, 0.377, 0.315, half, o)
-  turn([[r, 0.535], [r - 0.006, 2.99]], p)
-  for (const z of o.joints) turn([[r + 0.0015, z - 0.007], [r + 0.0015, z + 0.007]], o.joint)
-  turn([[r - 0.006, 2.862], [r + 0.022, 2.888], [r - 0.006, 2.914]], p)
-  turn([[r - 0.006, 2.985], [r + 0.032, 3.055]], tone(p, 0.96))
-  turn([[r + 0.032, 3.055], [r + 0.08, 3.162]], tone(p, 0.72))
+  turn(
+    [
+      [r, 0.535],
+      [r - 0.006, 2.99],
+    ],
+    p,
+  )
+  for (const z of o.joints)
+    turn(
+      [
+        [r + 0.0015, z - 0.007],
+        [r + 0.0015, z + 0.007],
+      ],
+      o.joint,
+    )
+  turn(
+    [
+      [r - 0.006, 2.862],
+      [r + 0.022, 2.888],
+      [r - 0.006, 2.914],
+    ],
+    p,
+  )
+  turn(
+    [
+      [r - 0.006, 2.985],
+      [r + 0.032, 3.055],
+    ],
+    tone(p, 0.96),
+  )
+  turn(
+    [
+      [r + 0.032, 3.055],
+      [r + 0.08, 3.162],
+    ],
+    tone(p, 0.72),
+  )
   const n = half ? 9 : 18
   eggs(m, n, p, i => {
     const a = from + ((i + 0.5) / n) * (to - from)
-    return { at: [Math.cos(a) * (r + 0.05), Math.sin(a) * (r + 0.05), 3.108], out: [Math.cos(a), Math.sin(a), -0.35], side: [-Math.sin(a), Math.cos(a), 0] }
+    return {
+      at: [Math.cos(a) * (r + 0.05), Math.sin(a) * (r + 0.05), 3.108],
+      out: [Math.cos(a), Math.sin(a), -0.35],
+      side: [-Math.sin(a), Math.cos(a), 0],
+    }
   })
   slab(m, half < 0 ? [-HEAD.slab, 0] : [half ? 0 : -HEAD.slab, HEAD.slab], [-HEAD.slab, HEAD.slab], p)
   return out
 }
 /** Square head of No 26 round an axis: a band of tiny dentils, a hollow, a thin slab. `w` is half its width below, `v` its upper edge. */
 export function dentilHead(m: Mesh, w: number, v: number, half: Half, p: Paint) {
-  const path: V2[] = half < 0 ? [[0, w], [-w, w], [-w, -w], [0, -w]] : half ? [[0, -w], [w, -w], [w, w], [0, w]] : [[-w, -w], [w, -w], [w, w], [-w, w]],
+  const path: V2[] =
+      half < 0
+        ? [
+            [0, w],
+            [-w, w],
+            [-w, -w],
+            [0, -w],
+          ]
+        : half
+          ? [
+              [0, -w],
+              [w, -w],
+              [w, w],
+              [0, w],
+            ]
+          : [
+              [-w, -w],
+              [w, -w],
+              [w, w],
+              [-w, w],
+            ],
     ring = path.map(q => [q[0], q[1], v - 0.135] as V3)
   m.face([...ring].reverse(), tone(p, 0.8))
-  sweep(m, path, [[0, 0], [0.012, 0], [0.012, 0.05]], v - 0.135, tone(p, 0.62), !half, false)
-  sweep(m, path, [[0.012, 0.05], [0.03, 0.056], [0.078, 0.108], [0.082, 0.135]], v - 0.135, p, !half, false)
-  m.face(path.map(q => [q[0] * (1 + 0.082 / w), q[1] * (1 + 0.082 / w), v] as V3), p)
+  sweep(
+    m,
+    path,
+    [
+      [0, 0],
+      [0.012, 0],
+      [0.012, 0.05],
+    ],
+    v - 0.135,
+    tone(p, 0.62),
+    !half,
+    false,
+  )
+  sweep(
+    m,
+    path,
+    [
+      [0.012, 0.05],
+      [0.03, 0.056],
+      [0.078, 0.108],
+      [0.082, 0.135],
+    ],
+    v - 0.135,
+    p,
+    !half,
+    false,
+  )
+  m.face(
+    path.map(q => [q[0] * (1 + 0.082 / w), q[1] * (1 + 0.082 / w), v] as V3),
+    p,
+  )
   m.paint(tone(p, 1.08))
   for (let i = 0; i < (half ? 3 : 4); i++) {
     const [a, b] = [path[i], path[(i + 1) % 4]],
@@ -408,9 +638,28 @@ export function leafColumnOf(o: Stones & { r: number; a: number; h: number; v: n
     turn = (l: V2[], q: Paint) => lathe(m, [0, 0, 0], l, half ? 8 : 16, q, from, to),
     at = (a: number, k: number, h: number): V3 => [Math.cos(a) * k, Math.sin(a) * k, z + h]
   footOf(m, r, o.a, o.h, half, o)
-  turn([[r, o.h + 0.22], [t, z]], p)
-  turn([[t, z - 0.02], [t + 0.018, z - 0.004], [t + 0.012, z + 0.012]], p)
-  turn([[t - 0.004, z + 0.01], [t + 0.02, z + 0.15]], tone(p, 0.7))
+  turn(
+    [
+      [r, o.h + 0.22],
+      [t, z],
+    ],
+    p,
+  )
+  turn(
+    [
+      [t, z - 0.02],
+      [t + 0.018, z - 0.004],
+      [t + 0.012, z + 0.012],
+    ],
+    p,
+  )
+  turn(
+    [
+      [t - 0.004, z + 0.01],
+      [t + 0.02, z + 0.15],
+    ],
+    tone(p, 0.7),
+  )
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2
     if (half && Math.cos(a) * half < 0.1) continue
@@ -418,10 +667,23 @@ export function leafColumnOf(o: Stones & { r: number; a: number; h: number; v: n
       // a leaf rolls out over the corner of the slab
       const spine = [at(a, t, 0.012), at(a, t + 0.075, 0.05), at(a, t + 0.115, 0.1), at(a, t + 0.075, 0.148)]
       for (const s of [-1, 1]) {
-        const rim = [at(a + s * 0.24, t, 0.02), at(a + s * 0.36, t + 0.02, 0.07), at(a + s * 0.3, t + 0.045, 0.125), at(a + s * 0.16, t + 0.05, 0.148)]
-        for (let k = 0; k < 3; k++) toward(m, [spine[k], rim[k], rim[k + 1], spine[k + 1]], [Math.cos(a + s), Math.sin(a + s), 0], tone(p, k === 1 ? 1.05 : 0.92))
+        const rim = [
+          at(a + s * 0.24, t, 0.02),
+          at(a + s * 0.36, t + 0.02, 0.07),
+          at(a + s * 0.3, t + 0.045, 0.125),
+          at(a + s * 0.16, t + 0.05, 0.148),
+        ]
+        for (let k = 0; k < 3; k++)
+          toward(m, [spine[k], rim[k], rim[k + 1], spine[k + 1]], [Math.cos(a + s), Math.sin(a + s), 0], tone(p, k === 1 ? 1.05 : 0.92))
       }
-    } else for (const s of [-1, 1]) toward(m, [at(a, t + 0.012, 0.02), at(a + s * 0.17, t + 0.026, 0.14), at(a, t + 0.034, 0.12)], [Math.cos(a), Math.sin(a), 0], tone(p, 1.02))
+    } else
+      for (const s of [-1, 1])
+        toward(
+          m,
+          [at(a, t + 0.012, 0.02), at(a + s * 0.17, t + 0.026, 0.14), at(a, t + 0.034, 0.12)],
+          [Math.cos(a), Math.sin(a), 0],
+          tone(p, 1.02),
+        )
   }
   const head = new Part()
   dentilHead(head.m, 0.335, v, half, p)
@@ -442,7 +704,14 @@ export function eggs(m: Mesh, n: number, p: Paint, place: (i: number) => { at: V
         return m.vert(q[0], q[1], q[2], g[0] / w, g[1] / w, g[2] / w, s, z)
       },
       first = m.verts
-    for (const [s, z, d] of [[0, -0.05, -0.012], [0.033, -0.026, -0.002], [0.036, 0.03, 0.016], [-0.036, 0.03, 0.016], [-0.033, -0.026, -0.002]]) put(s, z, d, 0.35)
+    for (const [s, z, d] of [
+      [0, -0.05, -0.012],
+      [0.033, -0.026, -0.002],
+      [0.036, 0.03, 0.016],
+      [-0.036, 0.03, 0.016],
+      [-0.033, -0.026, -0.002],
+    ])
+      put(s, z, d, 0.35)
     const c = put(0, 0.004, 0.036, 1)
     for (let k = 0; k < 5; k++) m.tri(first + k, first + ((k + 1) % 5), c)
   }

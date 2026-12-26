@@ -29,11 +29,18 @@ export const C = 0.319,
   GREEN: Paint = { mat: 'roof-flat', tint: '#6f7567' },
   GRAVEL = { mat: 'gravel', tint: '#7d766d' } satisfies Paint,
   /** The lower third of every window: a dark sheet of metal. */ SPANDREL: Paint = { mat: 'paint', tint: '#2d3033' },
-  /** Panes that mirror the houses across the street instead of the sky, so they are nearly black by day. */ GLOOM: Paint = { mat: 'lacquer', tint: '#282b29', k: 0.6 }
+  /** Panes that mirror the houses across the street instead of the sky, so they are nearly black by day. */ GLOOM: Paint = {
+    mat: 'lacquer',
+    tint: '#282b29',
+    k: 0.6,
+  }
 
 /** Travertine is pale, with short dark pores and soft veins that lie level. Two pictures, stretched along the wall, look like it. The first one
  *  has bolt holes and seams: these are the places between them, from its left and from its top; the last four have only few pores. */
-const PLACES = { u: [0.03, 0.08, 0.13, 0.28, 0.33, 0.38, 0.53, 0.58, 0.63, 0.78, 0.83, 0.88], v: [0.36, 0.374, 0.546, 0.56, 0.367, 0.553, 0.056, 0.064, 0.864, 0.872] },
+const PLACES = {
+    u: [0.03, 0.08, 0.13, 0.28, 0.33, 0.38, 0.53, 0.58, 0.63, 0.78, 0.83, 0.88],
+    v: [0.36, 0.374, 0.546, 0.56, 0.367, 0.553, 0.056, 0.064, 0.864, 0.872],
+  },
   /** Slab for slab, as measured side by side in daylight: most are grey cream, some warmer, some darker. */
   TONES = ['#cec8c1', '#ccc6bf', '#d0c9c0', '#cac4be', '#cdc7bf', '#d1c8bc', '#c7c1ba'],
   LENGTHS = [0.78, 0.9, 1, 1.1, 1.25, 1.4]
@@ -45,7 +52,12 @@ function slab(m: Mesh, f: Face, a: number, b: number, v0: number, v1: number, r:
     u = veined ? Math.floor(r() * 16) / 16 : r.pick(PLACES.u),
     v = veined ? Math.floor(r() * 16) / 16 : 1 - r.pick(PLACES.v) - 0.084
   f.panel(m, a, v0, b, v1, 0, { mat: veined ? 'compacted' : 'concrete', tint: r.pick(TONES), k: 0.98 + Math.floor(r() * 5) * 0.01 })
-  for (const [i, x, y] of [[0, 0, 0], [1, 1, 0], [2, 1, 1], [3, 0, 1]]) {
+  for (const [i, x, y] of [
+    [0, 0, 0],
+    [1, 1, 0],
+    [2, 1, 1],
+    [3, 0, 1],
+  ]) {
     m.uv[(from + i) * 2] = u + (x * (b - a)) / su
     m.uv[(from + i) * 2 + 1] = v + (y * (v1 - v0)) / sv
   }
@@ -71,7 +83,12 @@ export type Wall = {
   hit?: boolean
   cap?: boolean
 }
-const rect = (f: Face, a: number, b: number, c: number, e: number, d = 0): V3[] => [f.at(a, b, d), f.at(c, b, d), f.at(c, e, d), f.at(a, e, d)]
+const rect = (f: Face, a: number, b: number, c: number, e: number, d = 0): V3[] => [
+  f.at(a, b, d),
+  f.at(c, b, d),
+  f.at(c, e, d),
+  f.at(a, e, d),
+]
 /** Lays the picture of the stone so that its rows are the courses of the house. */
 function lay(m: Mesh, from: number, f: Face, shift = 0) {
   for (let i = from; i < m.verts; i++) {
@@ -108,7 +125,11 @@ export function wall(out: Part, f: Face, w: Wall, fine: boolean) {
   }
   if (!w.open) {
     const from = m.verts
-    m.face(rect(f, w.u0, low, w.u1, top), p, holes.map(h => rect(f, h.u0, zOf(h.n0), h.u1, zOf(h.n1))))
+    m.face(
+      rect(f, w.u0, low, w.u1, top),
+      p,
+      holes.map(h => rect(f, h.u0, zOf(h.n0), h.u1, zOf(h.n1))),
+    )
     lay(m, from, f)
   } else {
     // what one sees between the slabs is the dark layer behind them
@@ -136,7 +157,11 @@ export function wall(out: Part, f: Face, w: Wall, fine: boolean) {
         }
       run(u, w.u1)
     }
-    m.face(rect(f, w.u0, low, w.u1, top - 0.02, -BACK), JOINT, holes.map(h => rect(f, h.u0, zOf(h.n0), h.u1, zOf(h.n1), -BACK)))
+    m.face(
+      rect(f, w.u0, low, w.u1, top - 0.02, -BACK),
+      JOINT,
+      holes.map(h => rect(f, h.u0, zOf(h.n0), h.u1, zOf(h.n1), -BACK)),
+    )
   }
   if (w.cap !== false) f.block(m, w.u0, top - 0.025, w.u1, top + 0.02, -0.02, 0.018, CAP)
 }
@@ -145,7 +170,20 @@ export function wall(out: Part, f: Face, w: Wall, fine: boolean) {
 export const WIDE = 1.66,
   DEEP = 0.26,
   SPLIT = 0.31
-const look = (o: Partial<WindowLook>): WindowLook => ({ w: 1.6, h: 2.5, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#2b2f32', fw: 0.045, deep: 0.1, arch: 0, room: 'office', ...o })
+const look = (o: Partial<WindowLook>): WindowLook => ({
+  w: 1.6,
+  h: 2.5,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#2b2f32',
+  fw: 0.045,
+  deep: 0.1,
+  arch: 0,
+  room: 'office',
+  ...o,
+})
 export const PANE = look({}),
   /** Towards the square nobody lowers a blind: only what the pane mirrors. */ CALM = look({ room: 'dark' }),
   SPLITTED = look({ transom: SPLIT })
@@ -187,7 +225,18 @@ export function rows(out: Part, f: Face, axes: readonly number[], storeys: reado
   return l
 }
 /** A window that turns the corner: `a` ends there, `b` begins there. Returns the openings of both walls. */
-export function corner(out: Part, a: Face, ua: number, b: Face, ub: number, storeys: readonly number[], fine: boolean, wa = 1.85, wb = 1.85, deep = DEEP): [Hole[], Hole[]] {
+export function corner(
+  out: Part,
+  a: Face,
+  ua: number,
+  b: Face,
+  ub: number,
+  storeys: readonly number[],
+  fine: boolean,
+  wa = 1.85,
+  wb = 1.85,
+  deep = DEEP,
+): [Hole[], Hole[]] {
   const m = out.m,
     A: Hole[] = [],
     B: Hole[] = []
@@ -247,7 +296,11 @@ export function deck(m: Mesh, d: Deck, fine: boolean) {
     flat(x0, x1, y0, y1, d.top - 0.1, d.p ?? GREEN)
     return
   }
-  m.face([q(X0, Y0, d.roof), q(X1, Y0, d.roof), q(X1, Y1, d.roof), q(X0, Y1, d.roof)], d.p ?? GREEN, (d.holes ?? []).map(([a, b, c, g]) => [q(a, c, d.roof), q(b, c, d.roof), q(b, g, d.roof), q(a, g, d.roof)]))
+  m.face(
+    [q(X0, Y0, d.roof), q(X1, Y0, d.roof), q(X1, Y1, d.roof), q(X0, Y1, d.roof)],
+    d.p ?? GREEN,
+    (d.holes ?? []).map(([a, b, c, g]) => [q(a, c, d.roof), q(b, c, d.roof), q(b, g, d.roof), q(a, g, d.roof)]),
+  )
   if (n) {
     flat(x0, x1, y0, Y0, d.top, CAP)
     m.face([q(X1, Y0, d.roof), q(X0, Y0, d.roof), q(X0, Y0, d.top), q(X1, Y0, d.top)], CAP)
@@ -266,11 +319,39 @@ export function deck(m: Mesh, d: Deck, fine: boolean) {
   }
 }
 /** A plain box from corner to corner. */
-export function crate(m: Mesh, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, p: Paint, lid: Paint = p, bottom = false) {
+export function crate(
+  m: Mesh,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  z0: number,
+  z1: number,
+  p: Paint,
+  lid: Paint = p,
+  bottom = false,
+) {
   north(y0).panel(m, x0, z0, x1, z1, 0, p)
   south(y1).panel(m, -x1, z0, -x0, z1, 0, p)
   west(x1).panel(m, y0, z0, y1, z1, 0, p)
   east(x0).panel(m, -y1, z0, -y0, z1, 0, p)
-  m.face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], lid)
-  if (bottom) m.face([[x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0]], p)
+  m.face(
+    [
+      [x0, y0, z1],
+      [x1, y0, z1],
+      [x1, y1, z1],
+      [x0, y1, z1],
+    ],
+    lid,
+  )
+  if (bottom)
+    m.face(
+      [
+        [x0, y1, z0],
+        [x1, y1, z0],
+        [x1, y0, z0],
+        [x0, y0, z0],
+      ],
+      p,
+    )
 }

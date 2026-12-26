@@ -18,13 +18,29 @@ const FRAME: Coat = { mat: 'paint', tint: '#988776' },
   JAMB = 0.07,
   BACK = 3.55, // the rooms end here with a wall: nobody walks in
   TOP = 3.12
-export type Bay = { a: number; b: number; /** Floor behind the glass. */ floor: number; door?: 'left' | 'right'; /** Behind the glass hang curtains instead of a café. */ shut?: boolean }
+export type Bay = {
+  a: number
+  b: number
+  /** Floor behind the glass. */ floor: number
+  door?: 'left' | 'right'
+  /** Behind the glass hang curtains instead of a café. */ shut?: boolean
+}
 
 /** One bay of glass between two piers. */
 export function glazing(out: Part, o: Bay, fine: boolean) {
   const { a, b, floor: g } = o,
     m = out.m,
-    look = { w: 1, h: 1, sill: 0, transom: 0, bars: [1, 1] as [number, number], frame: '#988776', deep: 0.1, arch: 0, room: 'shop' as const }
+    look = {
+      w: 1,
+      h: 1,
+      sill: 0,
+      transom: 0,
+      bars: [1, 1] as [number, number],
+      frame: '#988776',
+      deep: 0.1,
+      arch: 0,
+      room: 'shop' as const,
+    }
   if (!fine) {
     out.panes.add(F, a, g, b, HEAD + 0.12, 0.045, { ...look, sashes: 3, fw: 0.08 }, 0.4)
     return
@@ -43,11 +59,25 @@ export function glazing(out: Part, o: Bay, fine: boolean) {
     if (left) bar(d1, g - 0.4, (w0 = d1 + 0.13), HEAD)
     else bar((w1 = d0 - 0.13), g - 0.4, d0, HEAD)
     // the leaf: narrow stiles, a high foot
-    for (const [u0, v0, u1, v1] of [[d0, g + 0.01, d0 + 0.08, HEAD], [d1 - 0.08, g + 0.01, d1, HEAD], [d0 + 0.08, g + 0.01, d1 - 0.08, g + 0.2], [d0 + 0.08, HEAD - 0.1, d1 - 0.08, HEAD]] as const) // prettier-ignore
+    for (const [u0, v0, u1, v1] of [
+      [d0, g + 0.01, d0 + 0.08, HEAD],
+      [d1 - 0.08, g + 0.01, d1, HEAD],
+      [d0 + 0.08, g + 0.01, d1 - 0.08, g + 0.2],
+      [d0 + 0.08, HEAD - 0.1, d1 - 0.08, HEAD],
+    ] as const)
+      // prettier-ignore
       F.block(m, u0, v0, u1, v1, -0.31, -0.25, LEAF)
     F.block(m, grip - 0.014, g + 0.85, grip + 0.014, g + 1.55, -0.21, -0.182, STEEL)
     F.block(m, d0 - 0.02, g - 0.4, d1 + 0.02, g + 0.01, -0.33, -0.16, SOCLE)
-    out.clear.face([F.at(d0 + 0.08, g + 0.2, GLASS), F.at(d1 - 0.08, g + 0.2, GLASS), F.at(d1 - 0.08, HEAD - 0.1, GLASS), F.at(d0 + 0.08, HEAD - 0.1, GLASS)], 'plain')
+    out.clear.face(
+      [
+        F.at(d0 + 0.08, g + 0.2, GLASS),
+        F.at(d1 - 0.08, g + 0.2, GLASS),
+        F.at(d1 - 0.08, HEAD - 0.1, GLASS),
+        F.at(d0 + 0.08, HEAD - 0.1, GLASS),
+      ],
+      'plain',
+    )
   }
   F.block(m, w0, g - 0.5, w1, g + 0.34, -0.33, -0.2, SOCLE)
   bar(w0, g + 0.34, w1, g + 0.41, -0.16)
@@ -86,7 +116,17 @@ function table(wood: string, seat: string): Part {
   const out = new Part(),
     m = out.m,
     leg = paint('#3b3632')
-  lathe(m, [0, 0, 0.72], [[0.36, 0], [0.36, 0.03], [0.001, 0.031]], 10, paint(wood, 1.15))
+  lathe(
+    m,
+    [0, 0, 0.72],
+    [
+      [0.36, 0],
+      [0.36, 0.03],
+      [0.001, 0.031],
+    ],
+    10,
+    paint(wood, 1.15),
+  )
   stick(m, 0, 0, 0.02, 0.72, 0.03, leg)
   box(m, [0, 0, 0], 0.42, 0.42, 0.02, 0.4, leg)
   for (const s of [-1, 1]) {
@@ -96,7 +136,17 @@ function table(wood: string, seat: string): Part {
     for (const e of [-1, 1]) for (const f of [-1, 1]) stick(m, x + e * 0.17, f * 0.18, 0, e === s ? 0.86 : 0.44, 0.015, leg)
   }
   // a cup and a menu
-  lathe(m, [0.12, -0.08, 0.751], [[0.03, 0], [0.04, 0.06], [0.001, 0.05]], 6, paint('#e9e6de'))
+  lathe(
+    m,
+    [0.12, -0.08, 0.751],
+    [
+      [0.03, 0],
+      [0.04, 0.06],
+      [0.001, 0.05],
+    ],
+    6,
+    paint('#e9e6de'),
+  )
   box(m, [-0.1, 0.1, 0.751], 0.02, 0.14, 0.2, 0.5, paint('#d8cbb2'))
   return shine(out)
 }
@@ -104,7 +154,18 @@ function pendant(): Part {
   const out = new Part(),
     m = out.m
   stick(m, 0, 0, 0.16, 1, 0.005, paint('#26282a'))
-  lathe(m, [0, 0, 0], [[0.001, 0], [0.055, 0.05], [0.03, 0.13], [0.02, 0.17]], 7, { mat: 'glow', tint: '#ffb35c' })
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.001, 0],
+      [0.055, 0.05],
+      [0.03, 0.13],
+      [0.02, 0.17],
+    ],
+    7,
+    { mat: 'glow', tint: '#ffb35c' },
+  )
   return out
 }
 export function room(out: Part, o: Room) {
@@ -116,12 +177,57 @@ export function room(out: Part, o: Room) {
     shade = (q: V3) => 0.62 + 0.38 / (1 + Math.max(0, q[1] - y0) * 0.55),
     n = Math.round((x1 - x0) / 0.34),
     at = (i: number, k = n) => x0 + ((x1 - x0) * i) / k
-  for (let i = 0; i < n; i++) m.face([[at(i), y0, g], [at(i + 1), y0, g], [at(i + 1), BACK, g], [at(i), BACK, g]], paint(o.boards, r.range(0.86, 1.08)), [], shade)
-  m.face([[x0, BACK, TOP], [x1, BACK, TOP], [x1, y0, TOP], [x0, y0, TOP]], paint('#cfc8ba'), [], shade)
+  for (let i = 0; i < n; i++)
+    m.face(
+      [
+        [at(i), y0, g],
+        [at(i + 1), y0, g],
+        [at(i + 1), BACK, g],
+        [at(i), BACK, g],
+      ],
+      paint(o.boards, r.range(0.86, 1.08)),
+      [],
+      shade,
+    )
+  m.face(
+    [
+      [x0, BACK, TOP],
+      [x1, BACK, TOP],
+      [x1, y0, TOP],
+      [x0, y0, TOP],
+    ],
+    paint('#cfc8ba'),
+    [],
+    shade,
+  )
   const tall = g + 1.15,
-    side = (x: number, a: number, b: number, z0: number, z1: number, p: Paint) => m.face([[x, a, z0], [x, b, z0], [x, b, z1], [x, a, z1]], p, [], shade)
-  for (const [z0, z1, p] of [[g, tall, paint(o.wood)], [tall, TOP, paint(o.wall)]] as const) {
-    m.face([[x0, BACK, z0], [x1, BACK, z0], [x1, BACK, z1], [x0, BACK, z1]], p, [], shade)
+    side = (x: number, a: number, b: number, z0: number, z1: number, p: Paint) =>
+      m.face(
+        [
+          [x, a, z0],
+          [x, b, z0],
+          [x, b, z1],
+          [x, a, z1],
+        ],
+        p,
+        [],
+        shade,
+      )
+  for (const [z0, z1, p] of [
+    [g, tall, paint(o.wood)],
+    [tall, TOP, paint(o.wall)],
+  ] as const) {
+    m.face(
+      [
+        [x0, BACK, z0],
+        [x1, BACK, z0],
+        [x1, BACK, z1],
+        [x0, BACK, z1],
+      ],
+      p,
+      [],
+      shade,
+    )
     side(x0, y0, BACK, z0, z1, p)
     side(x1, BACK, y0, z0, z1, p)
   }
@@ -135,14 +241,31 @@ export function room(out: Part, o: Room) {
     if (x > b0 - 0.4 && x < b1 + 0.4) continue
     const h = r.range(0.4, 0.62)
     box(m, [x, BACK - 0.02, g + 1.6], h * r.range(0.8, 1.3) + 0.08, 0.03, h + 0.08, 0, paint('#2f2a25'))
-    F.panel(m, x - h * 0.42, g + 1.64, x + h * 0.42, g + 1.6 + h, 0.05 - BACK, paint(['#a9895a', '#7f8c86', '#b9a990', '#8c5b46'][Math.floor(r() * 4)]))
+    F.panel(
+      m,
+      x - h * 0.42,
+      g + 1.64,
+      x + h * 0.42,
+      g + 1.6 + h,
+      0.05 - BACK,
+      paint(['#a9895a', '#7f8c86', '#b9a990', '#8c5b46'][Math.floor(r() * 4)]),
+    )
   }
   // the counter with what stands on it, shelves and bottles behind
   box(m, [c, 2.35, g], w, 0.6, 1.06, 0, paint(o.wood, 0.9))
   box(m, [c, 2.33, g + 1.06], w + 0.08, 0.72, 0.05, 0, paint('#4a3a2c'))
   for (const z of [1.42, 1.78, 2.14]) {
     box(m, [c, BACK - 0.13, g + z], w, 0.24, 0.03, 0, paint('#5b4632'), true)
-    for (let x = b0 + 0.12; x < b1 - 0.08; x += r.range(0.12, 0.26)) box(m, [x, BACK - 0.13, g + z + 0.03], 0.068, 0.068, r.range(0.13, 0.26), 0, paint(['#3f5a3c', '#7a4a22', '#c9c3b2', '#8a2f2a', '#b98b3a', '#4c5a66'][Math.floor(r() * 6)]))
+    for (let x = b0 + 0.12; x < b1 - 0.08; x += r.range(0.12, 0.26))
+      box(
+        m,
+        [x, BACK - 0.13, g + z + 0.03],
+        0.068,
+        0.068,
+        r.range(0.13, 0.26),
+        0,
+        paint(['#3f5a3c', '#7a4a22', '#c9c3b2', '#8a2f2a', '#b98b3a', '#4c5a66'][Math.floor(r() * 6)]),
+      )
   }
   if (o.goods === 'beer') for (const e of [-0.4, 0, 0.4]) box(m, [c + e, 2.2, g + 1.11], 0.05, 0.05, 0.34, 0, STEEL)
   else
@@ -150,7 +273,15 @@ export function room(out: Part, o: Room) {
       const x = b0 + 0.18 + i * 0.27,
         ice = ['#e8c8c4', '#d8b27a', '#6b4330', '#b9cfa6', '#efe6cc', '#b5475a', '#e3a45a'],
         cake = ['#8a5a34', '#c9a066', '#5c3524', '#d9c7a6']
-      box(m, [x, 2.18, g + 1.11], 0.2, o.goods === 'ice' ? 0.34 : 0.2, 0.09, 0, paint((o.goods === 'ice' ? ice : cake)[(i * 3 + o.seed) % (o.goods === 'ice' ? 7 : 4)]))
+      box(
+        m,
+        [x, 2.18, g + 1.11],
+        0.2,
+        o.goods === 'ice' ? 0.34 : 0.2,
+        0.09,
+        0,
+        paint((o.goods === 'ice' ? ice : cake)[(i * 3 + o.seed) % (o.goods === 'ice' ? 7 : 4)]),
+      )
     }
   out.put(shine(inside), [0, 0, 0])
   const set = table(o.wood, o.seat),

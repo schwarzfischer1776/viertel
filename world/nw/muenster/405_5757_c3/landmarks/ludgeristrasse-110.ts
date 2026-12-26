@@ -39,8 +39,29 @@ function lay(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: number, d
   else f.panel(m, u0, v0, u1, v1, d1, p)
 }
 /** White timber window: panes below and above a thick transom, `cols` panes to a sash; `d` is the depth of the glass. */
-function white(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, o: { d: number; sashes: number; cols: number; rows: [number, number]; split: number; seed: number; room?: WindowLook['room'] }, fine: boolean) {
-  const look: WindowLook = { w: u1 - u0, h: v1 - v0, sill: 0, sashes: o.sashes, transom: 0, bars: [o.cols, o.rows[0]], frame: '#e4e2da', fw: 0.055, deep: 0, arch: 0, room: o.room ?? 'home' },
+function white(
+  out: Part,
+  f: Face,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  o: { d: number; sashes: number; cols: number; rows: [number, number]; split: number; seed: number; room?: WindowLook['room'] },
+  fine: boolean,
+) {
+  const look: WindowLook = {
+      w: u1 - u0,
+      h: v1 - v0,
+      sill: 0,
+      sashes: o.sashes,
+      transom: 0,
+      bars: [o.cols, o.rows[0]],
+      frame: '#e4e2da',
+      fw: 0.055,
+      deep: 0,
+      arch: 0,
+      room: o.room ?? 'home',
+    },
     s = v0 + (v1 - v0) * o.split
   if (!fine) return out.panes.add(f, u0, v0, u1, v1, o.d, { ...look, transom: o.split, bars: [o.cols, o.rows[0] + o.rows[1]] }, o.seed)
   out.panes.add(f, u0, v0, u1, s, o.d, look, o.seed)
@@ -53,8 +74,16 @@ function slab(m: Mesh, ring: V2[], z0: number, z1: number, p: Paint, top: Paint 
     const [a, b] = [ring[i], ring[i + 1]]
     m.face([[...a, z0], [...b, z0], [...b, z1], [...a, z1]], p) // prettier-ignore
   }
-  if (under) m.face([...ring].reverse().map(q => [q[0], q[1], z0] as V3), p)
-  if (top) m.face(ring.map(q => [q[0], q[1], z1] as V3), top)
+  if (under)
+    m.face(
+      [...ring].reverse().map(q => [q[0], q[1], z0] as V3),
+      p,
+    )
+  if (top)
+    m.face(
+      ring.map(q => [q[0], q[1], z1] as V3),
+      top,
+    )
 }
 
 /** One of the two shallow bays, `x` its left end; two storeys of white windows between stepped mouldings. */
@@ -68,7 +97,17 @@ function bay(fine: boolean, seed: number): Part {
     // one plain body with the two storeys of windows
     slab(m, ring, FLOOR, UPPER, STUCCO, null, false)
     const { f, L } = sheet(ring[1], ring[2], 0)
-    for (const z of [7.6, 11.1]) out.panes.add(f, 0.02, z, L - 0.02, z + 1.95, 0.02, { w: 0.8, h: 2, sill: 0, sashes: 1, transom: 0.64, bars: [3, 6], frame: '#e4e2da', fw: 0.09, deep: 0, arch: 0, room: 'home' }, seed)
+    for (const z of [7.6, 11.1])
+      out.panes.add(
+        f,
+        0.02,
+        z,
+        L - 0.02,
+        z + 1.95,
+        0.02,
+        { w: 0.8, h: 2, sill: 0, sashes: 1, transom: 0.64, bars: [3, 6], frame: '#e4e2da', fw: 0.09, deep: 0, arch: 0, room: 'home' },
+        seed,
+      )
     return out
   }
   slab(m, plan(-0.16), FLOOR, 6.72, TRIM, null)
@@ -83,7 +122,11 @@ function bay(fine: boolean, seed: number): Part {
   slab(m, plan(0.1), 13.16, 13.3, TRIM, null)
   slab(m, plan(0.17), 13.3, 13.6, TRIM, null)
   // storeys of windows: three sides, posts of white timber at the corners
-  for (const [z0, z1, s] of [[7.58, 9.68, 0], [11.17, 13.0, 0.4]]) // prettier-ignore
+  for (const [z0, z1, s] of [
+    [7.58, 9.68, 0],
+    [11.17, 13.0, 0.4],
+  ])
+    // prettier-ignore
     for (let i = 0; i < 3; i++) {
       const { f, L } = sheet(ring[i], ring[i + 1], 0),
         e = i === 1 ? 0.07 : 0.05
@@ -123,7 +166,10 @@ function pilaster(fine: boolean): Part {
   if (!fine) return out
   for (let i = 0; i < 5; i++) {
     const u = -0.17 + i * 0.085
-    m.face([F.at(u - 0.027, FLOOR + 0.02, 0.054), F.at(u, FLOOR + 0.02, 0.052), F.at(u, top, 0.052), F.at(u - 0.027, top, 0.054)], { ...GROOVE, k: 0.72 })
+    m.face([F.at(u - 0.027, FLOOR + 0.02, 0.054), F.at(u, FLOOR + 0.02, 0.052), F.at(u, top, 0.052), F.at(u - 0.027, top, 0.054)], {
+      ...GROOVE,
+      k: 0.72,
+    })
     m.face([F.at(u, FLOOR + 0.02, 0.052), F.at(u + 0.027, FLOOR + 0.02, 0.054), F.at(u + 0.027, top, 0.054), F.at(u, top, 0.052)], GROOVE)
   }
   // bracket: a bent plate, seen from the side an S
@@ -145,7 +191,10 @@ function arcade(out: Part, fine: boolean) {
     top: V2[] = [[L, LOWER], [0, LOWER]], // prettier-ignore
     t = 0.48,
     D = 2.6
-  m.face(frontRing(L, ARCHES, top, fine).map(q => F.at(...q)), RENDER)
+  m.face(
+    frontRing(L, ARCHES, top, fine).map(q => F.at(...q)),
+    RENDER,
+  )
   for (const a of ARCHES) {
     const l = lineOf(a, fine ? 16 : 6)
     for (let i = 0; i + 1 < l.length; i++) m.face([F.at(...l[i], 0), F.at(...l[i], -t), F.at(...l[i + 1], -t), F.at(...l[i + 1], 0)], SMOOTH) // prettier-ignore
@@ -158,14 +207,40 @@ function arcade(out: Part, fine: boolean) {
   if (fine) passage(out, { L, arches: ARCHES, t, D, top: 3.3, inner: { mat: 'plaster', tint: '#a8a196' }, ends: ['shut', 'shut'] }, fine)
   // shops behind the arcade: glass from floor to ceiling, the door in the middle
   const g = new Face([0, D, 0], [0, -1, 0]),
-    look: WindowLook = { w: 2, h: 2.7, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#3a3735', fw: 0.05, deep: 0, arch: 0, room: 'shop' }
+    look: WindowLook = {
+      w: 2,
+      h: 2.7,
+      sill: 0,
+      sashes: 2,
+      transom: 0,
+      bars: [1, 1],
+      frame: '#3a3735',
+      fw: 0.05,
+      deep: 0,
+      arch: 0,
+      room: 'shop',
+    }
   g.panel(m, 0, -0.3, L, 3.4, -0.02, { mat: 'paint', tint: '#4a4541' })
   for (const [a, b, s] of [[0.5, 3.1, 2], [3.5, 5.5, 2], [5.9, 8.5, 2]]) out.panes.add(g, a, 0.12, b, 2.85, 0.02, { ...look, sashes: s }, 0.3) // prettier-ignore
   if (fine) for (const u of [3.3, 5.7]) g.block(m, u - 0.12, -0.3, u + 0.12, 3.3, 0, 0.12, { mat: 'paint', tint: '#7c2f2c' }) // prettier-ignore
   // white windows of the first floor lie flush in the render
-  for (const [a, b, n] of [[0.7, 1.96, 2], [2.5, 6.5, 5], [7.0, 8.3, 2]]) { // prettier-ignore
+  for (const [a, b, n] of [
+    [0.7, 1.96, 2],
+    [2.5, 6.5, 5],
+    [7.0, 8.3, 2],
+  ]) {
+    // prettier-ignore
     if (fine) F.block(m, a, SILL, b, 6.27, 0, 0.035, WHITE)
-    white(out, F, a + 0.04, SILL + 0.05, b - 0.04, 6.23, { d: 0.047, sashes: n, cols: 2, rows: [3, 2], split: 0.565, seed: 0.1 * n + a * 0.07, room: 'office' }, fine)
+    white(
+      out,
+      F,
+      a + 0.04,
+      SILL + 0.05,
+      b - 0.04,
+      6.23,
+      { d: 0.047, sashes: n, cols: 2, rows: [3, 2], split: 0.565, seed: 0.1 * n + a * 0.07, room: 'office' },
+      fine,
+    )
     if (fine) for (let i = 1; i < n; i++) F.block(m, a + ((b - a) * i) / n - 0.035, SILL + 0.05, a + ((b - a) * i) / n + 0.035, 6.23, 0.04, 0.075, WHITE) // prettier-ignore
     if (fine) F.block(m, a - 0.03, SILL - 0.05, b + 0.03, SILL + 0.02, 0, 0.09, WHITE)
   }
@@ -196,14 +271,20 @@ function storeys(out: Part, fine: boolean) {
     holes: V2[][] = []
   // outer axes: flat windows in deep reveals, framed fields between and below them
   for (const u of [1.32, 7.68])
-    for (const [z0, z1, k] of [[7.64, 9.66, 0], [11.12, 13.02, 1]]) { // prettier-ignore
+    for (const [z0, z1, k] of [
+      [7.64, 9.66, 0],
+      [11.12, 13.02, 1],
+    ]) {
+      // prettier-ignore
       const [a, b] = [u - 0.49, u + 0.49],
         d = fine ? -0.19 : 0.02
       white(out, F, a + 0.03, z0, b - 0.03, z1 - 0.03, { d, sashes: 2, cols: 2, rows: [3, 2], split: 0.64, seed: u * 0.1 + k * 0.37 }, fine)
       if (!fine) continue
       holes.push([[a, z0], [a, z1], [b, z1], [b, z0]]) // prettier-ignore
       const r: V2[] = [[a, z0], [b, z0], [b, z1], [a, z1]] // prettier-ignore
-      r.forEach((q, i) => m.face([F.at(...q, 0), F.at(...r[(i + 1) % 4], 0), F.at(...r[(i + 1) % 4], d - 0.02), F.at(...q, d - 0.02)], STUCCO))
+      r.forEach((q, i) =>
+        m.face([F.at(...q, 0), F.at(...r[(i + 1) % 4], 0), F.at(...r[(i + 1) % 4], d - 0.02), F.at(...q, d - 0.02)], STUCCO),
+      )
       F.block(m, a - 0.07, z0 - 0.09, b + 0.07, z0, -0.1, 0.09, TRIM)
       out.stain('sill', F, a - 0.1, z0 - 0.8, b + 0.1, z0 - 0.09, 0.5)
       // the framed field
@@ -219,7 +300,10 @@ function storeys(out: Part, fine: boolean) {
   const shelf = (z: number, h: number, e: number) => {
     if (fine) F.block(m, -0.02, z, L + 0.02, z + h, -0.02, e, TRIM)
     else slab(m, [[0, 0], [0, -e], [L, -e], [L, 0]], z, z + h, TRIM, null) // prettier-ignore
-    m.face([F.at(-0.05, z + h, e + 0.05), F.at(L + 0.05, z + h, e + 0.05), F.at(L + 0.05, z + h + 0.09, 0), F.at(-0.05, z + h + 0.09, 0)], ZINC)
+    m.face(
+      [F.at(-0.05, z + h, e + 0.05), F.at(L + 0.05, z + h, e + 0.05), F.at(L + 0.05, z + h + 0.09, 0), F.at(-0.05, z + h + 0.09, 0)],
+      ZINC,
+    )
     F.panel(m, -0.05, z + h - 0.05, L + 0.05, z + h, e + 0.05, ZINC)
   }
   if (fine) F.block(m, 0, LOWER - 0.08, L, LOWER + 0.04, 0, 0.1, SMOOTH)
@@ -247,11 +331,22 @@ function attic(out: Part, fine: boolean) {
   for (const u of [2.9, 3.95, 5.0, 6.05]) {
     const [a, b, z0, z1] = [u - 0.35, u + 0.35, 14.76, 15.87],
       d = fine ? -0.2 : 0.02
-    out.panes.add(F, a, z0, b, z1, d, { w: 0.7, h: 1.1, sill: 0, sashes: 2, transom: 0, bars: [1, 4], frame: '#e4e2da', fw: 0.05, deep: 0, arch: 0, room: 'home' }, u * 0.13)
+    out.panes.add(
+      F,
+      a,
+      z0,
+      b,
+      z1,
+      d,
+      { w: 0.7, h: 1.1, sill: 0, sashes: 2, transom: 0, bars: [1, 4], frame: '#e4e2da', fw: 0.05, deep: 0, arch: 0, room: 'home' },
+      u * 0.13,
+    )
     if (!fine) continue
     holes.push([[a, z0], [a, z1], [b, z1], [b, z0]]) // prettier-ignore
     const r: V2[] = [[a, z0], [b, z0], [b, z1], [a, z1]] // prettier-ignore
-    r.forEach((q, i) => m.face([F.at(...q, 0), F.at(...r[(i + 1) % 4], 0), F.at(...r[(i + 1) % 4], d - 0.02), F.at(...q, d - 0.02)], STUCCO))
+    r.forEach((q, i) =>
+      m.face([F.at(...q, 0), F.at(...r[(i + 1) % 4], 0), F.at(...r[(i + 1) % 4], d - 0.02), F.at(...q, d - 0.02)], STUCCO),
+    )
     F.block(m, a - 0.06, z0 - 0.07, b + 0.06, z0, -0.05, 0.08, ZINC)
   }
   // beside the gable the wall runs on behind the gutter up to the roof, or one could look into the house there
@@ -269,7 +364,10 @@ function attic(out: Part, fine: boolean) {
       n = 0.13,
       y1 = deep(APEX) + 0.15
     // sloping moulding with its metal cover, which is also the roof of the gable
-    for (const [e, lo, hi, p] of [[0.07, 0.3, 0.12, TRIM], [0.16, 0.12, 0, TRIM]] as [number, number, number, Paint][]) {
+    for (const [e, lo, hi, p] of [
+      [0.07, 0.3, 0.12, TRIM],
+      [0.16, 0.12, 0, TRIM],
+    ] as [number, number, number, Paint][]) {
       if (!fine && e < 0.1) continue
       const a: V3[] = [[foot[0], -e, foot[1] - lo], [MID, -e, APEX + 0.08 - lo], [MID, -e, APEX + 0.08 - hi], [foot[0], -e, foot[1] - hi]] // prettier-ignore
       m.face(s < 0 ? a : a.reverse(), p)
@@ -324,9 +422,44 @@ export function build(fine: boolean): Part {
   arcade(out, fine)
   storeys(out, fine)
   attic(out, fine)
-  const rest = { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc9bd' }, trim: { mat: 'plaster', tint: '#cac3b6' }, base: null, course: 'none', cornice: 'none', surround: 'none', dormers: 'none', gable: 'none', verge: 0, shop: [], door: 'none', roof: TILE } satisfies BuildingEdit
-  raise({ ...HOUSES['784c8203'], shops: [], walls: without('784c8203', '784c8203/3', '784c8203/0'), roofs: HOUSES['784c8203'].roofs.slice(2) as V3[][], edit: { ...rest, chimneys: 1 } }, PLACE, out, fine)
-  raise({ ...HOUSES['6814e3f0'], shops: [], walls: without('6814e3f0', '6814e3f0/4'), edit: { ...rest, chimneys: 0, roof: { mat: 'roof-flat', tint: '#8a857c' } } }, PLACE, out, fine)
+  const rest = {
+    style: 'town-plaster',
+    wall: { mat: 'plaster', tint: '#cfc9bd' },
+    trim: { mat: 'plaster', tint: '#cac3b6' },
+    base: null,
+    course: 'none',
+    cornice: 'none',
+    surround: 'none',
+    dormers: 'none',
+    gable: 'none',
+    verge: 0,
+    shop: [],
+    door: 'none',
+    roof: TILE,
+  } satisfies BuildingEdit
+  raise(
+    {
+      ...HOUSES['784c8203'],
+      shops: [],
+      walls: without('784c8203', '784c8203/3', '784c8203/0'),
+      roofs: HOUSES['784c8203'].roofs.slice(2) as V3[][],
+      edit: { ...rest, chimneys: 1 },
+    },
+    PLACE,
+    out,
+    fine,
+  )
+  raise(
+    {
+      ...HOUSES['6814e3f0'],
+      shops: [],
+      walls: without('6814e3f0', '6814e3f0/4'),
+      edit: { ...rest, chimneys: 0, roof: { mat: 'roof-flat', tint: '#8a857c' } },
+    },
+    PLACE,
+    out,
+    fine,
+  )
   if (fine) {
     // hidden sheets behind the glass: only what looks away from the sun throws a shadow
     F.panel(out.m, 0.05, 3.4, L - 0.05, EAVES, -0.62, SMOOTH)

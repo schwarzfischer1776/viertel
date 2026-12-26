@@ -4,7 +4,25 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face } from '../../../../../kit/shapes.ts'
 import { leaves, shopRow, skins, type Tenant } from './arkaden-laden.ts'
-import { BLACK, board, ceilingField, facade, LOOK, LOW, RAIL, SHEET, shopOpening, SLAB, PIER, slabs, solids, STONE, type Spot, type Win, windowPart } from './arkaden-teile.ts'
+import {
+  BLACK,
+  board,
+  ceilingField,
+  facade,
+  LOOK,
+  LOW,
+  RAIL,
+  SHEET,
+  shopOpening,
+  SLAB,
+  PIER,
+  slabs,
+  solids,
+  STONE,
+  type Spot,
+  type Win,
+  windowPart,
+} from './arkaden-teile.ts'
 import { goods } from './arkaden-waren.ts'
 import { shine } from './markt-laden.ts'
 import { F } from './markt-parts.ts'
@@ -38,7 +56,9 @@ type Gap = [from: number, to: number, top: number]
 export const AXES = range(21).map(j => 55.186 - 2.53 * j),
   OVER = [57.716, 60.246, 62.776],
   RIGHT = [65.304, 67.822, 70.34],
-  /** Openings of the passage between its piers, from left to right; the last one on the left ends at the neighbour. */ WALK: Gap[] = range(15)
+  /** Openings of the passage between its piers, from left to right; the last one on the left ends at the neighbour. */ WALK: Gap[] = range(
+    15,
+  )
     .map((k): Gap => [Math.max(0, 52.99 - 3.795 * k), 56.16 - 3.795 * k, LINTEL])
     .reverse(),
   PORTAL: Gap = [56.8, 63.71, 9.338],
@@ -51,7 +71,9 @@ export function frontR(k: Windows, fine: boolean): Part {
   // the wall over the lintels, and the piers under them
   facade(out, F, [[0, LINTEL], [PORTAL[0], LINTEL], [PORTAL[0], PORTAL[2]], [PORTAL[1], PORTAL[2]], [PORTAL[1], LINTEL], [71.9, LINTEL], [71.9, TOP], [0, TOP]], [...spots([...AXES, ...RIGHT], ROW1, k.low), ...spots([...AXES, ...OVER, ...RIGHT], ROW2, k.high)], STONE, fine) // prettier-ignore
   for (const [a, b] of solids(71.9, [...WALK, PORTAL, ...SHOPS])) slabs(out.m, F, a, b, LOW, LINTEL, 3, fine)
-  SHOPS.forEach(([a, b, h], i) => out.put(shopOpening(b - a, h, { clear: true, seed: 0.3 + i * 0.2, name: i ? undefined : 'Faltenwurf' }, fine), [(a + b) / 2, 0, 0]))
+  SHOPS.forEach(([a, b, h], i) =>
+    out.put(shopOpening(b - a, h, { clear: true, seed: 0.3 + i * 0.2, name: i ? undefined : 'Faltenwurf' }, fine), [(a + b) / 2, 0, 0]),
+  )
   // the wall as one bumps into it: over the passage, and right of the portal
   F.panel(out.hit, 0, 3.89, 71.9, TOP, 0)
   F.panel(out.hit, 63.71, LOW, 71.9, 3.89, -0.1)
@@ -142,7 +164,10 @@ export function frontK(k: Windows, fine: boolean): Part {
   if (!fine) return out
   // two shops with real things in them, each with one window and one door
   const glass = new Face([0, 0.3, 0], [0, -1, 0])
-  for (const [i, kind, door, end] of [[2, 'lampe', 3, 14.2], [4, 'eis', 4, 21.3]] as const) {
+  for (const [i, kind, door, end] of [
+    [2, 'lampe', 3, 14.2],
+    [4, 'eis', 4, 21.3],
+  ] as const) {
     const x0 = gaps[i][0] - 0.28
     out.put(goods(kind, end - x0, 2.97, [i, i + 1].map(n => ({ u0: gaps[n][0] - x0 + 0.09, u1: gaps[n][1] - x0 - 0.09, door: n === door })), 5), [x0, IN, 0.07]) // prettier-ignore
     skins(out.m, [[x0, IN - 0.05], [end, IN - 0.05], [end, IN + 3.3], [x0, IN + 3.3]], 3) // prettier-ignore
@@ -227,7 +252,9 @@ export function frontL1(k: Windows, fine: boolean): Part {
   F.panel(out.hit, 0, OPEN, 5.9, TOPL, 0)
   F.panel(out.hit, 13.9, OPEN, L1, TOPL, 0)
   F.panel(out.hit, 0, LOW, 5.9, OPEN, -0.05)
-  south.forEach(([a, b, h], i) => out.put(shopOpening(b - a, h, { seed: 0.2 + i * 0.3, deep: 0.55, floor: FLOORL }, fine), [(a + b) / 2, 0, 0]))
+  south.forEach(([a, b, h], i) =>
+    out.put(shopOpening(b - a, h, { seed: 0.2 + i * 0.3, deep: 0.55, floor: FLOORL }, fine), [(a + b) / 2, 0, 0]),
+  )
   // the thin canopy of steel over them
   F.block(out.m, 0, 4.66, 5.75, 4.78, 0, 1.25, BLACK)
   const x0 = 13.9,
@@ -254,7 +281,19 @@ export function frontL2(k: Windows, fine: boolean): Part {
     at = range(5).map(i => 2.155 + STEP * i),
     gaps = loggia(at)
   for (const [a, b] of solids(L2, gaps)) slabs(out.m, F, a, b, LOW, OPEN, 3.6, fine)
-  facade(out, F, [[0, OPEN], [L2, OPEN], [L2, TOPL], [0, TOPL]], [...spots(at, LOWL, k.lowL), ...spots(at, HIGHL, k.highL)], STONE, fine)
+  facade(
+    out,
+    F,
+    [
+      [0, OPEN],
+      [L2, OPEN],
+      [L2, TOPL],
+      [0, TOPL],
+    ],
+    [...spots(at, LOWL, k.lowL), ...spots(at, HIGHL, k.highL)],
+    STONE,
+    fine,
+  )
   F.panel(out.hit, 0, OPEN, L2, TOPL, 0)
   walkway(out, L2, gaps, { t: 0.58, D: 3.6, low: OPEN, top: 4.75, from: 0.2, step: STEP, fields: 5, boards: [] }, fine)
   out.put(

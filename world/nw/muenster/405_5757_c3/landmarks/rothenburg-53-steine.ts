@@ -226,7 +226,15 @@ export function stones(m: Mesh, list: readonly Cut[], d = 0.006, gap = 0.007) {
 export function joint(m: Mesh, a: V2, b: V2, w = 0.014, d = 0.008) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
     n: V2 = [(-(b[1] - a[1]) / l) * (w / 2), ((b[0] - a[0]) / l) * (w / 2)]
-  m.face([F.at(a[0] - n[0], a[1] - n[1], d), F.at(b[0] - n[0], b[1] - n[1], d), F.at(b[0] + n[0], b[1] + n[1], d), F.at(a[0] + n[0], a[1] + n[1], d)], MORTAR)
+  m.face(
+    [
+      F.at(a[0] - n[0], a[1] - n[1], d),
+      F.at(b[0] - n[0], b[1] - n[1], d),
+      F.at(b[0] + n[0], b[1] + n[1], d),
+      F.at(a[0] + n[0], a[1] + n[1], d),
+    ],
+    MORTAR,
+  )
 }
 /** Blocks left rough by the mason, as they are strewn over the left gable. */
 export const ROUGH: readonly Cut[] = [
@@ -241,14 +249,20 @@ export function rough(m: Mesh, [u0, v0, u1, v1, tint]: Cut, seed = 1) {
     q = Array.from({ length: k + 1 }, (_, j) =>
       Array.from({ length: n + 1 }, (_, i): V3 => {
         const rim = i === 0 || j === 0 || i === n || j === k
-        return F.at(u0 + ((i + (rim ? 0 : r.range(-0.25, 0.25))) / n) * (u1 - u0), v0 + ((j + (rim ? 0 : r.range(-0.25, 0.25))) / k) * (v1 - v0), rim ? 0.01 : r.range(0.02, 0.07))
+        return F.at(
+          u0 + ((i + (rim ? 0 : r.range(-0.25, 0.25))) / n) * (u1 - u0),
+          v0 + ((j + (rim ? 0 : r.range(-0.25, 0.25))) / k) * (v1 - v0),
+          rim ? 0.01 : r.range(0.02, 0.07),
+        )
       }),
     )
-  for (let j = 0; j < k; j++) for (let i = 0; i < n; i++) m.face([q[j][i], q[j][i + 1], q[j + 1][i + 1], q[j + 1][i]], { ...plaster(tint), k: r.range(0.72, 1.12) })
+  for (let j = 0; j < k; j++)
+    for (let i = 0; i < n; i++) m.face([q[j][i], q[j][i + 1], q[j + 1][i + 1], q[j + 1][i]], { ...plaster(tint), k: r.range(0.72, 1.12) })
 }
 /** Round snail of a scroll, seen from the front. */
 export function snail(m: Mesh, f: Face, u: number, v: number, r: number, d: number, d0 = 0, n = 8) {
-  const at = (i: number, k: number, e: number) => f.at(u + Math.cos((i / n) * Math.PI * 2) * r * k, v + Math.sin((i / n) * Math.PI * 2) * r * k, e)
+  const at = (i: number, k: number, e: number) =>
+    f.at(u + Math.cos((i / n) * Math.PI * 2) * r * k, v + Math.sin((i / n) * Math.PI * 2) * r * k, e)
   for (let i = 0; i < n; i++) {
     m.face([at(i, 1, d), at(i, 1, d0), at(i + 1, 1, d0), at(i + 1, 1, d)])
     m.face([at(i, 1, d), at(i + 1, 1, d), at(0, 0, d + r * 0.3)])

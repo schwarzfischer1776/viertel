@@ -6,7 +6,20 @@ export const END = 8.36
 
 /** Colours of the stones. In the tables below every stone has one of these letters, a blank is an opening. */
 export const STONES: Record<string, string> = {
-  a: '#7d6e5a', b: '#8a7960', c: '#998061', d: '#94856d', e: '#9f8767', f: '#a58c69', g: '#a09178', h: '#ad946f', i: '#a99b86', j: '#b29c7b', k: '#b8a789', l: '#b0a899', m: '#bdb099', n: '#bfb5a6',
+  a: '#7d6e5a',
+  b: '#8a7960',
+  c: '#998061',
+  d: '#94856d',
+  e: '#9f8767',
+  f: '#a58c69',
+  g: '#a09178',
+  h: '#ad946f',
+  i: '#a99b86',
+  j: '#b29c7b',
+  k: '#b8a789',
+  l: '#b0a899',
+  m: '#bdb099',
+  n: '#bfb5a6',
 }
 
 const // upright stones between the windows, and the row half way up whose stones run on to the edges of the house
@@ -55,14 +68,39 @@ export const ROWS: readonly (readonly [v0: number, v1: number, us: readonly numb
 
 /** Dark lines where the lower edge of a stone stands before the plaster: height, from, to. */
 export const LINES: readonly (readonly [v: number, u0: number, u1: number])[] = [
-  [5.765, 0, 0.845], [5.765, 7.74, END], [6.9, 0, 0.845], [6.9, 7.74, END], [7.98, 0, END], [9.04, 0, 0.845], [9.04, 7.74, END], [10.2, 0, 0.845], [10.2, 7.74, END],
-  [12.26, 1.07, 2.742], [12.26, 5.873, 7.5], [13.267, 2.6, 2.742], [13.267, 5.873, 6.04], [14.579, 3.822, 4.86], [15.655, 3.818, 3.912], [15.655, 4.767, 4.858], [16.65, 3.5, 5.13],
+  [5.765, 0, 0.845],
+  [5.765, 7.74, END],
+  [6.9, 0, 0.845],
+  [6.9, 7.74, END],
+  [7.98, 0, END],
+  [9.04, 0, 0.845],
+  [9.04, 7.74, END],
+  [10.2, 0, 0.845],
+  [10.2, 7.74, END],
+  [12.26, 1.07, 2.742],
+  [12.26, 5.873, 7.5],
+  [13.267, 2.6, 2.742],
+  [13.267, 5.873, 6.04],
+  [14.579, 3.822, 4.86],
+  [15.655, 3.818, 3.912],
+  [15.655, 4.767, 4.858],
+  [16.65, 3.5, 5.13],
 ]
 
 /** The teeth along the slopes, left and right: stones with an upright inner edge and a level lower one, whose third side is the moulding of the slope. */
 export const TEETH: readonly (readonly (readonly [inner: number, v0: number, v1: number, tint: string])[])[] = [
-  [[1.06, 12.41, 12.98, 'd'], [1.645, 13.478, 14.05, 'm'], [2.247, 14.564, 15.11, 'm'], [2.836, 15.63, 16.2, 'm']],
-  [[7.58, 12.41, 12.98, 'j'], [7, 13.47, 14.04, 'k'], [6.4, 14.567, 15.11, 'n'], [5.81, 15.635, 16.19, 'm']],
+  [
+    [1.06, 12.41, 12.98, 'd'],
+    [1.645, 13.478, 14.05, 'm'],
+    [2.247, 14.564, 15.11, 'm'],
+    [2.836, 15.63, 16.2, 'm'],
+  ],
+  [
+    [7.58, 12.41, 12.98, 'j'],
+    [7, 13.47, 14.04, 'k'],
+    [6.4, 14.567, 15.11, 'n'],
+    [5.81, 15.635, 16.19, 'm'],
+  ],
 ]
 
 /** Joints of the three arches in degrees, counted from the right foot, and the stones between them. What lies below the first and above the last joint belongs to the large stones at the feet. */

@@ -7,7 +7,24 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { shine, shop } from './markt-laden.ts'
-import { type Arch, back, BLACK, course, edges, F, front, hangBoard, name, PALE, passage, reveal, roof, site, type Spot, type Win } from './markt-parts.ts'
+import {
+  type Arch,
+  back,
+  BLACK,
+  course,
+  edges,
+  F,
+  front,
+  hangBoard,
+  name,
+  PALE,
+  passage,
+  reveal,
+  roof,
+  site,
+  type Spot,
+  type Win,
+} from './markt-parts.ts'
 
 const L = 5.49, // the joint to No 38 as the photos show it; the survey has it 20 cm further right
   LEFT = 0.11, // above the ground floor the wall ends a little before the joints: rain pipes run in the slots
@@ -27,8 +44,14 @@ const L = 5.49, // the joint to No 38 as the photos show it; the survey has it 2
   EAVE = 11.5,
   SLOT = 0.13, // how deep the slots are
   KNEE = 12.8, // foot of the gable's slopes
-  FOOT: [V2, V2] = [[0.463, KNEE], [5.18, KNEE]],
-  PEAK: [V2, V2] = [[2.19, 17.24], [3.465, 17.24]],
+  FOOT: [V2, V2] = [
+    [0.463, KNEE],
+    [5.18, KNEE],
+  ],
+  PEAK: [V2, V2] = [
+    [2.19, 17.24],
+    [3.465, 17.24],
+  ],
   // the blocks of this front are lower than the picture of the material has them
   LOW: Paint = { mat: 'dressed', tint: '#8f7d65', uv: 1.22 },
   WALL: Paint = { mat: 'dressed', tint: '#a89479', uv: 1.22 },
@@ -46,9 +69,34 @@ const L = 5.49, // the joint to No 38 as the photos show it; the survey has it 2
 /** Block with cut corners round c: half its width and depth, and how much is cut off. With `cut` it ends flat at the party wall x = cut. */
 function eight(c: V2, w: number, d: number, k: number, side = 0): V2[] {
   const [x, y] = c
-  if (side < 0) return [[x, y - d], [x + w - k, y - d], [x + w, y - d + k], [x + w, y + d - k], [x + w - k, y + d], [x, y + d]]
-  if (side > 0) return [[x, y + d], [x - w + k, y + d], [x - w, y + d - k], [x - w, y - d + k], [x - w + k, y - d], [x, y - d]]
-  return [[x - w + k, y - d], [x + w - k, y - d], [x + w, y - d + k], [x + w, y + d - k], [x + w - k, y + d], [x - w + k, y + d], [x - w, y + d - k], [x - w, y - d + k]]
+  if (side < 0)
+    return [
+      [x, y - d],
+      [x + w - k, y - d],
+      [x + w, y - d + k],
+      [x + w, y + d - k],
+      [x + w - k, y + d],
+      [x, y + d],
+    ]
+  if (side > 0)
+    return [
+      [x, y + d],
+      [x - w + k, y + d],
+      [x - w, y + d - k],
+      [x - w, y - d + k],
+      [x - w + k, y - d],
+      [x, y - d],
+    ]
+  return [
+    [x - w + k, y - d],
+    [x + w - k, y - d],
+    [x + w, y - d + k],
+    [x + w, y + d - k],
+    [x + w - k, y + d],
+    [x - w + k, y + d],
+    [x - w, y + d - k],
+    [x - w, y - d + k],
+  ]
 }
 /** Skin between outlines at different heights, from below; the last one gets a lid. */
 function stack(m: Mesh, l: readonly [ring: V2[], z: number][], p: Paint) {
@@ -57,14 +105,32 @@ function stack(m: Mesh, l: readonly [ring: V2[], z: number][], p: Paint) {
     const [[a, z0], [b, z1]] = [l[i], l[i + 1]]
     a.forEach((q, k) => {
       const n = (k + 1) % a.length
-      m.face([[...q, z0], [...a[n], z0], [...b[n], z1], [...b[k], z1]])
+      m.face([
+        [...q, z0],
+        [...a[n], z0],
+        [...b[n], z1],
+        [...b[k], z1],
+      ])
     })
   }
   const [q, z] = l[l.length - 1]
   m.face(q.map((v): V3 => [v[0], v[1], z]))
 }
 /** Round column of three drums, the lowest a little thinner; `half` is the left half of the one at the joint to No 38. */
-const SHAFT: V2[] = [[0.31, 0.04], [0.31, 0.515], [0.322, 0.525], [0.325, 0.56], [0.325, 0.944], [0.314, 0.95], [0.325, 0.956], [0.324, 1.194], [0.313, 1.2], [0.324, 1.206], [0.322, 1.76], [0.305, 1.835]]
+const SHAFT: V2[] = [
+  [0.31, 0.04],
+  [0.31, 0.515],
+  [0.322, 0.525],
+  [0.325, 0.56],
+  [0.325, 0.944],
+  [0.314, 0.95],
+  [0.325, 0.956],
+  [0.324, 1.194],
+  [0.313, 1.2],
+  [0.324, 1.206],
+  [0.322, 1.76],
+  [0.305, 1.835],
+]
 export function pillar(out: Part, u: number, half: boolean, fine: boolean) {
   const m = out.m,
     c: V2 = [u, t / 2],
@@ -73,11 +139,31 @@ export function pillar(out: Part, u: number, half: boolean, fine: boolean) {
   box(out.hit, [(u - w + u1) / 2, t / 2, -0.25], u1 - u + w, t, SPRING + 0.25, 0, 'plain')
   if (!fine) return box(m, [(u - w + u1) / 2, t / 2, -0.25], u1 - u + w, t, SPRING + 0.25, 0, DRUM)
   const s = half ? 1 : 0,
-    slab = (z0: number, z1: number, by: number) => box(m, [half ? u - by / 2 : u, t / 2, z0], half ? by : 2 * by, 0.62 + by * 0.2, z1 - z0, 0, { mat: 'stone', tint: '#9a8871' }, true)
+    slab = (z0: number, z1: number, by: number) =>
+      box(m, [half ? u - by / 2 : u, t / 2, z0], half ? by : 2 * by, 0.62 + by * 0.2, z1 - z0, 0, { mat: 'stone', tint: '#9a8871' }, true)
   // a rough block carries the free column, a thin slab the one at the joint
-  stack(m, half ? [[eight(c, 0.39, 0.4, 0.1, s), -0.25], [eight(c, 0.39, 0.4, 0.1, s), 0.05]] : [[eight(c, 0.48, 0.46, 0.16), -0.25], [eight(c, 0.48, 0.46, 0.16), 0.04], [eight(c, 0.36, 0.38, 0.13), 0.17]], { ...DRUM, k: 0.9 })
+  stack(
+    m,
+    half
+      ? [
+          [eight(c, 0.39, 0.4, 0.1, s), -0.25],
+          [eight(c, 0.39, 0.4, 0.1, s), 0.05],
+        ]
+      : [
+          [eight(c, 0.48, 0.46, 0.16), -0.25],
+          [eight(c, 0.48, 0.46, 0.16), 0.04],
+          [eight(c, 0.36, 0.38, 0.13), 0.17],
+        ],
+    { ...DRUM, k: 0.9 },
+  )
   lathe(m, [u, t / 2, 0], SHAFT, half ? 9 : 16, DRUM, half ? Math.PI / 2 : -Math.PI / 2, half ? Math.PI * 1.5 : Math.PI * 1.5)
-  if (half) m.face([[u, 0, 0], [u, t, 0], [u, t, SLAB], [u, 0, SLAB]])
+  if (half)
+    m.face([
+      [u, 0, 0],
+      [u, t, 0],
+      [u, t, SLAB],
+      [u, 0, SLAB],
+    ])
   slab(1.835, 1.862, 0.352)
   slab(1.862, 1.915, 0.372)
   slab(1.915, SLAB, 0.385)
@@ -101,19 +187,45 @@ function joint(out: Part, fine: boolean) {
   const at = (r: number, z: number, k = 0.13): [V2[], number] => [eight(c, r, r, k, -1), z],
     head = (z: number): [V2[], number][] => [
       // ring, capital, roll and slab, z is the upper edge
-      at(0.27, z - 0.41), at(0.292, z - 0.405), at(0.292, z - 0.378), at(0.27, z - 0.372),
-      at(0.27, z - 0.165, 0.125), at(0.345, z - 0.16, 0.12), at(0.372, z - 0.137, 0.11), at(0.374, z - 0.1, 0.11), at(0.35, z - 0.074, 0.11), at(0.395, z - 0.07, 0.11), at(0.4, z - 0.006, 0.11), at(0.39, z, 0.11),
+      at(0.27, z - 0.41),
+      at(0.292, z - 0.405),
+      at(0.292, z - 0.378),
+      at(0.27, z - 0.372),
+      at(0.27, z - 0.165, 0.125),
+      at(0.345, z - 0.16, 0.12),
+      at(0.372, z - 0.137, 0.11),
+      at(0.374, z - 0.1, 0.11),
+      at(0.35, z - 0.074, 0.11),
+      at(0.395, z - 0.07, 0.11),
+      at(0.4, z - 0.006, 0.11),
+      at(0.39, z, 0.11),
     ]
-  stack(m, [at(0.37, -0.25, 0.15), at(0.37, 0.09, 0.15), at(0.29, 0.17), at(0.27, 0.172), ...head(1.635), at(0.27, 1.636), ...head(HIGH)], { mat: 'stone', tint: '#9b8a74', uv: 0.63, turn: true })
+  stack(m, [at(0.37, -0.25, 0.15), at(0.37, 0.09, 0.15), at(0.29, 0.17), at(0.27, 0.172), ...head(1.635), at(0.27, 1.636), ...head(HIGH)], {
+    mat: 'stone',
+    tint: '#9b8a74',
+    uv: 0.63,
+    turn: true,
+  })
   // a hollow-sided tongue with a drop at its end on every cut corner
   for (const z of [1.47, 2.035])
     for (const s of [-1, 1]) {
       const f = new Face([0.27 - 0.065, t / 2 + s * (0.27 - 0.065), 0], [Math.SQRT1_2, s * Math.SQRT1_2, 0]),
-        side: V2[] = [[0.085, 0], [0.045, -0.045], [0.022, -0.09], [0.016, -0.125]],
+        side: V2[] = [
+          [0.085, 0],
+          [0.045, -0.045],
+          [0.022, -0.09],
+          [0.016, -0.125],
+        ],
         l: V2[] = [...side.map((q): V2 => [-q[0], q[1]]), ...[...side].reverse()]
       m.paint({ mat: 'stone', tint: '#a08f78' })
       m.face(l.map(q => f.at(q[0], z + q[1], 0.02)))
-      for (let i = 0; i + 1 < l.length; i++) m.face([f.at(l[i][0], z + l[i][1], 0.02), f.at(l[i][0], z + l[i][1], 0), f.at(l[i + 1][0], z + l[i + 1][1], 0), f.at(l[i + 1][0], z + l[i + 1][1], 0.02)])
+      for (let i = 0; i + 1 < l.length; i++)
+        m.face([
+          f.at(l[i][0], z + l[i][1], 0.02),
+          f.at(l[i][0], z + l[i][1], 0),
+          f.at(l[i + 1][0], z + l[i + 1][1], 0),
+          f.at(l[i + 1][0], z + l[i + 1][1], 0.02),
+        ])
       f.block(m, -0.026, z - 0.15, 0.026, z - 0.122, 0, 0.034)
     }
   springer(m, 0, w, HIGH, false)
@@ -125,7 +237,8 @@ const RIM = 1.36,
   DROP = 0.04
 /** Arch round c. `cuts` are the joints between its stones in degrees, counted from the right foot. */
 function archOf(m: Mesh, c: number, cuts: number[]) {
-  const at = (deg: number, r: number, d: number) => F.at(c + Math.cos((deg * Math.PI) / 180) * r, SPRING - (r > R ? DROP : 0) + Math.sin((deg * Math.PI) / 180) * r, d),
+  const at = (deg: number, r: number, d: number) =>
+      F.at(c + Math.cos((deg * Math.PI) / 180) * r, SPRING - (r > R ? DROP : 0) + Math.sin((deg * Math.PI) / 180) * r, d),
     r = random(`arch37${c}`),
     N = 18,
     paint = (k: number): Paint => ({ mat: 'stone', tint: SOFT, k, uv: 0.6, turn: true })
@@ -188,19 +301,67 @@ function pane(w: number, h: number, rise: number, mid: number, rows: number, see
 /** Flat stone frame round the windows of a row. */
 function frame(m: Mesh, u0: number, u1: number, v0: number, v1: number, list: Spot[]) {
   const q = (u: number, v: number, d = PROUD) => F.at(u, v, d)
-  m.face([q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)], STONE, list.map(s => s.win.ring.map(p => q(s.u + p[0], s.v + p[1]))))
+  m.face(
+    [q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)],
+    STONE,
+    list.map(s => s.win.ring.map(p => q(s.u + p[0], s.v + p[1]))),
+  )
   m.face([q(u0, v0, 0), q(u0, v0), q(u0, v1), q(u0, v1, 0)])
   m.face([q(u1, v0), q(u1, v0, 0), q(u1, v1, 0), q(u1, v1)])
 }
 
 // ---- mouldings -------------------------------------------------------------------------------------------
 /** String course, the hoods over the windows and the short cornices at the foot of the gable: [out of the wall, up], from below. */
-const CORNICE: V2[] = [[0, -0.19], [0.018, -0.188], [0.018, -0.125], [0.052, -0.122], [0.054, -0.1], [0.064, -0.072], [0.09, -0.036], [0.1, -0.032], [0.1, -0.014], [0, -0.014]],
-  HOOD: V2[] = [[PROUD, -0.135], [0.045, -0.12], [0.058, -0.075], [0.092, -0.045], [0.1, -0.042], [0.1, -0.014], [0, -0.014]],
-  KNEELER: V2[] = [[0, -0.22], [0.02, -0.212], [0.03, -0.17], [0.05, -0.12], [0.085, -0.075], [0.1, -0.07], [0.1, 0], [0, 0]],
-  LID: V2[] = [[0.1, -0.022], [0.115, -0.022], [0.115, -0.004], [0, 0.024]],
+const CORNICE: V2[] = [
+    [0, -0.19],
+    [0.018, -0.188],
+    [0.018, -0.125],
+    [0.052, -0.122],
+    [0.054, -0.1],
+    [0.064, -0.072],
+    [0.09, -0.036],
+    [0.1, -0.032],
+    [0.1, -0.014],
+    [0, -0.014],
+  ],
+  HOOD: V2[] = [
+    [PROUD, -0.135],
+    [0.045, -0.12],
+    [0.058, -0.075],
+    [0.092, -0.045],
+    [0.1, -0.042],
+    [0.1, -0.014],
+    [0, -0.014],
+  ],
+  KNEELER: V2[] = [
+    [0, -0.22],
+    [0.02, -0.212],
+    [0.03, -0.17],
+    [0.05, -0.12],
+    [0.085, -0.075],
+    [0.1, -0.07],
+    [0.1, 0],
+    [0, 0],
+  ],
+  LID: V2[] = [
+    [0.1, -0.022],
+    [0.115, -0.022],
+    [0.115, -0.004],
+    [0, 0.024],
+  ],
   /** The moulding along the slopes, seen from the sheet metal on its edge inwards: a fillet, a thick roll and a flat strip. */
-  SLOPE: V2[] = [[0, -0.19], [0.024, -0.188], [0.026, -0.155], [0.058, -0.148], [0.09, -0.122], [0.097, -0.09], [0.085, -0.058], [0.058, -0.042], [0.075, -0.036], [0.077, 0]]
+  SLOPE: V2[] = [
+    [0, -0.19],
+    [0.024, -0.188],
+    [0.026, -0.155],
+    [0.058, -0.148],
+    [0.09, -0.122],
+    [0.097, -0.09],
+    [0.085, -0.058],
+    [0.058, -0.042],
+    [0.075, -0.036],
+    [0.077, 0],
+  ]
 /** A string course with its tooth cut and the dark sheet metal on top. */
 function belt(out: Part, v: number, near: boolean, fine: boolean) {
   const [u0, u1] = [0.13, 5.43]
@@ -238,16 +399,43 @@ function slope(out: Part, right: boolean, fine: boolean) {
       return at
     }
   if (!fine) {
-    mould(m, F, run(0, 1), [[0, -0.19], [0.09, -0.12], [0.1, 0]], STONE)
+    mould(
+      m,
+      F,
+      run(0, 1),
+      [
+        [0, -0.19],
+        [0.09, -0.12],
+        [0.1, 0],
+      ],
+      STONE,
+    )
     top(0, 1, 0)
     return
   }
   // stones of different length, then the sheets, each lying over the one below
   const cuts = [0, 0.2, 0.36, 0.54, 0.7, 0.86, 1],
     r = random(`slope${right}`)
-  for (let i = 0; i + 1 < cuts.length; i++) mould(m, F, run(cuts[i] + 0.0008, cuts[i + 1] - 0.0008), SLOPE, { ...STONE, tint: '#aa997e', k: r.range(0.94, 1.05) })
-  mould(m, F, run(0.01, 0.99), SLOPE.slice(1).map((q): V2 => [q[0] - 0.012, q[1]]), JOINT)
-  mould(m, F, run(0, 1), [[0.07, -0.016], [0.108, -0.016], [0.108, 0.012]], SHEET)
+  for (let i = 0; i + 1 < cuts.length; i++)
+    mould(m, F, run(cuts[i] + 0.0008, cuts[i + 1] - 0.0008), SLOPE, { ...STONE, tint: '#aa997e', k: r.range(0.94, 1.05) })
+  mould(
+    m,
+    F,
+    run(0.01, 0.99),
+    SLOPE.slice(1).map((q): V2 => [q[0] - 0.012, q[1]]),
+    JOINT,
+  )
+  mould(
+    m,
+    F,
+    run(0, 1),
+    [
+      [0.07, -0.016],
+      [0.108, -0.016],
+      [0.108, 0.012],
+    ],
+    SHEET,
+  )
   const n = 4
   for (let i = 0; i < n; i++) {
     const [s0, s1] = [i / n, (i + 1) / n],
@@ -292,25 +480,149 @@ function crown(m: Mesh, fine: boolean) {
     },
     old: Paint = { mat: 'stone', tint: '#9f917c' },
     /** The curve of the cover from the right to the left. */
-    curve = (lift: number): V2[] => Array.from({ length: 7 }, (_, i): V2 => {
-      const x = 1 - i / 3
-      return [2.81 + x * (0.38 + lift * 0.6), 17.965 + 0.14 * (1 - x * x) + lift]
-    })
+    curve = (lift: number): V2[] =>
+      Array.from({ length: 7 }, (_, i): V2 => {
+        const x = 1 - i / 3
+        return [2.81 + x * (0.38 + lift * 0.6), 17.965 + 0.14 * (1 - x * x) + lift]
+      })
   if (!fine) {
-    plate([[2.3, 16.95], [3.36, 16.95], [3.34, 17.83], [3.19, 17.96], [2.81, 18.12], [2.43, 17.96], [2.27, 17.83]], wall, 0.06, old)
+    plate(
+      [
+        [2.3, 16.95],
+        [3.36, 16.95],
+        [3.34, 17.83],
+        [3.19, 17.96],
+        [2.81, 18.12],
+        [2.43, 17.96],
+        [2.27, 17.83],
+      ],
+      wall,
+      0.06,
+      old,
+    )
     return
   }
-  plate([[2.31, 17.24], [3.33, 17.24], [3.33, 17.9], [2.31, 17.9]], wall, 0.012, old)
+  plate(
+    [
+      [2.31, 17.24],
+      [3.33, 17.24],
+      [3.33, 17.9],
+      [2.31, 17.9],
+    ],
+    wall,
+    0.012,
+    old,
+  )
   // the thick lip under it, and a second swelling on that
-  plate([[2.29, 16.99], [2.41, 16.93], [2.53, 16.94], [2.66, 17], [2.83, 17.06], [2.98, 17.01], [3.12, 16.94], [3.25, 16.93], [3.37, 16.99], [3.4, 17.12], [3.35, 17.25], [2.31, 17.25], [2.26, 17.12]], -0.02, 0.1, { ...old, k: 0.96 })
-  plate([[2.45, 17.07], [2.63, 17.1], [2.83, 17.155], [3.03, 17.1], [3.21, 17.07], [3.17, 17.2], [2.83, 17.235], [2.49, 17.2]], 0.1, 0.128, old)
+  plate(
+    [
+      [2.29, 16.99],
+      [2.41, 16.93],
+      [2.53, 16.94],
+      [2.66, 17],
+      [2.83, 17.06],
+      [2.98, 17.01],
+      [3.12, 16.94],
+      [3.25, 16.93],
+      [3.37, 16.99],
+      [3.4, 17.12],
+      [3.35, 17.25],
+      [2.31, 17.25],
+      [2.26, 17.12],
+    ],
+    -0.02,
+    0.1,
+    { ...old, k: 0.96 },
+  )
+  plate(
+    [
+      [2.45, 17.07],
+      [2.63, 17.1],
+      [2.83, 17.155],
+      [3.03, 17.1],
+      [3.21, 17.07],
+      [3.17, 17.2],
+      [2.83, 17.235],
+      [2.49, 17.2],
+    ],
+    0.1,
+    0.128,
+    old,
+  )
   // shield with a round foot, and the stumps of what held it
-  plate([[2.49, 17.89], [2.49, 17.62], [2.54, 17.48], [2.65, 17.385], [2.79, 17.355], [2.94, 17.385], [3.05, 17.48], [3.1, 17.62], [3.1, 17.89]], 0.012, 0.045, { ...old, k: 1.05 })
-  plate([[2.25, 17.32], [2.34, 17.27], [2.52, 17.27], [2.56, 17.37], [2.47, 17.47], [2.44, 17.56], [2.31, 17.57], [2.24, 17.47]], -0.1, 0.07, { ...old, k: 0.97 })
-  plate([[3.02, 17.29], [3.2, 17.27], [3.34, 17.3], [3.37, 17.42], [3.33, 17.5], [3.35, 17.57], [3.21, 17.6], [3.12, 17.5], [3.03, 17.39]], -0.1, 0.065, old)
-  plate([[2.31, 17.57], [2.44, 17.57], [2.45, 17.83], [2.27, 17.83]], wall, 0.05, old)
-  plate([[3.17, 17.6], [3.3, 17.58], [3.36, 17.83], [3.16, 17.83]], wall, 0.05, { ...old, k: 0.95 })
-  for (const [u, v, w, h] of [[2.4, 17.41, 0.12, 0.1], [3.22, 17.41, 0.12, 0.1]]) {
+  plate(
+    [
+      [2.49, 17.89],
+      [2.49, 17.62],
+      [2.54, 17.48],
+      [2.65, 17.385],
+      [2.79, 17.355],
+      [2.94, 17.385],
+      [3.05, 17.48],
+      [3.1, 17.62],
+      [3.1, 17.89],
+    ],
+    0.012,
+    0.045,
+    { ...old, k: 1.05 },
+  )
+  plate(
+    [
+      [2.25, 17.32],
+      [2.34, 17.27],
+      [2.52, 17.27],
+      [2.56, 17.37],
+      [2.47, 17.47],
+      [2.44, 17.56],
+      [2.31, 17.57],
+      [2.24, 17.47],
+    ],
+    -0.1,
+    0.07,
+    { ...old, k: 0.97 },
+  )
+  plate(
+    [
+      [3.02, 17.29],
+      [3.2, 17.27],
+      [3.34, 17.3],
+      [3.37, 17.42],
+      [3.33, 17.5],
+      [3.35, 17.57],
+      [3.21, 17.6],
+      [3.12, 17.5],
+      [3.03, 17.39],
+    ],
+    -0.1,
+    0.065,
+    old,
+  )
+  plate(
+    [
+      [2.31, 17.57],
+      [2.44, 17.57],
+      [2.45, 17.83],
+      [2.27, 17.83],
+    ],
+    wall,
+    0.05,
+    old,
+  )
+  plate(
+    [
+      [3.17, 17.6],
+      [3.3, 17.58],
+      [3.36, 17.83],
+      [3.16, 17.83],
+    ],
+    wall,
+    0.05,
+    { ...old, k: 0.95 },
+  )
+  for (const [u, v, w, h] of [
+    [2.4, 17.41, 0.12, 0.1],
+    [3.22, 17.41, 0.12, 0.1],
+  ]) {
     const l = [0, 1, 2, 3, 4, 5].map(i => F.at(u + Math.cos((i * Math.PI) / 3) * w, v + Math.sin((i * Math.PI) / 3) * h, 0.068))
     m.paint({ ...old, k: 0.98 })
     l.forEach((q, i) => m.face([q, l[(i + 1) % 6], F.at(u, v - 0.01, 0.105)]))
@@ -326,8 +638,23 @@ function crown(m: Mesh, fine: boolean) {
   }
   m.face([F.at(...lo[0], 0.095), F.at(...lo[0], wall), F.at(...hi[0], wall), F.at(...hi[0], 0.095)])
   m.face([F.at(...lo[6], wall), F.at(...lo[6], 0.095), F.at(...hi[6], 0.095), F.at(...hi[6], wall)])
-  for (const [a, b] of [[2.25, 2.46], [3.15, 3.38]]) F.block(m, a, 17.83, b, 17.852, wall, 0.075, SHEET)
-  m.face([F.at(3.3, 17.05, wall), F.at(2.36, 17.05, wall), F.at(2.36, 17.86, wall), ...curve(0).reverse().map(q => F.at(...q, wall)), F.at(3.3, 17.86, wall)], old)
+  for (const [a, b] of [
+    [2.25, 2.46],
+    [3.15, 3.38],
+  ])
+    F.block(m, a, 17.83, b, 17.852, wall, 0.075, SHEET)
+  m.face(
+    [
+      F.at(3.3, 17.05, wall),
+      F.at(2.36, 17.05, wall),
+      F.at(2.36, 17.86, wall),
+      ...curve(0)
+        .reverse()
+        .map(q => F.at(...q, wall)),
+      F.at(3.3, 17.86, wall),
+    ],
+    old,
+  )
 }
 
 // ---- the house -------------------------------------------------------------------------------------------
@@ -340,7 +667,14 @@ export function build(fine: boolean): Part {
   shop(
     out,
     {
-      L, D, top: TOP, wall: { mat: 'plaster', tint: '#bdb3a0' }, base: { mat: 'stone', tint: '#6d6154' }, goods: 'buch', seed: 44, depth: 2,
+      L,
+      D,
+      top: TOP,
+      wall: { mat: 'plaster', tint: '#bdb3a0' },
+      base: { mat: 'stone', tint: '#6d6154' },
+      goods: 'buch',
+      seed: 44,
+      depth: 2,
       bays: [
         { u0: 0.32, u1: 1.76, kind: 'glass', v0: 0.3, v1: 3.05 },
         { u0: 1.88, u1: 2.9, kind: 'door', v1: 2.75 },
@@ -364,19 +698,44 @@ export function build(fine: boolean): Part {
       [2.1675, 3.3825].map(u => ({ u, v: 11.74, win: top })),
     ],
     n = fine ? 18 : 6,
-    foot = AXES.map(c => Array.from({ length: n + 1 }, (_, i): V2 => [c - Math.cos((i * Math.PI) / n) * R, SPRING + Math.sin((i * Math.PI) / n) * R])),
+    foot = AXES.map(c =>
+      Array.from({ length: n + 1 }, (_, i): V2 => [c - Math.cos((i * Math.PI) / n) * R, SPRING + Math.sin((i * Math.PI) / n) * R]),
+    ),
     r = R - CUT
   front(
     out,
     [
-      [0, HIGH], [AXES[0] - r, HIGH], [AXES[0] - r, SPRING], ...foot[0], [AXES[0] + r, SPRING], [AXES[0] + r, SLAB], [AXES[1] - r, SLAB], [AXES[1] - r, SPRING], ...foot[1],
-      [AXES[1] + r, SPRING], [AXES[1] + r, SLAB], [L, SLAB], [L, BELT], [0, BELT],
+      [0, HIGH],
+      [AXES[0] - r, HIGH],
+      [AXES[0] - r, SPRING],
+      ...foot[0],
+      [AXES[0] + r, SPRING],
+      [AXES[0] + r, SLAB],
+      [AXES[1] - r, SLAB],
+      [AXES[1] - r, SPRING],
+      ...foot[1],
+      [AXES[1] + r, SPRING],
+      [AXES[1] + r, SLAB],
+      [L, SLAB],
+      [L, BELT],
+      [0, BELT],
     ],
     LOW,
     [],
     fine,
   )
-  front(out, [[0, BELT], [RIGHT, BELT], [RIGHT, EAVE], [0, EAVE]], WALL, [...rows[0], ...rows[1]], fine)
+  front(
+    out,
+    [
+      [0, BELT],
+      [RIGHT, BELT],
+      [RIGHT, EAVE],
+      [0, EAVE],
+    ],
+    WALL,
+    [...rows[0], ...rows[1]],
+    fine,
+  )
   const outline: V2[] = [[RIGHT, EAVE], [RIGHT, KNEE], FOOT[1], PEAK[1], PEAK[0], FOOT[0], [LEFT, KNEE], [LEFT, EAVE]]
   front(out, [[LEFT, EAVE], ...outline.slice(0, -1)], GABLE, rows[2], fine)
   back(m, [[LEFT, EAVE], ...outline.slice(0, -1)], T, GABLE)
@@ -397,15 +756,48 @@ export function build(fine: boolean): Part {
   hood(0.43, 5.11, 10.92)
   hood(1.36, 4.2, 13.845)
   if (fine) {
-    AXES.forEach((c, i) => archOf(m, c, [[36, 58, 80, 118, 144], [36, 58, 80, 100, 122, 145]][i]))
+    AXES.forEach((c, i) =>
+      archOf(
+        m,
+        c,
+        [
+          [36, 58, 80, 118, 144],
+          [36, 58, 80, 100, 122, 145],
+        ][i],
+      ),
+    )
     frame(m, 0.53, 5, 4.785, 7.41, rows[0])
     frame(m, 0.53, 5, 8.155, 10.8, rows[1])
     frame(m, 1.435, 4.105, 11.585, 13.73, rows[2])
   }
   // ---- gable
   const knee = fine ? KNEELER : [KNEELER[0], [0.1, 0] as V2]
-  sweep(m, [[LEFT, T], [LEFT, 0], [0.62, 0]], knee, KNEE, STONE, false, false)
-  sweep(m, [[5.02, 0], [RIGHT, 0], [RIGHT, T]], knee, KNEE, STONE, false, false)
+  sweep(
+    m,
+    [
+      [LEFT, T],
+      [LEFT, 0],
+      [0.62, 0],
+    ],
+    knee,
+    KNEE,
+    STONE,
+    false,
+    false,
+  )
+  sweep(
+    m,
+    [
+      [5.02, 0],
+      [RIGHT, 0],
+      [RIGHT, T],
+    ],
+    knee,
+    KNEE,
+    STONE,
+    false,
+    false,
+  )
   m.face(knee.map(q => F.at(0.62, KNEE + q[1], q[0])).reverse())
   m.face(knee.map(q => F.at(5.02, KNEE + q[1], q[0])))
   for (const s of [false, true]) slope(out, s, fine)
@@ -416,7 +808,25 @@ export function build(fine: boolean): Part {
   }
 
   // ---- roof: a little flatter than the survey has it, as it stays below the edge of the gable
-  roof(out, { left: [[0, T + 0.03, 11.7], [-0.1, 3.22, 11.81]], ridge: [[2.9, T + 0.03, 17.66], [2.92, 3.55, 17.8]], right: [[5.69, T + 0.03, 11.55], [5.6, 3.2, 12.1]], tile: { mat: 'roof-tile', tint: '#87543f' } }, fine)
+  roof(
+    out,
+    {
+      left: [
+        [0, T + 0.03, 11.7],
+        [-0.1, 3.22, 11.81],
+      ],
+      ridge: [
+        [2.9, T + 0.03, 17.66],
+        [2.92, 3.55, 17.8],
+      ],
+      right: [
+        [5.69, T + 0.03, 11.55],
+        [5.6, 3.2, 12.1],
+      ],
+      tile: { mat: 'roof-tile', tint: '#87543f' },
+    },
+    fine,
+  )
   if (fine) {
     spout(out)
     spotlight(out)
@@ -433,7 +843,15 @@ function spout(out: Part) {
   const m = out.m,
     [u, inner, outer] = [5.47, -0.04, 0.108],
     // the hopper seen from the side: [out of the wall, height], from its round foot to the rim
-    side: V2[] = [[-0.06, 10.5], [0.03, 10.52], [0.09, 10.6], [0.125, 10.73], [0.14, 11.08], [0.158, 11.085], [0.158, 11.14]],
+    side: V2[] = [
+      [-0.06, 10.5],
+      [0.03, 10.52],
+      [0.09, 10.6],
+      [0.125, 10.73],
+      [0.14, 11.08],
+      [0.158, 11.085],
+      [0.158, 11.14],
+    ],
     [u0, u1] = [5.352, 5.668]
   m.paint(SPOUT)
   for (let i = 0; i + 1 < side.length; i++) {
@@ -450,7 +868,25 @@ function spout(out: Part) {
   F.block(m, 5.545, 11.13, 5.655, 11.74, 0.01, 0.12)
   tube(m, [F.at(u, 10.52, inner), F.at(u, 4.98, inner), F.at(u, 4.76, 0.09), F.at(u, 4.56, outer)], 0.055, 8)
   tube(m, [F.at(u, 4.62, outer), F.at(u, 0.34, outer), F.at(u + 0.02, 0.2, 0.13), F.at(u + 0.07, -0.02, 0.22)], 0.062, 8, undefined, true)
-  for (const [v, w, d] of [[9.9, 0.055, inner], [6.85, 0.055, inner], [5.15, 0.055, inner], [1.68, 0.062, outer], [0.3, 0.062, outer]]) lathe(m, F.at(u, v, d), [[w, 0], [w + 0.014, 0.006], [w + 0.014, 0.05], [w, 0.056]], 7, SPOUT)
+  for (const [v, w, d] of [
+    [9.9, 0.055, inner],
+    [6.85, 0.055, inner],
+    [5.15, 0.055, inner],
+    [1.68, 0.062, outer],
+    [0.3, 0.062, outer],
+  ])
+    lathe(
+      m,
+      F.at(u, v, d),
+      [
+        [w, 0],
+        [w + 0.014, 0.006],
+        [w + 0.014, 0.05],
+        [w, 0.056],
+      ],
+      7,
+      SPOUT,
+    )
 }
 /** Black spotlight on a long arm between the arches, and the holder for a flag over the third string course. */
 function spotlight(out: Part) {
@@ -458,7 +894,17 @@ function spotlight(out: Part) {
     u = 2.78
   F.block(m, u - 0.07, 2.58, u + 0.07, 2.82, 0, 0.045, BLACK)
   tube(m, [F.at(u, 2.65, 0.045), F.at(u, 2.61, 0.75)], 0.012, 4)
-  lathe(m, F.at(u, 2.53, 0.81), [[0.001, 0], [0.074, 0.002], [0.074, 0.13], [0.001, 0.132]], 8)
+  lathe(
+    m,
+    F.at(u, 2.53, 0.81),
+    [
+      [0.001, 0],
+      [0.074, 0.002],
+      [0.074, 0.13],
+      [0.001, 0.132],
+    ],
+    8,
+  )
   tube(m, [F.at(2.77, 11.63, 0.02), F.at(2.77, 11.66, 0.3)], 0.028, 5, SHEET)
 }
 /** Cakes on stands between the books in the window. */
@@ -466,10 +912,36 @@ function treats(out: Part) {
   const p = new Part(),
     m = p.m,
     white: Paint = { mat: 'paint', tint: '#dedad0' }
-  for (const [u, h, tint] of [[0.5, 0.13, '#8a5230'], [0.84, 0.3, '#e3d3ae'], [1.28, 0.2, '#6b3a30']] as const) {
+  for (const [u, h, tint] of [
+    [0.5, 0.13, '#8a5230'],
+    [0.84, 0.3, '#e3d3ae'],
+    [1.28, 0.2, '#6b3a30'],
+  ] as const) {
     const at: V3 = [u, D + 0.36, 0.27]
-    lathe(m, at, [[0.08, 0], [0.018, 0.018], [0.018, h], [0.16, h + 0.01], [0.16, h + 0.025]], 9, white)
-    lathe(m, [at[0], at[1], at[2] + h + 0.025], [[0.125, 0], [0.12, 0.08], [0.001, 0.087]], 9, { mat: 'paint', tint })
+    lathe(
+      m,
+      at,
+      [
+        [0.08, 0],
+        [0.018, 0.018],
+        [0.018, h],
+        [0.16, h + 0.01],
+        [0.16, h + 0.025],
+      ],
+      9,
+      white,
+    )
+    lathe(
+      m,
+      [at[0], at[1], at[2] + h + 0.025],
+      [
+        [0.125, 0],
+        [0.12, 0.08],
+        [0.001, 0.087],
+      ],
+      9,
+      { mat: 'paint', tint },
+    )
   }
   out.put(shine(p), [0, 0, 0])
 }

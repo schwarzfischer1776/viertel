@@ -48,7 +48,14 @@ export function frontRing(L: number, arches: Arch[], top: readonly V2[], fine = 
 }
 /** Top of a stepped gable, to be handed to frontRing: from the right eave over the gable to the left one. Every step has half its width and the height it reaches, the lowest first. */
 export const stairs = (mid: number, steps: readonly (readonly [half: number, v: number])[]): V2[] => {
-  const r = steps.flatMap(([h, v], i): V2[] => (i ? [[h, steps[i - 1][1]], [h, v]] : [[h, v]]))
+  const r = steps.flatMap(([h, v], i): V2[] =>
+    i
+      ? [
+          [h, steps[i - 1][1]],
+          [h, v],
+        ]
+      : [[h, v]],
+  )
   return [...r.map((q): V2 => [mid + q[0], q[1]]), ...r.reverse().map((q): V2 => [mid - q[0], q[1]])]
 }
 /** The stones of an arch: its face standing `lip` before the wall, and its underside through the wall of thickness `t`. Every stone gets a shade of its own. */
@@ -115,15 +122,7 @@ export function pier(out: Part, o: Pier, fine: boolean) {
     const c: V3 = [u, t / 2, 0],
       from = o.side === 1 ? Math.PI / 2 : -Math.PI / 2,
       to = o.side ? from + Math.PI : from + Math.PI * 2
-    lathe(
-      m,
-      c,
-      drums(r, neck),
-      o.side ? 8 : 16,
-      p,
-      from,
-      to,
-    )
+    lathe(m, c, drums(r, neck), o.side ? 8 : 16, p, from, to)
   } else box(m, [u + ((u0 + u1) * r) / 2, t / 2, -DEEP], (u1 - u0) * r, t, neck + DEEP, 0, p)
   if (fh > 0) slab(-DEEP, fh, fo)
   if (e) {
@@ -147,8 +146,30 @@ export type End = 'arch' | 'open' | 'shut'
 function lanternOf(): Part {
   const out = new Part(),
     m = out.m
-  lathe(m, [0, 0, -1.1], [[0.001, 0], [0.085, 0.01], [0.13, 0.32]], 10, { mat: 'glow', tint: '#f4e3bd', k: 0.9 })
-  lathe(m, [0, 0, -1.1], [[0.13, 0.31], [0.2, 0.31], [0.2, 0.34], [0.12, 0.4], [0.03, 0.44]], 10, { mat: 'metal', tint: '#a08048' })
+  lathe(
+    m,
+    [0, 0, -1.1],
+    [
+      [0.001, 0],
+      [0.085, 0.01],
+      [0.13, 0.32],
+    ],
+    10,
+    { mat: 'glow', tint: '#f4e3bd', k: 0.9 },
+  )
+  lathe(
+    m,
+    [0, 0, -1.1],
+    [
+      [0.13, 0.31],
+      [0.2, 0.31],
+      [0.2, 0.34],
+      [0.12, 0.4],
+      [0.03, 0.44],
+    ],
+    10,
+    { mat: 'metal', tint: '#a08048' },
+  )
   box(m, [0, 0, -0.68], 0.022, 0.022, 0.68, 0, { mat: 'metal', tint: '#3a3835' })
   return out
 }
@@ -176,16 +197,30 @@ export function passage(out: Part, o: Passage, fine: boolean) {
   ])
   if (fine) {
     // two hidden skins above it, facing down as only such faces throw a shadow: the sun would shine through the edge between ceiling and shops
-    for (const e of [0.12, 0.32]) m.face([[0, 0.05, top + e], [0, D + 0.4, top + e], [L, D + 0.4, top + e], [L, 0.05, top + e]], p)
+    for (const e of [0.12, 0.32])
+      m.face(
+        [
+          [0, 0.05, top + e],
+          [0, D + 0.4, top + e],
+          [L, D + 0.4, top + e],
+          [L, 0.05, top + e],
+        ],
+        p,
+      )
     const lamp = lanternOf()
     arches.forEach((a, i) => {
       if (arches.length < 3 ? i === 0 : i % 2 === 0) out.put(lamp, [(a.u0 + a.u1) / 2, (t + D) / 2, top])
     })
   }
-  const inside = frontRing(L, arches, [
-    [L, top],
-    [0, top],
-  ], fine)
+  const inside = frontRing(
+    L,
+    arches,
+    [
+      [L, top],
+      [0, top],
+    ],
+    fine,
+  )
   if (fine) m.face(inside.map(q => F.at(q[0], q[1], -t)).reverse(), p)
   for (const s of [0, 1] as const) {
     if (ends[s] === 'open') continue
@@ -298,7 +333,10 @@ export function collar(m: Mesh, inner: readonly V2[], outer: readonly V2[], d: n
   })
 }
 /** Round window. Its origin is its middle. */
-export function eyeOf(o: { r: number; p: Paint; ring?: number; proud?: number; deep?: number; bars?: [number, number]; frame?: string; seed?: number }, fine: boolean): Win {
+export function eyeOf(
+  o: { r: number; p: Paint; ring?: number; proud?: number; deep?: number; bars?: [number, number]; frame?: string; seed?: number },
+  fine: boolean,
+): Win {
   const { r, p, ring = 0.12, proud = 0.03, deep = 0.22, bars = [2, 2], frame = '#e6e3da', seed = 1 } = o,
     part = new Part(),
     m = part.m,
@@ -406,10 +444,15 @@ export function coping(out: Part, line: readonly V2[], o: { T: number; p: Paint;
 /** The upright edges of a wall of thickness T, along points that run round the outline counter-clockwise. */
 export function edges(m: Mesh, line: readonly V2[], T: number, p: Paint) {
   m.paint(p)
-  for (let i = 0; i + 1 < line.length; i++) m.face([F.at(...line[i], -T), F.at(...line[i + 1], -T), F.at(...line[i + 1], 0), F.at(...line[i], 0)])
+  for (let i = 0; i + 1 < line.length; i++)
+    m.face([F.at(...line[i], -T), F.at(...line[i + 1], -T), F.at(...line[i + 1], 0), F.at(...line[i], 0)])
 }
 /** The back of a gable that stands higher than the roof behind it. */
-export const back = (m: Mesh, ring: readonly V2[], T: number, p: Paint) => m.face([...ring].reverse().map(q => F.at(q[0], q[1], -T)), p)
+export const back = (m: Mesh, ring: readonly V2[], T: number, p: Paint) =>
+  m.face(
+    [...ring].reverse().map(q => F.at(q[0], q[1], -T)),
+    p,
+  )
 
 // ---- roofs ---------------------------------------------------------------------------------------------
 /** The piece of roof between the gable and the body of the house, which the kit builds. Every line runs from the gable backwards: [x, y, z] in front and at the back, on the planes of the survey. Its back is closed, because it often stands a little higher than the roof behind it. */
@@ -431,7 +474,14 @@ export function roof(out: Part, o: { left: [V3, V3]; ridge: [V3, V3]; right: [V3
 const add3 = (q: V3, z: number): V3 => [q[0], q[1], q[2] + z]
 
 /** The house behind the front, where the survey does not tell the two apart: its walls and roofs without the front wall, built by the kit like every other house. Coordinates are those of the front, so "s" in the edit is the street and "n" the yard. */
-export type Body = { id: string; foot: V2[]; walls: V3[][]; roofs: V3[][]; /** The neighbours: no windows look into them. */ near: Neighbour[]; edit: BuildingEdit }
+export type Body = {
+  id: string
+  foot: V2[]
+  walls: V3[][]
+  roofs: V3[][]
+  /** The neighbours: no windows look into them. */ near: Neighbour[]
+  edit: BuildingEdit
+}
 export function body(out: Part, b: Body, fine: boolean) {
   const part = new Part(),
     streets = [
@@ -443,12 +493,26 @@ export function body(out: Part, b: Body, fine: boolean) {
         ] as V2[],
       },
     ]
-  raise({ id: b.id, z: -0.5, foot: b.foot, walls: b.walls, roofs: b.roofs, edit: { arcade: null, gable: 'none', verge: 0, ...b.edit } }, { ground: () => 0, near: b.near, streets }, part, fine)
+  raise(
+    { id: b.id, z: -0.5, foot: b.foot, walls: b.walls, roofs: b.roofs, edit: { arcade: null, gable: 'none', verge: 0, ...b.edit } },
+    { ground: () => 0, near: b.near, streets },
+    part,
+    fine,
+  )
   out.put(part, [0, 0, 0])
 }
 
 /** The same for a plain saddle roof, from a few numbers instead of the survey's many small pieces. `left` and `right` are the party walls from the street to the yard, `pitch` is the rise of the two slopes per metre. Its front wall stands behind the front piece of the roof and only shows where it is higher. */
-export type Saddle = { id: string; left: V2[]; right: V2[]; ridge: [V3, V3]; pitch: [left: number, right: number]; /** Where the front wall begins. */ low?: number; near: Neighbour[]; edit: BuildingEdit }
+export type Saddle = {
+  id: string
+  left: V2[]
+  right: V2[]
+  ridge: [V3, V3]
+  pitch: [left: number, right: number]
+  /** Where the front wall begins. */ low?: number
+  near: Neighbour[]
+  edit: BuildingEdit
+}
 export function saddle(out: Part, o: Saddle, fine: boolean) {
   const [a, b] = o.ridge,
     [dx, dy] = [b[0] - a[0], b[1] - a[1]],
@@ -535,7 +599,15 @@ export function shellOf(o: { r: number; p: Paint; n?: number; d?: number }, fine
   return out
 }
 /** Corner stones, long and short ones in turn. With `side` 1 they reach from u to the right, with −1 to the left. */
-export function quoins(out: Part, u: number, side: -1 | 1, v0: number, v1: number, o: { p: Paint; long?: number; short?: number; h?: number; d?: number }, fine: boolean) {
+export function quoins(
+  out: Part,
+  u: number,
+  side: -1 | 1,
+  v0: number,
+  v1: number,
+  o: { p: Paint; long?: number; short?: number; h?: number; d?: number },
+  fine: boolean,
+) {
   const { p, long = 0.52, short = 0.32, h = 0.33, d = 0.016 } = o,
     n = Math.max(1, Math.round((v1 - v0) / h)),
     k = (v1 - v0) / n,
@@ -544,7 +616,10 @@ export function quoins(out: Part, u: number, side: -1 | 1, v0: number, v1: numbe
   if (!fine) return F.panel(out.m, side > 0 ? u : u - (long + short) / 2, v0, side > 0 ? u + (long + short) / 2 : u, v1, d, p)
   for (let i = 0; i < n; i++) {
     const w = i % 2 ? short : long
-    F.block(out.m, side > 0 ? u : u - w, v0 + i * k + 0.005, side > 0 ? u + w : u, v0 + (i + 1) * k - 0.005, 0, d, { ...base, k: (base.k ?? 1) * r.range(0.92, 1.05) })
+    F.block(out.m, side > 0 ? u : u - w, v0 + i * k + 0.005, side > 0 ? u + w : u, v0 + (i + 1) * k - 0.005, 0, d, {
+      ...base,
+      k: (base.k ?? 1) * r.range(0.92, 1.05),
+    })
   }
 }
 /** Dark sheet metal that closes the valley between two gables: it lies `back` behind the fronts. */
@@ -553,7 +628,14 @@ export const valley = (m: Mesh, u0: number, u1: number, v0: number, v1: number, 
 
 // ---- what hangs on the walls -----------------------------------------------------------------------------
 /** Rain pipe before the front. `box` is the hopper on top; `bend` lets it step aside by `du` at height `v`. */
-export function pipe(out: Part, u: number, v0: number, v1: number, o: { p?: Paint; hopper?: boolean; bend?: [v: number, du: number]; d?: number }, fine: boolean) {
+export function pipe(
+  out: Part,
+  u: number,
+  v0: number,
+  v1: number,
+  o: { p?: Paint; hopper?: boolean; bend?: [v: number, du: number]; d?: number },
+  fine: boolean,
+) {
   if (!fine) return
   const p = o.p ?? PIPE,
     m = out.m,
@@ -566,16 +648,38 @@ export function pipe(out: Part, u: number, v0: number, v1: number, o: { p?: Pain
   }
   path.push(F.at(x, v0, d))
   tube(m, path, 0.05, 8, p)
-  for (let v = v0 + 1.2; v < v1 - 0.6; v += 2.1) lathe(m, F.at(o.bend && v > o.bend[0] ? u : x, v, d), [[0.05, 0], [0.062, 0.005], [0.062, 0.035], [0.05, 0.04]], 8, p)
+  for (let v = v0 + 1.2; v < v1 - 0.6; v += 2.1)
+    lathe(
+      m,
+      F.at(o.bend && v > o.bend[0] ? u : x, v, d),
+      [
+        [0.05, 0],
+        [0.062, 0.005],
+        [0.062, 0.035],
+        [0.05, 0.04],
+      ],
+      8,
+      p,
+    )
   if (o.hopper !== false) hopper(m, u, v1, p)
 }
 /** Hopper head: a small sheet-metal funnel under the end of the gutter. */
 export function hopper(m: Mesh, u: number, v: number, p: Paint = PIPE) {
-  const ring = (w: number, d: number, z: number): V3[] => [F.at(u - w, z, 0.01 + d), F.at(u + w, z, 0.01 + d), F.at(u + w, z, 0.01), F.at(u - w, z, 0.01)],
-    r = [ring(0.07, 0.15, v - 0.06), ring(0.13, 0.22, v + 0.14), ring(0.13, 0.22, v + 0.34), ring(0.16, 0.26, v + 0.36), ring(0.16, 0.26, v + 0.41)]
+  const ring = (w: number, d: number, z: number): V3[] => [
+      F.at(u - w, z, 0.01 + d),
+      F.at(u + w, z, 0.01 + d),
+      F.at(u + w, z, 0.01),
+      F.at(u - w, z, 0.01),
+    ],
+    r = [
+      ring(0.07, 0.15, v - 0.06),
+      ring(0.13, 0.22, v + 0.14),
+      ring(0.13, 0.22, v + 0.34),
+      ring(0.16, 0.26, v + 0.36),
+      ring(0.16, 0.26, v + 0.41),
+    ]
   m.paint(p)
-  for (let i = 0; i + 1 < r.length; i++)
-    for (const k of [0, 1, 3]) m.face([r[i][k], r[i][(k + 1) % 4], r[i + 1][(k + 1) % 4], r[i + 1][k]])
+  for (let i = 0; i + 1 < r.length; i++) for (const k of [0, 1, 3]) m.face([r[i][k], r[i][(k + 1) % 4], r[i + 1][(k + 1) % 4], r[i + 1][k]])
   m.face(r[4])
 }
 /** The street's lamp: a tall frosted glass on an iron foot. Origin on the wall at the height of its arm. */
@@ -587,9 +691,41 @@ export function lampOf(fine: boolean): Part {
   if (!fine) return out
   F.block(m, -0.06, -0.18, 0.06, 0.14, 0, 0.035, iron)
   F.block(m, -0.02, -0.05, 0.02, 0, 0.035, 0.42, iron)
-  lathe(m, c, [[0.12, 0.03], [0.19, 0.62]], 12, { mat: 'glow', tint: '#f0ead9', k: 0.9 })
-  lathe(m, c, [[0.001, -0.07], [0.08, -0.05], [0.13, 0.02], [0.125, 0.04]], 10, iron)
-  lathe(m, c, [[0.185, 0.6], [0.225, 0.61], [0.225, 0.65], [0.1, 0.7], [0.001, 0.71]], 12, iron)
+  lathe(
+    m,
+    c,
+    [
+      [0.12, 0.03],
+      [0.19, 0.62],
+    ],
+    12,
+    { mat: 'glow', tint: '#f0ead9', k: 0.9 },
+  )
+  lathe(
+    m,
+    c,
+    [
+      [0.001, -0.07],
+      [0.08, -0.05],
+      [0.13, 0.02],
+      [0.125, 0.04],
+    ],
+    10,
+    iron,
+  )
+  lathe(
+    m,
+    c,
+    [
+      [0.185, 0.6],
+      [0.225, 0.61],
+      [0.225, 0.65],
+      [0.1, 0.7],
+      [0.001, 0.71],
+    ],
+    12,
+    iron,
+  )
   return out
 }
 /** Small black spotlight on an arm, between two arches: it shines on the names above. */
@@ -602,13 +738,32 @@ export function spotOf(fine: boolean): Part {
   return out
 }
 /** Board hanging across the passage on two rods, with the name on both sides. */
-export function hangBoard(out: Part, text: string, u: number, y: number, top: number, o: { w?: number; h?: number; bg?: Paint; fg?: string }, fine: boolean) {
+export function hangBoard(
+  out: Part,
+  text: string,
+  u: number,
+  y: number,
+  top: number,
+  o: { w?: number; h?: number; bg?: Paint; fg?: string },
+  fine: boolean,
+) {
   if (!fine) return
   const { w = 1.1, h = 0.34, bg = { mat: 'lacquer', tint: '#2b2d2f' }, fg = '#e9e4d6' } = o,
     z = top - 0.32 - h
   box(out.m, [u, y, z], 0.045, w, h, 0, bg, true)
-  for (const s of [-1, 1]) tube(out.m, [[u, y + s * w * 0.4, z + h], [u, y + s * w * 0.4, top]], 0.008, 4, BLACK)
-  for (const s of [-1, 1]) out.signs.push({ text, at: [u + s * 0.027, y, z + h / 2], bearing: s > 0 ? 90 : 270, w: w * 0.88, h: h * 0.62, kind: 'letters', fg })
+  for (const s of [-1, 1])
+    tube(
+      out.m,
+      [
+        [u, y + s * w * 0.4, z + h],
+        [u, y + s * w * 0.4, top],
+      ],
+      0.008,
+      4,
+      BLACK,
+    )
+  for (const s of [-1, 1])
+    out.signs.push({ text, at: [u + s * 0.027, y, z + h / 2], bearing: s > 0 ? 90 : 270, w: w * 0.88, h: h * 0.62, kind: 'letters', fg })
 }
 /** The blue enamelled number of the house. */
 export function houseNo(out: Part, no: string, u: number, v = 1.95, d = 0.012, w = 0.24) {

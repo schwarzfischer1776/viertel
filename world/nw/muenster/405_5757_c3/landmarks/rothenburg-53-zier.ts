@@ -11,10 +11,32 @@ import { CARVED, DARK, LEAD, LEFT, pearl, RIGHT, SHADY, snail, type Stone, WHITE
 
 /** Middle axis of the left gable. */
 export const AX = 4.23
-const PANE: WindowLook = { w: 1, h: 1, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#e4e2da', fw: 0.055, deep: 0.2, arch: 0, room: 'office' }
+const PANE: WindowLook = {
+  w: 1,
+  h: 1,
+  sill: 0,
+  sashes: 1,
+  transom: 0,
+  bars: [1, 1],
+  frame: '#e4e2da',
+  fw: 0.055,
+  deep: 0.2,
+  arch: 0,
+  room: 'office',
+}
 /** One light of a window. */
-export const light = (out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, d: number, bars: [number, number], seed: number, o: Partial<WindowLook> = {}) =>
-  out.panes.add(f, u0, v0, u1, v1, d, { ...PANE, w: u1 - u0, h: v1 - v0, bars, ...o }, seed)
+export const light = (
+  out: Part,
+  f: Face,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  d: number,
+  bars: [number, number],
+  seed: number,
+  o: Partial<WindowLook> = {},
+) => out.panes.add(f, u0, v0, u1, v1, d, { ...PANE, w: u1 - u0, h: v1 - v0, bars, ...o }, seed)
 
 // ---- second floor of the left gable ------------------------------------------------------------------------
 const COLS = [0.72, 1.48, 2.24, 2.97],
@@ -83,7 +105,11 @@ export function columns(out: Part): (Win & { u: number; v: number })[] {
     // sill string on small blocks
     mould(m, F, [[a, 8.6], [b, 8.6]], [[0, -0.17], [0.05, -0.15], [0.08, -0.06], [0.15, -0.04], [0.15, 0], [-0.12, 0.01]], CARVED) // prettier-ignore
     const e = i ? b : a
-    m.face(i ? [F.at(e, 8.43, 0.06), F.at(e, 8.43, 0), F.at(e, 8.6, 0), F.at(e, 8.6, 0.15)] : [F.at(e, 8.43, 0), F.at(e, 8.43, 0.06), F.at(e, 8.6, 0.15), F.at(e, 8.6, 0)])
+    m.face(
+      i
+        ? [F.at(e, 8.43, 0.06), F.at(e, 8.43, 0), F.at(e, 8.6, 0), F.at(e, 8.6, 0.15)]
+        : [F.at(e, 8.43, 0), F.at(e, 8.43, 0.06), F.at(e, 8.6, 0.15), F.at(e, 8.6, 0)],
+    )
     out.stain('ledge', F, a, 7.6, b, 8.42, 0.35)
     for (const u of c) {
       F.block(m, u - 0.145, 8.28, u + 0.145, 8.43, 0, 0.09, CARVED)
@@ -135,24 +161,86 @@ function baluster(): Part {
 export function oriel(out: Part) {
   const m = out.m
   // the bowl: boss, fluted cone, ribbed rim, wave line
-  bow(m, [[6.83, 0.03, 0.02], [6.86, 0.17, 0.1], [6.93, 0.24, 0.14], [6.98, 0.2, 0.12]], SHADY, 8)
-  bow(m, [[6.98, 0.2, 0.12], [7.08, 0.4, 0.18], [7.2, 0.66, 0.27], [7.31, 0.88, 0.36], [7.36, 0.95, 0.41]], DARK, 10)
-  bow(m, [[7.36, 0.97, 0.42], [7.45, 1.0, 0.45], [7.86, 1.05, 0.475], [7.9, 1.09, 0.52], [7.97, 1.1, 0.53], [7.985, 1.04, 0.46]], CARVED)
+  bow(
+    m,
+    [
+      [6.83, 0.03, 0.02],
+      [6.86, 0.17, 0.1],
+      [6.93, 0.24, 0.14],
+      [6.98, 0.2, 0.12],
+    ],
+    SHADY,
+    8,
+  )
+  bow(
+    m,
+    [
+      [6.98, 0.2, 0.12],
+      [7.08, 0.4, 0.18],
+      [7.2, 0.66, 0.27],
+      [7.31, 0.88, 0.36],
+      [7.36, 0.95, 0.41],
+    ],
+    DARK,
+    10,
+  )
+  bow(
+    m,
+    [
+      [7.36, 0.97, 0.42],
+      [7.45, 1.0, 0.45],
+      [7.86, 1.05, 0.475],
+      [7.9, 1.09, 0.52],
+      [7.97, 1.1, 0.53],
+      [7.985, 1.04, 0.46],
+    ],
+    CARVED,
+  )
   for (let i = 0; i < 9; i++) {
     const t = -0.88 + i * 0.22,
       h = 0.462 * (1 - t * t)
     box(m, [AX + t * 1.01, -h, 7.41], 0.03, 0.05, 0.16, 0, SHADY)
   }
   // balustrade
-  bow(m, [[7.98, 0.95, 0.33], [8.45, 0.95, 0.33]], { ...CARVED, k: 0.5 }, 8)
-  for (const [a, b] of [[-1.04, -0.72], [-0.15, 0.15], [0.72, 1.04]]) {
+  bow(
+    m,
+    [
+      [7.98, 0.95, 0.33],
+      [8.45, 0.95, 0.33],
+    ],
+    { ...CARVED, k: 0.5 },
+    8,
+  )
+  for (const [a, b] of [
+    [-1.04, -0.72],
+    [-0.15, 0.15],
+    [0.72, 1.04],
+  ]) {
     const y = (u: number) => -0.46 * (1 - (u / 1.04) ** 2)
-    m.face([[AX + a, y(a), 7.98], [AX + b, y(b), 7.98], [AX + b, y(b), 8.45], [AX + a, y(a), 8.45]], CARVED)
+    m.face(
+      [
+        [AX + a, y(a), 7.98],
+        [AX + b, y(b), 7.98],
+        [AX + b, y(b), 8.45],
+        [AX + a, y(a), 8.45],
+      ],
+      CARVED,
+    )
     for (const [u, s] of [[a, -1], [b, 1]]) if (Math.abs(u) < 1) { const q: V3[] = [[AX + u, y(u) + 0.14, 7.98], [AX + u, y(u), 7.98], [AX + u, y(u), 8.45], [AX + u, y(u) + 0.14, 8.45]]; m.face(s > 0 ? q.reverse() : q) } // prettier-ignore
   }
   const post = baluster()
   for (const u of [0.25, 0.42, 0.6]) for (const s of [-1, 1]) out.put(post, [AX + s * u, -0.42 * (1 - (u / 1.04) ** 2) + 0.02, 7.99])
-  bow(m, [[8.42, 1.04, 0.47], [8.45, 1.08, 0.51], [8.5, 1.1, 0.54], [8.6, 1.1, 0.54], [8.61, 1.0, 0.42]], CARVED)
+  bow(
+    m,
+    [
+      [8.42, 1.04, 0.47],
+      [8.45, 1.08, 0.51],
+      [8.5, 1.1, 0.54],
+      [8.6, 1.1, 0.54],
+      [8.61, 1.0, 0.42],
+    ],
+    CARVED,
+  )
   // windows and carved pilasters
   for (let i = 0; i < 7; i++) {
     const { f, l } = facet(i)
@@ -181,8 +269,27 @@ export function oriel(out: Part) {
     f.block(m, a, 10.98, b, 11.24, -0.02, 0.09)
   }
   // beam, cornice with its swinging string, parapet of the balcony
-  bow(m, [[10.98, 1.03, 0.46], [11.24, 1.03, 0.46], [11.3, 1.1, 0.52], [11.4, 1.17, 0.6], [11.47, 1.18, 0.61], [11.5, 1.05, 0.48], [11.62, 1.03, 0.45]], CARVED)
-  bow(m, [[11.06, 1.036, 0.468], [11.085, 1.036, 0.468]], DARK)
+  bow(
+    m,
+    [
+      [10.98, 1.03, 0.46],
+      [11.24, 1.03, 0.46],
+      [11.3, 1.1, 0.52],
+      [11.4, 1.17, 0.6],
+      [11.47, 1.18, 0.61],
+      [11.5, 1.05, 0.48],
+      [11.62, 1.03, 0.45],
+    ],
+    CARVED,
+  )
+  bow(
+    m,
+    [
+      [11.06, 1.036, 0.468],
+      [11.085, 1.036, 0.468],
+    ],
+    DARK,
+  )
   for (const u of [-0.52, 0.52]) {
     const y = 0.6 * (1 - (u / 1.18) ** 2)
     m.paint(CARVED)
@@ -195,7 +302,8 @@ export function oriel(out: Part) {
       f.panel(m, 0, 12.62, l, 12.8, 0)
       f.panel(m, 0, 12.1, l, 12.62, -0.08, { mat: 'paint', tint: '#33363a' })
       f.block(m, 0, 12.06, l, 12.11, 0, 0.05, CARVED)
-      for (let k = 0; k <= 4; k++) f.panel(m, 0.05 + ((l - 0.1) * k) / 4 - 0.012, 12.1, 0.05 + ((l - 0.1) * k) / 4 + 0.012, 12.62, -0.03, LEAD)
+      for (let k = 0; k <= 4; k++)
+        f.panel(m, 0.05 + ((l - 0.1) * k) / 4 - 0.012, 12.1, 0.05 + ((l - 0.1) * k) / 4 + 0.012, 12.62, -0.03, LEAD)
       for (let k = 0; k <= 3; k++) f.panel(m, 0.02, 12.11 + k * 0.165 - 0.01, l - 0.02, 12.11 + k * 0.165 + 0.01, -0.028, LEAD)
       for (let k = 0; k < 12; k++) { const [a, b] = [0.05 + ((l - 0.1) * ((k % 4) + 0.5)) / 4, 12.193 + Math.floor(k / 4) * 0.165]; f.panel(m, a - 0.035, b - 0.04, a + 0.035, b + 0.04, -0.027, { mat: 'paint', tint: '#7e868c' }) } // prettier-ignore
       continue
@@ -203,14 +311,37 @@ export function oriel(out: Part) {
     f.panel(m, 0, 11.62, l, 12.8, 0, CARVED)
     if (i === 3) continue
     f.block(m, 0.05, 11.95, l - 0.03, 12.7, 0, 0.06)
-    for (const [v, r] of [[12.06, 0.1], [12.6, 0.08]]) snail(m, f, l / 2, v, r, 0.12)
+    for (const [v, r] of [
+      [12.06, 0.1],
+      [12.6, 0.08],
+    ])
+      snail(m, f, l / 2, v, r, 0.12)
   }
-  bow(m, [[12.76, 1.04, 0.47], [12.8, 1.1, 0.52], [12.87, 1.1, 0.52], [12.88, 0.9, 0.25]], CARVED)
+  bow(
+    m,
+    [
+      [12.76, 1.04, 0.47],
+      [12.8, 1.1, 0.52],
+      [12.87, 1.1, 0.52],
+      [12.88, 0.9, 0.25],
+    ],
+    CARVED,
+  )
   for (const s of [-1, 1]) box(m, [AX + s * 0.96, -0.12, 12.87], 0.26, 0.26, 0.12, 0, SHADY)
   // the crowning piece
   const top: V2[] = [[-0.55, 0], [-0.32, 0.06], [-0.17, 0.27], [0, 0.4], [0.17, 0.27], [0.32, 0.06], [0.55, 0]], // prettier-ignore
     g = new Face([AX, -0.5, 12.87], [0, -1, 0])
-  m.face([g.at(-0.55, 0, 0), g.at(0.55, 0, 0), ...top.slice(1, 6).reverse().map(q => g.at(q[0], q[1], 0))], SHADY)
+  m.face(
+    [
+      g.at(-0.55, 0, 0),
+      g.at(0.55, 0, 0),
+      ...top
+        .slice(1, 6)
+        .reverse()
+        .map(q => g.at(q[0], q[1], 0)),
+    ],
+    SHADY,
+  )
   top.slice(1).forEach((b, i) => m.face([g.at(...top[i], 0), g.at(...b, 0), g.at(...b, -0.14), g.at(...top[i], -0.14)]))
   for (const s of [-1, 1]) snail(m, g, s * 0.13, 0.22, 0.07, 0.05)
   pearl(m, g, 0, 0.06, 0.2, 0.26, 0.09)
@@ -225,7 +356,13 @@ const SWINGS: readonly (readonly V2[])[] = [
 ] // prettier-ignore
 const mirror = (l: readonly V2[], s: 1 | -1): V2[] => l.map(([a, v]): V2 => [AX + s * a, v])
 /** The outline from the right end over the top to the left one. */
-export const OUTLINE: V2[] = [...SWINGS.flatMap(l => mirror(l, 1)), ...[...SWINGS].reverse().flatMap(l => mirror(l, -1).reverse()).slice(1)]
+export const OUTLINE: V2[] = [
+  ...SWINGS.flatMap(l => mirror(l, 1)),
+  ...[...SWINGS]
+    .reverse()
+    .flatMap(l => mirror(l, -1).reverse())
+    .slice(1),
+]
 export function gable(out: Part) {
   const m = out.m,
     P: V2[] = [[0, -0.27], [0.045, -0.24], [0.13, -0.13], [0.13, -0.03], [0.1, 0.02]], // prettier-ignore
@@ -257,7 +394,8 @@ export function gable(out: Part) {
     for (const e of [-1, 1]) snail(m, F, c + e * 0.07, 14.16, 0.06, 0.12, 0.07)
     for (const e of [-1, 1]) snail(m, F, c + e * 0.065, 14.82, 0.065, 0.12, 0.07)
     pearl(m, F, c, 14.5, 0.07, 0.4, 0.12)
-    for (let k = 0; k < 5; k++) for (const e of [-1, 1]) F.block(m, c + e * 0.15 - 0.025, 14.28 + k * 0.1, c + e * 0.15 + 0.025, 14.34 + k * 0.1, 0.0, 0.1)
+    for (let k = 0; k < 5; k++)
+      for (const e of [-1, 1]) F.block(m, c + e * 0.15 - 0.025, 14.28 + k * 0.1, c + e * 0.15 + 0.025, 14.34 + k * 0.1, 0.0, 0.1)
     // carved blocks below them
     F.block(m, c - 0.15, 12.96, c + 0.15, 13.43, 0, 0.05, CARVED)
     pearl(m, F, c, 13.2, 0.2, 0.34, 0.14)
@@ -267,18 +405,31 @@ export function gable(out: Part) {
       const ray = (e: number, r: number): V2 => [hub[0] + s * Math.cos(e) * r, hub[1] + Math.sin(e) * r * 0.95],
         [a, b, e] = [i, i + 0.5, i + 1].map(k => 0.02 + (k / 6) * 1.45),
         r1 = [0.76, 0.73, 0.68, 0.62, 0.56, 0.5][i],
-        l = [F.at(...ray(a, 0.16), 0.02), F.at(...ray(a, r1), 0.02), F.at(...ray(b, r1), 0.09), F.at(...ray(b, 0.16), 0.04), F.at(...ray(e, r1 * 0.95), 0.02), F.at(...ray(e, 0.16), 0.02)]
+        l = [
+          F.at(...ray(a, 0.16), 0.02),
+          F.at(...ray(a, r1), 0.02),
+          F.at(...ray(b, r1), 0.09),
+          F.at(...ray(b, 0.16), 0.04),
+          F.at(...ray(e, r1 * 0.95), 0.02),
+          F.at(...ray(e, 0.16), 0.02),
+        ]
       const q1 = [l[0], l[1], l[2], l[3]],
         q2 = [l[3], l[2], l[4], l[5]]
       m.face(s > 0 ? q1 : q1.reverse(), CARVED)
       m.face(s > 0 ? q2 : q2.reverse())
     }
     const rope: V2[] = [[0.24, 18.98], [0.46, 18.8], [0.68, 18.5], [0.78, 18.33], [0.93, 18.05], [0.98, 17.78], [0.88, 17.6], [0.7, 17.55], [0.54, 17.68], [0.42, 17.9], [0.32, 18.15], [0.22, 18.33]] // prettier-ignore
-    tube(m, rope.map(([a, v]) => F.at(AX + s * a, v, 0.035)), 0.036, 4, CARVED)
+    tube(
+      m,
+      rope.map(([a, v]) => F.at(AX + s * a, v, 0.035)),
+      0.036,
+      4,
+      CARVED,
+    )
     m.paint(SHADY)
     F.block(m, AX + s * 0.75 - 0.08, 18.27, AX + s * 0.75 + 0.08, 18.43, 0, 0.1)
-    F.block(m, ...(s < 0 ? [2.66, 17.36, 3.7, 17.47] : [4.78, 17.36, 5.96, 17.47]) as [number, number, number, number], 0, 0.11, CARVED)
-    F.block(m, ...(s < 0 ? [2.7, 17.29, 3.7, 17.36] : [4.78, 17.29, 5.92, 17.36]) as [number, number, number, number], 0, 0.05)
+    F.block(m, ...((s < 0 ? [2.66, 17.36, 3.7, 17.47] : [4.78, 17.36, 5.96, 17.47]) as [number, number, number, number]), 0, 0.11, CARVED)
+    F.block(m, ...((s < 0 ? [2.7, 17.29, 3.7, 17.36] : [4.78, 17.29, 5.92, 17.36]) as [number, number, number, number]), 0, 0.05)
     // scrolls of the two cartouches
     snail(m, F, AX + s * 0.17, 18.31, 0.11, 0.14)
     snail(m, F, AX + s * 0.2, 19.0, 0.12, 0.13)
@@ -296,7 +447,12 @@ export function gable(out: Part) {
     m.face([at(q, 0.13), at(n, 0.13), at(n, 0.1, 0.8), at(q, 0.1, 0.8)])
     m.face([at(q, 0.1, 0.8), at(n, 0.1, 0.8), at([0, 0], 0.15)])
   })
-  for (const s of [-1, 1]) for (const [a, v, r, n] of [[0.29, 15.3, 0.1, 8], [0.3, 14.68, 0.09, 6]]) snail(m, F, sh + s * a, v, r, 0.12, 0, n)
+  for (const s of [-1, 1])
+    for (const [a, v, r, n] of [
+      [0.29, 15.3, 0.1, 8],
+      [0.3, 14.68, 0.09, 6],
+    ])
+      snail(m, F, sh + s * a, v, r, 0.12, 0, n)
   F.block(m, sh - 0.27, 15.3, sh + 0.27, 15.4, 0, 0.14, SHADY)
   F.block(m, sh - 0.22, 15.4, sh + 0.22, 15.55, 0, 0.11, CARVED)
   F.block(m, sh - 0.27, 15.55, sh + 0.27, 15.62, 0, 0.15)
@@ -339,7 +495,10 @@ export function middle(): Win {
     ring: V2[] = [[-0.8, 0], [0.8, 0], [0.8, 1.8], [-0.8, 1.8]] // prettier-ignore
   reveal(m, ring, 0.26, LEFT)
   F.block(m, -0.14, 0, 0.14, 1.8, -0.26, 0.02, CARVED)
-  for (const [a, b] of [[-0.8, -0.14], [0.14, 0.8]]) {
+  for (const [a, b] of [
+    [-0.8, -0.14],
+    [0.14, 0.8],
+  ]) {
     light(part, F, a, 0, b, 0.97, -0.25, [1, 1], 0.6 + a)
     light(part, F, a, 1.13, b, 1.8, -0.25, [4, 3], 0.4)
     F.block(m, a, 0.96, b, 1.14, -0.26, -0.2, WHITE)

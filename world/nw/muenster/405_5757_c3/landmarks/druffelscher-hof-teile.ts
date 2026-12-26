@@ -47,21 +47,49 @@ export function frameIn(m: Mesh, u: number, v0: number, list: readonly Ring[], f
     m.face([F.at(u + k, v0, d), F.at(u + h, v0, d), F.at(u + h, t, d), F.at(u + k, s, d)])
   })
 }
-export const rect = (u0: number, v0: number, u1: number, v1: number): V2[] => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
+export const rect = (u0: number, v0: number, u1: number, v1: number): V2[] => [
+  [u0, v0],
+  [u1, v0],
+  [u1, v1],
+  [u0, v1],
+]
 
 /** Sill of three narrow steps under a sheet of metal, on request with the two groups of three drops of the ground floor. Origin: middle of its upper edge, on the wall. */
 export function sillOf(half: number, drops: boolean): Part {
   const out = new Part(),
     m = out.m,
-    l: V2[] = [[0, -0.2], [0.045, -0.185], [0.045, -0.13], [0.08, -0.12], [0.08, -0.065], [0.12, -0.055], [0.12, -0.014]],
+    l: V2[] = [
+      [0, -0.2],
+      [0.045, -0.185],
+      [0.045, -0.13],
+      [0.08, -0.12],
+      [0.08, -0.065],
+      [0.12, -0.055],
+      [0.12, -0.014],
+    ],
     run = (k: V2[], p: Paint, h: number) => {
       m.paint(p)
-      for (let i = 0; i + 1 < k.length; i++) m.face([F.at(-h, k[i][1], k[i][0]), F.at(h, k[i][1], k[i][0]), F.at(h, k[i + 1][1], k[i + 1][0]), F.at(-h, k[i + 1][1], k[i + 1][0])])
+      for (let i = 0; i + 1 < k.length; i++)
+        m.face([
+          F.at(-h, k[i][1], k[i][0]),
+          F.at(h, k[i][1], k[i][0]),
+          F.at(h, k[i + 1][1], k[i + 1][0]),
+          F.at(-h, k[i + 1][1], k[i + 1][0]),
+        ])
     }
   run(l, DULL, half)
   m.face([...l, [0, -0.014] as V2].map(q => F.at(-half, q[1], q[0])))
   m.face([...l, [0, -0.014] as V2].map(q => F.at(half, q[1], q[0])).reverse())
-  run([[0.12, -0.014], [0.135, -0.014], [0.135, 0], [-0.24, 0.02]], SHEET, half + 0.012)
+  run(
+    [
+      [0.12, -0.014],
+      [0.135, -0.014],
+      [0.135, 0],
+      [-0.24, 0.02],
+    ],
+    SHEET,
+    half + 0.012,
+  )
   if (drops)
     for (const s of [-1, 1])
       for (const k of [-1, 0, 1]) {
@@ -109,7 +137,16 @@ export function latticeOf(w: number, h: number): Part {
 export function cellar(out: Part, u: number, w: number, v0: number, v1: number, d: number, p: Paint, grille: Part, seed: number) {
   reveal(out.m, rect(u - w / 2, v0, u + w / 2, v1), 0.14, p, d)
   out.on(F, grille, u, v0, d - 0.06)
-  out.panes.add(F, u - w / 2, v0, u + w / 2, v1, -0.14, { w, h: v1 - v0, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#d9d7cf', fw: 0.05, deep: 0.2, arch: 0, room: 'dark' }, seed)
+  out.panes.add(
+    F,
+    u - w / 2,
+    v0,
+    u + w / 2,
+    v1,
+    -0.14,
+    { w, h: v1 - v0, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#d9d7cf', fw: 0.05, deep: 0.2, arch: 0, room: 'dark' },
+    seed,
+  )
 }
 
 // ---- wrought iron --------------------------------------------------------------------------------------
@@ -131,8 +168,26 @@ function railOf(w: number, slope: number, r: Rail) {
       for (const k of l) strip(p.m, k, 0.0065)
       return p
     },
-    cell = part(lift([[w * 0.3, r.lo + (r.hi - r.lo) * 0.42], [w * 0.42, r.lo + 0.012], [w * 0.68, r.lo + (r.hi - r.lo) * 0.3], [w * 0.32, r.lo + (r.hi - r.lo) * 0.7], [w * 0.58, r.hi - 0.012], [w * 0.7, r.lo + (r.hi - r.lo) * 0.58]]))
-  tube(cell.m, [[0, 0, r.lo], [0, 0, r.spring]], 0.0085, 3, IRON)
+    cell = part(
+      lift([
+        [w * 0.3, r.lo + (r.hi - r.lo) * 0.42],
+        [w * 0.42, r.lo + 0.012],
+        [w * 0.68, r.lo + (r.hi - r.lo) * 0.3],
+        [w * 0.32, r.lo + (r.hi - r.lo) * 0.7],
+        [w * 0.58, r.hi - 0.012],
+        [w * 0.7, r.lo + (r.hi - r.lo) * 0.58],
+      ]),
+    )
+  tube(
+    cell.m,
+    [
+      [0, 0, r.lo],
+      [0, 0, r.spring],
+    ],
+    0.0085,
+    3,
+    IRON,
+  )
   return { cell, arch: part(bow(0, Math.PI, 6)), left: part(bow(Math.PI / 2, Math.PI, 3, -w)), right: part(bow(0, Math.PI / 2, 3)) }
 }
 /** A run of rail from `at` along x or, turned by a quarter, away from the wall. */
@@ -162,9 +217,54 @@ function lampOf(): Part {
   const out = new Part(),
     m = out.m,
     at = (i: number, r: number, z: number): V3 => [Math.cos((i / 6) * Math.PI * 2) * r, Math.sin((i / 6) * Math.PI * 2) * r, z]
-  lathe(m, [0, 0, 0], [[0.075, -0.2], [0.075, 0.12], [0.046, 0.17], [0.042, 0.62], [0.052, 0.64], [0.036, 0.68], [0.033, 2.3], [0.055, 2.32], [0.055, 2.36], [0.028, 2.4], [0.045, 2.47], [0.115, 2.5], [0.115, 2.52]], 8, IRON)
-  lathe(m, [0, 0, 0], [[0.215, 2.95], [0.23, 2.955], [0.23, 2.985], [0.15, 3.05], [0.045, 3.08], [0.03, 3.12], [0.001, 3.14]], 6, IRON)
-  lathe(m, [0, 0, 0], [[0.03, 2.52], [0.045, 2.6], [0.045, 2.72], [0.001, 2.76]], 6, { mat: 'glow', tint: '#efe8d2', k: 0.8 })
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.075, -0.2],
+      [0.075, 0.12],
+      [0.046, 0.17],
+      [0.042, 0.62],
+      [0.052, 0.64],
+      [0.036, 0.68],
+      [0.033, 2.3],
+      [0.055, 2.32],
+      [0.055, 2.36],
+      [0.028, 2.4],
+      [0.045, 2.47],
+      [0.115, 2.5],
+      [0.115, 2.52],
+    ],
+    8,
+    IRON,
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.215, 2.95],
+      [0.23, 2.955],
+      [0.23, 2.985],
+      [0.15, 3.05],
+      [0.045, 3.08],
+      [0.03, 3.12],
+      [0.001, 3.14],
+    ],
+    6,
+    IRON,
+  )
+  lathe(
+    m,
+    [0, 0, 0],
+    [
+      [0.03, 2.52],
+      [0.045, 2.6],
+      [0.045, 2.72],
+      [0.001, 2.76],
+    ],
+    6,
+    { mat: 'glow', tint: '#efe8d2', k: 0.8 },
+  )
   for (let i = 0; i < 6; i++) {
     tube(m, [at(i, 0.108, 2.51), at(i, 0.208, 2.96)], 0.009, 3, IRON)
     out.clear.face([at(i, 0.104, 2.52), at(i + 1, 0.104, 2.52), at(i + 1, 0.204, 2.95), at(i, 0.204, 2.95)], 'plain')
@@ -179,20 +279,59 @@ export function stairs(out: Part, fine: boolean) {
     inside = MID,
     end = HALF + N * TREAD
   // to walk on: a landing between two ramps, and the rail that keeps one from falling
-  hit.face([[AXIS - HALF, -OUT, TOP], [AXIS + HALF, -OUT, TOP], [AXIS + HALF, -inside, TOP], [AXIS - HALF, -inside, TOP]])
+  hit.face([
+    [AXIS - HALF, -OUT, TOP],
+    [AXIS + HALF, -OUT, TOP],
+    [AXIS + HALF, -inside, TOP],
+    [AXIS - HALF, -inside, TOP],
+  ])
   for (const s of [-1, 1]) {
     const [a, b] = [AXIS + s * HALF, AXIS + s * (end + 0.2)],
-      r: V3[] = [[a, -OUT, TOP], [b, -OUT, -0.1], [b, -inside, -0.1], [a, -inside, TOP]]
+      r: V3[] = [
+        [a, -OUT, TOP],
+        [b, -OUT, -0.1],
+        [b, -inside, -0.1],
+        [a, -inside, TOP],
+      ]
     hit.face(s > 0 ? r : r.reverse())
   }
-  const guard: V2[] = [[AXIS - LAMP, -0.3], [AXIS + LAMP, -0.3], [AXIS + LAMP, 1.1], [AXIS + HALF, TOP + 0.96], [AXIS - HALF, TOP + 0.96], [AXIS - LAMP, 1.1]]
+  const guard: V2[] = [
+    [AXIS - LAMP, -0.3],
+    [AXIS + LAMP, -0.3],
+    [AXIS + LAMP, 1.1],
+    [AXIS + HALF, TOP + 0.96],
+    [AXIS - HALF, TOP + 0.96],
+    [AXIS - LAMP, 1.1],
+  ]
   hit.face(guard.map(q => F.at(q[0], q[1], OUT)))
   hit.face([...guard].reverse().map(q => F.at(q[0], q[1], OUT - 0.05)))
   if (!fine) {
-    m.face(([[AXIS - end, -0.2], [AXIS + end, -0.2], [AXIS + end, 0], [AXIS + HALF, TOP], [AXIS - HALF, TOP], [AXIS - end, 0]] as V2[]).map(q => F.at(q[0], q[1], OUT)), STEP)
-    m.face([[AXIS - HALF, -OUT, TOP], [AXIS + HALF, -OUT, TOP], [AXIS + HALF, 0, TOP], [AXIS - HALF, 0, TOP]])
+    m.face(
+      (
+        [
+          [AXIS - end, -0.2],
+          [AXIS + end, -0.2],
+          [AXIS + end, 0],
+          [AXIS + HALF, TOP],
+          [AXIS - HALF, TOP],
+          [AXIS - end, 0],
+        ] as V2[]
+      ).map(q => F.at(q[0], q[1], OUT)),
+      STEP,
+    )
+    m.face([
+      [AXIS - HALF, -OUT, TOP],
+      [AXIS + HALF, -OUT, TOP],
+      [AXIS + HALF, 0, TOP],
+      [AXIS - HALF, 0, TOP],
+    ])
     for (const s of [-1, 1]) {
-      const r: V3[] = [[AXIS + s * HALF, -OUT, TOP], [AXIS + s * end, -OUT, 0], [AXIS + s * end, 0, 0], [AXIS + s * HALF, 0, TOP]]
+      const r: V3[] = [
+        [AXIS + s * HALF, -OUT, TOP],
+        [AXIS + s * end, -OUT, 0],
+        [AXIS + s * end, 0, 0],
+        [AXIS + s * HALF, 0, TOP],
+      ]
       m.face(s > 0 ? r : r.reverse())
     }
     F.panel(m, AXIS - HALF, TOP + 0.75, AXIS + HALF, TOP + 0.96, OUT, IRON)
@@ -201,10 +340,17 @@ export function stairs(out: Part, fine: boolean) {
   // the wall towards the street: its middle with two sunk panels under a moulded slab, and the triangles below the flights
   const M = 1.36,
     fields = [rect(AXIS - 1.27, 0.37, AXIS - 0.27, 1.12), rect(AXIS - 0.07, 0.37, AXIS + 0.96, 1.12)]
-  m.face(rect(AXIS - M, 0.14, AXIS + M, TOP - 0.1).map(q => F.at(q[0], q[1], wall)), STEP, fields.map(r => r.map(q => F.at(q[0], q[1], wall))))
+  m.face(
+    rect(AXIS - M, 0.14, AXIS + M, TOP - 0.1).map(q => F.at(q[0], q[1], wall)),
+    STEP,
+    fields.map(r => r.map(q => F.at(q[0], q[1], wall))),
+  )
   for (const r of fields) {
     reveal(m, r, -(wall - 0.035), STEP, wall)
-    m.face(r.map(q => F.at(q[0], q[1], wall - 0.035)), { mat: 'stone', tint: '#756f66' })
+    m.face(
+      r.map(q => F.at(q[0], q[1], wall - 0.035)),
+      { mat: 'stone', tint: '#756f66' },
+    )
     out.stain('ledge', F, r[0][0], r[0][1], r[1][0], r[2][1], 0.8, wall - 0.02)
   }
   F.block(m, AXIS - M - 0.02, TOP - 0.13, AXIS + M + 0.02, TOP - 0.07, inside, OUT, STEP)
@@ -212,23 +358,59 @@ export function stairs(out: Part, fine: boolean) {
   for (const s of [-1, 1]) {
     const x = (r: number) => AXIS + s * r,
       flank: V2[] = [[x(M), 0.14]]
-    for (let k = N; k >= 1; k--) flank.push([x(HALF + k * TREAD - 0.05), Math.max(0.14, TOP - k * RISE - 0.06)], [x(HALF + (k - 1) * TREAD - 0.05), Math.max(0.14, TOP - k * RISE - 0.06)])
+    for (let k = N; k >= 1; k--)
+      flank.push(
+        [x(HALF + k * TREAD - 0.05), Math.max(0.14, TOP - k * RISE - 0.06)],
+        [x(HALF + (k - 1) * TREAD - 0.05), Math.max(0.14, TOP - k * RISE - 0.06)],
+      )
     const ring = flank.filter((q, i, l) => i === 0 || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 0.01)
-    m.face((s > 0 ? ring : ring.reverse()).map(q => F.at(q[0], q[1], wall)), STEP)
+    m.face(
+      (s > 0 ? ring : ring.reverse()).map(q => F.at(q[0], q[1], wall)),
+      STEP,
+    )
     for (let k = 1; k <= N; k++) {
       const [r0, r1, z] = [HALF + (k - 1) * TREAD, HALF + k * TREAD, TOP - k * RISE],
         [a, b] = s > 0 ? [x(r0 - 0.03), x(r1)] : [x(r1), x(r0 - 0.03)],
         riser = (r: number, z0: number, z1: number, p: Paint) => {
-          const q: V3[] = [[x(r), -OUT, z0], [x(r), -inside, z0], [x(r), -inside, z1], [x(r), -OUT, z1]]
+          const q: V3[] = [
+            [x(r), -OUT, z0],
+            [x(r), -inside, z0],
+            [x(r), -inside, z1],
+            [x(r), -OUT, z1],
+          ]
           m.face(s > 0 ? q : q.reverse(), p)
         }
       // a slab with a clean edge that stands a little over the riser below it
-      m.face([[a, -OUT, z], [b, -OUT, z], [b, -inside, z], [a, -inside, z]], STEP)
+      m.face(
+        [
+          [a, -OUT, z],
+          [b, -OUT, z],
+          [b, -inside, z],
+          [a, -inside, z],
+        ],
+        STEP,
+      )
       riser(r1, z - 0.045, z, WORN)
-      m.face([[a, -inside, z - 0.045], [b, -inside, z - 0.045], [b, -OUT, z - 0.045], [a, -OUT, z - 0.045]], STEP)
+      m.face(
+        [
+          [a, -inside, z - 0.045],
+          [b, -inside, z - 0.045],
+          [b, -OUT, z - 0.045],
+          [a, -OUT, z - 0.045],
+        ],
+        STEP,
+      )
       riser(r1 - 0.03, z - RISE, z - 0.045, STEP)
       F.panel(m, a, z - 0.045, b, z, OUT, WORN)
-      F.panel(m, Math.min(x(r0 - 0.03), x(r1 - 0.03)), Math.max(-0.05, z - RISE + 0.02), Math.max(x(r0 - 0.03), x(r1 - 0.03)), z - 0.045, OUT - 0.02, STEP)
+      F.panel(
+        m,
+        Math.min(x(r0 - 0.03), x(r1 - 0.03)),
+        Math.max(-0.05, z - RISE + 0.02),
+        Math.max(x(r0 - 0.03), x(r1 - 0.03)),
+        z - 0.045,
+        OUT - 0.02,
+        STEP,
+      )
     }
   }
   F.block(m, AXIS - LAMP - 0.12, -0.3, AXIS + end + 0.05, 0.035, inside, OUT + 0.06, STEP)
@@ -250,9 +432,35 @@ export function stairs(out: Part, fine: boolean) {
   run(out, railOf(w0, 0, RAIL), n0, w0, 0, [AXIS - HALF, y, TOP])
   run(out, railOf(w1, -fall, RAIL), n1, w1, -fall, [AXIS + HALF, y, TOP])
   run(out, railOf(w1, fall, RAIL), n1, w1, fall, [AXIS - LAMP, y, TOP - 1.24])
-  for (const [z, r, k] of [[RAIL.lo, 0.009, 4], [RAIL.hi, 0.009, 4], [RAIL.spring, 0.009, 4], [RAIL.top, 0.02, 6]] as const)
-    tube(m, [[AXIS - LAMP, y, TOP - 1.24 + z], [AXIS - HALF, y, TOP + z], [AXIS + HALF, y, TOP + z], [AXIS + LAMP, y, TOP - 1.24 + z]], r, k, IRON)
-  for (const x of [-HALF + 0.01, 0, HALF - 0.01]) tube(m, [[AXIS + x, y, TOP - 0.02], [AXIS + x, y, TOP + RAIL.top]], 0.017, 4, IRON)
+  for (const [z, r, k] of [
+    [RAIL.lo, 0.009, 4],
+    [RAIL.hi, 0.009, 4],
+    [RAIL.spring, 0.009, 4],
+    [RAIL.top, 0.02, 6],
+  ] as const)
+    tube(
+      m,
+      [
+        [AXIS - LAMP, y, TOP - 1.24 + z],
+        [AXIS - HALF, y, TOP + z],
+        [AXIS + HALF, y, TOP + z],
+        [AXIS + LAMP, y, TOP - 1.24 + z],
+      ],
+      r,
+      k,
+      IRON,
+    )
+  for (const x of [-HALF + 0.01, 0, HALF - 0.01])
+    tube(
+      m,
+      [
+        [AXIS + x, y, TOP - 0.02],
+        [AXIS + x, y, TOP + RAIL.top],
+      ],
+      0.017,
+      4,
+      IRON,
+    )
   const lamp = lampOf()
   for (const s of [-1, 1]) out.put(lamp, [AXIS + s * LAMP, y, 0.03], s)
 }
@@ -290,13 +498,28 @@ export function balcony(out: Part, fine: boolean) {
   F.block(m, XC - W + 0.09, 6.07, XC + W - 0.09, 6.17, MID, FRONT - 0.09, STONE)
   F.block(m, XC - W + 0.04, 6.17, XC + W - 0.04, 6.27, MID, FRONT - 0.04, STONE)
   F.block(m, XC - W, 6.27, XC + W, FLOOR, MID, FRONT, SHEET)
-  const l: V2[] = [[0, -1.17], [0.09, -1.17], [0.13, -1.1], [0.115, -0.97], [0.14, -0.76], [0.21, -0.58], [0.34, -0.43], [0.5, -0.35], [0.52, -0.3], [0.72, -0.3], [0.74, -0.04], [0.7, 0], [0, 0]],
+  const l: V2[] = [
+      [0, -1.17],
+      [0.09, -1.17],
+      [0.13, -1.1],
+      [0.115, -0.97],
+      [0.14, -0.76],
+      [0.21, -0.58],
+      [0.34, -0.43],
+      [0.5, -0.35],
+      [0.52, -0.3],
+      [0.72, -0.3],
+      [0.74, -0.04],
+      [0.7, 0],
+      [0, 0],
+    ],
     leg = bracketOf(l, 0.29, STONE, { from: 3, to: 7, at: [-0.085, 0, 0.085] }),
     bud = rosetteOf(0.1, STONE, true)
   for (const s of [-1, 1]) {
     out.on(F, leg, XC + s * 1.52, 6.07, MID)
     out.on(F, bud, XC + s * 1.52, 5.9, MID + 0.735)
-    for (const k of [-1, 0, 1]) F.block(m, XC + s * 1.52 + k * 0.08 - 0.026, 4.82, XC + s * 1.52 + k * 0.08 + 0.026, 4.905, MID, MID + 0.07, STONE)
+    for (const k of [-1, 0, 1])
+      F.block(m, XC + s * 1.52 + k * 0.08 - 0.026, 4.82, XC + s * 1.52 + k * 0.08 + 0.026, 4.905, MID, MID + 0.07, STONE)
   }
   const RAIL: Rail = { lo: 0.12, hi: 0.26, spring: 0.84, top: 1.055 },
     [h, y0, y1] = [1.84, -MID, -1.0],
@@ -308,9 +531,35 @@ export function balcony(out: Part, fine: boolean) {
     side = railOf(e, 0, RAIL)
   run(out, front, n, w, 0, [XC - h, y1, FLOOR])
   for (const s of [-1, 1]) run(out, side, k, e, 0, [XC + s * h, y0, FLOOR], -Math.PI / 2)
-  for (const [z, r, c] of [[RAIL.lo, 0.009, 4], [RAIL.hi, 0.009, 4], [RAIL.spring, 0.009, 4], [RAIL.top, 0.018, 6]] as const)
-    tube(m, [[XC - h, y0, FLOOR + z], [XC - h, y1, FLOOR + z], [XC + h, y1, FLOOR + z], [XC + h, y0, FLOOR + z]], r, c, IRON)
-  for (const x of [-h, -h / 3, h / 3, h]) tube(m, [[XC + x, y1, FLOOR - 0.01], [XC + x, y1, FLOOR + (Math.abs(x) === h ? RAIL.top : RAIL.lo)]], 0.014, 4, IRON)
+  for (const [z, r, c] of [
+    [RAIL.lo, 0.009, 4],
+    [RAIL.hi, 0.009, 4],
+    [RAIL.spring, 0.009, 4],
+    [RAIL.top, 0.018, 6],
+  ] as const)
+    tube(
+      m,
+      [
+        [XC - h, y0, FLOOR + z],
+        [XC - h, y1, FLOOR + z],
+        [XC + h, y1, FLOOR + z],
+        [XC + h, y0, FLOOR + z],
+      ],
+      r,
+      c,
+      IRON,
+    )
+  for (const x of [-h, -h / 3, h / 3, h])
+    tube(
+      m,
+      [
+        [XC + x, y1, FLOOR - 0.01],
+        [XC + x, y1, FLOOR + (Math.abs(x) === h ? RAIL.top : RAIL.lo)],
+      ],
+      0.014,
+      4,
+      IRON,
+    )
 }
 
 // ---- the door ------------------------------------------------------------------------------------------
@@ -332,15 +581,43 @@ function leafOf(w: number, h: number): Part {
     half = 0.25
   F.panel(m, -w / 2, 0, w / 2, h, 0, WHITE)
   // a line that swings up in the middle, as Baroque panels do; from the right to the left
-  const swing = (v: number, rise: number): V2[] => [[half, v], [half * 0.72, v + rise * 0.1], [half * 0.5, v + rise * 0.62], [half * 0.24, v + rise], [-half * 0.24, v + rise], [-half * 0.5, v + rise * 0.62], [-half * 0.72, v + rise * 0.1], [-half, v]],
-    up = (v0: number, v1: number, bottom: number, top: number): V2[] => [...(bottom ? [...swing(v0, bottom)].reverse() : ([[-half, v0], [half, v0]] as V2[])), ...(top ? swing(v1, top) : ([[half, v1], [-half, v1]] as V2[]))]
+  const swing = (v: number, rise: number): V2[] => [
+      [half, v],
+      [half * 0.72, v + rise * 0.1],
+      [half * 0.5, v + rise * 0.62],
+      [half * 0.24, v + rise],
+      [-half * 0.24, v + rise],
+      [-half * 0.5, v + rise * 0.62],
+      [-half * 0.72, v + rise * 0.1],
+      [-half, v],
+    ],
+    up = (v0: number, v1: number, bottom: number, top: number): V2[] => [
+      ...(bottom
+        ? [...swing(v0, bottom)].reverse()
+        : ([
+            [-half, v0],
+            [half, v0],
+          ] as V2[])),
+      ...(top
+        ? swing(v1, top)
+        : ([
+            [half, v1],
+            [-half, v1],
+          ] as V2[])),
+    ]
   // the ground of the panels a shade darker, so that the curves can be read in flat light
   for (const l of [up(2.07, 2.34, -0.1, 0), up(0.94, 1.7, -0.17, 0.16), up(0.27, 0.62, 0, 0.09)]) {
-    m.face(l.map(q => F.at(...q, 0.002)), { mat: 'paint', tint: '#d2cfc6' })
+    m.face(
+      l.map(q => F.at(...q, 0.002)),
+      { mat: 'paint', tint: '#d2cfc6' },
+    )
     m.paint(WHITE)
     moulding(m, l, 0.03, 0, 0.02)
   }
-  const c = Array.from({ length: 10 }, (_, i): V2 => [Math.cos((i / 10) * Math.PI * 2) * 0.09, 1.31 + Math.sin((i / 10) * Math.PI * 2) * 0.09])
+  const c = Array.from({ length: 10 }, (_, i): V2 => [
+    Math.cos((i / 10) * Math.PI * 2) * 0.09,
+    1.31 + Math.sin((i / 10) * Math.PI * 2) * 0.09,
+  ])
   moulding(m, c, 0.03, 0, 0.02)
   F.block(m, -w / 2 + 0.03, 0.02, w / 2 - 0.03, 0.115, 0, 0.012, IRON)
   return out
@@ -348,7 +625,19 @@ function leafOf(w: number, h: number): Part {
 export function door(out: Part, D: number, fine: boolean) {
   const m = out.m,
     [H, V, TOPV] = [0.8, 1.72, 5.275],
-    glass = { w: 1.6, h: 0.76, sill: 0, sashes: 2, transom: 0, bars: [3, 2] as [number, number], frame: '#e6e4dc', fw: 0.045, deep: 0.2, arch: 0, room: 'hall' as const }
+    glass = {
+      w: 1.6,
+      h: 0.76,
+      sill: 0,
+      sashes: 2,
+      transom: 0,
+      bars: [3, 2] as [number, number],
+      frame: '#e6e4dc',
+      fw: 0.045,
+      deep: 0.2,
+      arch: 0,
+      room: 'hall' as const,
+    }
   if (!fine) {
     F.panel(m, XC - H, V, XC + H, 4.45, MID + 0.03, WHITE)
     out.panes.add(F, XC - H, 4.45, XC + H, TOPV, MID + 0.04, glass, 0.4)
@@ -362,7 +651,8 @@ export function door(out: Part, D: number, fine: boolean) {
   F.block(m, XC - H, 4.2, XC + H, 4.27, D, D + 0.07, WHITE)
   F.block(m, XC - H, 4.27, XC + H, 4.42, D, D + 0.045, WHITE)
   F.block(m, XC - H, 4.42, XC + H, 4.47, D, D + 0.09, WHITE)
-  for (let i = 0; i < 9; i++) F.block(m, XC - 0.68 + i * 0.17 - 0.024, 4.32, XC - 0.68 + i * 0.17 + 0.024, 4.37, D + 0.045, D + 0.068, WHITE)
+  for (let i = 0; i < 9; i++)
+    F.block(m, XC - 0.68 + i * 0.17 - 0.024, 4.32, XC - 0.68 + i * 0.17 + 0.024, 4.37, D + 0.045, D + 0.068, WHITE)
   out.panes.add(F, XC - H, 4.47, XC + H, TOPV, D + 0.01, glass, 0.4)
   F.block(m, XC + 0.075, V + 0.96, XC + 0.115, V + 1.14, D + 0.02, D + 0.032, IRON)
   F.block(m, XC + 0.08, V + 1.04, XC + 0.2, V + 1.065, D + 0.06, D + 0.078, IRON)

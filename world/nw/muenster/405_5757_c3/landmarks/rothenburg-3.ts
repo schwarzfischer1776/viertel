@@ -40,7 +40,18 @@ const R = 8.42,
 const cover = (d: number, rise = 0.045): V2[] => [[d - 0.01, -0.008], [d + 0.012, -0.008], [d + 0.012, 0.004], [0, rise]] // prettier-ignore
 
 /** Stones between two heights with grooves in between. `left` and `right` say which sides one can see; `foot` is how far the lowest stone stands out. */
-function upright(m: Mesh, u0: number, u1: number, v0: number, v1: number, joints: readonly number[], left = false, right = false, T = 0.45, foot = 0) {
+function upright(
+  m: Mesh,
+  u0: number,
+  u1: number,
+  v0: number,
+  v1: number,
+  joints: readonly number[],
+  left = false,
+  right = false,
+  T = 0.45,
+  foot = 0,
+) {
   const pts: V2[] = [[v0, -foot]]
   if (foot) pts.push([0.385, -foot], [0.4, 0.008], [0.41, 0])
   for (const j of joints) if (j > v0 && j < v1) pts.push([j - 0.01, 0], [j, 0.014], [j + 0.01, 0])
@@ -81,7 +92,11 @@ function ground(out: Part) {
   // the stones between two arches and at the ends, each cut by one more joint
   const at = (q: V2, v: number) => q[1] + ((q[0] - q[1]) * (v - HEAD)) / (V - HEAD),
     fill = (l: V2 | null, r: V2 | null, cut: number) => {
-      for (const [a, b] of [[HEAD, cut - 0.01], [cut + 0.01, V]]) // prettier-ignore
+      for (const [a, b] of [
+        [HEAD, cut - 0.01],
+        [cut + 0.01, V],
+      ])
+        // prettier-ignore
         m.face([P(l ? at(l, a) + w : 0, a), P(r ? at(r, a) - w : R, a), P(r ? at(r, b) - w : R, b), P(l ? at(l, b) + w : 0, b)], WALL)
       const [x0, x1] = [l ? at(l, cut) : 0, r ? at(r, cut) : R]
       m.face([P(x0, cut - 0.01), P(x1, cut - 0.01), P(x1, cut, -0.014), P(x0, cut, -0.014)], { ...WALL, k: 0.62 })
@@ -96,7 +111,16 @@ function ground(out: Part) {
   F.panel(m, 0, CROWN + 0.008, R, 4.12, 0, WALL)
   // the string over the shop with its row of eggs
   ledge(m, [[0, 0], [8.3, 0]], 4.17, [[0, -0.255], [0.03, -0.25], [0.032, -0.165], [0.07, -0.155], [0.085, -0.1], [0.13, -0.075], [0.165, -0.05], [0.17, -0.008]], TRIM) // prettier-ignore
-  ledge(m, [[0, 0], [8.3, 0]], 4.17, cover(0.17, 0.06), SHEET)
+  ledge(
+    m,
+    [
+      [0, 0],
+      [8.3, 0],
+    ],
+    4.17,
+    cover(0.17, 0.06),
+    SHEET,
+  )
   const n = 92
   for (let i = 0; i < n; i++) {
     const [a, b] = [(i * 8.29) / n, ((i + 1) * 8.29) / n],
@@ -116,7 +140,12 @@ function shop(out: Part) {
   joinery(out, ...OPEN[2], floor, HEAD, [[5.66, 6.385], [6.475, 7.196]], [2.535, 2.948], [0.805, 2.35], false) // prettier-ignore
   leaf(out, 3.5, floor, 2.37)
   leaf(out, 4.95, floor, 2.37)
-  for (const [i, d] of [[0, 0.06], [1, 0.1], [2, 0.06]]) { // prettier-ignore
+  for (const [i, d] of [
+    [0, 0.06],
+    [1, 0.1],
+    [2, 0.06],
+  ]) {
+    // prettier-ignore
     const [a, b] = OPEN[i]
     F.block(m, a, -0.3, b, 0.17, -DEEP, -d, STEP)
     F.block(m, a, 0.17, b, floor, -DEEP - 0.05, -d - 0.13, { ...STEP, k: 1.06 })
@@ -181,11 +210,21 @@ function floors(out: Part, fine: boolean) {
     r.forEach((q, i) => m.face([P(...q), P(...r[(i + 1) % r.length]), P(...r[(i + 1) % r.length], -0.014), P(...q, -0.014)], GROOVE))
   }
   // the string at the sills, in four pieces, each with a small post at the windows
-  for (const [u0, u1, l, r] of [[0, 1.43, 0, 1], [2.45, 3.67, 1, 1], [4.7, 5.94, 1, 1], [6.97, 8.2, 1, 0]]) { // prettier-ignore
+  for (const [u0, u1, l, r] of [
+    [0, 1.43, 0, 1],
+    [2.45, 3.67, 1, 1],
+    [4.7, 5.94, 1, 1],
+    [6.97, 8.2, 1, 0],
+  ]) {
+    // prettier-ignore
     const line: V2[] = [...(l ? [[u0, 0.03], [u0 + 0.28, 0.03], [u0 + 0.28, 0]] : [[u0, 0]]), ...(r ? [[u1 - 0.28, 0], [u1 - 0.28, 0.03], [u1, 0.03]] : [[u1, 0]])] as readonly (readonly number[])[] as V2[] // prettier-ignore
     ledge(m, line, 4.79, [[0, -0.14], [0.02, -0.13], [0.03, -0.09], [0.06, -0.06], [0.075, -0.05], [0.08, -0.008]], TRIM) // prettier-ignore
     ledge(m, line, 4.79, cover(0.08, 0.035), SHEET)
-    for (const [on, c] of [[l, u0 + 0.13], [r, u1 - 0.13]]) { // prettier-ignore
+    for (const [on, c] of [
+      [l, u0 + 0.13],
+      [r, u1 - 0.13],
+    ]) {
+      // prettier-ignore
       if (!on) continue
       F.block(m, c - 0.115, 4.2, c + 0.115, 4.32, 0, 0.045, TRIM)
       F.block(m, c - 0.095, 4.32, c + 0.095, 4.65, 0, 0.025, TRIM)
@@ -206,7 +245,8 @@ function floors(out: Part, fine: boolean) {
   const post = pilaster(fine)
   for (const u of POSTS) {
     out.on(F, post, u, 7.32)
-    for (const s of [-1, 1]) if ((s < 0) === u > 5 || u === POSTS[1]) F.panel(m, u + s * 0.27 - 0.006, 7.36, u + s * 0.27 + 0.006, 9.1, 0.004, GROOVE)
+    for (const s of [-1, 1])
+      if (s < 0 === u > 5 || u === POSTS[1]) F.panel(m, u + s * 0.27 - 0.006, 7.36, u + s * 0.27 + 0.006, 9.1, 0.004, GROOVE)
   }
   // the posts at both ends with a field and a disc, their caps and what tapers up to the obelisks
   for (const u of [0.17, 7.99]) {
@@ -214,13 +254,26 @@ function floors(out: Part, fine: boolean) {
     for (const q of [[-0.105, 7.52, -0.093, 8.12], [0.093, 7.52, 0.105, 8.12], [-0.093, 7.52, 0.093, 7.532], [-0.093, 8.108, 0.093, 8.12]]) F.panel(m, u + q[0], q[1], u + q[2], q[3], 0.039, { ...TRIM, k: 0.66 }) // prettier-ignore
     plate(m, circle(0.088, 12, u, 7.8), 0.052, 0.035, TRIM)
     ledge(m, [[u - 0.17, 0], [u - 0.17, 0.035], [u + 0.165, 0.035], [u + 0.165, -0.24]], 8.29, [[0, -0.13], [0.02, -0.12], [0.035, -0.09], [0.035, -0.02], [0.06, -0.01], [0.06, 0], [0, 0.012]], TRIM) // prettier-ignore
-    stack(m, [u, 0.12, 8.29], [[0, 0.17, 0.155], [0.1, 0.165, 0.15], [0.42, 0.13, 0.12]], TRIM)
+    stack(
+      m,
+      [u, 0.12, 8.29],
+      [
+        [0, 0.17, 0.155],
+        [0.1, 0.165, 0.15],
+        [0.42, 0.13, 0.12],
+      ],
+      TRIM,
+    )
   }
   // round arches under the cornice, hanging from small drops
-  for (const [u, s] of [[2.19, 0.35], [4.43, 0.353]])
+  for (const [u, s] of [
+    [2.19, 0.35],
+    [4.43, 0.353],
+  ])
     for (let i = 0; i < 5; i++) {
       const c = u + (i + 0.5) * s,
-        arc = (r: number): V2[] => Array.from({ length: 6 }, (_, k): V2 => [c + Math.cos((k / 5) * Math.PI) * r, 9.262 + Math.sin((k / 5) * Math.PI) * r]),
+        arc = (r: number): V2[] =>
+          Array.from({ length: 6 }, (_, k): V2 => [c + Math.cos((k / 5) * Math.PI) * r, 9.262 + Math.sin((k / 5) * Math.PI) * r]),
         [o, n] = [arc(s / 2), arc(s / 2 - 0.045)]
       for (let k = 0; k < 5; k++) {
         m.face([P(...n[k], 0.03), P(...o[k], 0.03), P(...o[k + 1], 0.03), P(...n[k + 1], 0.03)], TRIM)
@@ -244,7 +297,10 @@ function floors(out: Part, fine: boolean) {
       m.face([P(...e[i], 0.02), P(...e[i + 1], 0.02), P(...l[i + 1], 0.02), P(...l[i], 0.02)])
       m.face([P(...e[i], 0), P(...e[i + 1], 0), P(...e[i + 1], 0.02), P(...e[i], 0.02)], { ...TRIM, k: 0.7 })
       m.face([P(...l[i], 0.035), P(...l[i + 1], 0.035), P(...l[i + 1], -0.24), P(...l[i], -0.24)], BLUE)
-      m.face([P(l[i][0], l[i][1] - 0.022, 0.035), P(l[i + 1][0], l[i + 1][1] - 0.022, 0.035), P(...l[i + 1], 0.035), P(...l[i], 0.035)], SHEET)
+      m.face(
+        [P(l[i][0], l[i][1] - 0.022, 0.035), P(l[i + 1][0], l[i + 1][1] - 0.022, 0.035), P(...l[i + 1], 0.035), P(...l[i], 0.035)],
+        SHEET,
+      )
       m.paint(TRIM)
     }
   }
@@ -264,7 +320,11 @@ function crown(out: Part, fine: boolean) {
   m.face([P(1.76, 9.86, -0.4), P(1.76, 9.86, -0.05), P(1.76, 10.5, -0.05), P(1.76, 10.5, -0.4)], WALL)
   m.face([P(6.65, 9.86, -0.05), P(6.65, 9.86, -0.4), P(6.65, 10.5, -0.4), P(6.65, 10.5, -0.05)])
   if (fine) {
-    for (const [a, b] of [[1.76, 2.1], [6.31, 6.65]]) { // prettier-ignore
+    for (const [a, b] of [
+      [1.76, 2.1],
+      [6.31, 6.65],
+    ]) {
+      // prettier-ignore
       F.panel(m, a, 9.86, b, 10.5, -0.05, TRIM)
       if (a < 3) m.face([P(b, 9.86, -0.05), P(b, 9.86, UP), P(b, 10.5, UP), P(b, 10.5, -0.05)])
       else m.face([P(a, 9.86, UP), P(a, 9.86, -0.05), P(a, 10.5, -0.05), P(a, 10.5, UP)])
@@ -290,8 +350,17 @@ function crown(out: Part, fine: boolean) {
   const hole: V2[] = [[3.79, 10.62], [4.545, 10.62], [4.545, 11.72], [3.79, 11.72]], // prettier-ignore
     body: V2[] = [[2.26, 10.55], [6.1, 10.55], ...TOP_R, ...[...TOP_L].reverse()]
   m.face(body.map(q => P(...q, UP)), WALL, fine ? [hole.map(q => P(...q, UP))] : []) // prettier-ignore
-  out.on(F, window(0.755, 1.1, [{ v0: 0.02, v1: 1.0, look: { room: 'office' } }], fine, { side: [0.13, 0.98], key: 0.29, seed: 7 }), 4.1675, 10.62, UP)
-  for (const [l, s] of [[TOP_L, 1], [TOP_R, -1]] as [V2[], number][])
+  out.on(
+    F,
+    window(0.755, 1.1, [{ v0: 0.02, v1: 1.0, look: { room: 'office' } }], fine, { side: [0.13, 0.98], key: 0.29, seed: 7 }),
+    4.1675,
+    10.62,
+    UP,
+  )
+  for (const [l, s] of [
+    [TOP_L, 1],
+    [TOP_R, -1],
+  ] as [V2[], number][])
     for (let i = 0; i + 1 < l.length; i++) {
       const [a, b] = [l[i], l[i + 1]],
         f = (q: V3[]) => (s > 0 ? q : q.reverse())
@@ -321,7 +390,11 @@ function crown(out: Part, fine: boolean) {
     }
     ledge(m, head, 12.57, [[0, -0.13], [0.03, -0.12], [0.05, -0.07], [0.13, -0.05], [0.17, -0.03], [0.18, -0.008]], TRIM) // prettier-ignore
     // two fields of thin lines with a rosette in their middle, left and right of the window
-    for (const [u, s] of [[3.25, 1], [5.1, -1]]) { // prettier-ignore
+    for (const [u, s] of [
+      [3.25, 1],
+      [5.1, -1],
+    ]) {
+      // prettier-ignore
       const v = 11.3
       for (const q of [[-0.05, 10.62, 11.13], [-0.05, 11.47, 11.98], [0.05, 10.62, 11.13], [0.05, 11.47, 11.98]]) F.panel(m, u + q[0] - 0.006, q[1], u + q[0] + 0.006, q[2], UP + 0.004, GROOVE) // prettier-ignore
       for (const q of [[-0.36, -0.17], [0.17, 0.36]]) for (const k of [-0.05, 0.05]) F.panel(m, u + (s > 0 ? q[0] : -q[1]), v + k - 0.006, u + (s > 0 ? q[1] : -q[0]), v + k + 0.006, UP + 0.004, GROOVE) // prettier-ignore
@@ -338,7 +411,8 @@ function crown(out: Part, fine: boolean) {
     n = fine ? 14 : 6,
     half = (q: number, k = 0): V2[] => Array.from({ length: n + 1 }, (_, i): V2 => [c[0] + Math.cos((i / n) * Math.PI) * q, c[1] + k + Math.sin((i / n) * Math.PI) * q]),
     outer: V2[] = [[c[0] + r, 12.58], ...half(r), [c[0] - r, 12.58]] // prettier-ignore
-  for (let i = 0; i + 1 < outer.length; i++) m.face([P(...outer[i], 0.07), P(...outer[i], -0.85), P(...outer[i + 1], -0.85), P(...outer[i + 1], 0.07)], BLUE)
+  for (let i = 0; i + 1 < outer.length; i++)
+    m.face([P(...outer[i], 0.07), P(...outer[i], -0.85), P(...outer[i + 1], -0.85), P(...outer[i + 1], 0.07)], BLUE)
   m.face(outer.map(q => P(...q, -0.85)).reverse(), BLUE)
   if (!fine) {
     m.face(outer.map(q => P(...q, 0.07)), TRIM) // prettier-ignore
@@ -358,7 +432,15 @@ function crown(out: Part, fine: boolean) {
   plate(m, oval(0.27, 0.27), 0, -0.05, TRIM)
   plate(m, oval(0.215, 0.215), 0.016, 0, { ...TRIM, k: 1.05 })
   out.on(F, shellOf({ r: 0.13, p: TRIM, n: 5, d: 0.07 }, true), c[0], 13.29, -0.03)
-  relief(m, new Face([0, 0.05, 0], [0, -1, 0]), c[0], 13.05, 1.0, 0.9, { depth: 0.075, seed: 9, lumps: 40, cols: 9, rows: 9, p: TRIM, mask: (x, y) => Math.max(0, Math.min((1 - Math.hypot(x, y)) * 3.5, (Math.hypot(x, y) - 0.42) * 5)) })
+  relief(m, new Face([0, 0.05, 0], [0, -1, 0]), c[0], 13.05, 1.0, 0.9, {
+    depth: 0.075,
+    seed: 9,
+    lumps: 40,
+    cols: 9,
+    rows: 9,
+    p: TRIM,
+    mask: (x, y) => Math.max(0, Math.min((1 - Math.hypot(x, y)) * 3.5, (Math.hypot(x, y) - 0.42) * 5)),
+  })
   F.block(m, c[0] - 0.13, 12.67, c[0] + 0.13, 12.76, -0.05, 0.03, TRIM)
 }
 /** The plain gable wall behind the ornamental one, with tiles laid as steps on its slopes, and the roofs. */
@@ -416,7 +498,9 @@ function behind(out: Part, fine: boolean) {
   lay(
     'b',
     w,
-    [wall(w[1], w[2], 8.7), wall(w[2], w[3], 8.7), wall(w[3], w[4], 8.7), wall(w[4], w[5], 8.7)].map(r => r.reverse()).map(r => [r[3], r[2], r[1], r[0]]),
+    [wall(w[1], w[2], 8.7), wall(w[2], w[3], 8.7), wall(w[3], w[4], 8.7), wall(w[4], w[5], 8.7)]
+      .map(r => r.reverse())
+      .map(r => [r[3], r[2], r[1], r[0]]),
     [w.map((q): V3 => [...q, 8.7])],
     { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc8ba' }, roof: { mat: 'roof-flat', tint: '#565c54' } },
     false,
@@ -425,7 +509,14 @@ function behind(out: Part, fine: boolean) {
   if (fine) lay('c', s, [wall(s[4], s[5], 4.6), wall(s[5], s[6], 4.6)], [s.map((q): V3 => [...q, 4.6])], { style: 'town-plaster', wall: { mat: 'plaster', tint: '#cfc8ba' }, roof: { mat: 'roof-flat', tint: '#4c5150' } }, false) // prettier-ignore
   if (fine) {
     const GLASS = { mat: 'paint', tint: '#dfe3e2' } as const
-    for (const [x, q, a, b, p] of [[4.53, 12.83, 0.6, 1.0, 0], [4.79, 13.97, 0.6, 1.0, 0], [5.08, 15.27, 0.6, 1.3, 0], [5.95, 17.6, 1.2, 1.1, 0], [6.35, 19, 1.4, 1.2, 1]]) // prettier-ignore
+    for (const [x, q, a, b, p] of [
+      [4.53, 12.83, 0.6, 1.0, 0],
+      [4.79, 13.97, 0.6, 1.0, 0],
+      [5.08, 15.27, 0.6, 1.3, 0],
+      [5.95, 17.6, 1.2, 1.1, 0],
+      [6.35, 19, 1.4, 1.2, 1],
+    ])
+      // prettier-ignore
       box(m, [x, q, 8.7], a, b, p ? 0.9 : 0.3, 0.2, p ? { mat: 'metal', tint: '#4b4f50' } : GLASS)
   }
 }
@@ -441,7 +532,11 @@ export function build(fine: boolean): Part {
   } else {
     const OPENINGS = OPEN.map(([a, b]) => [P(a, 0, 0), P(b, 0, 0), P(b, HEAD, 0), P(a, HEAD, 0)])
     m.face([P(0, -0.3), P(R, -0.3), P(R, HEAD), P(0, HEAD)], WALL)
-    for (const q of OPENINGS) m.face(q.map(c => [c[0], c[1] - 0.02, c[2]] as V3), { mat: 'paint', tint: '#2b2a28' })
+    for (const q of OPENINGS)
+      m.face(
+        q.map(c => [c[0], c[1] - 0.02, c[2]] as V3),
+        { mat: 'paint', tint: '#2b2a28' },
+      )
   }
   out.hit.face([P(0, -0.3), P(R, -0.3), P(R, 9.8), P(0, 9.8)])
   crown(out, fine)

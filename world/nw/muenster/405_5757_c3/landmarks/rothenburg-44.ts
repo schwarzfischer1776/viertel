@@ -59,7 +59,11 @@ const IN1 = 0.035,
 
 /** A piece of wall with its windows. */
 function wall(out: Part, f: Face, u0: number, u1: number, v0: number, v1: number, spots: Spot[], fine: boolean) {
-  out.m.face([f.at(u0, v0), f.at(u1, v0), f.at(u1, v1), f.at(u0, v1)], BRICK, fine ? spots.map(s => s.win.ring.map(q => f.at(s.u + q[0], s.v + q[1]))) : [])
+  out.m.face(
+    [f.at(u0, v0), f.at(u1, v0), f.at(u1, v1), f.at(u0, v1)],
+    BRICK,
+    fine ? spots.map(s => s.win.ring.map(q => f.at(s.u + q[0], s.v + q[1]))) : [],
+  )
   for (const s of spots) out.on(f, s.win.part, s.u, s.v)
 }
 
@@ -80,7 +84,10 @@ function flank(side: -1 | 1, len: number, fine: boolean): Part {
     w2 = crossWindow({ w: 1.93, h: 1.81, bar: [0.84, 0.94], n: 3, side: side3, seed: 35 + side }, fine),
     [u0, u1] = span(IN1, len),
     dir = side < 0 ? -1 : 1
-  m.face(ring.map(q => F.at(q[0], q[1])), BRICK)
+  m.face(
+    ring.map(q => F.at(q[0], q[1])),
+    BRICK,
+  )
   out.hit.face(ring.map(q => F.at(q[0], q[1])))
   wall(out, f1, u0, u1, 5.0, 8.7, [{ u: c, v: 5.55, win: w1 }], fine)
   wall(out, f2, u0, u1, 8.6, 11.62, [{ u: c, v: 8.99, win: w2 }], fine)
@@ -99,7 +106,8 @@ function flank(side: -1 | 1, len: number, fine: boolean): Part {
   reliefArch(m, c, 10.93, 1.9, 0.18, 0.3, 45 + side, 20, f2)
   // where the arch comes down on the shop front: half a pier with the same slabs at its head
   const [p0, p1] = span(len - 0.25, len)
-  const block = (o: number, z0: number, z1: number, p: Paint) => box(m, [(p0 + p1) / 2, 0.25, z0], p1 - p0 + 2 * o, 0.5 + 2 * o, z1 - z0, 0, p, true)
+  const block = (o: number, z0: number, z1: number, p: Paint) =>
+    box(m, [(p0 + p1) / 2, 0.25, z0], p1 - p0 + 2 * o, 0.5 + 2 * o, z1 - z0, 0, p, true)
   block(0, LOW, 2.24, STONE)
   block(0.05, 2.24, 2.36, STONE)
   block(0.02, 2.36, 2.45, STONE)
@@ -124,11 +132,24 @@ function passage(out: Part, fine: boolean) {
   out.hit.face([f.at(0, LOW), f.at(W, LOW), f.at(W, CEILING), f.at(0, CEILING)])
   if (!fine) {
     f.panel(m, 0, LOW, W, CEILING, 0, INNER)
-    out.panes.add(f, 0.85, 0.1, 10.17, 3.93, 0.02, { w: 9, h: 3.8, sill: 0, sashes: 2, transom: 0, bars: [2, 1], frame: '#26282a', fw: 0.07, deep: 0.1, arch: 0, room: 'shop' }, 0.4)
+    out.panes.add(
+      f,
+      0.85,
+      0.1,
+      10.17,
+      3.93,
+      0.02,
+      { w: 9, h: 3.8, sill: 0, sashes: 2, transom: 0, bars: [2, 1], frame: '#26282a', fw: 0.07, deep: 0.1, arch: 0, room: 'shop' },
+      0.4,
+    )
     return
   }
   // hidden skins over the ceiling: they look down and keep sun and sky out
-  for (const e of [0.12, 0.32]) m.face(lid.map((q): V3 => [q[0], q[1] + (q[1] > 1 ? 0.4 : -0.2), q[2] + e]), SHEET)
+  for (const e of [0.12, 0.32])
+    m.face(
+      lid.map((q): V3 => [q[0], q[1] + (q[1] > 1 ? 0.4 : -0.2), q[2] + e]),
+      SHEET,
+    )
   const inside = frontRing(L, ARCHES, [[L, CEILING], [0, CEILING]]) // prettier-ignore
   m.face(inside.map(q => F.at(q[0], q[1], -T)).reverse(), INNER)
   // shop front: stone at both ends, a pale band over the glass
@@ -150,7 +171,8 @@ function passage(out: Part, fine: boolean) {
   for (const [a, b] of [[0.9, 3.4], [7.45, 10.12]]) g.panel(m, a, LIFT + 0.04, b, 0.52, -0.06, { mat: 'paint', tint: '#93a79a' }) // prettier-ignore
   g.block(m, 7.72, 0.62, 8.28, 2.1, -0.4, -0.34, { mat: 'paint', tint: '#92a6b4' })
   optician(out, sheet([A[0], A[1] + 0.2], [C[0], C[1] + 0.2], 0).f, 0.85, 10.17, 0.2, 3.95, 2.5, [2.1, 9.2], 3)
-  const word = (u: number) => out.signs.push({ text: 'Augenweide', at: g.at(u, 2.06, 0.012), bearing: 178, w: 1.0, h: 0.18, kind: 'letters', fg: '#dcdcd8' })
+  const word = (u: number) =>
+    out.signs.push({ text: 'Augenweide', at: g.at(u, 2.06, 0.012), bearing: 178, w: 1.0, h: 0.18, kind: 'letters', fg: '#dcdcd8' })
   word(2.15)
   word(9.2)
   // the dark plate on the right pier stays without words
@@ -171,16 +193,66 @@ export function build(fine: boolean): Part {
     w2 = [0, 1, 2].map(i => crossWindow({ w: 1.36, h: 1.81, bar: [0.84, 0.94], seed: i + 11 }, fine)),
     w3 = crossWindow({ w: 1.328, h: 1.84, bar: [0.8, 0.93], side: [0.135, 0.135], seed: 21 }, fine),
     w4 = crossWindow({ w: 1.32, h: 1.6, bar: [0.7, 0.83], side: [0.12, 0.12], seed: 22 }, fine)
-  wall(out, F1, IN1, L - IN1, 5.0, 8.7, ONE.map((u, i) => ({ u, v: 5.55, win: w1[(i * 2) % 3] })), fine)
-  wall(out, F2, IN2, L - IN2, 8.6, 11.62, TWO.map((u, i) => ({ u, v: 8.99, win: w2[(i * 2 + 1) % 3] })), fine)
+  wall(
+    out,
+    F1,
+    IN1,
+    L - IN1,
+    5.0,
+    8.7,
+    ONE.map((u, i) => ({ u, v: 5.55, win: w1[(i * 2) % 3] })),
+    fine,
+  )
+  wall(
+    out,
+    F2,
+    IN2,
+    L - IN2,
+    8.6,
+    11.62,
+    TWO.map((u, i) => ({ u, v: 8.99, win: w2[(i * 2 + 1) % 3] })),
+    fine,
+  )
   const spots = [THREE.map(u => ({ u, v: 11.82, win: w3 })), [{ u: FOUR, v: 14.76, win: w4 }], []]
   STEPS.forEach(([u0, u1, v0, v1], i) => {
     wall(out, F2, u0, u1, v0, v1, spots[i], fine)
     const y = IN2
-    m.face([[u0, y + G, v0], [u0, y, v0], [u0, y, v1], [u0, y + G, v1]], STONE)
-    m.face([[u1, y, v0], [u1, y + G, v0], [u1, y + G, v1], [u1, y, v1]], STONE)
-    m.face([[u1, y + G, v0], [u0, y + G, v0], [u0, y + G, v1], [u1, y + G, v1]], BRICK)
-    m.face([[u0, y, v1], [u1, y, v1], [u1, y + G, v1], [u0, y + G, v1]], GREY)
+    m.face(
+      [
+        [u0, y + G, v0],
+        [u0, y, v0],
+        [u0, y, v1],
+        [u0, y + G, v1],
+      ],
+      STONE,
+    )
+    m.face(
+      [
+        [u1, y, v0],
+        [u1, y + G, v0],
+        [u1, y + G, v1],
+        [u1, y, v1],
+      ],
+      STONE,
+    )
+    m.face(
+      [
+        [u1, y + G, v0],
+        [u0, y + G, v0],
+        [u0, y + G, v1],
+        [u1, y + G, v1],
+      ],
+      BRICK,
+    )
+    m.face(
+      [
+        [u0, y, v1],
+        [u1, y, v1],
+        [u1, y + G, v1],
+        [u0, y + G, v1],
+      ],
+      GREY,
+    )
   })
   out.hit.face([F.at(0, 5.1), F.at(L, 5.1), F.at(L, 14.6), F.at(FOUR, 20), F.at(0, 14.6)])
   // ---- strings round the house and round the gable
@@ -190,7 +262,17 @@ export function build(fine: boolean): Part {
   sweep(m, path(IN1), plain(STRING), TOP.two, GREY, false, false)
   const g = G,
     at = (l: V2[]) => (fine ? l : [])
-  string(m, -0.2, L + 0.2, TOP.main, plain(CORNICE), at(P3.map((q, i): V2 => (i === 0 ? [-0.2, 0.36] : i === 5 ? [10.2, 10.79] : q))), 0.05, g, IN2)
+  string(
+    m,
+    -0.2,
+    L + 0.2,
+    TOP.main,
+    plain(CORNICE),
+    at(P3.map((q, i): V2 => (i === 0 ? [-0.2, 0.36] : i === 5 ? [10.2, 10.79] : q))),
+    0.05,
+    g,
+    IN2,
+  )
   string(m, 0.05, 10.54, TOP.three, plain(CORNICE), at(P3), 0.045, g, IN2)
   string(m, 2.145, 8.26, TOP.four, plain(CORNICE), at(P4), 0.045, g, IN2)
   string(m, 4.055, 6.327, TOP.five, plain(CORNICE), at(P5), 0.045, g, IN2)
@@ -208,14 +290,22 @@ export function build(fine: boolean): Part {
   string(m, 2.145, 8.26, TOP.b, SMALL, P4, 0.045, g, IN2)
   string(m, 4.055, 6.327, TOP.c, SMALL, P5, 0.045, g, IN2)
   // ---- pilasters, and the short pieces of them between two strings
-  for (const [l, v0, v1, w0, w1] of [[P3, TOP.main, 13.9, TOP.a, 14.42], [P4, TOP.three, 16.5, TOP.b, 17], [P5, TOP.four, 19.02, TOP.c, 19.63]] as [V2[], number, number, number, number][])
+  for (const [l, v0, v1, w0, w1] of [
+    [P3, TOP.main, 13.9, TOP.a, 14.42],
+    [P4, TOP.three, 16.5, TOP.b, 17],
+    [P5, TOP.four, 19.02, TOP.c, 19.63],
+  ] as [V2[], number, number, number, number][])
     for (const [a, b] of l) {
       pilaster(m, F2, a, b, v0, v1)
       F2.block(m, a, w0, b, w1, 0, 0.05, STONE)
     }
   for (const s of [-1, 1] as const) out.put(scrollOf(s), F2.at(s < 0 ? 0.05 : L - 0.05, TOP.main, -0.05))
   // ---- corner stones, flat arches over the windows, the stones between them
-  for (const [f, v0, v1, d, odd, n] of [[F, SPRING, 5.05, 0, 1, 1], [F1, TOP.one, 8.6, IN1, 0, 2], [F2, TOP.two, 11.4, IN2, 1, 3]] as [Face, number, number, number, number, number][]) {
+  for (const [f, v0, v1, d, odd, n] of [
+    [F, SPRING, 5.05, 0, 1, 1],
+    [F1, TOP.one, 8.6, IN1, 0, 2],
+    [F2, TOP.two, 11.4, IN2, 1, 3],
+  ] as [Face, number, number, number, number, number][]) {
     cornerStones(m, f, d, 1, v0, v1, odd, n * 2, f === F1 ? 0.48 : 0.5)
     cornerStones(m, f, L - d, -1, v0, v1, odd, n * 2 + 1, f === F1 ? 0.48 : 0.5)
   }
@@ -246,8 +336,26 @@ export function build(fine: boolean): Part {
   // ---- traces of rain below the ledges
   for (const [f, v, u0, u1] of [[F, 5.04, 0, L], [F1, 8.6, 0, L], [F2, 11.42, 0, L], [F2, 13.88, 0.05, 10.54], [F2, 16.5, 2.2, 8.2], [F2, 19, 4.1, 6.3]] as [Face, number, number, number][]) out.stain('ledge', f, u0, v - 0.8, u1, v, 0.5) // prettier-ignore
   // ---- hidden sheets inside the hollow house: they look away from the sun, as only such faces throw a shadow
-  m.face([[L - 0.1, 0.7, 4.6], [0.1, 0.7, 4.6], [0.1, 0.7, 11.8], [L - 0.1, 0.7, 11.8]], SHEET)
-  m.face(([[L - 0.35, 0.6, 4.6], [L - 0.35, 0.6, 11.8], [10.1, 3.4, 11.8], [10.1, 3.4, 4.6]] as V3[]).reverse(), SHEET)
+  m.face(
+    [
+      [L - 0.1, 0.7, 4.6],
+      [0.1, 0.7, 4.6],
+      [0.1, 0.7, 11.8],
+      [L - 0.1, 0.7, 11.8],
+    ],
+    SHEET,
+  )
+  m.face(
+    (
+      [
+        [L - 0.35, 0.6, 4.6],
+        [L - 0.35, 0.6, 11.8],
+        [10.1, 3.4, 11.8],
+        [10.1, 3.4, 4.6],
+      ] as V3[]
+    ).reverse(),
+    SHEET,
+  )
   return out
 }
 
