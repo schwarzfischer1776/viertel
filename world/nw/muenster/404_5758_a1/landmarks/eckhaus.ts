@@ -388,7 +388,7 @@ export function corner(fine: boolean): Part {
   for (const [ring, p] of [
     [[[0, e0, LIP], [OUT, e1, TRIM], [OUT, e1, TRIM + 0.09], [0, e0, TRIM + 0.15]], WHITE], // prettier-ignore
     [[[0, e0, TRIM + 0.15], [OUT, e1, TRIM + 0.09], [OUT, e1, EAVE], [0, e0, 10.88]], GUTTER], // prettier-ignore
-    [[[-14.65, OUT, TRIM], [-14.65, 0, SOFFIT], [-14.65, 0, 11.1], N2, NW], WHITE], // prettier-ignore
+    [[[-14.65, OUT, TRIM], [-14.65, 0, SOFFIT], [-14.65, 0, 11.143], N2, NW], WHITE], // prettier-ignore
   ] as [V3[], Paint][])
     m.face(ring, p)
   for (const [a, b, z0, z1, p] of [
@@ -401,18 +401,30 @@ export function corner(fine: boolean): Part {
   ] as [V2, V2, number, number, Paint][])
     m.face(quad(side(a, b), 0, z0, far(a, b), z1), p)
   m.face(
-    (
-      [
-        [-14.65, -6.1, SOFFIT],
-        [-11.92, -6.1, SOFFIT],
-        [-11.92, -12.58, SOFFIT],
-        [-12.45, -12.58, SOFFIT],
-        [-12.45, -6.76, SOFFIT],
-        [-14.65, -6.76, SOFFIT],
-      ] as V3[]
-    ).reverse(),
+    [
+      [-14.65, -6.1, SOFFIT],
+      [-11.92, -6.1, SOFFIT],
+      [-11.92, -12.58, SOFFIT],
+      [-12.45, -12.58, SOFFIT],
+      [-12.45, -6.76, SOFFIT],
+      [-14.65, -6.76, SOFFIT],
+    ],
     WHITE,
   )
+  // along the gable the tiles stand out a little. A white board closes their edge, its lower side goes back to the wall; no photo shows it, so it is
+  // made like the boards at the eaves
+  const BOARD = 0.17,
+    brink: V3[] = [[-14.65, 0, 11.143], Q1, Q2, [-14.65, -6.1, 11.586]],
+    under = ([, y, z]: V3, x = -14.65): V3 => [x, y, z - BOARD]
+  for (const [i, p] of brink.slice(0, 3).entries()) {
+    const q = brink[i + 1]
+    m.face([p, under(p), under(q), q], WHITE)
+    m.face([under(p), under(p, -14.5), under(q, -14.5), under(q)], WHITE)
+  }
+  // the ends of both boxed eaves close the corner between that board and the wall
+  m.face([[-14.65, -6.1, SOFFIT], [-14.65, -6.76, SOFFIT], C, brink[3]], WHITE) // prettier-ignore
+  m.face([[-14.5, -6.1, SOFFIT], [-14.65, -6.1, SOFFIT], under(brink[3]), under(brink[3], -14.5)], WHITE)
+  m.face([[-14.65, 0, SOFFIT], [-14.5, 0, SOFFIT], under(brink[0], -14.5), under(brink[0])], WHITE)
   if (fine) {
     const line = (p: V3[], r = 0.075) => tube(m, p, r, 7, GUTTER)
     line([
