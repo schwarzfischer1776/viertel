@@ -132,7 +132,7 @@ Block assembly counts below include solid, overlay and clear geometry. Download 
 
 ## Detail check
 
-- Level: Ultra
+- Level: Polished
 - Buildings: Checked the Rathaus and Stadthaus courts, both churches, the retail streets, back roofs, the south-west store entrance and the east boundary. Rebuilt Prinzipalmarkt 5 with its three gables and its arcade, the corner at No 52, oriel and gable at 56, pediment at 55, upper dormers at 46 and the store roof, glazing and returns. Compared nearby and distant silhouettes.
 - Ground: Checked the overhead plan, sett rows, slab crossings, both ramps, stairs and transitions to adjoining streets. The three inset grass openings have sett rims. Gravel reaches the four garden openings. No bank or open water crosses this block.
 - Green: Compared tree rows, shadow and visibility of the shop doors from either end. Kept the light, narrow substitutes for ginkgos and gave the garden clipped crowns and a low rail. The bed contents and seasonal foliage are approximate.
