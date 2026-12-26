@@ -215,8 +215,8 @@ const BOARDS: Record<'south' | 'north', [string, number, number, number, number,
     ['Hittorfstraße', 86.3045, 18.127, 64.659, 97.7, 1.45],
   ],
   north: [
-    ['Hittorfstraße', 76.75, 123.867, 64.822, 75.4, 1.45],
-    ['Einsteinstraße', 77.3285, 124.8385, 64.572, 162.7, 1.55],
+    ['Hittorfstraße', 76.3286, 123.1086, 64.835, 75.4, 1.45],
+    ['Einsteinstraße', 76.907, 124.08, 64.585, 162.7, 1.55],
   ],
 }
 export function overBlue(out: Part, at: (x: number, y: number) => V2, base: number, where: 'south' | 'north') {
@@ -374,16 +374,30 @@ export function cabinet(): Part {
   box(p.hit, [0, 0, 0], 1.12, 0.42, 1.45)
   return p
 }
+/** The pale one between pavement and fir, turned towards the crossing; one door. What is sprayed on it is left out. */
+export function paleCabinet(): Part {
+  const p = new Part(),
+    m = p.m,
+    body = paint('#a6a8a3')
+  box(m, [0, 0, -0.2], 0.72, 0.34, 0.27, 0, { mat: 'concrete', tint: '#7f7c70' })
+  box(m, [0, 0, 0.07], 0.7, 0.32, 1.12, 0, body)
+  box(m, [0, 0, 1.19], 0.74, 0.36, 0.045, 0, paint('#b1b3ae'), true)
+  for (const x of [-0.325, 0.325]) flat(m, oblong(x - 0.003, 0.11, x + 0.003, 1.16), 0.1615, paint('#6f716c'))
+  for (const z of [0.11, 1.16]) flat(m, oblong(-0.325, z - 0.003, 0.325, z + 0.003), 0.1615, paint('#6f716c'))
+  flat(m, oblong(-0.305, 0.72, -0.27, 0.79), 0.163, BLACK)
+  box(p.hit, [0, 0, 0], 0.74, 0.36, 1.24)
+  return p
+}
 /** Wide blue-green board of the university on two posts. What it says cannot be read on any photo, so there are only lines. */
 export function info(): Part {
   const p = new Part(),
     m = p.m
-  tube(m, [[0, 0.045, -0.3], [0, 0.045, 2.17]], 0.03, 8, paint('#7d8284'), true) // prettier-ignore
-  box(m, [0, -0.006, 1.5], 0.8, 0.024, 0.62, 0, paint('#8a9496'), true)
-  flat(m, oblong(-0.388, 1.512, 0.388, 2.108), 0.0195, paint('#2c5562'))
+  tube(m, [[0, 0.045, -0.3], [0, 0.045, 1.96]], 0.03, 8, paint('#7d8284'), true) // prettier-ignore
+  box(m, [0, -0.006, 1.41], 0.7, 0.024, 0.52, 0, paint('#8a9496'), true)
+  flat(m, oblong(-0.338, 1.422, 0.338, 1.918), 0.0195, paint('#2c5562'))
   for (const [i, w] of [0.36, 0.24, 0.5, 0.42, 0.56, 0.3, 0.5].entries())
-    flat(m, oblong(-w / 2, 2.018 - i * 0.068, w / 2, 2.04 - i * 0.068), 0.021, paint('#a8b9bd'))
-  box(p.hit, [0, 0.03, 0], 0.8, 0.1, 2.2)
+    flat(m, oblong(-w / 2.3, 1.845 - i * 0.058, w / 2.3, 1.863 - i * 0.058), 0.021, paint('#a8b9bd'))
+  box(p.hit, [0, 0.03, 0], 0.7, 0.1, 1.98)
   return p
 }
 /** Dark notice on a pole that leans, a white one below it. */

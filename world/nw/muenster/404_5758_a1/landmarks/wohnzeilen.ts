@@ -15,6 +15,7 @@ import { bend, gable, lights } from './knick.ts'
 import { neighbour, row } from './nachbar.ts'
 import {
   cabinet,
+  paleCabinet,
   cycleStreet,
   cycleStreetLamp,
   cycleStreetNorth,
@@ -970,7 +971,8 @@ export default landmark({
       out.put(giveWay(), on(86.203, 17.377), facing(276))
       out.put(whoWasIt(), on(86.203, 17.377), facing(185.5))
       out.put(notice(), on(103.1, 38.9), facing(222))
-      out.put(info(), on(99.97, 7.43), facing(274))
+      out.put(info(), on(98.98, 6.6), facing(272))
+      out.put(paleCabinet(), on(98.17, 7.53), facing(236.5))
       out.put(noStopping(), on(54.05, 29.3), facing(105))
       overBlue(out, at, BASE, 'south')
       out.put(

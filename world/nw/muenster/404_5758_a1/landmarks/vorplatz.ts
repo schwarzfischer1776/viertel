@@ -9,6 +9,7 @@ import { kerbs } from './bordstein.ts'
 import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared, stele, table } from './moebel.ts'
 import { seams } from './naht.ts'
 import { DISK, GRATE, NARROW, PLATES } from './deckel.ts'
+import { corner as paved } from './ecke.ts'
 import { lantern, names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, hay, hedgerow, ivy, meadow, weeds } from './wiese.ts'
 
@@ -454,6 +455,7 @@ export default landmark({
     overBlue(out, (x, y) => [x - O[0], y - O[1]], Z, 'north')
     seams(out, O, Z)
     kerbs(out, O, Z)
+    paved(m, (x, y, z) => [x - O[0], y - O[1], z - Z])
     const large = new Part()
     tube(large.m, [[0, 0, -0.2], [0, 0, 2.94]], 0.035, 8, GALV, true) // prettier-ignore
     shared(large.m, 2.6, 0.3, { mat: 'paint', tint: '#2a5a9c' })

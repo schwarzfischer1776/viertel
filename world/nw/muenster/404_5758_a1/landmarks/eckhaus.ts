@@ -13,6 +13,7 @@ export const CORNER: { at: V2; z: number; turn: number } = { at: [79.62, 15.26],
 
 const CLINKER: Paint = { mat: 'brick', tint: '#5a4741', uv: 1.27 },
   ROLL: Paint = { mat: 'brick', tint: '#4e3d38', uv: 1.27 },
+  JOINT: Paint = { mat: 'concrete', tint: '#6f655e' },
   WHITE: Paint = { mat: 'paint', tint: '#d9dad5' },
   LIME: Paint = { mat: 'plaster', tint: '#cfccc2', uv: 1.6 },
   TILE: Paint = { mat: 'roof-tile', tint: '#97543f' },
@@ -21,6 +22,7 @@ const CLINKER: Paint = { mat: 'brick', tint: '#5a4741', uv: 1.27 },
   SLATE: Paint = { mat: 'roof-flat', tint: '#55534f' },
   CAST: Paint = { mat: 'concrete', tint: '#a5a29a' }
 const FRAME = '#e6e7e3',
+  /** Clinkers one by one. */ BURNT = ['#5a4540', '#4a3733', '#634a43', '#3f3230'],
   /** Floors of the four storeys. */ FLOOR = [1, 4.17, 7.34, 10.51],
   SOFFIT = 10.5,
   /** The boards under the eaves rise from the wall to the gutter. */ [LIP, TRIM] = [10.3, 10.62],
@@ -194,10 +196,18 @@ export function corner(fine: boolean): Part {
     ...FLOOR.slice(0, 3).map((z): Hole => [4.4, z + 0.85, bare(1.05, 2.05), 1.05, 2.05]),
   ])
   if (fine) {
-    // bricks on end over the openings
+    // bricks on end over the openings, 0.39 m high, a whole one and a half one by turns
+    const onEnd = (f: Face, u0: number, v: number, u1: number) => {
+      const n = Math.round((u1 - u0) / 0.077),
+        w = (u1 - u0) / n
+      m.face(quad(f, u0, v, u1, v + 0.39, 0.003), JOINT)
+      for (let i = 0; i < n; i++)
+        for (const [k, [a, b]] of (i % 2 ? [[0.006, 0.244], [0.256, 0.386]] : [[0.006, 0.134], [0.146, 0.386]]).entries()) m.face(quad(f, u0 + i * w + 0.005, v + a, u0 + (i + 1) * w - 0.005, v + b, 0.006), { mat: 'concrete', tint: BURNT[(i * 5 + k * 2) % 4] }) // prettier-ignore
+    }
     for (const z of FLOOR.slice(0, 3)) {
-      stair.block(m, 1.0, z + 2.62, 2.2, z + 2.86, 0, 0.004, ROLL)
-      rest.block(m, 1.05, z + 2.45, 2.05, z + 2.69, 0, 0.004, ROLL)
+      onEnd(stair, 1.07, z + 2.62, 2.13)
+      onEnd(rest, 1.09, z + 2.45, 2.01)
+      onEnd(rest, 3.82, z + 2.9, 4.98)
     }
     out.stain('ledge', last, 0, SOFFIT - 1, 4.07, SOFFIT, 0.3)
     out.stain('ledge', tall, 0, 12.5, 4.16, 13.46, 0.4)

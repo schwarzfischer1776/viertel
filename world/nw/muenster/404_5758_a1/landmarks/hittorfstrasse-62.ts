@@ -9,6 +9,8 @@ import { groundAt } from './boden.ts'
 import { glazed, SLATE, yard } from './hinterhof.ts'
 import { deck } from './nachbar.ts'
 import { rules, yardLamp } from './schilder.ts'
+import { bay as parking } from './bucht.ts'
+import { fir } from './tanne.ts'
 import { ivy } from './wiese.ts'
 
 const O: V2 = [160, 80],
@@ -145,6 +147,9 @@ export default landmark({
       kinds = [0, 0.45, 1].map(s => bay(s, fine))
     // ---- what stands in the grounds
     const on = (x: number, y: number): V3 => [...at(x, y), groundAt(x, y) - 62.2]
+    // the footpath of Hittorfstraße passes west of the trunk
+    out.put(fir(fine, Math.PI), on(103.55, 19.5))
+    if (fine) parking(m, (x, y, z) => [x - O[0], y - O[1], z - 62.2])
     for (const [x, y, b, two] of [
       [113.45, 38.1, 140],
       [109.45, 64.45, 320],
