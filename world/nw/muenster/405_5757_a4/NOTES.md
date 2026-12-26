@@ -50,7 +50,7 @@ Set wear, cracks and repair patches of painted asphalt, switch off its gutter of
 Krummer Timpen 69 to 71, the lane beside no. 33, the west front and the gym of the school, the west and south side of the tall lecture hall, and all backs and yards. They are assumed.
 
 ## Detail check
-- Level: Ultra
+- Level: Polished
 - Buildings: Every front on Frauenstraße, both sides, was laid beside street photos from the same solved cameras, then Bäckergasse, Krummer Timpen, Jüdefelderstraße 1 to 7 and Schlossplatz 38 to 46. Bays, sills, frames, roller shutters, shop windows with goods, blinds and notices, doors, house numbers, gutters and pipes are modelled one by one. Roofs were compared with the orthophoto from above. The rows on Frauenstraße are also seen from the avenue before the palace.
 - Ground: Asphalt, stone gutter, dark kerbs, slabs, covers, the red cycle path, the paved mouth of Jüdefelderstraße and the court of the school follow orthophoto and photos. Leftovers between painted areas were listed, and those that showed were closed. There is no water.
 - Green: The hornbeam, the hedge and the hydrangea at the junction, five planters with four young trees, clipped plants in tubs, flower boxes and the young plane of the school stand where photos show them. Four trees that only the survey has are gone.

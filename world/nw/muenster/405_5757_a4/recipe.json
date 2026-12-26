@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
+  "polished": [
+    { "date": "2026-12-26", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 135, "what": "Every house, the road and the things on it rebuilt from street photos" }
+  ],
   "about": "The blue bay window of Frauenstraße 24 looks out over the bicycle racks. Behind the shopfronts, Bäckergasse curves past the lecture halls to the library on Krummer Timpen.",
   "view": [76, 127.5, 104, 8, 66],
   "compared": [
