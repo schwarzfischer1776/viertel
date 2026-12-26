@@ -276,6 +276,27 @@ export const metal = (m: Mesh, f: Face, ring: readonly V2[], d: number) =>
     out.signs.push({ text: word, at: f.at(0, v - 0.105, d + 0.01), bearing, w: 0.3, h: 0.1, kind: 'letters', fg: '#1d1d1c' })
   }
 
+/** No stopping: blue in a red ring, crossed twice. */
+export function noStop(m: Mesh, f: Face, u: number, v: number, d: number, r = 0.21) {
+  flat(m, f, circle(u, v, r), d, RED, circle(u, v, r * 0.78))
+  flat(m, f, circle(u, v, r * 0.78), d, BLUE)
+  metal(m, f, circle(u, v, r), d)
+  for (const k of [-1, 1])
+    stroke(m, f, [u - r * 0.57, v - k * r * 0.57], [u + r * 0.57, v + k * r * 0.57], r * 0.19, d + 0.007 + k * 0.001, RED)
+}
+
+/** The triangle on its tip, red round white: give way. */
+function giveWay(m: Mesh, f: Face, u: number, v: number, d: number) {
+  const tri = (s: number): V2[] => [
+    [u, v - s * 0.52],
+    [u + s * 0.45, v + s * 0.26],
+    [u - s * 0.45, v + s * 0.26],
+  ]
+  flat(m, f, tri(1), d, RED, tri(0.68))
+  flat(m, f, tri(0.68), d, WHITE)
+  metal(m, f, tri(1), d)
+}
+
 /** Two signs under each other: a path for bicycles beside one for people, and no stopping. */
 function beside(m: Mesh, f: Face, top: number, low: number, d: number) {
   const e = d + 0.008
@@ -914,7 +935,7 @@ export function cycle(kind: BikeKind, tint: string, basket: boolean, lean: numbe
 const UP: V3 = [0, -0.35, 0.937]
 
 /** A young tree in a box, with feathered leaves that hang from the ends of its branches: `h` high, the crown from `from` up, `spread` wide to
- *  each side. `thick`: leaves on each branch. */
+ *  each side. `thick`: leaves on each branch. `lobed`: a plane or a maple, whose branches climb and whose leaves are broad and have three points. */
 export function sapling(
   h: number,
   from: number,
@@ -923,6 +944,7 @@ export function sapling(
   tints: readonly string[],
   fine: boolean,
   seed: string,
+  lobed = false,
 ): Part {
   const out = new Part(),
     m = out.m,
@@ -958,14 +980,14 @@ export function sapling(
       at = (t: number): V3 => [
         o[0] + Math.cos(a + t * 0.25) * l * t,
         o[1] + Math.sin(a + t * 0.25) * l * t,
-        o[2] + l * (0.72 * t - 0.42 * t * t),
+        o[2] + l * (lobed ? 1.02 * t - 0.2 * t * t : 0.72 * t - 0.42 * t * t),
       ]
     tube(m, [at(0), at(0.35), at(0.7), at(1)], j => 0.014 - j * 0.0034, 4, bark)
     for (let j = 0; j < thick; j++) {
       const t = 0.28 + (0.76 * (j + q())) / thick,
         c = at(t),
         w = a + (j % 2 ? 1 : -1) * q.range(0.35, 1.5),
-        e = q.range(0.22, 0.4)
+        e = lobed ? q.range(0.1, 0.17) : q.range(0.22, 0.4)
       // those near the stem lie in the shade of the others
       frond(
         m,
@@ -974,8 +996,8 @@ export function sapling(
         e,
         e * q.range(0.25, 0.95),
         { mat: 'forest', tint: q.pick(tints), k: q.range(0.85, 1.2) * (0.72 + 0.34 * t) },
-        5,
-        0.17,
+        lobed ? 1 : 5,
+        lobed ? 0.4 : 0.17,
         UP,
       )
     }
@@ -1360,6 +1382,33 @@ function build({ fine }: Context): Part {
   warning(m, looks(110.97, 127.4, road(110.42, 127.4), 90), -0.52, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(239.13, 136.23, road(239.75, 136.5), 246.5), -0.58, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(249.61, 141.21, road(249, 140.95), 66.5), 0.45, 0.18, 0.17, 0.55, 0.012)
+  // a tall lamp between them, with a sign on it for those who come from the church
+  led(all, 248.6, 139, 9.6, 337, true)
+  const tall = looks(248.6, 139, walk(248.6, 139), 66)
+  noStop(m, tall, 0, 3.12, 0.09)
+  plate(m, tall, 0, 2.72, 0.33, 0.33, WHITE, 0.09)
+  for (const v of [2.8, 2.73, 2.66]) stroke(m, tall, [-0.12, v], [v === 2.66 ? 0.03 : 0.12, v], 0.025, 0.097, BLACK)
+  // who comes out of Krummer Timpen gives way and drives straight on or to the left
+  post(all, 237.42, 130.2, walk(237.42, 130.2), 0.032, 4.12, STEEL)
+  const mouthway = looks(237.42, 130.2, walk(237.42, 130.2), 190)
+  giveWay(m, mouthway, -0.27, 3.8, 0.05)
+  flat(m, mouthway, circle(-0.27, 3.17, 0.3), 0.05, WHITE, circle(-0.27, 3.17, 0.287))
+  disc(m, mouthway, -0.27, 3.17, 0.287, 0.05, BLUE, 26)
+  metal(m, mouthway, circle(-0.27, 3.17, 0.3), 0.05)
+  for (const [a, b, w] of [
+    [[-0.2, 2.98], [-0.2, 3.3], 0.055],
+    [[-0.2, 3.1], [-0.38, 3.1], 0.055],
+    [[-0.2, 3.36], [-0.28, 3.25], 0.05],
+    [[-0.2, 3.36], [-0.12, 3.25], 0.05],
+    [[-0.46, 3.1], [-0.35, 3.18], 0.05],
+    [[-0.46, 3.1], [-0.35, 3.02], 0.05],
+  ] as [V2, V2, number][])
+    stroke(m, mouthway, a, b, w, 0.058, WHITE)
+  plate(m, mouthway, -0.24, 2.7, 0.42, 0.33, WHITE, 0.05)
+  velo(m, mouthway, -0.24, 2.755, 0.25, 0.058, BLACK)
+  all.signs.push({ text: 'frei', at: mouthway.at(-0.24, 2.595, 0.06), bearing: 190, w: 0.3, h: 0.1, kind: 'letters', fg: '#1d1d1c' })
+  for (const v of [3.72, 3.88, 3.1, 3.25, 2.7]) mouthway.block(m, -0.1, v, 0.045, v + 0.03, -0.04, 0.045, STEEL)
+  stickers(m, at(237.42, 130.2), 0.033, 0.8, 2, 9, 'timpen')
   // the lane to the church is closed to cars from this side
   post(all, 230.9, 139, walk(230.9, 139), 0.032, 3.25, STEEL)
   const corner = looks(230.9, 139, walk(230.9, 139), 215)

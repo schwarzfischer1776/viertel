@@ -7,7 +7,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, lathe, random } from '../../../../../kit/shapes.ts'
 import { lump } from '../../../../../kit/classical.ts'
-import { circle, flat, kerb, leaves, looks, metal, oblong, post, stickers, walk } from './strasse.ts'
+import { flat, kerb, leaves, looks, metal, noStop, oblong, post, stickers, walk } from './strasse.ts'
 
 // ---- kerbs: the road lies on the left. The same points as the carriageway in recipe.json
 const WEST: readonly V2[] = [
@@ -62,28 +62,7 @@ function signs(m: Mesh) {
   flat(m, f, [tee[0], tee[1], tee[2], tee[7]], d, WHITE)
   flat(m, f, oblong(u, 3.015, 0.32, 0.09), d, RED)
   metal(m, f, oblong(u, 2.88, 0.6, 0.6), d)
-  flat(m, f, circle(u, 2.34, 0.21), d, RED, circle(u, 2.34, 0.162))
-  flat(m, f, circle(u, 2.34, 0.162), d, BLUE)
-  metal(m, f, circle(u, 2.34, 0.21), d)
-  for (const k of [-1, 1]) {
-    const [a, b] = [
-        [u - 0.12, 2.34 - k * 0.12],
-        [u + 0.12, 2.34 + k * 0.12],
-      ],
-      w = 0.022
-    flat(
-      m,
-      f,
-      [
-        [a[0] + w * k, a[1] - w],
-        [b[0] + w * k, b[1] - w],
-        [b[0] - w * k, b[1] + w],
-        [a[0] - w * k, a[1] + w],
-      ],
-      d + 0.006 + k * 0.001,
-      RED,
-    )
-  }
+  noStop(m, f, u, 2.34, d)
   // the clamps that hold them
   for (const v of [2.75, 2.98, 2.28]) f.block(m, u + 0.05, v, 0.07, v + 0.03, 0.05, 0.085, STEEL)
 }
