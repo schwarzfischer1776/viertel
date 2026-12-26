@@ -158,8 +158,8 @@ export function corner(fine: boolean): Part {
     box(m, [-14.42, -9.35, z], 0.1, 6.35, 0.98, 0, WHITE)
     box(m, [-13.2, -12.46, z], 2.55, 0.1, 0.98, 0, WHITE)
   }
-  // a pipe right in the corner of the court
-  tube(m, [[-11.97, -6.15, SOFFIT], [-11.97, -6.15, -0.1]], 0.07, 8, { mat: 'paint', tint: '#a5a298' })
+  // walls are thin as paper: in the corner of the court the sun would leak through the seam. So something solid stands a step behind it, out of sight
+  box(m, [-11.35, -6.9, -0.4], 0.4, 2.4, SOFFIT + 0.4, 0, CLINKER)
 
   // ---- the roof
   const roof = (...ring: V3[]) => m.face(ring, TILE)

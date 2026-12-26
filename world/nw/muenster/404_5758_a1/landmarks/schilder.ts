@@ -13,14 +13,19 @@ const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   BACK: Paint = { mat: 'metal', tint: '#969b9c' },
   /** The back of a plate that hangs in a frame. */ REAR = paint('#2c3033')
 /** A flat shape that faces south, `d` before the pole. */
-const flat = (m: Mesh, ring: readonly V2[], d: number, p: Paint) => m.face(ring.map(([x, z]): V3 => [x, -d, z]), p)
+const flat = (m: Mesh, ring: readonly V2[], d: number, p: Paint) =>
+  m.face(
+    ring.map(([x, z]): V3 => [x, -d, z]),
+    p,
+  )
 const oblong = (x0: number, z0: number, x1: number, z1: number): V2[] => [
   [x0, z0],
   [x1, z0],
   [x1, z1],
   [x0, z1],
 ]
-const round = (x: number, z: number, r: number, n = 26) => Array.from({ length: n }, (_, i): V2 => [x + Math.cos((i / n) * 6.2832) * r, z + Math.sin((i / n) * 6.2832) * r])
+const round = (x: number, z: number, r: number, n = 26) =>
+  Array.from({ length: n }, (_, i): V2 => [x + Math.cos((i / n) * 6.2832) * r, z + Math.sin((i / n) * 6.2832) * r])
 /** A stroke from a to b. */
 function stroke(m: Mesh, a: V2, b: V2, w: number, d: number, p: Paint) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -59,7 +64,15 @@ function disc(p: Part, z: number, k: number) {
   flat(m, round(0, z, 0.215 * k), 0.055, BLUE)
   for (const x of [-0.1, 0.1]) wheel(m, x * k, z - 0.035 * k, 0.058 * k, 0.012 * k, 0.057, WHITE)
   for (const [a, b] of [[[-0.1, -0.035], [-0.055, 0.045]], [[-0.055, 0.045], [0.06, 0.045]], [[0.06, 0.045], [-0.005, -0.035]], [[-0.005, -0.035], [-0.055, 0.045]], [[0.1, -0.035], [0.055, 0.075]], [[0.055, 0.075], [0.085, 0.08]], [[-0.07, 0.07], [-0.035, 0.07]], [[-0.055, 0.045], [-0.052, 0.07]]] as [V2, V2][]) stroke(m, q(a), q(b), 0.012 * k, 0.057, WHITE) // prettier-ignore
-  p.signs.push({ text: 'Fahrradstraße', at: [0, -0.056, z - 0.32 * k], bearing: 180, w: 0.52 * k, h: 0.085 * k, kind: 'letters', fg: '#1b1d1e' })
+  p.signs.push({
+    text: 'Fahrradstraße',
+    at: [0, -0.056, z - 0.32 * k],
+    bearing: 180,
+    w: 0.52 * k,
+    h: 0.085 * k,
+    kind: 'letters',
+    fg: '#1b1d1e',
+  })
 }
 /** Motorcycles and cars may use it too: a plate `w` wide whose lower edge lies at `z`. */
 function guests(p: Part, z: number, k: number) {
@@ -74,7 +87,15 @@ function guests(p: Part, z: number, k: number) {
   flat(m, q([[-0.19, 0.06], [-0.05, 0.06], [-0.05, 0.105], [-0.075, 0.115], [-0.09, 0.16], [-0.15, 0.16], [-0.165, 0.115], [-0.19, 0.105]]), 0.056, BLACK) // prettier-ignore
   flat(m, q([[-0.147, 0.117], [-0.093, 0.117], [-0.1, 0.148], [-0.14, 0.148]]), 0.057, WHITE) // prettier-ignore
   for (const x of [-0.172, -0.068]) flat(m, round(x * k, z + 0.088 * k, 0.009 * k, 8), 0.057, WHITE)
-  p.signs.push({ text: 'frei', at: [0.13 * k, -0.057, z + 0.17 * k], bearing: 180, w: 0.2 * k, h: 0.12 * k, kind: 'letters', fg: '#1b1d1e' })
+  p.signs.push({
+    text: 'frei',
+    at: [0.13 * k, -0.057, z + 0.17 * k],
+    bearing: 180,
+    w: 0.2 * k,
+    h: 0.12 * k,
+    kind: 'letters',
+    fg: '#1b1d1e',
+  })
 }
 export function cycleStreet(): Part {
   const p = new Part()
@@ -92,7 +113,8 @@ export function cycleStreetNorth(): Part {
   disc(p, 3.8, 0.78)
   guests(p, 3.08, 0.75)
   plate(p.m, 0, 2.44, 0.42, 0.63)
-  for (const [i, w] of [0.26, 0.3, 0.22, 0.28, 0.18].entries()) flat(p.m, oblong(-0.15, 2.92 - i * 0.075, -0.15 + w, 2.945 - i * 0.075), 0.0545, paint('#5d6163'))
+  for (const [i, w] of [0.26, 0.3, 0.22, 0.28, 0.18].entries())
+    flat(p.m, oblong(-0.15, 2.92 - i * 0.075, -0.15 + w, 2.945 - i * 0.075), 0.0545, paint('#5d6163'))
   return p
 }
 /** The large one that hangs on the lamp post before no. 65, for the same people. */
@@ -109,7 +131,10 @@ function triangle(m: Mesh, z: number, s: number, up: 1 | -1) {
       q: V2[] = [[-R * 0.866, -R * 0.5], [R * 0.866, -R * 0.5], [0, R]] // prettier-ignore
     return (up > 0 ? q : q.map(([x, y]): V2 => [-x, -y])).map(([x, y]): V2 => [x, z + y])
   }
-  m.face([...ring(1)].reverse().map(([x, y]): V3 => [x, -0.036, y]), BACK)
+  m.face(
+    [...ring(1)].reverse().map(([x, y]): V3 => [x, -0.036, y]),
+    BACK,
+  )
   flat(m, ring(1), 0.045, WHITE)
   flat(m, ring(0.96), 0.047, RED)
   flat(m, ring(0.66), 0.049, WHITE)
@@ -131,19 +156,26 @@ export function giveWay(): Part {
   return p
 }
 /** White plates with the names of streets, black letters on both sides: [text, bearing in which it reaches from the pole, height, or 0.5 to sit in its
- *  middle]. Drawn as the compass lies, not turned with the pole. `mast`: they have a pole of their own, so high. */
-export function names(list: [text: string, bearing: number, z: number, from?: number][], mast = 0): Part {
+ *  middle, length]. Drawn as the compass lies, not turned with the pole. `mast`: they have a pole of their own, so high. */
+export function names(list: [text: string, bearing: number, z: number, from?: number, long?: number][], mast = 0): Part {
   const p = new Part()
   if (mast) pole(p, mast, 0.038)
-  for (const [text, bearing, z, from = 0.03] of list) {
-    const w = 0.12 + text.length * 0.046,
-      a = (bearing * Math.PI) / 180,
+  for (const [text, bearing, z, from = 0.03, w = 0.12 + text.length * 0.046] of list) {
+    const a = (bearing * Math.PI) / 180,
       k = from === 0.5 ? 0 : w / 2 + from,
       [x, y] = [Math.sin(a) * k, Math.cos(a) * k]
     box(p.m, [x, y, z], w, 0.012, 0.15, Math.PI / 2 - a, WHITE, true)
     for (const s of [90, 270]) {
       const b = ((bearing + s) * Math.PI) / 180
-      p.signs.push({ text, at: [x + Math.sin(b) * 0.0085, y + Math.cos(b) * 0.0085, z + 0.075], bearing: (bearing + s) % 360, w: w - 0.05, h: 0.1, kind: 'letters', fg: '#1b1d1e' })
+      p.signs.push({
+        text,
+        at: [x + Math.sin(b) * 0.0085, y + Math.cos(b) * 0.0085, z + 0.075],
+        bearing: (bearing + s) % 360,
+        w: w - 0.05,
+        h: 0.1,
+        kind: 'letters',
+        fg: '#1b1d1e',
+      })
     }
   }
   return p
@@ -168,19 +200,31 @@ export function overBlue(out: Part, at: (x: number, y: number) => V2, base: numb
     box(out.m, [X, Y, Z - 0.125], w + 0.03, 0.034, 0.25, (-bearing * Math.PI) / 180, WHITE, true)
     for (const s of [0, 180]) {
       const b = ((bearing + s) * Math.PI) / 180
-      out.signs.push({ text, at: [X + Math.sin(b) * 0.019, Y + Math.cos(b) * 0.019, Z], bearing: (bearing + s) % 360, w: w * 0.86, h: 0.17, kind: 'letters', fg: '#1b1d1e' })
+      out.signs.push({
+        text,
+        at: [X + Math.sin(b) * 0.019, Y + Math.cos(b) * 0.019, Z],
+        bearing: (bearing + s) % 360,
+        w: w * 0.86,
+        h: 0.17,
+        kind: 'letters',
+        fg: '#1b1d1e',
+      })
     }
   }
 }
 export function stop(): Part {
   const p = new Part(),
     z = 2.4,
-    eight = (r: number) => Array.from({ length: 8 }, (_, i): V2 => [Math.cos(((i + 0.5) * Math.PI) / 4) * r, z + Math.sin(((i + 0.5) * Math.PI) / 4) * r])
+    eight = (r: number) =>
+      Array.from({ length: 8 }, (_, i): V2 => [Math.cos(((i + 0.5) * Math.PI) / 4) * r, z + Math.sin(((i + 0.5) * Math.PI) / 4) * r])
   tube(p.m, [[0, 0, -0.25], [0, 0, 3.32]], 0.035, 8, { mat: 'metal', tint: '#5b4f47' }, true) // prettier-ignore
   box(p.hit, [0, 0, 0], 0.1, 0.1, 2.4)
-  p.m.face([...eight(0.514)].reverse().map(([x, y]): V3 => [x, -0.036, y]), BACK)
-  flat(p.m, eight(0.514), 0.045, WHITE)
-  flat(p.m, eight(0.452), 0.047, RED)
+  p.m.face(
+    [...eight(0.487)].reverse().map(([x, y]): V3 => [x, -0.036, y]),
+    BACK,
+  )
+  flat(p.m, eight(0.487), 0.045, WHITE)
+  flat(p.m, eight(0.428), 0.047, RED)
   p.signs.push({ text: 'STOP', at: [0, -0.049, z], bearing: 180, w: 0.72, h: 0.3, kind: 'letters', fg: '#ecedea' })
   return p
 }
@@ -190,12 +234,16 @@ export function noStopping(): Part {
     z = 2.78,
     r = 0.21
   pole(p, 3.05)
-  p.m.face([...round(0, z, r)].reverse().map(([x, y]): V3 => [x, -0.036, y]), BACK)
+  p.m.face(
+    [...round(0, z, r)].reverse().map(([x, y]): V3 => [x, -0.036, y]),
+    BACK,
+  )
   flat(p.m, round(0, z, r), 0.045, RED)
   flat(p.m, round(0, z, r * 0.8), 0.047, BLUE)
   for (const s of [1, -1]) stroke(p.m, [-s * r * 0.62, z - r * 0.62], [s * r * 0.62, z + r * 0.62], 0.045, 0.049, RED)
   plate(p.m, 0, 2.12, 0.42, 0.4)
-  for (const [i, w] of [0.28, 0.24, 0.3].entries()) flat(p.m, oblong(-w / 2, 2.4 - i * 0.09, w / 2, 2.44 - i * 0.09), 0.0545, paint('#3c4042'))
+  for (const [i, w] of [0.28, 0.24, 0.3].entries())
+    flat(p.m, oblong(-w / 2, 2.4 - i * 0.09, w / 2, 2.44 - i * 0.09), 0.0545, paint('#3c4042'))
   return p
 }
 /** Dark notice on a pole that leans, a white one below it. */
@@ -206,9 +254,11 @@ export function notice(): Part {
   box(m, [0, -0.02, 1.56], 0.72, 0.02, 0.5, 0, WHITE, true)
   flat(m, oblong(-0.345, 1.575, 0.345, 2.045), 0.032, paint('#23262d'))
   p.signs.push({ text: 'Privatgelände', at: [0, -0.034, 1.95], bearing: 180, w: 0.42, h: 0.075, kind: 'letters', fg: '#d5d8da' })
-  for (const [i, w] of [0.54, 0.5, 0.56, 0.38].entries()) flat(m, oblong(-0.27, 1.83 - i * 0.055, -0.27 + w, 1.845 - i * 0.055), 0.0335, paint('#a9adb0'))
+  for (const [i, w] of [0.54, 0.5, 0.56, 0.38].entries())
+    flat(m, oblong(-0.27, 1.83 - i * 0.055, -0.27 + w, 1.845 - i * 0.055), 0.0335, paint('#a9adb0'))
   box(m, [-0.02, -0.02, 1.06], 0.36, 0.016, 0.45, 0, WHITE, true)
-  for (const [i, w] of [0.2, 0.24, 0.17].entries()) flat(m, oblong(-0.1, 1.38 - i * 0.05, -0.1 + w, 1.395 - i * 0.05), 0.0295, paint('#8f3a36'))
+  for (const [i, w] of [0.2, 0.24, 0.17].entries())
+    flat(m, oblong(-0.1, 1.38 - i * 0.05, -0.1 + w, 1.395 - i * 0.05), 0.0295, paint('#8f3a36'))
   box(p.hit, [0, 0, 0], 0.4, 0.12, 2.1)
   return p
 }

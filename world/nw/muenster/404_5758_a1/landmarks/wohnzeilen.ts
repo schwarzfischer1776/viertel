@@ -379,7 +379,17 @@ function house(out: Part, o: House, fine: boolean, keep: (key: string, make: () 
     step = o.step ?? LE,
     out4 = (u: number) => (u >= step ? 0.4 : 0),
     way = o.stairs === undefined ? o.door! : o.stairs - 0.215,
-    east: Hole[] = [{ u: way, v: g + 0.12, w: DW, h: DH, part: keep('door', () => door(fine)) }]
+    /** Top of the step: a hand's breadth over the highest ground around it, which rises by itself towards some of the houses. */
+    sill = Math.max(
+      g + 0.12,
+      ...[-0.3, DW / 2, DW + 0.3].flatMap(u =>
+        [-DD, 0, 0.95].map(d => {
+          const q = fe.at(way + u, 0, out4(way) + d)
+          return groundAt(q[0] + O[0], q[1] + O[1]) - BASE + 0.13
+        }),
+      ),
+    ),
+    east: Hole[] = [{ u: way, v: sill, w: DW, h: DH, part: keep('door', () => door(fine)) }]
   for (const [i, v] of o.sills.entries()) {
     for (const u of o.small) if (i || u > way + DW || u + 0.9 < way) east.push({ u, v: g + v, w: 0.9, h: 1.25, part: window(0.9, 1.25, i) })
     for (const u of o.wide) east.push({ u, v: g + v - 0.1, w: 1.85, h: 1.35, part: window(1.85, 1.35, i) })
