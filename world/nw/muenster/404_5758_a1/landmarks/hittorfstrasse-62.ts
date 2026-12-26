@@ -4,11 +4,12 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { ALU, coping, DARK, far, inset, lid, PANE, quad, SEAM, side, soffit, STEEL } from './bauteile.ts'
+import { ALU, coping, core, DARK, far, inset, lid, PANE, quad, SEAM, side, soffit, STEEL } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { afar } from './ferne.ts'
 import { glazed, SLATE, yard } from './hinterhof.ts'
 import { deck } from './nachbar.ts'
+import { stones } from './rueckseiten.ts'
 import { rules, yardLamp } from './schilder.ts'
 import { bay as parking } from './bucht.ts'
 import { fir } from './tanne.ts'
@@ -294,6 +295,7 @@ export default landmark({
     prism(out.hit, tower, -1, 22.3)
     halls(out, fine)
     yard(out, at, 62.2, fine)
+    stones(out, (x, y, up = 0) => [...at(x, y), groundAt(x, y) - 62.2 + up], fine)
     deck(out, at, 62.2, fine)
     return fine ? out : afar(out)
   },
@@ -432,6 +434,7 @@ function halls(out: Part, fine: boolean) {
       if (fine) out.stain('ledge', f, 0, h - 1, L, h - 0.3, 0.7)
     }
     if (glass.length) prism(m, inset(ring, 0.5), -0.4, h - 0.5, DARK)
+    else if (fine) core(m, ring, 0.26, -1, h - 0.45)
     coping(m, ring, h - edge, h, rim, 0.05, 0.3, h - 0.3)
     lid(m, inset(ring, 0.3), h - 0.3, roof)
     prism(out.hit, ring, -1, h)

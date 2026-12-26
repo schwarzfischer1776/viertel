@@ -14,6 +14,7 @@ import { afar } from './ferne.ts'
 import { garages } from './garagen.ts'
 import { bend, gable, lights } from './knick.ts'
 import { neighbour, row } from './nachbar.ts'
+import { gardens } from './rueckseiten.ts'
 import {
   cabinet,
   paleCabinet,
@@ -976,6 +977,7 @@ export default landmark({
     out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
     neighbour(out, at, on, BASE, fine)
     row(out, at, BASE, fine)
+    gardens(out, on, fine)
     gable(out, at, BASE, fine)
     lights(out, at, BASE, fine)
     bend(out, on, BASE, fine)
