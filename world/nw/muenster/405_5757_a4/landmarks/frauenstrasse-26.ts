@@ -244,7 +244,7 @@ function corner(fine: boolean) {
     // plates of the offices, a meter box, the pipe beside the red house
     for (const [y, h, t] of [
       [2.32, 0.15, 'Kanzlei'],
-      [1.98, 0.34, 'Praxis am Schloss'],
+      [1.98, 0.34, 'Praxis'],
       [1.74, 0.18, 'Notariat'],
       [1.52, 0.18, 'Verlag'],
     ] as const) {

@@ -286,7 +286,7 @@ export default landmark({
       ] as [number, number, ...string[]][])
         out.put(flowerBox(tints, w), [x, -0.04, 0.92])
       for (const [x, text] of [
-        [2.03, 'Blaues Haus'],
+        [2.03, 'Blauer Erker'],
         [10.31, 'Frauenstraße 24'],
       ] as const)
         out.signs.push({ text, at: [x, -0.158, 3.91], w: x === 2.03 ? 2.91 : 3.26, h: 0.49, kind: 'letters', bearing: 180, fg: '#233657' })
