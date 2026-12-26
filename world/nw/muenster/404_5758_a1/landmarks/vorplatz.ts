@@ -413,7 +413,7 @@ export default landmark({
     for (const x of [-SW + 0.05, SW - 0.05]) box(stop.hit, [x, 0, 0], 0.08, 2 * SD, 2.4)
     out.put(stop, on(238, 207.35), Math.atan2(1.9, 3.9))
     if (!fine) {
-      // from afar the container and the hut behind the tall block are plain boxes, and the column for posters a grey one
+      // from afar the hut behind the tall block is a plain box// from afar the container and the hut behind the tall block are plain boxes, and the column for posters a grey one
       box(m, on(129.9, 122.7, 0.02), 2.44, 5.95, 2.59, 0.06, { mat: 'metal', tint: '#978d76' })
       box(m, on(149.25, 127.2, -0.02), 2.9, 8.2, 2.4, 0.08, { mat: 'wood', tint: '#584a3c' })
       box(m, on(149.25, 127.2, 2.38), 3.26, 8.5, 0.28, 0.08, { mat: 'metal', tint: '#a59b82' })
@@ -937,29 +937,26 @@ export default landmark({
     box(stub.hit, [0, 0, 0], 0.13, 0.13, 1.15)
     out.put(stub, on(74.25, 141.25))
 
-    // ---- behind the tall block, among the trees: a steel container and a hut with a ribbed roof. The aerial picture gives their outline, their height is a guess
-    const RIBBED: Paint = { mat: 'metal', tint: '#a59b82' },
-      crate = new Part()
+    // ---- a bin for grit at the head of the bed in the yard of the barracks (aerial picture: 1.4 by 0.95 m, its shadow makes it 0.74 m high)
+    const grit = new Part()
     {
-      const [W, L, H] = [2.44, 5.95, 2.59]
-      box(crate.m, [0, 0, 0.08], W - 0.13, L - 0.13, H - 0.12, 0, { mat: 'metal', tint: '#877e68' }, true)
-      for (const x of [-1, 1]) for (const y of [-1, 1]) box(crate.m, [(x * (W - 0.12)) / 2, (y * (L - 0.12)) / 2, 0], 0.12, 0.12, H, 0, RIBBED) // prettier-ignore
-      for (const z of [0, H - 0.12]) {
-        for (const x of [-1, 1]) box(crate.m, [(x * (W - 0.06)) / 2, 0, z], 0.06, L - 0.24, 0.12, 0, RIBBED, true)
-        for (const y of [-1, 1]) box(crate.m, [0, (y * (L - 0.06)) / 2, z], W - 0.24, 0.06, 0.12, 0, RIBBED, true)
-      }
-      for (let y = -L / 2 + 0.28; y < L / 2 - 0.2; y += 0.278) {
-        for (const x of [-1, 1]) box(crate.m, [(x * (W - 0.06)) / 2, y, 0.12], 0.05, 0.14, H - 0.24, 0, RIBBED)
-        box(crate.m, [0, y, H - 0.03], W - 0.16, 0.14, 0.025, 0, RIBBED)
-      }
-      for (let x = -0.98; x < 1; x += 0.278) box(crate.m, [x, (L - 0.06) / 2, 0.12], 0.14, 0.05, H - 0.24, 0, RIBBED)
-      // the two leaves of the door and their bolts
-      for (const x of [-0.55, 0.55]) box(crate.m, [x, -(L - 0.05) / 2, 0.14], 1.04, 0.05, H - 0.28, 0, RIBBED)
-      for (const x of [-0.85, -0.3, 0.3, 0.85]) tube(crate.m, [[x, -L / 2 - 0.02, 0.1], [x, -L / 2 - 0.02, H - 0.1]], 0.017, 6, GALV) // prettier-ignore
-      for (const x of [-0.85, -0.3, 0.3, 0.85]) box(crate.m, [x + 0.12, -L / 2 - 0.035, 1.05], 0.28, 0.02, 0.05, 0, GALV, true)
-      box(crate.hit, [0, 0, 0], W, L, H)
+      const SAND: Paint = { mat: 'paint', tint: '#8a7766' },
+        ring = (w: number, d: number, z: number, rise = 0): V3[] => [[-w, -d, z], [w, -d, z], [w, d, z + rise], [-w, d, z + rise]], // prettier-ignore
+        band = (a: V3[], b: V3[], p: Paint) => a.forEach((_, i) => grit.m.face([a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]], p))
+      band(ring(0.6, 0.38, -0.05), ring(0.65, 0.43, 0.5, 0.08), SAND)
+      // the lid hangs over and falls to the front, a dark gap under it
+      band(ring(0.64, 0.42, 0.5, 0.08), ring(0.64, 0.42, 0.52, 0.08), { mat: 'paint', tint: '#2b2722' })
+      band(ring(0.64, 0.42, 0.52, 0.08), ring(0.7, 0.475, 0.52, 0.08), SAND)
+      band(ring(0.7, 0.475, 0.52, 0.08), ring(0.7, 0.475, 0.57, 0.12), SAND)
+      band(ring(0.7, 0.475, 0.57, 0.12), ring(0.62, 0.4, 0.61, 0.12), { mat: 'paint', tint: '#988676' })
+      grit.m.face(ring(0.62, 0.4, 0.61, 0.12), { mat: 'paint', tint: '#8e7c6b' })
+      box(grit.m, [0, -0.485, 0.53], 0.22, 0.03, 0.035, 0, { mat: 'paint', tint: '#4a4238' })
+      box(grit.hit, [0, 0, 0], 1.4, 0.95, 0.74)
     }
-    out.put(crate, on(129.9, 122.7, 0.02), 0.06)
+    out.put(grit, on(192.55, 209.83), -0.04)
+    // ---- behind the tall block, among the trees: a hut with a ribbed roof. The aerial picture gives its outline and its shadow, not its walls. A steel
+    // container west of it is gone in the street picture of February 2026
+    const RIBBED: Paint = { mat: 'metal', tint: '#a59b82' }
     const hut = new Part()
     {
       const [W, L, H, R] = [2.9, 8.2, 2.35, 2.8],

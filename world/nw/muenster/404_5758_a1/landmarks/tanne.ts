@@ -11,7 +11,8 @@ const TOP = 28.3,
   BARK: Paint = { mat: 'bark', tint: '#4b4038' },
   GREENS = ['#75966a', '#6b8b63', '#80a16c', '#70906c', '#799964'],
   /** This year's shoots. */ FRESH = '#a0bd76',
-  /** How far the lowest boughs over the pavement sink: people walk under them. */ FLAT = 0.05
+  /** How far the lowest boughs over the pavement sink: people walk under them. */ FLAT = 0.05,
+  FINE = 3.2
 /** How far the boughs reach whose tips are this high (laser model: 7.3 m near the ground, 5 m at 18 m, 3.2 m at 24 m). */
 const reach = (z: number) => 7.35 * Math.max(0, 1 - (z - 2) / (TOP - 2)) ** 0.44
 
@@ -34,7 +35,8 @@ function spray(m: Mesh, r: Random, p: V3, d: V3, n: V3, l: number, step: number,
     // lit like the mass of the crown, not each like a mirror of its own
     top = unit([n[0] + d[0] * 0.35, n[1] + d[1] * 0.35, n[2] + 0.15]),
     under = unit([d[0] - n[0] * 0.5, d[1] - n[1] * 0.5, -n[2] * 0.5]),
-    put = (q: V3, N: V3, shade: number) => m.vert(q[0], q[1], q[2], N[0], N[1], N[2], q[0] + q[2] * 0.4, q[1], shade),
+    // the picture of leaves three times as small as elsewhere: needles, not blotches, for those who stand under the tree
+    put = (q: V3, N: V3, shade: number) => m.vert(q[0], q[1], q[2], N[0], N[1], N[2], (q[0] + q[2] * 0.4) * FINE, q[1] * FINE, shade),
     spine = Array.from({ length: teeth + 2 }, (_, i) => at((l * Math.min(i, teeth + 0.4)) / teeth, 0, sag(i / teeth))),
     tips = [1, -1].map(side =>
       Array.from({ length: teeth }, (_, i) => {

@@ -12,6 +12,7 @@ import { deck } from './nachbar.ts'
 import { stones } from './rueckseiten.ts'
 import { rules, yardLamp } from './schilder.ts'
 import { bay as parking } from './bucht.ts'
+import { litter } from './laub.ts'
 import { slabs } from './platten.ts'
 import { fir } from './tanne.ts'
 import { ivy } from './wiese.ts'
@@ -91,6 +92,27 @@ function fallen(): Part {
   box(p.hit, [4.2, 0.2, 0], 2.2, 1.3, 0.55)
   return p
 }
+/** The stump of another one, a good hand high, still pale (aerial picture: 55 cm across, a root in the west torn open). */
+function stump(): Part {
+  const p = new Part(),
+    n = 14,
+    H = 0.17,
+    ring = (R: number, z: number): V3[] =>
+      Array.from({ length: n }, (_, k): V3 => {
+        const t = (k / n) * 2 * Math.PI,
+          q = R * (1 + 0.09 * Math.sin(2 * t + 0.6) + 0.05 * Math.sin(5 * t))
+        return [Math.cos(t) * q, Math.sin(t) * q * 1.15, z]
+      }),
+    band = (a: V3[], b: V3[], paint: Paint) => a.forEach((_, i) => p.m.face([a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]], paint)),
+    rings = [0.295, 0.262, 0.18, 0.06].map(R => ring(R, H))
+  band(ring(0.42, -0.03), ring(0.32, 0.07), { mat: 'bark', tint: '#6f6457' })
+  band(ring(0.32, 0.07), rings[0], { mat: 'bark', tint: '#83776a' })
+  for (const [k, tint] of ['#6a5d50', '#c9a77c', '#b98a5c'].entries()) band(rings[k], rings[k + 1], { mat: 'paint', tint })
+  p.m.face(rings[3], { mat: 'paint', tint: '#9a6a45' })
+  tube(p.m, [[-0.24, 0.02, 0.08], [-0.5, -0.12, 0.05], [-0.78, -0.2, -0.03]], i => 0.09 - i * 0.02, 7, { mat: 'bark-smooth', tint: '#9c6a48' }) // prettier-ignore
+  box(p.hit, [0, 0, 0], 0.5, 0.55, H)
+  return p
+}
 /** One bay: a white frame with the pane in its upper half and a slot for air below it. `shut` is how far the blind has come down. */
 function bay(shut: number, fine: boolean): Part {
   const p = new Part(),
@@ -168,6 +190,8 @@ export default landmark({
     if (fine) parking(m, (x, y, z) => [x - O[0], y - O[1], z - 62.2])
     // and beside the wood the cycle path and the lay-by of Einsteinstraße
     if (fine) slabs(m, out.hit, (x, y, z) => [x - O[0], y - O[1], z - 62.2], 'south')
+    // for the whole block: here is room for its triangles
+    if (fine) litter(m, O, 62.2)
     for (const [x, y, b, two] of [
       [113.45, 38.1, 140],
       [109.45, 64.45, 320],
@@ -183,6 +207,7 @@ export default landmark({
     if (fine) {
       out.put(rules(), on(172.25, 116.5))
       out.put(fallen(), on(115.3, 97.25), 0.6)
+      out.put(stump(), on(125.3, 98.55))
     }
     m.wear = 1.15
     // ---- the two long fronts
