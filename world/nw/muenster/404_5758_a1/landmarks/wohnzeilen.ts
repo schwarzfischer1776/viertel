@@ -14,6 +14,7 @@ import { afar } from './ferne.ts'
 import { garages } from './garagen.ts'
 import { bend, gable, lights } from './knick.ts'
 import { neighbour, row } from './nachbar.ts'
+import { slabs } from './platten.ts'
 import { gardens } from './rueckseiten.ts'
 import {
   cabinet,
@@ -35,6 +36,8 @@ import {
   shortPost,
   whoWasIt,
 } from './schilder.ts'
+import { sprouts } from './wiese.ts'
+import { capAt, CAPS, turning } from './winkel.ts'
 
 const O: V2 = [45, 60],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -1004,7 +1007,7 @@ export default landmark({
         ),
         on(35.95, 20.45),
       )
-      out.put(cycleStreetNorth(), on(86.2, 12.3), facing(8))
+      out.put(cycleStreetNorth(), on(86.2, 13.25), facing(8))
       // the lamps, with what hangs on them
       const lamp = lantern(true)
       for (const [x, y] of [[90.72, 68.8], [89, 33.4], [84.86, 2.78], [71.95, 19.9], [44.85, 21.4], [29.9, 31.55]]) out.put(lamp, on(x, y)) // prettier-ignore
@@ -1014,7 +1017,14 @@ export default landmark({
       out.put(shortPost(), on(87.88, 29.47))
       out.put(cabinet(), on(82.6, 18.15), facing(8))
       out.put(gully(), on(89.297, 30.513), facing(97))
-      out.put(gully(), on(83.476, 20.124), facing(10))
+      out.put(gully(), on(83.3, 20.11), facing(7))
+      // the footpath of Rottendorffweg slab by slab, and what grows in its joints near the kerb
+      const place = (x: number, y: number, z: number): V3 => [x - O[0], y - O[1], z - BASE]
+      slabs(out.m, out.hit, place, 'corner')
+      turning(out.m, place)
+      for (const [x, y, z, turn, square] of CAPS) capAt(out.m, place(x, y, z), turn, !!square)
+      const tufts = ['a', 'b', 'c', 'd'].map(k => sprouts(`corner ${k}`))
+      for (const [i, [x, y]] of [[85.43, 18.83], [85.47, 18.76], [84.52, 19.42], [84.6, 19.63], [84.1, 19.27], [83.02, 19.97], [81.95, 20.02], [81.7, 20.08], [80.4, 20.32], [86.66, 16.03], [86.72, 15.9], [86.78, 17.62]].entries()) out.put(tufts[i % 4], on(x, y, 0.07), i * 1.7) // prettier-ignore
     }
     return fine ? out : afar(out)
   },

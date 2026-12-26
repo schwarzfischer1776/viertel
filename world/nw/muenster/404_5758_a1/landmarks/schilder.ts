@@ -359,7 +359,14 @@ export function gully(): Part {
     IRON = paint('#4b4846')
   box(p.m, [0, -0.012, -0.075], 0.58, 0.024, 0.139, 0, IRON)
   flat(p.m, oblong(-0.24, -0.052, 0.24, 0.036), 0.028, paint('#0f0f0f'))
-  box(p.m, [0, 0.36, 0], 0.52, 0.34, 0.066, 0, IRON)
+  box(p.m, [0, 0.45, 0], 0.42, 0.6, 0.079, 0, IRON)
+  // rows of studs, worn bright by feet
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 9; j++)
+      p.m.face(
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): V3 => [(i - 2.5) * 0.064 + u * 0.017, 0.45 + (j - 4) * 0.063 + v * 0.017, 0.083]),
+        paint('#6d6a66'),
+      ) // prettier-ignore
   return p
 }
 /** The cabinet by the hedge at the corner: dark in 2022, with a pale lid and a foot of concrete. */

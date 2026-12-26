@@ -115,6 +115,17 @@ export function weeds(seed: string, size = 1): Part {
   }
   return p
 }
+/** Fine grass in the joints of a pavement: hand-high at most, yellowish, spread along the joint. */
+export function sprouts(seed: string): Part {
+  const p = new Part(),
+    r = random(seed)
+  for (let i = 0; i < 34; i++) {
+    const [u, v] = [r.range(-0.09, 0.09) * r.range(0.3, 1), r.range(-0.022, 0.022)]
+    p.m.paint(r.chance(0.4) ? r.pick(DRY) : r.pick(GRASS))
+    blade(p.m, u, v, -0.012, r.range(0.012, 0.05), r() * TURN, r.range(0.03, 0.075), r.range(0.004, 0.0075))
+  }
+  return p
+}
 /** A dead tuft of grass that stays at the foot of a post over the winter, and the old leaves it has caught. */
 export function hay(seed: string): Part {
   const p = new Part(),
