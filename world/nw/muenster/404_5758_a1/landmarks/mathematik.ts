@@ -309,6 +309,8 @@ export default landmark({
       west = side(NW, SW),
       [LS, LE, LN, LW] = [far(SW, SE), far(SE, NE), far(NE, NW), far(NW, SW)]
     m.wear = 1.15
+    // a blank white plate on the southern wall, seen in both photos from the street
+    if (fine) south.block(m, 12.2, 10.35, 13.4, 11.25, 0, 0.06, { mat: 'paint', tint: '#dcdcd6' })
     // ---- the two narrow ends: a column of tall windows between slabs
     const tall = corridorEnd(fine)
     for (const [f, L] of [
