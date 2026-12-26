@@ -1164,7 +1164,7 @@ export function tar(m: Mesh, line: readonly V2[]) {
     off = mitres(l, false),
     side = l.map(([x, y], i) => {
       const w = i && i < l.length - 1 ? q.range(0.028, 0.05) : 0.012
-      return [-w, w].map((e): V3 => [x + off[i][0] * e, y + off[i][1] * e, road(x, y) + 0.008])
+      return [-w, w].map((e): V3 => [x + off[i][0] * e, y + off[i][1] * e, road(x, y) + 0.013])
     })
   m.paint({ mat: 'asphalt', tint: '#3d3e40' })
   for (let i = 0; i < l.length - 1; i++) {

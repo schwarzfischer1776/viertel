@@ -717,7 +717,7 @@ function no34(fine: boolean) {
     Z = 56.7,
     EAVE = 9.6,
     { f, L } = line(A, B, Z),
-    RED: Paint = clinker('#ac4b45'),
+    RED: Paint = clinker('#a9554d'),
     SOLAR: Paint = { mat: 'metal', tint: '#7c8783' },
     look: BuildingEdit = {
       ...plain,
