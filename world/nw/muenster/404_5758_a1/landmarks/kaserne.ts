@@ -31,7 +31,16 @@ function window(fine: boolean, W = 1.35, H = 2.25, sashes = 2): Part {
     low = H < 1.5 // the ones under the eaves of the staircases have one row of panes
   if (!fine) {
     m.face(quad(f, 0, 0, W, H, 0.02), SAND)
-    p.panes.add(f, e, e, W - e, H - e, 0.04, { ...PANE, sashes, transom: low ? 0 : 0.68, bars: [1, low ? 1 : 2], frame: '#dcdcd6', fw: 0.09, room: 'dark' }, 0.4)
+    p.panes.add(
+      f,
+      e,
+      e,
+      W - e,
+      H - e,
+      0.04,
+      { ...PANE, sashes, transom: low ? 0 : 0.68, bars: [1, low ? 1 : 2], frame: '#dcdcd6', fw: 0.09, room: 'dark' },
+      0.4,
+    )
     return p
   }
   for (const [u0, v0, u1, v1, d] of [
@@ -41,7 +50,16 @@ function window(fine: boolean, W = 1.35, H = 2.25, sashes = 2): Part {
     [-0.05, 0, W + 0.05, e, 0.09],
   ])
     f.block(m, u0, v0, u1, v1, -0.16, d, SAND)
-  p.panes.add(f, e, e, W - e, H - e, -0.12, { ...PANE, sashes, transom: low ? 0 : 0.68, bars: [1, low ? 1 : 2], frame: '#dcdcd6', fw: 0.055 }, 0.4)
+  p.panes.add(
+    f,
+    e,
+    e,
+    W - e,
+    H - e,
+    -0.12,
+    { ...PANE, sashes, transom: low ? 0 : 0.68, bars: [1, low ? 1 : 2], frame: '#dcdcd6', fw: 0.055 },
+    0.4,
+  )
   p.stain('sill', f, 0, -0.8, W, -0.02, 0.5)
   return p
 }
@@ -99,14 +117,25 @@ export default landmark({
       r = random('barracks'),
       win = window(fine)
     /** One front with its windows at `us` (left edges of the frames) on every floor but where `skip` says no. */
-    const front = (a: V2, b: V2, us: number[], skip: (u: number, k: number) => boolean = () => false, { foot: FOOT, rows, top }: Levels = WEST, more: (readonly [number, number, number, number, Part])[] = []): Face => {
+    const front = (
+      a: V2,
+      b: V2,
+      us: number[],
+      skip: (u: number, k: number) => boolean = () => false,
+      { foot: FOOT, rows, top }: Levels = WEST,
+      more: (readonly [number, number, number, number, Part])[] = [],
+    ): Face => {
       const f = side(a, b),
         L = far(a, b),
         list = us.flatMap(u => rows.map((z, k) => [u, z, k] as const)).filter(([u, , k]) => !skip(u, k)),
         hole = (u: number, z: number, w: number, h: number) => quad(f, u + 0.02, z + 0.02, u + w - 0.02, z + h - 0.02)
       m.face(quad(f, 0, -0.9, L, FOOT, 0.05), PLINTH)
       m.face([f.at(0, FOOT, 0.05), f.at(L, FOOT, 0.05), f.at(L, FOOT + 0.05), f.at(0, FOOT + 0.05)], SAND)
-      m.face(quad(f, 0, FOOT, L, top), PLASTER, fine ? [...list.map(([u, z]) => hole(u, z, 1.35, 2.25)), ...more.map(([u, z, w, h]) => hole(u, z, w, h))] : [])
+      m.face(
+        quad(f, 0, FOOT, L, top),
+        PLASTER,
+        fine ? [...list.map(([u, z]) => hole(u, z, 1.35, 2.25)), ...more.map(([u, z, w, h]) => hole(u, z, w, h))] : [],
+      )
       for (const [u, z] of list) out.on(f, win, u, z)
       for (const [u, z, , , p] of more) out.on(f, p, u, z)
       if (fine) {
@@ -143,8 +172,21 @@ export default landmark({
         if ((i === 1 && !hips[1]) || (i === 3 && !hips[0])) continue
         m.face([[p[0], p[1], p[2] - 0.16], [s[0], s[1], s[2] - 0.16], s, p], LEAD)
       }
-      m.face([...ring].reverse().map(([x, y, z]) => [x, y, z - 0.16] as V3), EAVE)
-      if (fine) tube(m, [[R0[0], R0[1], ridge + 0.02], [R1[0], R1[1], ridge + 0.02]], 0.11, 6, TILE)
+      m.face(
+        [...ring].reverse().map(([x, y, z]) => [x, y, z - 0.16] as V3),
+        EAVE,
+      )
+      if (fine)
+        tube(
+          m,
+          [
+            [R0[0], R0[1], ridge + 0.02],
+            [R1[0], R1[1], ridge + 0.02],
+          ],
+          0.11,
+          6,
+          TILE,
+        )
       return { rise, over }
     }
     /** Dormers along one eaves line, `us` being their middles. */
@@ -162,12 +204,21 @@ export default landmark({
       west = front(wd, wa, axes),
       L = far(wb, wc)
     // in the east the other wing meets it
-    const east = front(wb, wc, axes.map(u => u + 0.1).filter(u => u < 32.6 || u > 42.6))
+    const east = front(
+      wb,
+      wc,
+      axes.map(u => u + 0.1).filter(u => u < 32.6 || u > 42.6),
+    )
     front(wa, wb, [4.2, 6.95, 9.5])
     front(wc, wd, [3.3, 6.2, 9.2])
     const a = roof([wb, wc, wd, wa], 18.63, [7.2, 7.2])
     dormers(west, every(5.0, 5.155, 10), a.rise, a.over)
-    dormers(east, every(5.2, 5.155, 10).filter(u => u < 31 || u > 44.5), a.rise, a.over)
+    dormers(
+      east,
+      every(5.2, 5.155, 10).filter(u => u < 31 || u > 44.5),
+      a.rise,
+      a.over,
+    )
     for (const [s, f] of [
       [7, side(wa, wb)],
       [7, side(wc, wd)],
@@ -180,10 +231,19 @@ export default landmark({
       S = far(sa, sb),
       us = every(5.0, 2.93, 16).filter(u => u + 1.4 < S)
     const south = front(sa, sb, us, u => u > 18.6 && u < 27.2),
-      north = front(sc, sd, us.map(u => u + 0.4))
+      north = front(
+        sc,
+        sd,
+        us.map(u => u + 0.4),
+      )
     front(sb, sc, [2.2, 5.1])
     const b = roof([sa, sb, sc, sd], 17.05, [0, 4.6], 0.5)
-    dormers(south, every(6.3, 5.2, 9).filter(u => u < S - 3), b.rise, b.over)
+    dormers(
+      south,
+      every(6.3, 5.2, 9).filter(u => u < S - 3),
+      b.rise,
+      b.over,
+    )
     dormers(north, every(4.5, 5.2, 8), b.rise, b.over)
     prism(out.hit, [sa, sb, sc, sd], -1, WEST.top)
     // five tall slits of glass between piers of sandstone, the door below
@@ -196,7 +256,16 @@ export default landmark({
       out.panes.add(south, u, 5.25, u + 0.74, 9.25, 0.515, { ...PANE, bars: [2, 6], frame: '#dcdcd6', fw: 0.05, room: 'hall' }, i * 0.2)
     }
     south.block(m, 21.7, 0.6, 24.3, 4.1, 0.5, 0.62, SAND)
-    out.panes.add(south, 22.0, 0.95, 24.0, 3.85, 0.63, { ...PANE, sashes: 2, transom: 0.74, bars: [2, 3], frame: '#5a4a38', fw: 0.09, room: 'hall' }, 0.5)
+    out.panes.add(
+      south,
+      22.0,
+      0.95,
+      24.0,
+      3.85,
+      0.63,
+      { ...PANE, sashes: 2, transom: 0.74, bars: [2, 3], frame: '#5a4a38', fw: 0.09, room: 'hall' },
+      0.5,
+    )
     if (fine) for (let i = 0; i < 3; i++) south.block(m, 21.2 - i * 0.3, -0.4, 24.8 + i * 0.3, 0.92 - i * 0.17, 0.5, 1.5 + i * 0.32, SAND)
 
     // ---- behind it a short wing and a lower house with a flat roof and a tall chimney
@@ -219,8 +288,8 @@ export default landmark({
     const fl = side(flat[1], flat[2])
     for (const z of WEST.rows) for (const u of [2.4, 6.2, 10, 13.8]) out.on(fl, win, u, z)
     box(m, [...at(149, 227.5), 13.2], 1.3, 1.1, 5.4, 0.3, { mat: 'brick', tint: '#7a4a3c' })
-    // ---- the eastern wing beside the drive. Its axes were read off the solved aerial photo: 2.9 m apart, three of them staircases with a portal below and
-    // windows between the floors, fourteen dormers. The front to the street has five axes, the middle one wide, and two blind ones on the ground floor
+    // ---- the eastern wing beside the drive. Its axes were read off the solved aerial photo: 2.9 m apart, three of them staircases with
+    // windows between the floors, fourteen dormers. What leads into the house on the side of the yard is left out on purpose (spec/RULES.md). The front to the street has five axes, the middle one wide, and two blind ones on the ground floor
     const [ea, eb, ec, ed] = [at(208.27, 206.22), at(224.47, 209.79), at(207.72, 285.84), at(191.53, 282.28)],
       E = far(ed, ea),
       stairs = [6.2, 20.7, 55.4],
@@ -231,17 +300,23 @@ export default landmark({
       yard = front(ed, ea, row.filter(free), (u, k) => u > 71 && !k, EAST, stairs.flatMap(s => [[s - 0.675, 3.7, 1.35, 2.25, win], [s - 0.675, 7.25, 1.35, 2.25, win], [s - 0.675, 10.85, 1.35, 0.72, small]] as const)), // prettier-ignore
       gable = front(ea, eb, [2.87, 5.45, 11.17, 13.72].map(u => u - 0.675), (u, k) => u < 6 && !k, EAST, EAST.rows.map(z => [8.3 - 0.975, z, 1.95, 2.25, wide] as const)), // prettier-ignore
       garden = front(eb, ec, row.map(u => E - u - 1.35).reverse(), (u, k) => u > E - 9 && k < 2, EAST)
-    front(ec, ed, [2.87, 5.45, 11.17, 13.72].map(u => u - 0.675), undefined, EAST)
-    for (const [s, w] of [[6.2, 2.1], [20.7, 2.75], [55.4, 2.75]]) {
-      yard.block(m, s - w / 2, -0.5, s + w / 2, 3.05, 0, 0.14, PLINTH)
-      yard.block(m, s - w / 2 - 0.06, 3.05, s + w / 2 + 0.06, 3.18, 0, 0.3, SAND)
-      out.panes.add(yard, s - w / 2 + 0.3, 0.78, s + w / 2 - 0.3, 2.82, 0.15, { ...PANE, sashes: 2, transom: 0.76, bars: [1, 2], frame: '#4d3a30', fw: 0.09, room: 'hall' }, 0.5) // prettier-ignore
-      if (fine) for (const [k, d] of [[0.76, 0.75], [0.62, 1.1]]) yard.block(m, s - w / 2, 0.2, s + w / 2, k, 0.14, d, SAND) // prettier-ignore
-    }
+    front(
+      ec,
+      ed,
+      [2.87, 5.45, 11.17, 13.72].map(u => u - 0.675),
+      undefined,
+      EAST,
+    )
     const c = roof([eb, ec, ed, ea], 18.87, [5.45, 5.3], 0.55, EAST.top),
       axes14 = every(5.95, 4.92, 14)
     dormers(yard, axes14, c.rise, c.over, EAST.top)
-    dormers(garden, axes14.map(u => E - u), c.rise, c.over, EAST.top)
+    dormers(
+      garden,
+      axes14.map(u => E - u),
+      c.rise,
+      c.over,
+      EAST.top,
+    )
     dormers(gable, [8.3], c.rise, c.over, EAST.top)
     prism(out.hit, [ea, eb, ec, ed], -1, EAST.top)
     if (fine) {
@@ -271,7 +346,19 @@ export default landmark({
         [123.6, 188, 18.6],
         [126.4, 184.6, 17],
       ])
-        lathe(m, [...at(x, y), z - 0.6] as V3, [[0.2, 0], [0.2, 1.1], [0.32, 1.15], [0.3, 1.45], [0, 1.6]], 8, { mat: 'metal', tint: '#9a9d9b' })
+        lathe(
+          m,
+          [...at(x, y), z - 0.6] as V3,
+          [
+            [0.2, 0],
+            [0.2, 1.1],
+            [0.32, 1.15],
+            [0.3, 1.45],
+            [0, 1.6],
+          ],
+          8,
+          { mat: 'metal', tint: '#9a9d9b' },
+        )
     }
     return out
   },

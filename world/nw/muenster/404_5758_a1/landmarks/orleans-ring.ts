@@ -50,7 +50,14 @@ function seminar(out: Part, fine: boolean) {
   /** Where windows stand in each front: from, number of panes; the rest of the row is clinker. */
   const fronts: [Face, number, [number, number][]][] = [
     [side(S[0], S[1]), far(S[0], S[1]), [[9.15, 15]]],
-    [side(S[1], S[2]), far(S[1], S[2]), [[1.3, 5], [12.4, 13]]],
+    [
+      side(S[1], S[2]),
+      far(S[1], S[2]),
+      [
+        [1.3, 5],
+        [12.4, 13],
+      ],
+    ],
     [side(S[2], S[3]), far(S[2], S[3]), [[1.4, 15]]],
     [side(S[3], S[0]), far(S[3], S[0]), [[0.6, 23]]],
   ]
@@ -84,15 +91,30 @@ function seminar(out: Part, fine: boolean) {
         else {
           // the foyer: glass from floor to ceiling
           for (let j = 0; j < count; j++)
-            out.panes.add(f, a + j * W, 0.36, a + (j + 1) * W, z + HIGH, -0.12, { ...PANE, transom: 0.8, frame: '#3f4449', fw: 0.07, room: 'hall' }, (j * 0.37) % 1)
+            out.panes.add(
+              f,
+              a + j * W,
+              0.36,
+              a + (j + 1) * W,
+              z + HIGH,
+              -0.12,
+              { ...PANE, transom: 0.8, frame: '#3f4449', fw: 0.07, room: 'hall' },
+              (j * 0.37) % 1,
+            )
           f.block(m, a, 0, a + count * W, 0.36, -0.14, 0.01, FOOT)
         }
         u = a + count * W
       }
       m.face(quad(f, u, z, g1, z + HIGH), CLINKER)
       if (!k)
-        for (const [a, b] of i === 0 ? [[g0, list[0][0]], [u, g1]] : [[g0, g1]]) {
-          m.face(quad(f, a, -0.8, b, z), PALE)
+        for (const [a, b] of i === 0
+          ? [
+              [g0, list[0][0]],
+              [u, g1],
+            ]
+          : [[g0, g1]]) {
+          // the pier at the end of the foyer is clinker down to the paving
+          m.face(quad(f, a, -0.8, b, z), !i && a > 9 ? CLINKER : PALE)
         }
     }
     if (fine) out.stain('ledge', f, 0, 14.9, L, EDGE - 0.15, 0.4)
@@ -114,12 +136,30 @@ function seminar(out: Part, fine: boolean) {
       const n = Math.round((b - a) / 1.3)
       m.face(quad(fe, a, -0.8, b, 0.36), FOOT)
       for (let k = 0; k < n; k++)
-        out.panes.add(fe, a + ((b - a) * k) / n, 0.36, a + ((b - a) * (k + 1)) / n, ROWS[0] + HIGH, 0, { ...PANE, sashes: k === 3 ? 2 : 1, transom: 0.8, frame: '#3f4449', fw: 0.07, room: 'hall' }, (k * 0.29) % 1)
+        out.panes.add(
+          fe,
+          a + ((b - a) * k) / n,
+          0.36,
+          a + ((b - a) * (k + 1)) / n,
+          ROWS[0] + HIGH,
+          0,
+          { ...PANE, sashes: k === 3 ? 2 : 1, transom: 0.8, frame: '#3f4449', fw: 0.07, room: 'hall' },
+          (k * 0.29) % 1,
+        )
     }
   }
   for (const y of [220.5, 230.3, 240.3, 250.2]) {
     const [a, b] = at(29.75, y)
-    lathe(m, [a, b, -0.8], [[0.17, 0], [0.17, ROWS[0] + HIGH + 0.8]], fine ? 12 : 5, { mat: 'concrete', tint: '#9d9b95' })
+    lathe(
+      m,
+      [a, b, -0.8],
+      [
+        [0.17, 0],
+        [0.17, ROWS[0] + HIGH + 0.8],
+      ],
+      fine ? 12 : 5,
+      { mat: 'concrete', tint: '#9d9b95' },
+    )
     box(out.hit, [a, b, -0.8], 0.32, 0.32, ROWS[0] + HIGH + 0.8)
   }
   // roofs: gravel, and the plant room set back in white
@@ -161,7 +201,13 @@ function offices(out: Part, fine: boolean) {
     wide = plain(2.4, 1.62, { sashes: 2, frame: '#4d5357', fw: 0.07, deep: 0.2 }, fine, RIB, 0.3),
     small = plain(1.3, 1.45, { frame: '#4d5357', fw: 0.07, deep: 0.2 }, fine, RIB, 0.6),
     /** Heights of the four rows of windows. */ Z = [1.7, 5.27, 8.82, 12.4]
-  const front = (a: V2, b: V2, us: number[], extra: [Part, number, number, number, number][] = [], skip: (u: number, k: number) => boolean = () => false) => {
+  const front = (
+    a: V2,
+    b: V2,
+    us: number[],
+    extra: [Part, number, number, number, number][] = [],
+    skip: (u: number, k: number) => boolean = () => false,
+  ) => {
     const f = side(a, b),
       L = far(a, b),
       list = [...us.flatMap(u => Z.map((z, k) => [wide, u, z, 2.4, 1.62, k] as const)).filter(q => !skip(q[1], q[5])), ...extra],
@@ -184,10 +230,30 @@ function offices(out: Part, fine: boolean) {
   }
   const every = (from: number, step: number, n: number) => Array.from({ length: n }, (_, i) => from + step * i),
     fs = front(T[0], T[1], every(5.28, 3.83, 8), [], (u, k) => k === 1 && u < 4)
-  front(T[1], T[2], [], [[small, 1.2, 12.5, 1.3, 1.45], [small, 1.2, 8.95, 1.3, 1.45], [small, 10.4, 12.5, 1.3, 1.45], [small, 10.4, 8.95, 1.3, 1.45], [small, 10.4, 5.4, 1.3, 1.45]])
+  front(
+    T[1],
+    T[2],
+    [],
+    [
+      [small, 1.2, 12.5, 1.3, 1.45],
+      [small, 1.2, 8.95, 1.3, 1.45],
+      [small, 10.4, 12.5, 1.3, 1.45],
+      [small, 10.4, 8.95, 1.3, 1.45],
+      [small, 10.4, 5.4, 1.3, 1.45],
+    ],
+  )
   front(T[2], T[3], every(1.2, 3.83, 6))
   front(T[3], T[4], every(1.6, 4, 5))
-  front(T[4], T[5], [], [[small, 5.8, 12.5, 1.3, 1.45], [small, 5.8, 8.95, 1.3, 1.45], [small, 5.8, 5.4, 1.3, 1.45]])
+  front(
+    T[4],
+    T[5],
+    [],
+    [
+      [small, 5.8, 12.5, 1.3, 1.45],
+      [small, 5.8, 8.95, 1.3, 1.45],
+      [small, 5.8, 5.4, 1.3, 1.45],
+    ],
+  )
   const fw = front(
     T[5],
     T[0],
@@ -251,7 +317,8 @@ function offices(out: Part, fine: boolean) {
       [x1 - 0.65, y1 - 1.4, z - 1.78, y0 + 1.4, z - 3.55],
     ]) {
       const n = 9
-      for (let i = 0; i < n; i++) box(m, [...at(xa, ya + ((yb - ya) * (i + 0.5)) / n), za + ((zb - za) * (i + 1)) / n], 1.1, 0.27, 0.04, 0, STEEL, true)
+      for (let i = 0; i < n; i++)
+        box(m, [...at(xa, ya + ((yb - ya) * (i + 0.5)) / n), za + ((zb - za) * (i + 1)) / n], 1.1, 0.27, 0.04, 0, STEEL, true)
       for (const s of [-0.55, 0.55]) railing(m, [p3(xa + s, ya, za), p3(xa + s, yb, Math.max(0.5, zb))], 1, 2, STEEL, true, 1.4)
     }
     railing(m, [p3(x0 + 0.1, y0, z), p3(x1, y0, z), p3(x1, y0 + 1.4, z)], 1, 2, STEEL, true, 1.3)
@@ -277,7 +344,8 @@ function bridge(out: Part, fine: boolean) {
       out.panes.add(f, 0, 12.5, L, 14.5, 0, { ...PANE, sashes: n, frame: '#5a6064', fw: 0.09 }, 0.4)
       continue
     }
-    for (let i = 0; i < n; i++) out.panes.add(f, (L * i) / n, 12.5, (L * (i + 1)) / n, 14.5, -0.05, { ...PANE, frame: '#5a6064', fw: 0.05 }, (i * 0.31) % 1)
+    for (let i = 0; i < n; i++)
+      out.panes.add(f, (L * i) / n, 12.5, (L * (i + 1)) / n, 14.5, -0.05, { ...PANE, frame: '#5a6064', fw: 0.05 }, (i * 0.31) % 1)
     f.block(m, 0, 14.5, L, 14.92, -0.05, 0.16, WHITE)
     for (let u = 1.2; u < L; u += 2.6) f.block(m, u, 11, u + 0.015, 12.5, 0, 0.006, RIB)
   }

@@ -306,7 +306,8 @@ function porch(out: Part, fine: boolean) {
     [sx0, sx1] = [78.75, 82.6]
   slab(x0 - 0.05, 169.1, x1 + 0.05, 172.95, DECK, 0.16)
   const n = 6
-  for (let i = 0; i < n - 1; i++)
+  // the paving rises a little towards the house, so the sixth step is the ground itself
+  for (let i = 0; i < n - 2; i++)
     slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, DECK - ((DECK - LAND) * (i + 1)) / n, 0.05)
   for (const x of [sx0, sx1]) {
     const e = [p3(x, 167.4, LAND - 0.1), p3(x, 169.12, DECK - 0.2), p3(x, 169.12, DECK), p3(x, 167.4, LAND + 0.12)]
