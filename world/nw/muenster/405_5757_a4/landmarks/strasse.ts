@@ -1030,6 +1030,88 @@ export function sapling(
   return out
 }
 
+/** A grown street tree that was pruned high: the stem forks into steep limbs, the crown starts at `from` metres and lets the sky through.
+ *  The kit's trees all begin much lower. `h` high, `wide` to each side. */
+function hornbeam(h: number, wide: number, from: number, fine: boolean): Part {
+  const out = new Part(),
+    m = out.m,
+    q = random('hornbeam'),
+    bark: Paint = { mat: 'bark-smooth', tint: '#5d5851' },
+    TINTS = ['#5f8038', '#6e8f41', '#557431', '#7c9b4b', '#668a3c']
+  out.hit.solid = true
+  box(out.hit, [0, 0, -0.2], 0.42, 0.42, 3, 0)
+  tube(
+    m,
+    [
+      [0, 0, -0.15],
+      [0.01, 0, 0.35],
+      [0.03, 0.02, 1.6],
+      [0.05, 0.02, 3.1],
+    ],
+    i => [0.31, 0.235, 0.205, 0.185][i],
+    fine ? 12 : 5,
+    bark,
+  )
+  /** How far the crown reaches at this height: widest a little below its middle, closed at the top. */
+  const reach = (z: number) => {
+    const k = Math.max(0, Math.min(1, (z - from) / (h - from)))
+    return wide * (0.5 + 0.5 * Math.sin(Math.min(1, k * 1.9 + 0.15) * 1.5708)) * Math.sqrt(1 - Math.max(0, (k - 0.5) / 0.5) ** 2 * 0.92)
+  }
+  if (!fine) {
+    for (const [k, e] of [
+      [0.24, 0.86],
+      [0.58, 0.8],
+      [0.86, 0.5],
+    ])
+      lump(m, [0, 0, from + (h - from) * k], wide * e, { mat: 'foliage', tint: TINTS[0] }, 0.72, 5 + Math.round(k * 9), 7)
+    return out
+  }
+  const LIMBS = 9
+  for (let i = 0; i < LIMBS; i++) {
+    const a = i * 2.4 + q.range(-0.25, 0.25),
+      lead = i === 0,
+      z0 = lead ? 3 : 2.55 + i * 0.13,
+      top = lead ? h - 0.35 : h - 1 - (i % 4) * 0.75,
+      far = lead ? 0.35 : reach(top) * 0.62 + 0.35,
+      limb = (t: number): V3 => [
+        0.05 + Math.cos(a + t * 0.35) * far * t ** 1.15,
+        0.02 + Math.sin(a + t * 0.35) * far * t ** 1.15,
+        z0 + (top - z0) * (0.86 * t + 0.14 * t * t),
+      ]
+    tube(m, [0, 0.2, 0.42, 0.65, 0.85, 1].map(limb), j => 0.105 - j * 0.0185, 6, bark)
+    const n = lead ? 11 : 9
+    for (let j = 0; j < n; j++) {
+      const t = 0.24 + (0.76 * (j + 0.5)) / n,
+        o = limb(t)
+      if (o[2] < from - 0.7) continue
+      const w = (lead ? j * 2.4 : a + (j % 2 ? 1 : -1) * q.range(0.35, 1.25)) + q.range(-0.2, 0.2),
+        already = o[0] * Math.cos(w) + o[1] * Math.sin(w),
+        l = Math.max(0.7, reach(o[2] + 0.5) * q.range(0.82, 1.06) - already),
+        twig = (k: number): V3 => [o[0] + Math.cos(w) * l * k, o[1] + Math.sin(w) * l * k, o[2] + l * (0.55 * k - 0.3 * k * k)],
+        sprays = Math.max(4, Math.round(l * 4.4))
+      tube(m, [twig(0), twig(0.5), twig(1)], k => 0.026 - k * 0.009, 4, bark)
+      for (let k = 0; k < sprays; k++) {
+        const u = 0.2 + (0.84 * (k + q())) / sprays,
+          c = twig(u),
+          e = q.range(0.45, 0.8),
+          inner = Math.min(1, Math.hypot(c[0], c[1]) / reach(c[2]))
+        frond(
+          m,
+          [c[0], c[1], c[2] + q.range(-0.05, 0.05)],
+          w + (k % 2 ? 1 : -1) * q.range(0.25, 1.3),
+          e,
+          e * q.range(0.05, 0.5),
+          { mat: 'forest', tint: q.pick(TINTS), k: q.range(0.85, 1.15) * (0.62 + 0.42 * inner) },
+          4,
+          0.34,
+          UP,
+        )
+      }
+    }
+  }
+  return out
+}
+
 // ---- set into the ground
 /** An iron lid, with one or two rings of small setts around it. */
 export function manhole(m: Mesh, x: number, y: number, rings: number) {
@@ -1233,6 +1315,7 @@ function build({ fine }: Context): Part {
   all.put(planter(1.3, 1.35, 0.82, fine, 'fifth'), [249.0, 140.95, road(249, 140.95)], 0.41)
   all.put(sapling(7.4, 2.9, 1.3, 19, ['#b9bb5c', '#a9ad4c', '#c4b75c', '#93a246'], fine, 'fifth'), [249.05, 140.95, road(249, 140.95)])
   all.put(guarded(fine), [230.45, 140.25, walk(230.45, 140.25)], facing(246))
+  all.put(hornbeam(11.4, 3.5, 4.4, fine), [231.5, 139.85, walk(231.5, 139.85)])
   if (!fine) return shift(all)
 
   const north = looks(51.6, 131.6, walk(51.6, 131.6), 270)

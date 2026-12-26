@@ -8,7 +8,7 @@
 import type { Opening } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, type Face, lathe, random, tube } from '../../../../../kit/shapes.ts'
+import { type Face, lathe, random, tube } from '../../../../../kit/shapes.ts'
 import {
   blossoms,
   bond,

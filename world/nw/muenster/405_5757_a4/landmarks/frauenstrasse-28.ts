@@ -5,7 +5,7 @@
 // The names on the shops are invented.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { box, Face, tube } from '../../../../../kit/shapes.ts'
+import { box, tube } from '../../../../../kit/shapes.ts'
 import {
   bond,
   bump,

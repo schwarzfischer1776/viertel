@@ -204,7 +204,7 @@ function build({ fine }: Context): Part {
   kerb(m, SE, r, '#5f5a53')
   gutter(m, NW, 1, 0.33, 0.5, '#75706a', 'concrete', 'timpen')
   gutter(m, SE, 1, 0.33, 0.62, '#5c5a57', 'concrete', 'timpen south')
-  joint(m, JOINT, 0.085, '#b3aca2', 'long joint')
+  joint(m, JOINT, 0.06, '#98948d', 'long joint')
   joint(
     m,
     [

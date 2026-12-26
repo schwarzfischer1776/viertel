@@ -7,7 +7,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { random, tube } from '../../../../../kit/shapes.ts'
 import type { Opening } from '../../../../../kit/classical.ts'
-import { bond, bump, chimney, clinker, foot, gap, grid, gridAt, line, number, recess, rect, roofWindow, skin, WHITE } from './fronts.ts'
+import { bond, chimney, clinker, gap, grid, gridAt, line, number, recess, rect, roofWindow, skin, WHITE } from './fronts.ts'
 import { blank, boards, casements, cellar, CEMENT, drain, front, lid, lintel, PIPE, slab, tiles, upright, without } from './gasse.ts'
 import { PLANS } from './plans.ts'
 
@@ -15,9 +15,7 @@ export const A64: V2 = [195.3, 75.4],
   A65: V2 = [203.09, 81.87],
   A66: V2 = [211.7, 88.2],
   E66: V2 = [223.75, 95.66]
-const FRAME = '#e4e3dd',
-  GREY: Paint = { mat: 'paint', tint: '#8b8f90' },
-  CREAM: Paint = { mat: 'paint', tint: '#dcd7cc' },
+const CREAM: Paint = { mat: 'paint', tint: '#dcd7cc' },
   SHUTTER = '#dddcd6'
 
 /** The staircase window of the corner house: concrete ribs that never line up, with grey, white and green glass between them. */

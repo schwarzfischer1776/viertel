@@ -26,7 +26,6 @@ import {
   railing,
   recess,
   rect,
-  roofWindow,
   skin,
   WHITE,
   windows,
@@ -53,7 +52,6 @@ import {
   shell,
   slab,
   SLATE,
-  SOOT,
   tiles,
   upright,
 } from './gasse.ts'
