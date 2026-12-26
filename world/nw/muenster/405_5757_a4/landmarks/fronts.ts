@@ -1070,20 +1070,22 @@ export function dormerBox(
     eave: number
     tan: number
     skin: Paint
+    /** Its sides, if they are not like the front. */
+    cheek?: Paint
     lid?: Paint
     list?: readonly Opening[]
     over?: number
   },
   fine: boolean,
 ) {
-  const { u0, u1, v0, v1, eave, tan, over = 0.16 } = o,
+  const { u0, u1, v0, v1, eave, tan, over = 0.16, cheek = o.skin } = o,
     s0 = (v0 - eave) / tan,
     s1 = (v1 - eave) / tan,
     m = out.m,
     lid = o.lid ?? ZINC
   skin(out, f, rect(u0, v0, u1, v1), o.skin, o.list ?? [], fine, -s0, 0)
-  m.face([f.at(u0, v0, -s0), f.at(u0, v1, -s0), f.at(u0, v1, -s1)], o.skin)
-  m.face([f.at(u1, v0, -s0), f.at(u1, v1, -s1), f.at(u1, v1, -s0)], o.skin)
+  m.face([f.at(u0, v0, -s0), f.at(u0, v1, -s0), f.at(u0, v1, -s1)], cheek)
+  m.face([f.at(u1, v0, -s0), f.at(u1, v1, -s1), f.at(u1, v1, -s0)], cheek)
   f.block(m, u0 - over, v1, u1 + over, v1 + 0.12, -s1 - 0.3, -s0 + over, lid)
 }
 

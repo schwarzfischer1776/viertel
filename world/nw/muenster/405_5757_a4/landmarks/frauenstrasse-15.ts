@@ -5,7 +5,7 @@
 // ASSUMED: the entrance behind the lintel of no. 15, the café behind its windows, the backs. The name of the café is invented.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { box, lathe, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe, tube } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit } from '../../../../../kit/types.ts'
 import {
   bond,
@@ -38,6 +38,7 @@ import {
   windows,
   ZINC,
 } from './fronts.ts'
+import { sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
 
 const plain: BuildingEdit = {
@@ -53,23 +54,39 @@ const plain: BuildingEdit = {
   GREY: Paint = { mat: 'concrete', tint: '#8a8984' },
   LIGHT: Paint = { mat: 'concrete', tint: '#cfcfca' }
 
-/** No. 15: bands of windows between boxes of pale brick; the way in lies in a slot between two halves of the house. */
+/** No. 15: bands of windows between boxes of pale brick; the way in lies in a slot between two halves of the house. Over the white board of the
+ *  eaves a glazed storey stands in line with the front, under a flat lid. The survey's roof runs through it down to the walls. */
 function no15(fine: boolean) {
   const A: V2 = [190.58, 115.18],
     M: V2 = [183.12, 114.13],
     N: V2 = [183.12, 114.34],
     B: V2 = [178.95, 114.42],
     Z = 56.22,
-    EAVE = 9.95,
+    EAVE = 10.55,
+    TAN = 0.934,
+    LID = 13.45, // as high as the surface model has it, all along the front
     PALE: Paint = flush('#ab9d90'),
+    TILE: Paint = { mat: 'roof-tile', tint: '#70523f' },
     WOOD: Paint = { mat: 'wood', tint: '#40342e' },
     PIER: Paint = { mat: 'wood', tint: '#75685f' },
+    // the slope in front begins behind that storey: its lower corners move up the roof
+    back = 1.3,
     out = house(
-      PLANS.s15,
+      {
+        ...PLANS.s15,
+        roofs: PLANS.s15.roofs.map(r =>
+          r.map(l =>
+            l.map((v, i) => {
+              const front = l[i - (i % 3) + 1] > 11400 // centimetres
+              return front ? v + back * [13.94, -99.02, TAN * 100][i % 3] : v
+            }),
+          ),
+        ),
+      },
       {
         ...plain,
         wall: PALE,
-        roof: { mat: 'roof-tile', tint: '#70523f' },
+        roof: TILE,
         floors: 3,
         bay: 2.79,
         win: { frame: '#4a3d35', w: 2, h: 1.3, sashes: 2, transom: 0, bars: [1, 1], deep: 0.12 },
@@ -137,9 +154,10 @@ function no15(fine: boolean) {
       [1.6, 3.2],
       [4.6, 5.9],
       [7.25, 8.5],
+      [9.85, EAVE],
     ]) {
       w.block(m, u0, v0, u1, v1, 0, 0.24, PALE)
-      if (!fine) continue
+      if (!fine || v1 === EAVE) continue
       w.block(m, u0 - 0.01, v1, u1 + 0.01, v1 + 0.035, 0, 0.27, { mat: 'metal', tint: '#4a4644' })
       out.stain('ledge', w, u0, v0 + 0.25, u1, v1, 0.5, 0.245)
     }
@@ -216,30 +234,114 @@ function no15(fine: boolean) {
     0,
   )
   bump(out, f, CUT, 3, east.L, EAVE)
-  eaves(out, [A, M], 0.34, Z + EAVE - 0.2, { mat: 'paint', tint: '#3d3532' }, fine, 0.2)
-  eaves(out, [N, B], 0.34, Z + EAVE - 0.2, { mat: 'paint', tint: '#3d3532' }, fine, 0.2)
-  // a grey dormer over the western half
-  const hatch = windows({ w: 1.1, h: 1.15, sashes: [1], deep: 0.05, side: WHITE, sill: ZINC, frame: '#e6e5df', e: 0.07 }, fine)
-  dormerBox(
-    out,
-    west.f,
-    {
-      u0: 0.35,
-      u1: 3.65,
-      v0: 10.7,
-      v1: 12.35,
-      eave: 10.2,
-      tan: 0.98,
-      skin: { mat: 'metal', tint: '#6b6f72' },
-      lid: { mat: 'metal', tint: '#7d8285' },
-      list: [hatch(1.25, 10.98), hatch(2.75, 10.98)],
-      over: 0.14,
-    },
-    fine,
-  )
+  // the board of the eaves, a hand under the glass
+  const BOARD: Paint = { mat: 'plaster', tint: '#dedfdb' },
+    RIM: Paint = { mat: 'metal', tint: '#54585b' },
+    FRAME: Paint = { mat: 'paint', tint: '#b9bcb9' },
+    STAIRS = [4.78, 7.98] as const // the part over the stairs, from the east end
+  for (const [w, u0, u1] of [
+    [f, 0, CUT],
+    [west.f, 0, west.L],
+  ] as const)
+    w.block(m, u0, EAVE, u1, EAVE + 0.32, 0, 0.7, BOARD)
+  // glass from board to lid. Both ends of the front keep their strip of tiles
+  for (const [w, u0, u1, seed] of [
+    [f, 1.3, STAIRS[0], 51],
+    [west.f, 0.52, 2.8, 52],
+  ] as const) {
+    const h = LID - 0.14 - EAVE - 0.32
+    out.on(
+      w,
+      grid(
+        {
+          w: u1 - u0,
+          h,
+          cols:
+            seed === 51
+              ? [
+                  [1.12, [[0, 'glass']]],
+                  [1.12, [[0, 'glass']]],
+                  [0, [[0, 'solid']]],
+                ]
+              : [
+                  [0, [[0, 'glass']]],
+                  [0, [[0, 'glass']]],
+                ],
+          frame: FRAME,
+          fill: RIM,
+          e: 0.05,
+          deep: 0.02,
+          side: FRAME,
+          room: 'home',
+          seed,
+        },
+        fine,
+      ),
+      u0,
+      EAVE + 0.32,
+      0.15,
+    )
+  }
+  for (const [w, u0, u1] of [
+    [f, 1.05, east.L + 0.05],
+    [west.f, -0.05, 3.02],
+  ] as const) {
+    w.block(m, u0, LID - 0.14, u1, LID, -1.75, 0.38, RIM)
+    // its ends
+    const u = w === f ? u0 + 0.25 : u1 - 0.22,
+      side = [w.at(u, EAVE + 0.3, 0.13), w.at(u, LID - 0.1, 0.13), w.at(u, LID - 0.1, -1.7), w.at(u, EAVE + 1.3, 0.05)]
+    m.face(w === f ? side : side.reverse(), RIM)
+  }
+  // over the stairs it is higher: panes that lean back, and a lid of its own
+  {
+    const [u0, u1] = STAIRS,
+      top = 15.68,
+      at = (u: number, v: number, d: number) => f.at(u, v, d)
+    f.panel(m, u0, EAVE + 0.32, u1, LID, 0.14, RIM)
+    m.face([at(u0, LID, 0), at(u1, LID, 0), at(u1, top - 0.3, -1.1), at(u0, top - 0.3, -1.1)], RIM)
+    f.block(m, u0 - 0.06, top - 0.32, u1 + 0.06, top, -3.9, -1.02, { mat: 'metal', tint: '#84878a' })
+    for (const [u, turn] of [
+      [u0, false],
+      [u1, true],
+    ] as const) {
+      const ring = [at(u, LID - 0.1, 0), at(u, top - 0.3, -1.1), at(u, top - 0.3, -3.9), at(u, LID - 0.1, -1.7)]
+      m.face(turn ? ring.reverse() : ring, RIM)
+    }
+    if (fine) {
+      const slope = new Face(at(u0, LID + 0.05, 0), [f.n[0] * 0.87, f.n[1] * 0.87, 0.493], f.t)
+      for (let i = 0; i < 3; i++)
+        out.panes.add(
+          slope,
+          0.12 + i * 1.02,
+          0.1,
+          0.12 + i * 1.02 + 0.92,
+          2.02,
+          0.03,
+          { w: 0.92, h: 1.92, sill: 0, sashes: 1, transom: 0, bars: [1, 1], frame: '#b9bcb9', fw: 0.045, deep: 0, arch: 0, room: 'hall' },
+          i / 3,
+        )
+    }
+  }
+  // the strips of tiles beside the lid, with a wall under them and a board that closes their outer end
+  for (const [w, u0, u1, v0, v1] of [
+    [f, 0, 1.28, 11.94, 11.99],
+    [west.f, 2.82, west.L, 11.76, 11.62],
+  ] as const) {
+    sheet(
+      out,
+      [w.at(u0, v0 - 0.62 * TAN, 0.62), w.at(u1, v1 - 0.62 * TAN, 0.62), w.at(u1, v1 + 1.5 * TAN, -1.5), w.at(u0, v0 + 1.5 * TAN, -1.5)],
+      0.07,
+      TILE,
+      RIM,
+    )
+    w.panel(m, u0, EAVE + 0.3, u1, Math.min(v0, v1) - 0.06, 0.02, RIM)
+    const [u, v] = w === f ? [u0, v0] : [u1, v1],
+      end = [w.at(u, EAVE + 0.3, 0.02), w.at(u, EAVE + 0.3, 0.6), w.at(u, v - 0.6 * TAN - 0.03, 0.6), w.at(u, v - 0.05, 0.02)]
+    for (const ring of [end, [...end].reverse()]) m.face(ring, BOARD)
+  }
   chimney(out, 190.5, 109, Z + 15.6, Z + 18, 0.6, 0.9, 0.1, clinker('#6b4a3c'), fine ? 2 : 0)
   if (!fine) return out
-  roofWindow(out, f, 1.7, 2.6, 10.2, 0.98, 0.9, 1.2)
+  roofWindow(out, f, 1.7, 3.05, 12.05, TAN, 0.52, 0.8)
   number(out, f, CUT - 0.35, 2.85, '15', 0.26)
   // two grey cabinets of the telephone company in front of the plinth
   const a = Math.atan2(f.t[1], f.t[0])

@@ -7,7 +7,11 @@ import { landmark, Part, type Context } from '../../../../../kit/landmark.ts'
 import { Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, lathe, mitres, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { frond } from './fronts.ts'
+import { floor, lay, lines, onRoad, skin } from './fahrbahn.ts'
+import { KERBS, kerb, rise, road, stones, walk } from './kerbs.ts'
 import { ground, land } from './plans.ts'
+
+export { kerb, rise, road, stones, walk }
 
 const STEEL: Paint = { mat: 'metal', tint: '#9a9f9f' },
   POLE: Paint = { mat: 'metal', tint: '#868c8e' },
@@ -18,186 +22,7 @@ const STEEL: Paint = { mat: 'metal', tint: '#9a9f9f' },
   RED: Paint = { mat: 'paint', tint: '#b3262a' },
   BLUE: Paint = { mat: 'paint', tint: '#1f4f96' },
   BACK: Paint = { mat: 'paint', tint: '#b9bcbd' },
-  GRANITE = '#6a6a68',
   BOARD = '#81786b'
-
-// ---- kerbs: the road lies on the left. The same points as the carriageway in recipe.json
-const KERBS: readonly (readonly V2[])[] = [
-  [
-    [49.3, 119.6],
-    [51, 120.1],
-    [53, 120.2],
-    [60, 120.5],
-    [66, 120.7],
-    [75, 120.8],
-    [88, 120.85],
-    [96, 121.15],
-    [102, 121.35],
-    [108, 121.75],
-    [112, 121.95],
-    [116, 122.15],
-    [120, 121.85],
-    [124, 121.25],
-    [128, 120.55],
-    [132, 119.9],
-    [136, 119.35],
-    [140, 118.75],
-    [144, 118.2],
-    [148, 117.75],
-    [152, 117.4],
-    [156, 116.95],
-    [160, 116.6],
-    [165, 116.42],
-    [170, 116.42],
-    [175, 116.4],
-    [180, 116.55],
-    [184, 116.8],
-    [188, 117.25],
-    [192, 117.8],
-    [196, 118.4],
-    [200, 119.15],
-    [204, 120],
-    [208, 120.9],
-    [212, 121.95],
-    [216, 123.2],
-    [220, 124.55],
-    [224, 126],
-    [227.7, 127.72],
-    [228.62, 128.12],
-    [229.63, 128.21],
-    [230.61, 127.99],
-    [231.47, 127.47],
-    [232.13, 126.7],
-    [232.52, 125.76],
-    [235.34, 113.97],
-    [236.18, 109.12],
-  ],
-  [
-    [221.5, 131.7],
-    [220.3, 130.75],
-    [216, 128.75],
-    [212, 127.2],
-    [207, 125.85],
-    [202, 124.5],
-    [197, 123.45],
-    [190, 122.3],
-    [184, 121.75],
-    [176, 121.85],
-    [168, 122.1],
-    [160, 122.6],
-    [153, 123.3],
-    [148, 123.95],
-    [142, 124.85],
-    [136, 125.75],
-    [130.5, 126.5],
-    [124.5, 127.2],
-    [121.2, 127.75],
-    [120.1, 128.4],
-    [119.4, 129.2],
-    [119, 130.2],
-    [118.9, 131.2],
-    [119.05, 133],
-  ],
-  [
-    [113.45, 133],
-    [113.35, 131.6],
-    [112.8, 130.3],
-    [111.9, 129.3],
-    [110.6, 128.65],
-    [109, 128.5],
-    [104, 128.6],
-    [98, 128.85],
-    [93, 129.1],
-    [75, 129.15],
-    [66, 129.1],
-    [57, 128.9],
-    [54.3, 129],
-    [52.6, 129.6],
-    [51.4, 130.9],
-    [50.8, 132.5],
-    [50.6, 134.5],
-  ],
-  [
-    [250, 146.1],
-    [248.3, 145.37],
-    [247.9, 146.6],
-    [246.98, 147.74],
-    [232.96, 141.63],
-    [232.85, 140.5],
-    [232.75, 139.2],
-    [232.62, 138.46],
-  ],
-  [
-    [240.88, 114.86],
-    [237.68, 128.24],
-    [237.38, 129],
-    [236.15, 131.4],
-    [236.1, 132.41],
-    [236.36, 133.39],
-    [236.91, 134.23],
-    [237.7, 134.86],
-    [240.05, 136.18],
-    [250, 140.44],
-  ],
-  // Schlossplatz, its east side
-  [
-    [48.3, 134.3],
-    [48.05, 137],
-    [47.85, 140],
-    [47.75, 146],
-    [47.72, 152],
-    [47.7, 158],
-    [47.6, 166],
-    [47.4, 174],
-    [47.15, 184],
-    [46.9, 194],
-    [46.7, 204],
-    [46.55, 210],
-    [46.92, 213.4],
-  ],
-]
-/** Where the survey says that the kerb is lowered: middle and size, as the kit reads them. */
-const LOWERED: readonly V3[] = [
-  [38.39, 126.41, 6.4],
-  [48.82, 126.26, 6.65],
-  [149.12, 120.14, 5.2],
-  [235.55, 136.63, 4.5],
-  [43.83, 113.54, 5.9],
-  // both ends of the Bäckergasse
-  [41.33, 90.18, 6.8],
-  [169.02, 37.35, 6.1],
-  // Krummer Timpen: the yards behind its houses
-  [165.48, 28.01, 5.2],
-  [197.74, 68.41, 5.7],
-  [214.66, 81.48, 6.3],
-]
-export const rise = (x: number, y: number) =>
-    LOWERED.reduce((k, [a, b, c]) => Math.min(k, Math.max(0, Math.min(1, (Math.hypot(x - a, y - b) / c - 0.9) / 0.45))), 1),
-  /** Heights of the carriageway and of the pavement beside it. */
-  road = (x: number, y: number) => land(x, y) - 0.06 * rise(x, y),
-  walk = (x: number, y: number) => land(x, y) + 0.06 * rise(x, y)
-/** At most a metre between two points, as long as a kerbstone. */
-export const stones = (l: readonly V2[]) =>
-  l.flatMap((q, i): V2[] => {
-    if (!i) return [q]
-    const a = l[i - 1],
-      n = Math.max(1, Math.round(Math.hypot(q[0] - a[0], q[1] - a[1])))
-    return Array.from({ length: n }, (_, k): V2 => [a[0] + ((q[0] - a[0]) * (k + 1)) / n, a[1] + ((q[1] - a[1]) * (k + 1)) / n])
-  })
-/** The kit lays kerbs of light concrete. These lie over them, a hair wider and higher, every stone its own shade. */
-export function kerb(m: Mesh, line: readonly V2[], r: ReturnType<typeof random>, tint = GRANITE) {
-  const p = stones(line),
-    off = mitres(p, false),
-    at = (i: number, d: number, z: number): V3 => [p[i][0] + off[i][0] * d, p[i][1] + off[i][1] * d, z]
-  for (let i = 0; i + 1 < p.length; i++) {
-    const [a, b] = [i, i + 1].map(k => ({ k, foot: road(...p[k]) - 0.02, top: walk(...p[k]) + 0.021, slab: walk(...p[k]) }))
-    m.paint({ mat: 'concrete', tint, k: r.range(0.86, 1.1) })
-    m.face([at(a.k, -0.022, a.foot), at(a.k, -0.02, a.top - 0.014), at(b.k, -0.02, b.top - 0.014), at(b.k, -0.022, b.foot)])
-    m.face([at(a.k, -0.02, a.top - 0.014), at(a.k, -0.004, a.top), at(b.k, -0.004, b.top), at(b.k, -0.02, b.top - 0.014)])
-    m.face([at(a.k, -0.004, a.top), at(a.k, 0.15, a.top), at(b.k, 0.15, b.top), at(b.k, -0.004, b.top)])
-    m.face([at(a.k, 0.15, a.top), at(a.k, 0.172, a.slab - 0.004), at(b.k, 0.172, b.slab - 0.004), at(b.k, 0.15, b.top)])
-  }
-}
 
 // ---- flat things on a face
 export const looks = (x: number, y: number, z: number, bearing: number) =>
@@ -1114,10 +939,10 @@ function hornbeam(h: number, wide: number, from: number, fine: boolean): Part {
 
 // ---- set into the ground
 /** An iron lid, with one or two rings of small setts around it. */
-export function manhole(m: Mesh, x: number, y: number, rings: number) {
+export function manhole(m: Mesh, x: number, y: number, rings: number, height = road) {
   const q = random(`lid ${x}`),
     // it leans with the road
-    on = (a: number, b: number, h: number): V3 => [a, b, road(a, b) + h],
+    on = (a: number, b: number, h: number): V3 => [a, b, height(a, b) + h],
     ring = (r: number, n: number, h: number): V3[] =>
       Array.from({ length: n }, (_, k) => on(x + Math.cos((k / n) * 6.2832) * r, y + Math.sin((k / n) * 6.2832) * r, h))
   if (rings) m.face(ring(0.42 + rings * 0.115, 28, 0.006), { mat: 'concrete', tint: '#4b4a47' })
@@ -1160,7 +985,7 @@ export function manhole(m: Mesh, x: number, y: number, rings: number) {
   circle(0.382, 0.4, 44, IRON, 0.55)
 }
 /** A seam in the asphalt filled with tar, as uneven as the hand that poured it. */
-export function tar(m: Mesh, line: readonly V2[]) {
+export function tar(m: Mesh, line: readonly V2[], height = road) {
   const q = random(`tar ${line[0]}`),
     l = line.flatMap((a, i) => {
       const b = line[i + 1]
@@ -1174,7 +999,7 @@ export function tar(m: Mesh, line: readonly V2[]) {
     off = mitres(l, false),
     side = l.map(([x, y], i) => {
       const w = i && i < l.length - 1 ? q.range(0.028, 0.05) : 0.012
-      return [-w, w].map((e): V3 => [x + off[i][0] * e, y + off[i][1] * e, road(x, y) + 0.013])
+      return [-w, w].map((e): V3 => [x + off[i][0] * e, y + off[i][1] * e, height(x, y) + 0.013])
     })
   m.paint({ mat: 'asphalt', tint: '#3d3e40' })
   for (let i = 0; i < l.length - 1; i++) {
@@ -1236,7 +1061,7 @@ function guarded(fine: boolean): Part {
   return out
 }
 /** Dry leaves that the wind leaves in the gutter. */
-export function leaves(m: Mesh, line: readonly V2[], n: number, seed: string) {
+export function leaves(m: Mesh, line: readonly V2[], n: number, seed: string, h = 0.014) {
   const q = random(seed),
     p = stones(line),
     off = mitres(p, false)
@@ -1249,7 +1074,7 @@ export function leaves(m: Mesh, line: readonly V2[], n: number, seed: string) {
       ],
       a = q.range(0, 6.283),
       s = q.range(0.022, 0.045),
-      z = road(x, y) + 0.014,
+      z = road(x, y) + h,
       at = (u: number, v: number, h: number): V3 => [
         x + Math.cos(a) * u * s - Math.sin(a) * v * s,
         y + Math.sin(a) * u * s + Math.cos(a) * v * s,
@@ -1289,7 +1114,7 @@ export function weeds(m: Mesh, a: V2, b: V2, n: number, seed: string) {
 function build({ fine }: Context): Part {
   const all = new Part(),
     m = all.m,
-    at = (x: number, y: number): V3 => [x, y, walk(x, y)]
+    at = (x: number, y: number): V3 => [x, y, floor(x, y)]
 
   // the mouth of the street. North: signals for whoever comes from the palace, and the sign that this end is an exit
   mast(all, [51.6, 131.6], [52, 126.2], 6.05, 4.35, fine)
@@ -1316,17 +1141,20 @@ function build({ fine }: Context): Part {
   ])
     lamp(all, x, y, 8.3, to, fine)
   all.put(planter(1.1, 1.4, 0.82, fine, 'west'), [110.42, 127.4, road(110.42, 127.4)])
-  all.put(planter(1.05, 1.5, 0.82, fine, 'east'), [122.2, 126.6, road(122.2, 126.6)])
+  all.put(planter(1.05, 1.5, 0.82, fine, 'east'), [122.2, 126.45, road(122.2, 126.45)])
   all.put(planter(1, 1.45, 0.8, fine, 'third'), [126, 125.65, road(126, 125.65)], -0.12)
   all.put(sapling(7, 4.1, 1.35, 26, ['#a9b045', '#bdb84a', '#95a23c', '#8b9a3e'], fine, 'yellow'), [110.45, 127.45, road(110.42, 127.4)])
-  all.put(sapling(6.8, 3.5, 1.15, 13, ['#bf9f3f', '#a9a243', '#c98f3a', '#8f9440'], fine, 'orange'), [122.3, 126.58, road(122.2, 126.6)])
+  all.put(sapling(6.8, 3.5, 1.15, 13, ['#bf9f3f', '#a9a243', '#c98f3a', '#8f9440'], fine, 'orange'), [122.3, 126.43, road(122.2, 126.45)])
   all.put(planter(1.35, 1.5, 0.82, fine, 'fourth'), [239.75, 136.5, road(239.75, 136.5)], 0.41)
   all.put(sapling(8.2, 3, 1.4, 21, ['#c0c160', '#cdc76a', '#aab354', '#b9ad5a'], fine, 'church'), [239.8, 136.5, road(239.75, 136.5)])
   all.put(planter(1.3, 1.35, 0.82, fine, 'fifth'), [249.0, 140.95, road(249, 140.95)], 0.41)
   all.put(sapling(7.4, 2.9, 1.3, 19, ['#b9bb5c', '#a9ad4c', '#c4b75c', '#93a246'], fine, 'fifth'), [249.05, 140.95, road(249, 140.95)])
   all.put(guarded(fine), [230.45, 140.25, walk(230.45, 140.25)], facing(246))
   all.put(hornbeam(11.4, 3.5, 4.4, fine), [231.5, 139.85, walk(231.5, 139.85)])
-  if (!fine) return shift(all)
+  if (!fine) {
+    lines(m)
+    return shift(all)
+  }
 
   const north = looks(51.6, 131.6, walk(51.6, 131.6), 270)
   noEntry(m, north, 4.15, 0.1)
@@ -1495,7 +1323,7 @@ function build({ fine }: Context): Part {
   stickers(m, at(122.2, 127.95), 0.031, 0.8, 2, 8, 'corner')
 
   // planters: the plates that warn drivers
-  warning(m, looks(121.675, 126.6, road(122.2, 126.6), 270), 0.57, 0.18, 0.17, 0.55, 0.012)
+  warning(m, looks(121.675, 126.45, road(122.2, 126.45), 270), 0.57, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(126.55, 125.58, road(126, 125.65), 97), -0.55, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(110.97, 127.4, road(110.42, 127.4), 90), -0.52, 0.18, 0.17, 0.55, 0.012)
   warning(m, looks(239.13, 136.23, road(239.75, 136.5), 246.5), -0.58, 0.18, 0.17, 0.55, 0.012)
@@ -1546,8 +1374,6 @@ function build({ fine }: Context): Part {
     stone = old(),
     q = random('posts')
   for (const [x, y] of [
-    [154.1, 116.4],
-    [158.1, 115.8],
     [97.6, 117.2],
     [99.3, 117.4],
   ])
@@ -1568,26 +1394,13 @@ function build({ fine }: Context): Part {
   box(m, [102.3, 114.75, ground(102.3, 114.75) - 0.05], 1.85, 0.55, 1.28, 0.02, { mat: 'paint', tint: '#a8aca9' })
   for (const x of [101.7, 102.32, 102.93])
     box(m, [x, 115.035, ground(102.3, 114.75) + 0.12], 0.56, 0.012, 1, 0.02, { mat: 'paint', tint: '#b4b8b5' })
-  // a thick post of grey steel where the row of bicycles ends
-  post(all, 90, 126.85, road(90, 126.85), 0.056, 1.08, { mat: 'metal', tint: '#7f8a90' }, 12)
-  lathe(
-    m,
-    [90, 126.85, road(90, 126.85) + 0.86],
-    [
-      [0.06, 0],
-      [0.06, 0.05],
-    ],
-    12,
-    { mat: 'metal', tint: '#6c777d' },
-  )
-  stickers(m, [90, 126.85, road(90, 126.85)], 0.056, 0.45, 0.85, 4, 'thick')
   const lid = (u: number, v: number, h: number): V3 => {
     const [x, y] = [141.3 + u * 0.989 + v * 0.148, 118.05 - u * 0.148 + v * 0.989]
-    return [x, y, walk(x, y) + h]
+    return [x, y, floor(x, y) + h]
   }
-  m.face([lid(-0.62, -0.36, 0.012), lid(0.62, -0.36, 0.012), lid(0.62, 0.36, 0.012), lid(-0.62, 0.36, 0.012)], {
+  m.face([lid(-0.62, -0.36, 0.006), lid(0.62, -0.36, 0.006), lid(0.62, 0.36, 0.006), lid(-0.62, 0.36, 0.006)], {
     mat: 'concrete',
-    tint: '#5f5049',
+    tint: '#5b5550',
   })
   for (let i = 0; i < 9; i++)
     for (let k = 0; k < 5; k++)
@@ -1597,34 +1410,34 @@ function build({ fine }: Context): Part {
           [0.028, -0.01],
           [0.028, 0.01],
           [-0.028, 0.01],
-        ].map(([a, b]) => lid(-0.52 + i * 0.13 + a, -0.26 + k * 0.13 + b, 0.017)),
-        { mat: 'concrete', tint: '#7d6a60' },
+        ].map(([a, b]) => lid(-0.52 + i * 0.13 + a, -0.26 + k * 0.13 + b, 0.011)),
+        { mat: 'concrete', tint: '#777069' },
       )
   // the arrow for those who leave the street, drawn from the photo: a bent shaft and a head with one barb
   const ARROW: V2[] = [
-    [64.5, 127.06],
-    [64.55, 127.36],
-    [63.6, 127.35],
-    [62.7, 127.33],
-    [61.8, 127.32],
-    [60.7, 127.33],
-    [60.2, 127.5],
-    [61.15, 127.52],
-    [60.5, 127.7],
-    [59.8, 127.84],
-    [58.95, 127.68],
-    [58.2, 127.5],
+    [63.12, 127.06],
+    [63.16, 127.36],
+    [62.44, 127.35],
+    [61.76, 127.33],
+    [61.08, 127.32],
+    [60.24, 127.33],
+    [59.86, 127.5],
+    [60.58, 127.52],
+    [60.09, 127.7],
+    [59.56, 127.84],
+    [58.92, 127.68],
+    [58.35, 127.5],
     [58.8, 127.5],
-    [59.15, 127.47],
-    [59.55, 127.4],
-    [60.03, 127.12],
-    [60.6, 127.08],
-    [61.7, 127.08],
-    [62.8, 127.07],
-    [63.7, 127.07],
+    [59.07, 127.47],
+    [59.37, 127.4],
+    [59.74, 127.12],
+    [60.17, 127.08],
+    [61, 127.08],
+    [61.83, 127.07],
+    [62.51, 127.07],
   ]
   m.face(
-    ARROW.map(([x, y]): V3 => [x, y, road(x, y) + 0.012]),
+    ARROW.map(([x, y]): V3 => [x, y, lay(x, y) + 0.008]),
     { mat: 'plain', tint: '#d6d5ce' },
   )
   for (const [x, y, n] of [
@@ -1635,23 +1448,24 @@ function build({ fine }: Context): Part {
     [48.45, 127.9, 1],
     [52.8, 121.9, 0],
     [46, 170.3, 0],
-    [116.9, 125, 2],
-    [146, 120.2, 2],
-    [175.6, 118.4, 2],
-    [179.7, 119.9, 1],
-    [204.3, 124.9, 1],
+    [116.9, 125, 0],
+    [146, 120.2, 0],
+    [175.6, 118.4, 0],
+    [179.7, 119.9, 0],
+    [198.3, 120.6, 0],
+    [204.3, 124.9, 0],
     [227.43, 132.2],
     [228.55, 133.05],
     [235.06, 136.94, 1],
   ])
-    manhole(m, x, y, n ?? 0)
+    manhole(m, x, y, n ?? 0, onRoad)
   for (const [x, y] of [
     [229.71, 133.28],
     [229.45, 132.62],
   ])
     lathe(
       m,
-      [x, y, road(x, y)],
+      [x, y, lay(x, y)],
       [
         [0.16, 0],
         [0.16, 0.012],
@@ -1692,7 +1506,7 @@ function build({ fine }: Context): Part {
       [235.94, 133.14],
     ],
   ] as V2[][])
-    tar(m, l)
+    tar(m, l, lay)
 
   // no. 24 has put its chairs out
   const seat = chair(),
@@ -1762,14 +1576,22 @@ function build({ fine }: Context): Part {
     const u = 1.35 + i * 0.43 + q.range(-0.06, 0.06),
       d = 0.92 + q.range(-0.08, 0.1),
       [x, y] = [240.05 + u * 0.919 - d * 0.394, 136.18 + u * 0.394 + d * 0.919]
-    all.put(kinds[(i * 5 + (i >> 2)) % 6], [x, y, road(x, y)], facing((i % 3 === 1 ? 157 : 337) + q.range(-7, 7)))
+    all.put(kinds[(i * 5 + (i >> 2)) % 6], at(x, y), facing((i % 3 === 1 ? 157 : 337) + q.range(-7, 7)))
   }
 
   // edges, last because they are many
   const r = random('kerbs')
   for (const l of KERBS) kerb(m, l, r)
-  leaves(m, KERBS[0].slice(0, 38), 260, 'south')
-  leaves(m, KERBS[2], 90, 'north')
+  skin(m)
+  leaves(m, KERBS[0].slice(1, -9), 260, 'south', 0.027)
+  leaves(
+    m,
+    KERBS[0].filter(q => q[0] >= 108 && q[0] <= 124),
+    160,
+    'heap',
+    0.028,
+  )
+  leaves(m, KERBS[2], 90, 'north', 0.027)
   for (const [a, b, n] of [
     [[132.9, 117.52], [156.4, 114.18], 60],
     [[113.4, 117.42], [125.1, 117.74], 16],

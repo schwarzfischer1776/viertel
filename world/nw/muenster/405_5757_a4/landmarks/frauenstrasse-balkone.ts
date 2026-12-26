@@ -55,8 +55,11 @@ export default landmark({
       const z = 0.35 + k * 2.86
       box(m, [(x0 + x1) / 2, (y0 + y1) / 2, z - 0.2], x1 - x0, y1 - y0, 0.2, 0, SLAB, true)
       for (const y of [y0 + 0.04, y1 - 0.04])
-        if (fine) for (let i = 0; i < 6; i++) box(m, [(x0 + x1) / 2, y, z + 0.08 + i * 0.165], x1 - x0, 0.04, 0.13, 0, WHITE, true)
-        else box(m, [(x0 + x1) / 2, y, z + 0.08], x1 - x0, 0.04, 0.95, 0, WHITE, true)
+        if (fine) {
+          for (let i = 0; i < 6; i++) box(m, [(x0 + x1) / 2, y, z + 0.08 + i * 0.165], x1 - x0, 0.04, 0.13, 0, WHITE, true)
+          // dark behind the boards: otherwise the sun throws a grid of bright dots on the street
+          box(m, [(x0 + x1) / 2, y + (y > 110 ? -0.04 : 0.04), z + 0.08], x1 - x0, 0.02, 0.95, 0, { mat: 'paint', tint: '#3a3634' }, true)
+        } else box(m, [(x0 + x1) / 2, y, z + 0.08], x1 - x0, 0.04, 0.95, 0, WHITE, true)
     }
     for (const y of [y0 + 0.1, y1 - 0.1]) box(m, [x1 - 0.12, y, -0.6], 0.14, 0.14, 15, 0, WHITE)
 

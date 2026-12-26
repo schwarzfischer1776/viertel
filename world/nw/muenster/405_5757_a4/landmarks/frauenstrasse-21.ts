@@ -252,12 +252,14 @@ function wing(fine: boolean) {
   for (const v of BANDS) {
     const z = v + 0.02
     b.block(m, 0.05, z, M - 0.02, z + 0.2, 0, 2.05, { mat: 'concrete', tint: '#c3c3bd' })
-    if (fine)
+    if (fine) {
+      // dark behind the boards: otherwise the sun throws a grid of bright dots on the street
+      b.block(m, 0.09, z + 0.3, M - 0.02, z + 1.13, 1.965, 1.99, { mat: 'paint', tint: '#3a3634' })
       for (let i = 0; i < 4; i++) {
         b.block(m, 0.05, z + 0.3 + i * 0.225, M - 0.02, z + 0.46 + i * 0.225, 2.0, 2.04, WHITE)
         b.block(m, 0.05, z + 0.3 + i * 0.225, 0.09, z + 0.46 + i * 0.225, 0.02, 2.0, WHITE)
       }
-    else b.block(m, 0.05, z + 0.3, M - 0.02, z + 1.14, 2.0, 2.04, WHITE)
+    } else b.block(m, 0.05, z + 0.3, M - 0.02, z + 1.14, 2.0, 2.04, WHITE)
   }
   if (fine) {
     for (const u of [0.1, 2.5, 4.9, M - 0.08])

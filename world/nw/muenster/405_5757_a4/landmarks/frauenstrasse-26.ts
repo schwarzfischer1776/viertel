@@ -7,7 +7,7 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, lathe, sweep, tube } from '../../../../../kit/shapes.ts'
-import type { BuildingEdit } from '../../../../../kit/types.ts'
+import type { BuildingEdit, SurveyBuilding } from '../../../../../kit/types.ts'
 import {
   bond,
   bump,
@@ -25,6 +25,7 @@ import {
   letters,
   line,
   number,
+  overhang,
   pipe,
   railing,
   recess,
@@ -36,6 +37,7 @@ import {
   ZINC,
   type Grid,
 } from './fronts.ts'
+import { sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
 
 const BOARDS: Paint = { mat: 'wood', tint: '#5b4638' },
@@ -55,6 +57,24 @@ const plain: BuildingEdit = {
 const plane = (...q: [number, number, number][]) => [
   q.flatMap(([x, y, z]) => [Math.round(x * 100), Math.round(y * 100), Math.round(z * 100) + 5741]),
 ]
+
+/** The same house with its roof coming down to `z` (centimetres above the sea) at the given corners. */
+const lowered = (plan: SurveyBuilding, corners: readonly V2[], z: number): SurveyBuilding => {
+  const fix = (l: number[]) =>
+    l.map((v, i) => (i % 3 === 2 && v > 6500 && corners.some(c => c[0] * 100 === l[i - 2] && c[1] * 100 === l[i - 1]) ? z : v))
+  return { ...plan, walls: plan.walls.map(fix), roofs: plan.roofs.map(r => r.map(fix)) }
+}
+/** Nos. 26 and 25 share a deep, level eaves and one gutter. The survey takes the dormers of no. 25 for its roof. */
+const CORNERS: V2[] = [
+    [80.68, 118.93],
+    [73.02, 118.65],
+    [62.68, 117.65],
+  ],
+  LEVEL = 69.62,
+  TAN = 0.92,
+  SOFFIT: Paint = { mat: 'wood', tint: '#4b423c' },
+  HUNG: Paint = { mat: 'roof-tile', tint: '#8f4a38' },
+  RIM: Paint = { mat: 'metal', tint: '#3f4346' }
 
 /** Dark clinker with flat strips between the axes, French windows behind zigzag railings and a wide wooden eaves. */
 function corner(fine: boolean) {
@@ -476,13 +496,15 @@ function no26(fine: boolean) {
     A: V2 = [73.02, 118.65],
     B: V2 = [62.68, 117.65],
     Z = 57.37,
-    EAVE = 12.8,
+    EAVE = LEVEL - Z,
+    TILE: Paint = { mat: 'roof-tile', tint: '#855841' },
     out = house(
-      PLANS.s26,
+      lowered(PLANS.s26, CORNERS, LEVEL * 100),
       {
         ...plain,
         wall: BROWN,
-        roof: { mat: 'roof-tile', tint: '#855841' },
+        roof: TILE,
+        eave: 0,
         floors: 4,
         bay: 2.6,
         win: { w: 1.3, h: 1.5, frame: '#e6e5df', sashes: 2, bars: [1, 1], transom: 0, deep: 0.13 },
@@ -600,8 +622,47 @@ function no26(fine: boolean) {
       f.block(m, a, 4.02, b, 4.2, 0, 0.2, { mat: 'metal', tint: '#b9b5ac' })
       f.block(m, a + 0.05, 3.86, b - 0.05, 4.03, 0.12, 0.17, { mat: 'plain', tint: '#7a2f2c' })
     }
-    pipe(out, f, 10.2, EAVE - 0.05, 0.05, 0.38, IRON)
+    pipe(out, f, 10.2, EAVE - 0.2, 0.05, 0.95, IRON)
   } else f.panel(m, 4.35, 0, 5.85, 3.2, 0.06, { mat: 'plain', tint: '#3a332d' })
+  overhang(out, CORNERS, LEVEL - 0.18, 0.9, 0, SOFFIT, fine, RIM, IRON)
+  // the lowest rows of tiles lie flatter and carry the rain over the boards
+  sweep(
+    out.m,
+    [CORNERS[1], CORNERS[2]],
+    [
+      [0.96, -0.12],
+      [-0.5, 0.5],
+    ],
+    LEVEL,
+    TILE,
+    false,
+    false,
+  )
+  // three small dormers, their places from the surface model
+  for (const [u, w] of [
+    [1.95, 2],
+    [5.5, 1.8],
+    [8.55, 1.4],
+  ]) {
+    const sash = windows({ w: w - 0.36, h: 0.95, sashes: w > 1.5 ? [0.5, 0.5] : [1], deep: 0.05, side: WHITE, sill: ZINC, e: 0.07 }, fine)
+    dormerBox(
+      out,
+      f,
+      {
+        u0: u - w / 2,
+        u1: u + w / 2,
+        v0: 12.62,
+        v1: 13.8,
+        eave: EAVE,
+        tan: TAN,
+        skin: WHITE,
+        cheek: HUNG,
+        lid: RIM,
+        list: [sash(u, 12.76)],
+      },
+      fine,
+    )
+  }
   chimney(out, 73.45, 111.6, Z + 15.5, Z + 18.6, 3.2, 0.7, Math.PI / 2, clinker('#5f4a42'), fine ? 7 : 0)
   return out
 }
@@ -612,13 +673,15 @@ function no25(fine: boolean) {
     A: V2 = [80.68, 118.93],
     B: V2 = [73.02, 118.65],
     Z = 57.33,
-    EAVE = 12.4,
+    EAVE = LEVEL - Z,
+    TILE: Paint = { mat: 'roof-tile', tint: '#9e5035' },
     out = house(
-      PLANS.s25,
+      lowered(PLANS.s25, CORNERS, LEVEL * 100),
       {
         ...plain,
         wall: BROWN,
-        roof: { mat: 'roof-tile', tint: '#9e5035' },
+        roof: TILE,
+        eave: 0,
         floors: 4,
         bay: 2.57,
         win: { w: 1.2, h: 1.4, frame: '#e6e5df', sashes: 1, bars: [1, 1], transom: 0, deep: 0.14 },
@@ -752,8 +815,67 @@ function no25(fine: boolean) {
         fg: '#28508a',
       })
     number(out, f, 2.45, 2.35, '25', 0.05)
-    pipe(out, f, 7.5, EAVE - 0.05, 0.05, 0.38, { mat: 'paint', tint: '#6d7274' })
+    pipe(out, f, 7.5, EAVE - 0.2, 0.05, 0.95, { mat: 'paint', tint: '#6d7274' })
   } else f.panel(m, 0.85, 0, 2.15, 3.2, 0.05, { mat: 'plain', tint: '#8d8b86' })
+  sweep(
+    m,
+    [A, B],
+    [
+      [0.96, -0.12],
+      [-0.5, 0.5],
+    ],
+    LEVEL,
+    TILE,
+    false,
+    false,
+  )
+  // the wide dormer: a row of white windows under a lid of tiles that runs up to the roof
+  {
+    const [u0, u1, D, S] = [0.8, 6.6, -0.25, 0.5],
+      top = 14.02 // of the tiles at their front edge
+    out.on(
+      f,
+      grid(
+        {
+          w: u1 - u0,
+          h: top - 12.5,
+          cols: [0, 1, 2, 3].flatMap((i): Grid['cols'] => [
+            [i ? 0.3 : 0.16, [[0, 'solid']]],
+            [
+              0,
+              [
+                [0.2, 'solid'],
+                [0, 'glass'],
+              ],
+            ],
+            ...(i === 3 ? [[0.16, [[0, 'solid']]] as Grid['cols'][number]] : []),
+          ]),
+          frame: WHITE,
+          fill: WHITE,
+          e: 0.06,
+          deep: 0.02,
+          side: WHITE,
+          room: 'home',
+          seed: 25,
+        },
+        fine,
+      ),
+      u0,
+      12.45,
+      D,
+    )
+    const end = (u: number) => [f.at(u, 12.4, D), f.at(u, top + 0.05, D), f.at(u, 15.9, -3.9)]
+    m.face(end(u0), HUNG)
+    m.face(end(u1).reverse(), HUNG)
+    sheet(
+      out,
+      [f.at(u0 - 0.25, top, 0.1), f.at(u1 + 0.25, top, 0.1), f.at(u1 + 0.25, top + 4 * S, -3.9), f.at(u0 - 0.25, top + 4 * S, -3.9)],
+      0.13,
+      TILE,
+      RIM,
+    )
+    f.block(m, u0 - 0.25, top - 0.17, u1 + 0.25, top - 0.02, 0.09, 0.2, RIM)
+  }
   return out
 }
 
