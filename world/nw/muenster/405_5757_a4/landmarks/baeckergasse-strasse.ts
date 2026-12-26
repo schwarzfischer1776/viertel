@@ -7,6 +7,7 @@ import { landmark, Part, type Context } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
 import { frond } from './fronts.ts'
+import { sapling } from './gruen.ts'
 import { land } from './plans.ts'
 import { cycle } from './raeder.ts'
 import {
@@ -23,7 +24,6 @@ import {
   post,
   road,
   sandwich,
-  sapling,
   stickers,
   stones,
   table,

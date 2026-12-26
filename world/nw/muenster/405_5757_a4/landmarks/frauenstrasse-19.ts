@@ -31,12 +31,14 @@ import {
   recess,
   rect,
   roofWindow,
+  scrawl,
   skin,
   WHITE,
   windows,
   ZINC,
 } from './fronts.ts'
 import { PLANS } from './plans.ts'
+import { stickers } from './strasse.ts'
 
 const plain: BuildingEdit = {
     style: 'town-brick',
@@ -269,6 +271,13 @@ function no19(fine: boolean) {
     pipe(out, f, L - 0.2, EAVE - 0.3, 0.05, 0.36, IRON)
     pipe(out, f, 0.25, EAVE - 0.3, -0.1, 0.36, IRON)
     foot(out, f, L, 0.8)
+    // round the corner an old sprayed line, on the pipe years of stickers
+    const side = line(B, [132.72, 115], Z).f
+    scrawl(m, side, [0.32, 2.2], 0.72, 0.24, 0.02, 0.05, 0.008, '#3c3230')
+    scrawl(m, side, [0.4, 1.95], 0.5, 0.1, 0.05, 0.02, 0.01, '#453a37')
+    const at = f.at(L - 0.2, 0, 0.1)
+    stickers(m, at, 0.048, 1.25, 2.5, 20, 'no. 19 above')
+    stickers(m, at, 0.058, 0.4, 1.1, 8, 'no. 19 below')
   }
   return out
 }

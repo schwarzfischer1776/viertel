@@ -7,7 +7,7 @@ import { hole, lump, type Opening } from '../../../../../kit/classical.ts'
 import { building, outOf } from '../../../../../kit/building.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import { LAYER } from '../../../../../kit/materials.ts'
-import { dot, normalOf, type Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
+import { cross, dot, normalOf, unit, type Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { under } from '../../../../../kit/stains.ts'
 import type { BuildingEdit, SurveyBuilding, WindowLook } from '../../../../../kit/types.ts'
@@ -959,15 +959,29 @@ export function creeper(
     }
   })
 }
-/** A box of flowers on a wall or a sill: leaves that spill over its edge and small blossoms above them. The box itself is drawn elsewhere. */
-export function blossoms(m: Mesh, f: Face, u0: number, u1: number, v: number, d: number, tints: readonly string[], n = 40) {
+/** A box of flowers on a wall or a sill: small round blossoms that look every way, `leaves` to each of them that spill over the edge. The
+ *  box itself is drawn elsewhere. */
+export function blossoms(m: Mesh, f: Face, u0: number, u1: number, v: number, d: number, tints: readonly string[], n = 40, leaves = 1.2) {
   const q = random(`${u0} ${v} ${f.o[0]} blossoms`)
-  for (let i = 0; i < n * 2.2; i++) {
+  for (let i = 0; i < n * (1 + leaves); i++) {
     const bloom = i < n,
       u = q.range(u0 - 0.03, u1 + 0.03),
-      h = v + (bloom ? q.range(0.03, 0.2) : q.range(-0.1, 0.13)),
-      w = d + q.range(-0.08, bloom ? 0.12 : 0.13),
-      r = bloom ? q.range(0.018, 0.034) : q.range(0.03, 0.055),
+      h = v + (bloom ? q.range(0.02, 0.18) : q.range(-0.1, 0.13)),
+      w = d + q.range(-0.08, bloom ? 0.12 : 0.13)
+    if (bloom) {
+      const r = q.range(0.013, 0.025),
+        g = unit([q.range(-0.7, 0.7), q.range(-0.2, 0.9), 1]),
+        x = unit(cross([0, 1, 0], g)),
+        y = cross(g, x),
+        turn = q.range(0, 1.2),
+        ring = Array.from({ length: 5 }, (_, k): V3 => {
+          const [c, s] = [Math.cos(turn + k * 1.2566) * r, Math.sin(turn + k * 1.2566) * r]
+          return f.at(u + x[0] * c + y[0] * s, h + x[1] * c + y[1] * s, w + x[2] * c + y[2] * s)
+        })
+      m.face(ring, { mat: 'plain', tint: q.pick(tints), k: q.range(0.6, 1.05) })
+      continue
+    }
+    const r = q.range(0.03, 0.055),
       a = q.range(0, 6.28),
       [x, y] = [Math.cos(a) * r, Math.sin(a) * r],
       t = q.range(-0.6, 0.6) * r,
@@ -977,14 +991,61 @@ export function blossoms(m: Mesh, f: Face, u0: number, u1: number, v: number, d:
         f.at(u + x, h + y, w + t),
         f.at(u - y * 0.8, h + x * 0.8, w + r * 0.3),
       ]
-    m.face(
-      ring,
-      bloom
-        ? { mat: 'plain', tint: q.pick(tints), k: q.range(0.85, 1.15) }
-        : { mat: 'foliage', tint: q.pick(['#5d7d3c', '#6d8d48', '#4b6a33']), k: q.range(0.8, 1.3) },
-    )
+    m.face(ring, { mat: 'foliage', tint: q.pick(['#5d7d3c', '#6d8d48', '#4b6a33']), k: q.range(0.8, 1.3) })
     m.face([...ring].reverse())
   }
+}
+/** Straight lines that somebody scratched into the brick with a stone: `list` says where, from [u, v] in the direction a, l long. */
+export function scratches(m: Mesh, f: Face, list: readonly (readonly [u: number, v: number, a: number, l: number])[], tint: string) {
+  for (const [u, v, a, l] of list) {
+    const [c, s] = [Math.cos(a), Math.sin(a)],
+      w = 0.0045,
+      at = (x: number, y: number) => f.at(u + x * c - y * s, v + x * s + y * c, 0.006)
+    m.face([at(0, -w), at(l, -w * 0.5), at(l, w * 0.5), at(0, w)], { mat: 'plain', tint })
+  }
+}
+/** A quick line of a marker, a can or a piece of chalk: up and down, back over itself, a loop now and then. It says nothing. `l` long from
+ *  [u, v] in the direction `a`, `h` high, `w` wide. */
+export function scrawl(m: Mesh, f: Face, [u, v]: V2, l: number, h: number, a: number, w: number, d: number, tint: string) {
+  const q = random(`${u} ${v} ${l} scrawl`),
+    n = Math.max(4, Math.round((l / h) * 1.7) + 2),
+    knots = Array.from({ length: n + 1 }, (_, i): V2 => {
+      const back = i % 3 === 2 ? q.range(0.5, 1.5) : 0
+      return [(l * (i + q.range(-0.25, 0.25) - back)) / n, h * (i % 2 ? q.range(0.15, 0.6) : -q.range(0.2, 0.62)) * (i === n ? 0.3 : 1)]
+    }),
+    FINE = 5,
+    N = n * FINE,
+    line = Array.from({ length: N + 1 }, (_, i): V2 => {
+      const k = Math.min(n - 1, Math.floor(i / FINE)),
+        t = i / FINE - k,
+        [p, b, c, e] = [knots[Math.max(0, k - 1)], knots[k], knots[k + 1], knots[Math.min(n, k + 2)]],
+        // through all knots without a corner
+        at = (z: 0 | 1) =>
+          0.5 *
+          (2 * b[z] + (c[z] - p[z]) * t + (2 * p[z] - 5 * b[z] + 4 * c[z] - e[z]) * t * t + (3 * b[z] - p[z] - 3 * c[z] + e[z]) * t ** 3)
+      return [u + at(0) * Math.cos(a) - at(1) * Math.sin(a), v + at(0) * Math.sin(a) + at(1) * Math.cos(a)]
+    }),
+    first = m.verts
+  m.paint({ mat: 'plain', tint })
+  line.forEach((p, i) => {
+    const [b, e] = [line[Math.max(0, i - 1)], line[Math.min(N, i + 1)]],
+      s = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1,
+      // the hand presses harder where it goes down
+      r = (w / 2) * (0.75 + 0.35 * Math.max(0, (b[1] - e[1]) / s)) * (i === 0 || i === N ? 0.4 : 1),
+      [x, y] = [(-(e[1] - b[1]) / s) * r, ((e[0] - b[0]) / s) * r]
+    for (const k of [-1, 1]) m.vert(...f.at(p[0] + x * k, p[1] + y * k, d), ...f.n, p[0] + x * k, p[1] + y * k)
+  })
+  // in a tight turn the band folds over itself: each triangle is wound the way it lies
+  const uv = (k: number): V2 => [m.uv[k * 2], m.uv[k * 2 + 1]]
+  for (let i = 0; i < N; i++)
+    for (const [x, y, z] of [
+      [0, 2, 1],
+      [1, 2, 3],
+    ].map(l => l.map(k => first + i * 2 + k))) {
+      const [p, b, c] = [uv(x), uv(y), uv(z)]
+      if ((b[0] - p[0]) * (c[1] - p[1]) >= (b[1] - p[1]) * (c[0] - p[0])) m.tri(x, y, z)
+      else m.tri(x, z, y)
+    }
 }
 /** Brick under a coat of white paint: a smooth white with the joints showing through. */
 export function whitewash(out: Part, f: Face, u0: number, v0: number, u1: number, v1: number, d = 0.002) {

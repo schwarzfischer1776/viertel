@@ -6,7 +6,7 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, lathe, random } from '../../../../../kit/shapes.ts'
-import { lump } from '../../../../../kit/classical.ts'
+import { hedge, hornbeam, hydrangea } from './gruen.ts'
 import { flat, kerb, leaves, looks, metal, noStop, oblong, post, stickers, walk } from './strasse.ts'
 
 // ---- kerbs: the road lies on the left. The same points as the carriageway in recipe.json
@@ -67,42 +67,6 @@ function signs(m: Mesh) {
   for (const v of [2.75, 2.98, 2.28]) f.block(m, u + 0.05, v, 0.07, v + 0.03, 0.05, 0.085, STEEL)
 }
 
-/** A hydrangea in flower: broad leaves, and all over it heads of pale pink. */
-function hydrangea(out: Part, x: number, y: number, fine: boolean) {
-  const m = out.m,
-    z = walk(x, y),
-    r = random('hydrangea'),
-    LOBES: readonly [number, number, number, number][] = [
-      [0, 0, 0.66, 0.82],
-      [-0.4, 0.62, 0.58, 0.68],
-      [0.36, -0.6, 0.58, 0.7],
-      [0.05, 0.25, 1.08, 0.52],
-      [0.5, 0.2, 0.5, 0.6],
-    ]
-  for (const [a, b, h, s] of LOBES) lump(m, [x + a, y + b, z + h], s, { mat: 'foliage', tint: '#4a6832' }, 0.88, 7, fine ? 9 : 5)
-  out.hit.solid = true
-  box(out.hit, [x, y, z], 1.5, 1.9, 1.3, 0.44, 'plain')
-  if (!fine) return
-  // each lobe carries its own flowers, on the side that looks out and up
-  for (const [i, [a, b, h, s]] of LOBES.entries())
-    for (let k = 0; k < 52; k++) {
-      const t = r.range(0, 6.283),
-        e = Math.acos(r.range(0, 1)),
-        q: V2 = [a + Math.cos(t) * Math.sin(e) * s, b + Math.sin(t) * Math.sin(e) * s],
-        up = h + Math.cos(e) * s * 0.88
-      if (LOBES.some(([c, d, g, w], n) => n !== i && Math.hypot(q[0] - c, q[1] - d, (up - g) / 0.88) < w * 0.94)) continue
-      lump(
-        m,
-        [x + q[0], y + q[1], z + up],
-        r.range(0.06, 0.095),
-        { mat: 'foliage', tint: r.pick(['#dcbfc2', '#e2cdcb', '#d9c3c4', '#d9d6c6', '#cda9b0', '#dfd6d2']) },
-        0.75,
-        k + 3,
-        5,
-      )
-    }
-}
-
 export default landmark({
   title: 'Jüdefelderstraße: Bordsteine, Pfosten, Schilder',
   sources: [
@@ -117,7 +81,10 @@ export default landmark({
     const all = new Part(),
       m = all.m,
       r = random('juedefelder')
-    hydrangea(all, 217.75, 138.25, fine)
+    const GREEN = ['#4f692b', '#5c7634', '#445b25', '#6b833f', '#4c6029']
+    all.put(hedge([219.95, 133.4], [218.4, 136.7], 0.78, 1.24, GREEN, fine, 'salon'), [0, 0, walk(219.2, 135) - 0.03])
+    all.put(hornbeam(11.4, 3.5, 4.4, fine), [231.5, 139.85, walk(231.5, 139.85)])
+    all.put(hydrangea(fine), [217.75, 138.25, walk(217.75, 138.25)])
     // posts of grey steel behind the kerb, the first one with a collar of red and white
     for (let i = 0; i < 9; i++) {
       const [x, y] = [225.15 - i * 0.746 + (i ? 0.02 : 0.35), 140.95 + i * 1.41 - (i ? 0 : 0.6)],

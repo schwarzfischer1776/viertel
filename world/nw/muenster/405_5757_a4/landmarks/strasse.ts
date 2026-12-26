@@ -4,10 +4,11 @@
 import type { BikeKind } from '../../../../../kit/bikes.ts'
 import { lump } from '../../../../../kit/classical.ts'
 import { landmark, Part, type Context } from '../../../../../kit/landmark.ts'
-import { Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
+import { Mesh, unit, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, lathe, mitres, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { frond } from './fronts.ts'
+import { frond, scrawl } from './fronts.ts'
 import { floor, lay, lines, onRoad, skin } from './fahrbahn.ts'
+import { plants } from './gruen.ts'
 import { KERBS, kerb, rise, road, stones, walk } from './kerbs.ts'
 import { ground, land } from './plans.ts'
 import { cycle } from './raeder.ts'
@@ -457,50 +458,6 @@ function parking(out: Part, x: number, y: number, fine: boolean) {
 }
 
 // ---- things that stand around
-/** Weathered boards around earth, plates of red and white where cars pass. */
-function planter(w: number, d: number, h: number, fine: boolean, seed: string): Part {
-  const out = new Part(),
-    m = out.m,
-    q = random(seed)
-  out.hit.solid = true
-  box(out.hit, [0, 0, 0], w, d, h, 0, 'plain')
-  if (!fine) {
-    box(m, [0, 0, 0], w, d, h, 0, { mat: 'wood', tint: BOARD })
-    return out
-  }
-  box(m, [0, 0, 0], w - 0.1, d - 0.1, h - 0.1, 0, { mat: 'soil', tint: '#4a3d30' })
-  for (const [n, o, L] of [
-    [[0, -1, 0], [0, -d / 2, 0], w],
-    [[0, 1, 0], [0, d / 2, 0], w],
-    [[-1, 0, 0], [-w / 2, 0, 0], d],
-    [[1, 0, 0], [w / 2, 0, 0], d],
-  ] as [V3, V3, number][]) {
-    const f = new Face(o, n),
-      c = Math.round(L / 0.145)
-    for (let i = 0; i < c; i++) {
-      const u = -L / 2 + (L * i) / c
-      f.block(m, u + 0.004, 0.09 + q.range(-0.006, 0.006), u + L / c - 0.004, h - 0.04, -0.03, q.range(-0.003, 0.004), {
-        mat: 'wood',
-        tint: BOARD,
-        k: q.range(0.78, 1.12),
-        turn: true,
-      })
-    }
-    f.block(m, -L / 2 - 0.02, h - 0.045, L / 2 + 0.02, h, -0.12, 0.025, { mat: 'wood', tint: BOARD, k: q.range(0.9, 1.05) })
-    f.block(m, -L / 2 + 0.05, 0, L / 2 - 0.05, 0.09, -0.08, -0.04, { mat: 'wood', tint: '#4b443b' })
-  }
-  for (let i = 0; i < 9; i++)
-    lump(
-      m,
-      [q.range(-0.4, 0.4) * w, q.range(-0.36, 0.36) * d, h - 0.06],
-      q.range(0.08, 0.17),
-      { mat: 'foliage', tint: q.pick(['#5d7436', '#6c8440', '#4f6730']) },
-      0.8,
-      i + 2,
-      6,
-    )
-  return out
-}
 /** Red and white, slanting down to the side where one may pass. */
 function warning(m: Mesh, f: Face, u: number, v: number, w: number, h: number, d: number) {
   plate(m, f, u, v + h / 2, w, h, WHITE, d)
@@ -760,161 +717,6 @@ export function sandwich(text: string): Part {
   }
   return out
 }
-// ---- the two young trees in the planters: a thin stem, few branches, leaves that let the sky through
-const UP: V3 = [0, -0.35, 0.937]
-
-/** A young tree in a box, with feathered leaves that hang from the ends of its branches: `h` high, the crown from `from` up, `spread` wide to
- *  each side. `thick`: leaves on each branch. `lobed`: a plane or a maple, whose branches climb and whose leaves are broad and have three points. */
-export function sapling(
-  h: number,
-  from: number,
-  spread: number,
-  thick: number,
-  tints: readonly string[],
-  fine: boolean,
-  seed: string,
-  lobed = false,
-): Part {
-  const out = new Part(),
-    m = out.m,
-    q = random(seed),
-    bark: Paint = { mat: 'bark', tint: '#a8a196' },
-    [lx, ly] = [q.range(-0.12, 0.12), q.range(-0.12, 0.12)],
-    stem = (z: number): V3 => [lx * Math.sin((z / h) * 2.4), ly * Math.sin((z / h) * 2.1), z],
-    // widest a little below the middle, closed at the top
-    wide = (k: number) => spread * (0.4 + 0.62 * Math.sin(Math.min(1, k * 1.15 + 0.12) * Math.PI))
-  tube(
-    m,
-    [0, 0.2, 0.42, 0.65, 0.85, 1].map(k => stem(0.6 + (h - 0.6) * k)),
-    i => 0.045 - i * 0.0072,
-    fine ? 8 : 3,
-    bark,
-  )
-  if (!fine) {
-    for (const [k, r] of [
-      [0.22, 0.62],
-      [0.55, 0.68],
-      [0.85, 0.42],
-    ])
-      lump(m, stem(from + (h - from) * k), spread * r, { mat: 'foliage', tint: tints[0] }, 0.85, 3 + Math.round(k * 9), 6)
-    return out
-  }
-  const n = Math.round((h - from) * 6.5)
-  for (let i = 0; i < n; i++) {
-    const k = i / (n - 1),
-      z = from - 0.25 + (h - from) * k,
-      a = i * 2.4 + q.range(-0.4, 0.4),
-      l = wide(k) * q.range(0.75, 1.08),
-      o = stem(Math.min(z, h)),
-      at = (t: number): V3 => [
-        o[0] + Math.cos(a + t * 0.25) * l * t,
-        o[1] + Math.sin(a + t * 0.25) * l * t,
-        o[2] + l * (lobed ? 1.02 * t - 0.2 * t * t : 0.72 * t - 0.42 * t * t),
-      ]
-    tube(m, [at(0), at(0.35), at(0.7), at(1)], j => 0.014 - j * 0.0034, 4, bark)
-    for (let j = 0; j < thick; j++) {
-      const t = 0.28 + (0.76 * (j + q())) / thick,
-        c = at(t),
-        w = a + (j % 2 ? 1 : -1) * q.range(0.35, 1.5),
-        e = lobed ? q.range(0.1, 0.17) : q.range(0.22, 0.4)
-      // those near the stem lie in the shade of the others
-      frond(
-        m,
-        [c[0], c[1], c[2] + q.range(-0.04, 0.03)],
-        w,
-        e,
-        e * q.range(0.25, 0.95),
-        { mat: 'forest', tint: q.pick(tints), k: q.range(0.85, 1.2) * (0.72 + 0.34 * t) },
-        lobed ? 1 : 5,
-        lobed ? 0.4 : 0.17,
-        UP,
-      )
-    }
-  }
-  return out
-}
-
-/** A grown street tree that was pruned high: the stem forks into steep limbs, the crown starts at `from` metres and lets the sky through.
- *  The kit's trees all begin much lower. `h` high, `wide` to each side. */
-function hornbeam(h: number, wide: number, from: number, fine: boolean): Part {
-  const out = new Part(),
-    m = out.m,
-    q = random('hornbeam'),
-    bark: Paint = { mat: 'bark-smooth', tint: '#5d5851' },
-    TINTS = ['#5f8038', '#6e8f41', '#557431', '#7c9b4b', '#668a3c']
-  out.hit.solid = true
-  box(out.hit, [0, 0, -0.2], 0.42, 0.42, 3, 0)
-  tube(
-    m,
-    [
-      [0, 0, -0.15],
-      [0.01, 0, 0.35],
-      [0.03, 0.02, 1.6],
-      [0.05, 0.02, 3.1],
-    ],
-    i => [0.31, 0.235, 0.205, 0.185][i],
-    fine ? 12 : 5,
-    bark,
-  )
-  /** How far the crown reaches at this height: widest a little below its middle, closed at the top. */
-  const reach = (z: number) => {
-    const k = Math.max(0, Math.min(1, (z - from) / (h - from)))
-    return wide * (0.5 + 0.5 * Math.sin(Math.min(1, k * 1.9 + 0.15) * 1.5708)) * Math.sqrt(1 - Math.max(0, (k - 0.5) / 0.5) ** 2 * 0.92)
-  }
-  if (!fine) {
-    for (const [k, e] of [
-      [0.24, 0.86],
-      [0.58, 0.8],
-      [0.86, 0.5],
-    ])
-      lump(m, [0, 0, from + (h - from) * k], wide * e, { mat: 'foliage', tint: TINTS[0] }, 0.72, 5 + Math.round(k * 9), 7)
-    return out
-  }
-  const LIMBS = 9
-  for (let i = 0; i < LIMBS; i++) {
-    const a = i * 2.4 + q.range(-0.25, 0.25),
-      lead = i === 0,
-      z0 = lead ? 3 : 2.55 + i * 0.13,
-      top = lead ? h - 0.35 : h - 1 - (i % 4) * 0.75,
-      far = lead ? 0.35 : reach(top) * 0.62 + 0.35,
-      limb = (t: number): V3 => [
-        0.05 + Math.cos(a + t * 0.35) * far * t ** 1.15,
-        0.02 + Math.sin(a + t * 0.35) * far * t ** 1.15,
-        z0 + (top - z0) * (0.86 * t + 0.14 * t * t),
-      ]
-    tube(m, [0, 0.2, 0.42, 0.65, 0.85, 1].map(limb), j => 0.105 - j * 0.0185, 6, bark)
-    const n = lead ? 11 : 9
-    for (let j = 0; j < n; j++) {
-      const t = 0.24 + (0.76 * (j + 0.5)) / n,
-        o = limb(t)
-      if (o[2] < from - 0.7) continue
-      const w = (lead ? j * 2.4 : a + (j % 2 ? 1 : -1) * q.range(0.35, 1.25)) + q.range(-0.2, 0.2),
-        already = o[0] * Math.cos(w) + o[1] * Math.sin(w),
-        l = Math.max(0.7, reach(o[2] + 0.5) * q.range(0.82, 1.06) - already),
-        twig = (k: number): V3 => [o[0] + Math.cos(w) * l * k, o[1] + Math.sin(w) * l * k, o[2] + l * (0.55 * k - 0.3 * k * k)],
-        sprays = Math.max(4, Math.round(l * 4.4))
-      tube(m, [twig(0), twig(0.5), twig(1)], k => 0.026 - k * 0.009, 4, bark)
-      for (let k = 0; k < sprays; k++) {
-        const u = 0.2 + (0.84 * (k + q())) / sprays,
-          c = twig(u),
-          e = q.range(0.45, 0.8),
-          inner = Math.min(1, Math.hypot(c[0], c[1]) / reach(c[2]))
-        frond(
-          m,
-          [c[0], c[1], c[2] + q.range(-0.05, 0.05)],
-          w + (k % 2 ? 1 : -1) * q.range(0.25, 1.3),
-          e,
-          e * q.range(0.05, 0.5),
-          { mat: 'forest', tint: q.pick(TINTS), k: q.range(0.85, 1.15) * (0.62 + 0.42 * inner) },
-          4,
-          0.34,
-          UP,
-        )
-      }
-    }
-  }
-  return out
-}
 
 // ---- set into the ground
 /** An iron lid, with one or two rings of small setts around it. */
@@ -1017,6 +819,14 @@ function guarded(fine: boolean): Part {
         k: q.range(0.8, 1),
       })
     }
+  for (const [g, u, v, l, high, a, line, tint] of [
+    [f, -0.34, 0.5, 0.6, 0.18, 0.15, 0.02, '#2a2c30'],
+    [f, 0.05, 0.85, 0.32, 0.12, 0.4, 0.014, '#8a2f35'],
+    [f, -0.2, 0.95, 0.24, 0.1, 1.4, 0.012, '#33363a'],
+    [e, -0.17, 0.6, 0.34, 0.16, 0.1, 0.018, '#2d4a78'],
+    [e, 0.08, 0.55, 0.4, 0.09, 1.5, 0.011, '#2f3134'],
+  ] as const)
+    scrawl(m, g, [u, v], l, high, a, line, 0.028, tint)
   for (const [x, y] of [
     [-1, -1],
     [1, -1],
@@ -1119,17 +929,8 @@ function build({ fine }: Context): Part {
     [228.5, 139.46, 160],
   ])
     lamp(all, x, y, 8.3, to, fine)
-  all.put(planter(1.1, 1.4, 0.82, fine, 'west'), [110.42, 127.4, road(110.42, 127.4)])
-  all.put(planter(1.05, 1.5, 0.82, fine, 'east'), [122.2, 126.45, road(122.2, 126.45)])
-  all.put(planter(1, 1.45, 0.8, fine, 'third'), [126, 125.65, road(126, 125.65)], -0.12)
-  all.put(sapling(7, 4.1, 1.35, 26, ['#a9b045', '#bdb84a', '#95a23c', '#8b9a3e'], fine, 'yellow'), [110.45, 127.45, road(110.42, 127.4)])
-  all.put(sapling(6.8, 3.5, 1.15, 13, ['#bf9f3f', '#a9a243', '#c98f3a', '#8f9440'], fine, 'orange'), [122.3, 126.43, road(122.2, 126.45)])
-  all.put(planter(1.35, 1.5, 0.82, fine, 'fourth'), [239.75, 136.5, road(239.75, 136.5)], 0.41)
-  all.put(sapling(8.2, 3, 1.4, 21, ['#c0c160', '#cdc76a', '#aab354', '#b9ad5a'], fine, 'church'), [239.8, 136.5, road(239.75, 136.5)])
-  all.put(planter(1.3, 1.35, 0.82, fine, 'fifth'), [249.0, 140.95, road(249, 140.95)], 0.41)
-  all.put(sapling(7.4, 2.9, 1.3, 19, ['#b9bb5c', '#a9ad4c', '#c4b75c', '#93a246'], fine, 'fifth'), [249.05, 140.95, road(249, 140.95)])
+  all.put(plants(fine), [0, 0, 0])
   all.put(guarded(fine), [230.45, 140.25, walk(230.45, 140.25)], facing(246))
-  all.put(hornbeam(11.4, 3.5, 4.4, fine), [231.5, 139.85, walk(231.5, 139.85)])
   if (!fine) {
     lines(m)
     return shift(all)

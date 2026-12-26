@@ -40,6 +40,8 @@ import {
   ZINC,
   type Behind,
 } from './fronts.ts'
+import { tub } from './gruen.ts'
+import { walk } from './kerbs.ts'
 import { flat, sheet } from './gabled.ts'
 import { PLANS } from './plans.ts'
 
@@ -419,34 +421,14 @@ function no32(fine: boolean) {
   tube(m, [f.at(0.55, 4.8, 0), f.at(0.55, 4.8, 0.2)], 0.02, 6, IRON)
   number(out, f, 2.45, 2.75, '32')
   // a dish and a box plant beside the door
-  lathe(
-    m,
-    f.at(0.5, -0.02, 0.5),
-    [
-      [0.2, 0],
-      [0.27, 0.42],
-      [0.25, 0.42],
-    ],
-    12,
-    { mat: 'paint', tint: '#4c4f52' },
-  )
-  const bush: Paint = { mat: 'foliage', tint: '#40562f' }
-  lathe(
-    m,
-    f.at(0.5, 0.36, 0.5),
-    [
-      [0.1, 0],
-      [0.3, 0.12],
-      [0.36, 0.42],
-      [0.26, 0.8],
-      [0, 0.98],
-    ],
-    9,
-    bush,
-  )
+  out.put(tub(0.72, 0.95, { r: 0.28, h: 0.42, p: { mat: 'plain', tint: '#4c4f52' } }, BOX, fine, 'inn'), onWalk(f.at(0.5, 0, 0.5)))
   foot(out, f, L, 0.6)
   return out
 }
+
+/** Clipped evergreens, brighter where the shoots are new. */
+const onWalk = (p: V3): V3 => [p[0], p[1], walk(p[0], p[1])],
+  BOX = ['#4f6d34', '#5d7d3d', '#6f8f49', '#46622d']
 
 /** No. 33, white plaster, its corner to the lane cut off for the door of the hairdresser. */
 function no33(fine: boolean) {
@@ -697,34 +679,11 @@ function no33(fine: boolean) {
   // a bench, and beside it a box tree in a tub
   for (const u of [2.6, 3.55]) f.block(m, u, 0.02, u + 0.05, 0.42, 0.18, 0.5, IRON)
   f.block(m, 2.5, 0.42, 3.7, 0.47, 0.16, 0.52, { mat: 'wood', tint: '#5d4736' })
-  for (const [g, u] of [
-    [f, 0.6],
-    [west.f, west.L - 0.35],
+  for (const [g, u, seed] of [
+    [f, 0.6, 'right'],
+    [west.f, west.L - 0.35, 'left'],
   ] as const) {
-    lathe(
-      m,
-      g.at(u, 0, 0.42),
-      [
-        [0.17, 0],
-        [0.24, 0.4],
-        [0.22, 0.4],
-      ],
-      12,
-      { mat: 'paint', tint: '#43484b' },
-    )
-    lathe(
-      m,
-      g.at(u, 0.36, 0.42),
-      [
-        [0.12, 0],
-        [0.31, 0.16],
-        [0.27, 0.55],
-        [0.13, 1.0],
-        [0, 1.2],
-      ],
-      9,
-      { mat: 'foliage', tint: '#3a5129' },
-    )
+    out.put(tub(0.56, 0.92, { r: 0.33, h: 0.42, p: { mat: 'plain', tint: '#3f4447' } }, BOX, fine, seed), onWalk(g.at(u, 0, 0.46)))
   }
   foot(out, f, L, 0.5)
   foot(out, west.f, west.L, 0.5)

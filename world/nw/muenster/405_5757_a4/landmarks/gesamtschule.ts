@@ -15,7 +15,8 @@ import { box, mitres, prism, random, sweep, tube } from '../../../../../kit/shap
 import { bond, bump, clinker, gap, grid, gridAt, line, odd, recess, rect, skin, windows } from './fronts.ts'
 import { far, flat, gabled, hung, lerp } from './gabled.ts'
 import { lintel } from './gasse.ts'
-import { sapling, walk } from './strasse.ts'
+import { sapling } from './gruen.ts'
+import { walk } from './strasse.ts'
 
 const LONG = clinker('#a67251'), // lighter than the short wing in every photo
   SHORT = clinker('#6d4f41'),

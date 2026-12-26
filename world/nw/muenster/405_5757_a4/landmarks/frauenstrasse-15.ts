@@ -5,7 +5,7 @@
 // ASSUMED: the entrance behind the lintel of no. 15, the café behind its windows, the backs. The name of the café is invented.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { box, Face, lathe, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, lathe, random, tube } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit } from '../../../../../kit/types.ts'
 import {
   bond,
@@ -32,6 +32,8 @@ import {
   recess,
   rect,
   roofWindow,
+  scratches,
+  scrawl,
   skin,
   WHITE,
   whitewash,
@@ -344,7 +346,7 @@ function no15(fine: boolean) {
   roofWindow(out, f, 1.7, 3.05, 12.05, TAN, 0.52, 0.8)
   number(out, f, CUT - 0.35, 2.85, '15', 0.26)
   // two grey cabinets of the telephone company in front of the plinth
-  const a = Math.atan2(f.t[1], f.t[0])
+  const a = Math.atan2(west.f.t[1], west.f.t[0])
   for (const [u, w, h] of [
     [2.55, 0.75, 1.25],
     [3.45, 0.95, 1.1],
@@ -353,16 +355,31 @@ function no15(fine: boolean) {
     box(m, [x, y, Z + 0.4], w, 0.36, h, a, { mat: 'paint', tint: '#a3a7a6' })
     box(m, [x, y, Z + 0.4 + h], w + 0.05, 0.42, 0.05, a, { mat: 'paint', tint: '#8f9392' })
     west.f.block(m, u - 0.006, 0.55, u + 0.006, 0.35 + h, 0.6, 0.605, DARK)
-    // scribbles that nobody wipes off
-    out.signs.push({
-      text: u < 3 ? 'raum' : 'soda',
-      at: west.f.at(u, 0.95 + h * 0.2, 0.607),
-      bearing: compass(west.f),
-      w: w * 0.75,
-      h: 0.3,
-      kind: 'letters',
-      fg: u < 3 ? '#3c4650' : '#5f3440',
-    })
+    // scribbles that nobody wipes off, thin and in rows, the odd one across them
+    const q = random(`${u} cabinet`)
+    for (let k = 0; k < 15; k++) {
+      const up = k % 5 === 4,
+        l = up ? q.range(0.18, 0.34) : q.range(0.1, 0.34) * w
+      scrawl(
+        m,
+        west.f,
+        [u + w * (up ? q.range(-0.36, 0.36) : q.range(-0.42, 0.1)), 0.5 + (h - 0.2) * (up ? q.range(0, 0.6) : (k + q()) / 15)],
+        l,
+        q.range(0.045, 0.1) * (k % 4 ? 1 : 1.5),
+        up ? q.range(1.35, 1.75) : q.range(-0.12, 0.16),
+        q.range(0.006, 0.014),
+        0.603 + k * 0.0006,
+        q.pick(['#2b2d30', '#3b3d41', '#2b2d30', '#6d7072', '#7d2f33']),
+      )
+    }
+    // paper, some of it half torn off
+    for (const [x, v, a, b, tint] of [
+      [0.27, 0.98, 0.1, 0.13, '#cfcdc4'],
+      [0.29, 1.08, 0.06, 0.05, '#8f948f'],
+      [-0.33, 1.05, 0.07, 0.1, '#c5b9a2'],
+      [0.05, 0.86, 0.05, 0.07, '#d3d0c8'],
+    ] as const)
+      west.f.panel(m, u + x * w, v, u + x * w + a, v + b, 0.61, { mat: 'plain', tint })
   }
   foot(out, f, CUT, 0.4)
   return out
@@ -681,7 +698,8 @@ function no12(fine: boolean) {
     ])
       f.block(m, u0, -0.5, u1, 2.48, 0, 0.05, GRANITE)
     f.block(m, 2.6, 2.48, 5.6, 2.6, 0, 0.42, GRANITE)
-    out.signs.push({ text: 'Praxis', at: g.at(0.55, 1.35, 0.03), bearing: compass(f), w: 0.6, h: 0.28, kind: 'letters', fg: '#aeb6ba' })
+    scrawl(m, g, [0.62, 1.52], 0.2, 0.13, 0.1, 0.014, 0.028, '#a9aeb0')
+    scrawl(m, g, [0.55, 1.2], 0.36, 0.09, 0.02, 0.012, 0.029, '#a3a8aa')
   } else g.panel(m, 1.25, 0.18, 2.3, 2.6, 0.03, WHITE)
   g.block(m, 0, 0, 2.3, 0.18, 0, 0.85, GRANITE)
   bump(out, g, 0, 0, 2.3, 2.7)
@@ -711,6 +729,23 @@ function no12(fine: boolean) {
   sidewalls(out, f, L)
   tube(m, [f.at(0, MAIN - 0.06, 0.78), f.at(L, MAIN - 0.06, 0.78)], 0.065, 8, { mat: 'paint', tint: '#3f4245' }, true)
   number(out, f, 5.85, 2.25, '12')
+  // beside the door the brick is covered with scratches
+  const q = random('scratches')
+  scratches(
+    m,
+    f,
+    Array.from({ length: 46 }, (_, i) =>
+      i < 26
+        ? ([
+            5.72 + q() * 0.95,
+            1.95 - i * 0.026 + q.range(-0.05, 0.05),
+            q.pick([0.75, 2.3]) + q.range(-0.25, 0.25),
+            q.range(0.07, 0.2),
+          ] as const)
+        : ([q.range(6.6, 8.3), q.range(1.35, 1.75), q.pick([1.5, 1.5, 0.05]) + q.range(-0.22, 0.22), q.range(0.12, 0.42)] as const),
+    ),
+    '#a48a84',
+  )
   pipe(out, f, 0.14, MAIN - 0.1, 0, 0.78, ZINC)
   for (const u of [1.95, 2.75, 6.7]) roofWindow(out, f, u, 1.6, 11.7, 0.9, 0.62, 0.95)
   foot(out, f, L, 0.7)
