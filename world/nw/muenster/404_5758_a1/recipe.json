@@ -7,7 +7,7 @@
   "view": [99.53, 128.56, 304.52, 12.4, 62, 1.45],
   "compared": [
     { "view": [99.53, 128.56, 304.52, 12.66, 51.8, 1.45], "photo": "https://commons.wikimedia.org/wiki/File:Hauptgeb%C3%A4ude_des_Fachbereichs_f%C3%BCr_Mathematik_und_Informatik_der_Universit%C3%A4t_M%C3%BCnster.jpg", "by": "DerStruffel, CC BY 4.0", "differs": "April 2025: the limes are only just in leaf and the grass is short. In the summer of the game their crowns hide a part of the lecture halls and shade the street, and the grass stands knee-high. Two building cranes are left out on purpose. The pale pavers in front are more chequered, the middle dashes come every nine metres instead of every six. No people, no stickers, other cars and bicycles." },
-    { "view": [83.15, 130.97, 346.5, 2.58, 69, 1.04], "photo": "https://www.mapillary.com/app/?pKey=1211121374460209", "by": "Morina, CC BY-SA 4.0", "differs": "A grey day in February 2026: trees and hedges are bare, the round hedge had just been cut lower, the tall grass is brown, a crane stands behind the halls. The game shows a summer day: concrete is lighter, the panes are blue from the sky or almost black. The photo leans by three degrees. The stickers on lamps and signs are left out." },
+    { "view": [83.15, 130.97, 346.5, 2.58, 69, 1.04], "photo": "https://www.mapillary.com/app/?pKey=1211121374460209", "by": "Morina, CC BY-SA 4.0", "differs": "A grey day in February 2026: trees and hedges are bare, the round hedge had just been cut lower, the tall grass is brown, a crane stands behind the halls. The game shows a summer day: concrete is lighter, and the crowns that the panes of the IT centre show are painted and in leaf. The photo leans by three degrees. The stickers on lamps and signs are left out." },
     { "view": [190.38, 171.75, 67.65, 7.77, 50.73, 1.08], "photo": "https://www.mapillary.com/app/?pKey=1091574566425385", "by": "Morina, CC BY-SA 4.0", "differs": "September 2025: the chestnuts are brown and half bare. Here they are in full leaf with the crown of a plane tree, the only model that branches as high, so the street lies in deeper shade. The traffic mirror is blank. The footpath is more chequered than the worn clinker. The photo leans by two degrees and shows a bonnet." },
     { "view": [95.41, 35.25, 8.61, 2.45, 68.08, 1.07], "photo": "https://www.mapillary.com/app/?pKey=905301775380242", "by": "Morina, CC BY-SA 4.0", "differs": "In February 2026 one sees Hittorfstraße 62 through bare trees, in the summer of the game their leaves hide it. The great fir beside the sign is denser. The setts of the parking strip vary more in colour, and the kit draws fine cracks into the red lane. Other cars are parked, more blinds are down." },
     { "view": [90.3, 25.1, 219.8, 4.6, 50], "photo": "https://www.mapillary.com/app/?pKey=1694279020766125", "by": "descilla, CC BY-SA 4.0", "differs": "The photo is from 2016. Since then the signs of the cycle street were replaced and the grey cabinet painted dark, here they are as in 2022 and 2026. One wing of the garden gate stands open. The kit sets the pole with the street names by itself, two metres off and with boards twice as large. The pavement has larger slabs. Beyond the pink house begins a block that nobody has built yet." },
@@ -679,7 +679,8 @@
       [50.4, 138.9, 4.8, 2, "Cornus"],
       [51.6, 140.8, 5, 2, "Cornus"],
       [51, 139.7, 5.4, 2.1, "Cornus"],
-      [51.6, 143.2, 2.5, 1.3, "Rhododendron"],
+      [50.65, 141.75, 1.3, 1.05, "Cotoneaster"],
+      [51.35, 142.9, 1.2, 1, "Cotoneaster"],
       [127.6, 130.8, 2.4, 1.7, "Berberis"],
       [134, 133, 2.6, 1.8, "Berberis"],
       [137.8, 134.6, 3, 1.9, "Berberis"],

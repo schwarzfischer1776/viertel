@@ -15,7 +15,9 @@ import {
   groove,
   inset,
   lid,
+  mirror,
   night,
+  type Opposite,
   PANE,
   quad,
   railing,
@@ -49,15 +51,21 @@ const STONE = { ...SLAB, tint: '#8e8b84' },
   /** Steel of the porch, and the lighter zinc of deck and rails. */ PORCH: Paint = { mat: 'paint', tint: '#3a4143' },
   ZINC: Paint = { mat: 'paint', tint: '#5c6263' },
   BOARD: Paint = { mat: 'paint', tint: '#1f272c' }
+/** What the panes mirror on the photo of April 2025: above the crowns across the street with sky between them, below their shade; on the bridge the pale
+ *  tower; and one window stands ajar and shows nothing but sky. */
+const TREES: Opposite = { dark: [26, 30, 26], leaf: [51, 58, 50], sky: [96, 107, 115], gaps: 0.32 },
+  SHADE: Opposite = { dark: [19, 22, 19], leaf: [38, 44, 37], sky: [66, 75, 78], gaps: 0.05 },
+  PALE: Opposite = { dark: [44, 47, 45], leaf: [88, 92, 86], sky: [126, 131, 128], gaps: 0.35 },
+  AJAR: Opposite = { dark: [112, 125, 141], leaf: [132, 143, 156], sky: [152, 159, 167], gaps: 0.6 }
 
 /** A band of windows over panels, 2.9 m high. One letter for every bay: r, g, y, b, or n for the grey of the frame. */
-function band(colours: string, w: number, fine: boolean, seed: string, bright = false): Part {
+function band(colours: string, w: number, fine: boolean, seed: string, opposite: Opposite): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
     n = colours.length,
     L = n * w,
-    r = random(seed)
+    shift = random(seed)() * 40
   if (!fine) {
     p.panes.add(f, 0, 1.12, L, 2.64, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#494c51' }, 0.4)
     m.face(quad(f, 0, 2.64, L, 2.9), METAL)
@@ -92,11 +100,7 @@ function band(colours: string, w: number, fine: boolean, seed: string, bright = 
       [f.at(a, 1.16, -0.04), f.at(b, 1.16, -0.04), f.at(b, 1.16, -0.13), f.at(a, 1.16, -0.13)],
     ])
       m.face(e, METAL)
-    // above, the glass mirrors trees and sky, .28 of the concrete's brightness on the photo: a second pane does that, as on the tower. Below it stays dark, .12
-    const seen = r() < (bright ? 0.5 : 0.3)
-    if (seen) p.panes.add(f, a, 1.16, b, 2.6, -0.12, { ...PANE, frame: '#42454a', fw: 0.03 }, r())
-    else night(p, f, a, 1.16, b, 2.6, -0.13, fine, 0.03, METAL)
-    if (seen && bright) p.clear.face(quad(f, a + 0.03, 1.19, b - 0.03, 2.57, -0.1), 'plain')
+    mirror(p, f, a, 1.16, b, 2.6, -0.13, fine, seed === 'up0' && i === 2 ? AJAR : opposite, shift, 0.03, METAL)
     f.block(m, i * w + 0.12, 0.15, (i + 1) * w - 0.12, 1.02, -0.04, grey ? -0.028 : -0.018, {
       mat: 'paint',
       tint: HUE[colours[i] as keyof typeof HUE],
@@ -153,8 +157,8 @@ export default landmark({
       }
       if (fine) m.face(quad(f, from, 5.6, to, 5.7), SEAM)
       else m.face(quad(f, 0, 5.5, L, 5.7), DARK)
-      out.on(f, band(up, BAY, fine, `up${i}`, true), from, 5.7)
-      out.on(f, band(low, BAY, fine, `low${i}`), from, 1.6)
+      out.on(f, band(up, BAY, fine, `up${i}`, TREES), from, 5.7)
+      out.on(f, band(low, BAY, fine, `low${i}`, SHADE), from, 1.6)
       if (fine) {
         out.stain('ledge', f, 0, 9.3, L, 10.2, 1.4)
         out.stain('ledge', f, 0, 8.65, L, 9.2, 0.8)
@@ -243,7 +247,7 @@ function link(out: Part, fine: boolean) {
     course(m, f, us, 4.93, 5.55, STONE, r, fine)
     course(m, f, us, 8.6, 9.2, WORN, r, fine)
     f.block(m, 0, 5.55, L, 5.7, -0.1, -0.03, DARK)
-    out.on(f, band(hue, L / 10, fine, `link${hue[0]}`, true), 0, 5.7)
+    out.on(f, band(hue, L / 10, fine, `link${hue[0]}`, PALE), 0, 5.7)
     if (fine) out.stain('ledge', f, 0, 8.6, L, 9.2, 1.1)
   }
   coping(m, ring, 9.2, 9.36, ALU, 0.05, 0.25, 9.05)
@@ -252,7 +256,7 @@ function link(out: Part, fine: boolean) {
   prism(out.hit, ring, 4.93, 9.3)
 }
 
-/** Entrance: a glass box on a steel deck, six steps in front, and a ramp that goes round a bed of evergreens. */
+/** Entrance: an open frame of steel with a glass roof on a steel deck, six steps in front, and a ramp that goes round a bed of evergreens. */
 function porch(out: Part, fine: boolean) {
   const m = out.m,
     DECK = 1.62,
@@ -262,8 +266,12 @@ function porch(out: Part, fine: boolean) {
   m.face(quad(f, 0, 1.6, W, 4.75, 0.03), BOARD)
   m.face([f.at(0, 4.75, 0.03), f.at(W, 4.75, 0.03), f.at(W, 4.75, -0.05), f.at(0, 4.75, -0.05)], BOARD)
   if (fine) {
-    night(out, f, 0.25, DECK + 0.06, 1.05, 3.82, 0.045, fine, 0.05, BOARD)
-    for (const u of [1.4, 2.5]) night(out, f, u, DECK + 0.06, u + 1.1, 3.82, 0.045, fine, 0.09, SASH)
+    mirror(out, f, 0.25, DECK + 0.06, 1.05, 3.82, 0.045, fine, SHADE, 3, 0.05, BOARD)
+    for (const u of [1.4, 2.5]) {
+      mirror(out, f, u, DECK + 0.06, u + 1.1, 3.82, 0.045, fine, SHADE, 3, 0.09, SASH)
+      m.face(quad(f, u + 0.09, DECK + 0.98, u + 1.01, DECK + 1.06, 0.06), SASH)
+      m.face(quad(f, u + 0.09, DECK + 0.15, u + 1.01, DECK + 0.24, 0.06), SASH)
+    }
     for (const u of [2.4, 2.6]) tube(m, [f.at(u, DECK + 0.8, 0.1), f.at(u, DECK + 1.4, 0.1)], 0.015, 5, ZINC)
     // a small plate on the door, and the post with the button that opens it
     m.face(quad(f, 2.86, 2.86, 3.12, 2.95, 0.06), { mat: 'paint', tint: '#b9bcb8' })
@@ -309,8 +317,14 @@ function porch(out: Part, fine: boolean) {
     [p3(x0 - 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, 172.9, H + 0.13), p3(x0 - 0.2, 172.9, H + 0.13)],
     'plain',
   )
+  // there is no glass at the sides, only two crossed cables that hold the frame upright
   if (fine)
-    for (const x of [x0, x1]) out.clear.face([p3(x, y0, DECK), p3(x, 172.75, DECK), p3(x, 172.75, H - 0.2), p3(x, y0, H - 0.2)], 'plain')
+    for (const x of [x0, x1])
+      for (const [ya, yb] of [
+        [y0, 172.75],
+        [172.75, y0],
+      ])
+        tube(m, [p3(x, ya, DECK + 0.05), p3(x, yb, H - 0.2)], 0.009, 4, SASH)
 
   // the deck, a grid of steel one can see through at its edge only
   const slab = (xa: number, ya: number, xb: number, yb: number, z: number, t = 0.09) => {
@@ -398,7 +412,7 @@ function porch(out: Part, fine: boolean) {
       out.hit.face([...e].reverse())
     }
   }
-  // steps and deck as one walks on them; the glass box is open to the south
+  // steps and deck as one walks on them; the frame is open to the south
   for (let i = 0; i < n - 2; i++) {
     const y = 169.1 - 0.29 * (i + 1)
     box(out.hit, [...at((sx0 + sx1) / 2, (y + 169.1) / 2), LAND - 0.3], sx1 - sx0, 169.1 - y, 0.3 + (DECK - LAND) * (1 - (i + 1) / n), 0)

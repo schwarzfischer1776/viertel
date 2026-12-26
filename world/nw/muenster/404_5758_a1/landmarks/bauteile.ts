@@ -25,6 +25,7 @@ export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
     tint: '#7e8281',
   },
   GAPS: Paint = { mat: 'paint', tint: '#303233' },
+  HEAD: Paint = { mat: 'paint', tint: '#1b1d1d' },
   SHEET: Paint = { mat: 'paint', tint: '#5a5d5b' },
   LOUVRE: Paint = { mat: 'paint', tint: '#5c5f5e' },
   DARK: Paint = { mat: 'paint', tint: '#2d3032' },
@@ -178,14 +179,83 @@ export function night(
   frame: Paint = BLACK,
 ) {
   p.m.face(quad(f, u0, v0, u1, v1, d), BLACK)
-  if (fine && w)
-    for (const [a, b, c, e] of [
-      [u0, v0, u0 + w, v1],
-      [u1 - w, v0, u1, v1],
-      [u0 + w, v0, u1 - w, v0 + w],
-      [u0 + w, v1 - w, u1 - w, v1],
-    ])
-      p.m.face(quad(f, a, b, c, e, d + 0.012), frame)
+  if (fine && w) sash(p, f, u0, v0, u1, v1, d, w, frame)
+}
+
+/** A number from 0 to 1 that belongs to a place, and soft hills between such places, one a metre. */
+const spot = (i: number, j: number) => {
+    const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453
+    return s - Math.floor(s)
+  },
+  hills = (x: number, y: number) => {
+    const [i, j] = [Math.floor(x), Math.floor(y)],
+      [a, b] = [x - i, y - j].map(t => t * t * (3 - 2 * t)),
+      [p, q] = [j, j + 1].map(k => spot(i, k) * (1 - a) + spot(i + 1, k) * a)
+    return p * (1 - b) + q * b
+  },
+  ramp = (a: number, b: number, t: number) => {
+    const s = Math.max(0, Math.min(1, (t - a) / (b - a)))
+    return s * s * (3 - 2 * s)
+  }
+/** What stands opposite a pane, as red, green and blue: the shade in the crowns, their leaves, the sky between them, and from 0 to 1 how much sky there is. */
+export type Opposite = { dark: V3; leaf: V3; sky: V3; gaps: number }
+/** Glass by day with the trees across the street in it: black lacquer that carries a soft picture. Where panes face the light `night` is too black, on the
+ *  photo of April 2025 they are .1 to .4 as bright as the wall beside them and never plain. `shift` moves the picture, which runs on from pane to pane. */
+export function mirror(
+  p: Part,
+  f: Face,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  d: number,
+  fine: boolean,
+  o: Opposite,
+  shift = 0,
+  w = 0,
+  frame: Paint = BLACK,
+) {
+  const m = p.m,
+    [nu, nv] = fine ? [u1 - u0, v1 - v0].map(l => Math.max(1, Math.round(l / 0.16))) : [1, 1],
+    corners: number[] = []
+  for (let j = 0; j <= nv; j++)
+    for (let i = 0; i <= nu; i++) {
+      const u = u0 + ((u1 - u0) * i) / nu,
+        v = v0 + ((v1 - v0) * j) / nv,
+        x = u + shift,
+        leaf = ramp(
+          0.36,
+          0.6,
+          0.45 * hills(x * 0.45, v * 0.5 + 3) + 0.35 * hills(x * 1.7, v * 1.9 + 9) + 0.2 * hills(x * 4.3, v * 4.1 + 5),
+        ),
+        gap = 0.7 - 0.34 * o.gaps,
+        sky = ramp(
+          gap - 0.07,
+          gap + 0.07,
+          0.45 * hills(x * 0.9 + 31, v * 0.8) + 0.33 * hills(x * 2.6 + 17, v * 2.2) + 0.22 * hills(x * 5.1, v * 4.7 + 23),
+        ),
+        q = f.at(u, v, d)
+      m.paint({ mat: 'lacquer', tint: o.dark.map((c, k) => (c + (o.leaf[k] - c) * leaf) * (1 - sky) + o.sky[k] * sky) as unknown as V3 })
+      corners.push(m.vert(q[0], q[1], q[2], f.n[0], f.n[1], f.n[2], u, v))
+    }
+  for (let j = 0; j < nv; j++)
+    for (let i = 0; i < nu; i++) {
+      const a = corners[j * (nu + 1) + i],
+        b = corners[(j + 1) * (nu + 1) + i]
+      m.tri(a, a + 1, b + 1)
+      m.tri(a, b + 1, b)
+    }
+  if (fine && w) sash(p, f, u0, v0, u1, v1, d, w, frame)
+}
+/** A flat frame round a pane. */
+function sash(p: Part, f: Face, u0: number, v0: number, u1: number, v1: number, d: number, w: number, frame: Paint) {
+  for (const [a, b, c, e] of [
+    [u0, v0, u0 + w, v1],
+    [u1 - w, v0, u1, v1],
+    [u0 + w, v0, u1 - w, v0 + w],
+    [u0 + w, v1 - w, u1 - w, v1],
+  ])
+    p.m.face(quad(f, a, b, c, e, d + 0.012), frame)
 }
 
 /** A band of n windows, `w` apart, as it runs along every storey of the tower. Zero is the groove below the storey; the band fills the wall from 1.05
@@ -237,6 +307,8 @@ export function ribbon(n: number, w: number, fine: boolean, seed: string, low = 
   m.face(quad(f, 0, 2.575, L, 2.856, -0.07), GAPS)
   for (const v of [2.61, 2.7, 2.788]) f.block(m, 0, v, L, v + 0.047, -0.07, -0.035, SLAT)
   f.block(m, 0, 2.856, L, 2.95, -0.19, -0.03, SHEET)
+  // under the box the heads of the windows are never lit: a dark line along every storey
+  m.face(quad(f, 0, 2.27, L, 2.385, -0.1), HEAD)
   p.stain('sill', f, 0, 0.15, L, 1.03, 0.55)
   return p
 }

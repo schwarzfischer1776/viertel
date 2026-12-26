@@ -32,6 +32,13 @@ export const PLATES: readonly (readonly [corners: readonly V3[], rusty: boolean]
     true,
   ],
 ]
+/** Four corners of the gully beside the parking strip. */
+export const GRATE: readonly V3[] = [
+  [94.57, 139.493, 61.837],
+  [95.087, 139.65, 61.832],
+  [94.93, 140.167, 61.854],
+  [94.413, 140.01, 61.857],
+]
 /** Middle and height of the round lid in the cycle path. */
 export const DISK: V3 = [73.8, 138.12, 62.259]
 /** Middle, height, length and direction of each narrow stone. */

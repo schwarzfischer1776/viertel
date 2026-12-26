@@ -8,7 +8,7 @@ import { groundAt } from './boden.ts'
 import { kerbs } from './bordstein.ts'
 import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared, stele, table } from './moebel.ts'
 import { seams } from './naht.ts'
-import { DISK, NARROW, PLATES } from './deckel.ts'
+import { DISK, GRATE, NARROW, PLATES } from './deckel.ts'
 import { lantern, names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, hay, hedgerow, ivy, meadow, weeds } from './wiese.ts'
 
@@ -221,7 +221,7 @@ export default landmark({
   sources: [
     'Geobasis NRW, digital orthophoto and height models: where everything stands, heights of walls and hedges',
     'https://commons.wikimedia.org/wiki/File:Hauptgeb%C3%A4ude_des_Fachbereichs_f%C3%BCr_Mathematik_und_Informatik_der_Universit%C3%A4t_M%C3%BCnster.jpg (DerStruffel, CC BY 4.0, 15 April 2025): signs, lamp, posts, benches, tables, blackboard, measured in the solved picture',
-    'Mapillary, sequence by "Morina", 10 February 2026, CC BY-SA 4.0 (pictures 872413102284497, 1211121374460209, 817910267976886, 1603410914136177): blocks, posts, direction sign, sign of the faculty',
+    'Mapillary, one drive by "Morina", 10 February 2026, CC BY-SA 4.0 (1211121374460209 and, along the northern footpath from east to west, 1583334042932633, 677624008706472, 2676746556034345, 1769027084054462, 1416334403564803, 872413102284497, 924408003574007, 817910267976886, 2154731748664516, 1603410914136177, 2317463595431843, 678321928637337, 1518945835873172): blocks, hedge, posts, plates, direction boards, signs, lids, paving',
     'OpenStreetMap: benches, table tennis, bicycle stands',
   ],
   build({ fine }) {
@@ -490,12 +490,13 @@ export default landmark({
 
     // ---- steel posts between cyclists and people on foot, a few with red and white tape
     const post = new Part(),
-      taped = [new Part(), new Part()]
+      taped = new Part()
     lathe(post.m, [0, 0, -0.2], [[0.041, 0], [0.041, 1.07], [0.038, 1.075], [0, 1.077]], 10, ZINC) // prettier-ignore
     box(post.hit, [0, 0, 0], 0.22, 0.22, 0.95)
-    // the bands sit a hand's width below the head; two of the posts are brown, the others plain steel
-    for (const [i, STEEL] of [{ mat: 'paint', tint: '#5f5145' }, { mat: 'paint', tint: '#6b6d66' }].entries() as Iterable<[number, Paint]>) {
-      const p = taped[i]
+    // the bands sit a hand's width below the head; the posts are plain steel
+    {
+      const STEEL: Paint = { mat: 'paint', tint: '#6b6d66' },
+        p = taped
       tube(p.m, [[0, 0, -0.2], [0, 0, 0.7]], 0.062, 10, STEEL)
       tube(p.m, [[0, 0, 0.7], [0, 0, 0.81]], 0.064, 10, { mat: 'paint', tint: '#a7a8a2' })
       tube(p.m, [[0, 0, 0.81], [0, 0, 0.93]], 0.064, 10, RED)
@@ -514,7 +515,29 @@ export default landmark({
     // at some of them, and where one is gone, the grass of last year still lies among old leaves
     const old = ['a', 'b'].map(k => hay(`hay ${k}`))
     for (const [i, [x, y]] of [[44.1, 131.1], [47.25, 131.95], [53.2, 133.35], [56.05, 134.1], [40.4, 130.97], [36.2, 134.55], [64.4, 136.22], [67.4, 137.1]].entries()) out.put(old[i % 2], on(x, y, UP), i * 1.7) // prettier-ignore
-    for (const [x, y, i] of [[76.3, 136, 0], [83.9, 138, 0], [40.4, 130.97, 1], [31.1, 217.4, 1], [34.9, 221.4, 1], [34.5, 220, 1]]) out.put(taped[i], on(x, y)) // prettier-ignore
+    for (const [x, y] of [[40.4, 130.97], [31.1, 217.4], [34.9, 221.4], [34.5, 220]]) out.put(taped, on(x, y)) // prettier-ignore
+    // the two at the drive to the IT centre stand where three photos meet. The western one leans a little and is grey at its foot
+    const brown = new Part(),
+      up = (z: number): V3 => [z * 0.025, z * 0.036, z]
+    for (const [z0, z1, R, tint] of [[-0.2, 0.3, 0.062, '#504a42'], [0.3, 0.72, 0.062, '#5f5145'], [0.72, 0.825, 0.064, '#a7a8a2'], [0.825, 0.93, 0.064, ''], [0.93, 1.03, 0.062, '#4e443b']] as const) tube(brown.m, [up(z0), up(z1)], R, 10, tint ? { mat: 'paint', tint } : RED) // prettier-ignore
+    lathe(brown.m, up(1.03), [[0.062, 0], [0.056, 0.012], [0, 0.016]], 10, { mat: 'paint', tint: '#8d8c86' }) // prettier-ignore
+    box(brown.hit, [0, 0, 0], 0.4, 0.4, 1)
+    out.put(brown, on(77.36, 135.81))
+    // the eastern one is bare steel: brown stains run down it, of its tape the red and a few scraps of the white are left
+    const worn = new Part()
+    for (const [z0, z1, ...tones] of [
+      [-0.2, 0.05, '#433b32'], [0.05, 0.34, '#6b6d66', '#574d41', '#6f716a'], [0.34, 0.45, '#72746d'], [0.45, 0.56, '#6b6d66', '#6f716a', '#5b5245'], [0.56, 0.68, '#72746d'],
+      [0.68, 0.775, '#72746d', '#a7a8a2', '#a7a8a2', '#6b6d66'], [0.775, 0.875, ''], [0.875, 0.98, '#655f56', '#6b675f'],
+    ] as [number, number, ...string[]][]) {
+      for (let i = 0; i < 10; i++) {
+        const [a, b] = [i, i + 1].map(k => [Math.cos(k * 0.6283) * 0.062, Math.sin(k * 0.6283) * 0.062]),
+          tint = tones[i % tones.length]
+        worn.m.face([[a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1]], tint ? { mat: 'paint', tint } : RED)
+      }
+    } // prettier-ignore
+    lathe(worn.m, [0, 0, 0.965], [[0.062, 0], [0.065, 0.004], [0.065, 0.018], [0.05, 0.022], [0, 0.024]], 10, { mat: 'paint', tint: '#533a2c' }) // prettier-ignore
+    box(worn.hit, [0, 0, 0], 0.4, 0.4, 1)
+    out.put(worn, on(84.12, 137.87))
     // one on the court is white almost to the ground, only its head was red once
     const pale = new Part()
     tube(pale.m, [[0, 0, -0.2], [0, 0, 0.36]], 0.06, 10, { mat: 'paint', tint: '#a3a49f' }) // prettier-ignore
@@ -631,21 +654,44 @@ export default landmark({
           ),
         // the yard of the garages is not as even as the street, so its lids lie a little higher
         up = pale ? 0.02 : 0,
-        [a, b, c] = [
-          ring(pale ? 0.38 : 0.42, pale ? -0.03 : 0.004),
-          ring(pale ? 0.36 : 0.4, 0.016 + up),
-          ring(pale ? 0.23 : 0.32, 0.018 + up),
-        ],
-        RIM: Paint = pale ? { mat: 'metal', tint: '#5a5853' } : { mat: 'concrete', tint: '#6f6e6a' },
-        LID: Paint = pale ? { mat: 'concrete', tint: '#a39c92' } : { mat: 'metal', tint: '#3f4140' }
+        IRON: Paint = { mat: 'metal', tint: pale ? '#5a5853' : '#463f39' },
+        FILL: Paint = { mat: 'concrete', tint: pale ? '#a39c92' : '#6c6963' }
+      if (!pale) {
+        // in the street, as on the photo of April 2025: patched asphalt round it, an iron ring with notches, a lid filled with concrete
+        const [p0, p1, a, b, c, e] = [0.6, 0.42, 0.42, 0.395, 0.385, 0.29].map((R, i) =>
+          ring(R, [0.003, 0.009, 0.012, 0.014, 0.012, 0.014][i]),
+        )
+        for (let i = 0; i < 24; i++) {
+          const j = (i + 1) % 24
+          m.face([p0[i], p0[j], p1[j], p1[i]], { mat: 'asphalt', tint: '#4a4f58' })
+          m.face([a[i], a[j], b[j], b[i]], { mat: 'metal', tint: '#77746e' })
+          m.face([c[i], c[j], e[j], e[i]], i % 2 ? IRON : { mat: 'metal', tint: '#26231f' })
+          m.face([on(x, y, -0.046), e[i], e[j]], FILL)
+        }
+        return
+      }
+      const [a, b, c] = [ring(0.38, -0.03), ring(0.36, 0.016 + up), ring(0.23, 0.018 + up)]
       for (let i = 0; i < 24; i++) {
         const j = (i + 1) % 24
-        m.face([a[i], a[j], b[j], b[i]], RIM)
-        m.face([b[i], b[j], c[j], c[i]], RIM)
-        m.face([on(x, y, -0.042 + up), c[i], c[j]], LID)
+        m.face([a[i], a[j], b[j], b[i]], IRON)
+        m.face([b[i], b[j], c[j], c[i]], IRON)
+        m.face([on(x, y, -0.042 + up), c[i], c[j]], FILL)
       }
     }
     for (const [x, y] of [[89.3, 132.32], [69, 129.6], [109.6, 139.3], [146.3, 153.5], [186, 171.4], [226.4, 192.2], [48.4, 120.3]]) cover(x, y) // prettier-ignore
+    // a gully beside the parking strip, red with rust, two rows of ten slots: seen in the photo of April 2025 and as a brown spot from the air
+    {
+      const [a, b, c, d] = GRATE,
+        /** From 0 to 1 along and across it. */ q = (u: number, v: number, up: number): V3 => {
+          const [X, Y, H] = [0, 1, 2].map(k => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v)
+          return [X - O[0], Y - O[1], H - Z + up]
+        },
+        flat = (u0: number, v0: number, u1: number, v1: number, up: number, p: Paint) => m.face([q(u0, v0, up), q(u1, v0, up), q(u1, v1, up), q(u0, v1, up)], p), // prettier-ignore
+        RUST: Paint = { mat: 'metal', tint: '#5d4335' }
+      flat(0, 0, 1, 1, 0.003, { mat: 'paint', tint: '#100e0c' })
+      for (let i = 0; i <= 10; i++) flat(i * 0.0945, 0, i * 0.0945 + 0.055, 1, 0.007, RUST)
+      for (const v of [0, 0.45, 0.9]) flat(0, v, 1, v + 0.1, 0.009, RUST)
+    }
     // in the footpath plates of concrete in a frame of steel, the largest one red with rust; and a round one among setts in the cycle path
     for (const [c, rusty] of PLATES) {
       const mid = [0, 1].map(k => c.reduce((a, q) => a + q[k] / 4, 0)),

@@ -46,14 +46,14 @@ const ORANGE: Paint = { mat: 'wood', tint: '#40231a' },
     { mat: 'plaster', tint: '#36352f' },
   CAP: Paint = { mat: 'paint', tint: '#5b5a57' },
   FRAME: Paint = { mat: 'paint', tint: '#51524e' },
-  HALL: Paint = { mat: 'plaster', tint: '#d6d2ae' },
+  HALL: Paint = { mat: 'plaster', tint: '#9f9d84' },
   /** Slabs without the grey of fifty years. */ CLEAN = { ...SLAB, tint: '#a5a39e' },
-  GRID: Paint = { mat: 'paint', tint: '#8d9597' },
+  GRID: Paint = { mat: 'paint', tint: '#747a7c' },
   STAIR: Paint = { mat: 'concrete', tint: '#2f302f' },
   TURQUOISE: Paint = { mat: 'paint', tint: '#a4d0cd' }
 
-/** The tall window at the end of every corridor, with the radiator behind it. Zero is its lower left corner. */
-function corridorEnd(fine: boolean): Part {
+/** The tall window at the end of every corridor, with the radiator behind it. Zero is its lower left corner. `high`: up there the pane mirrors the sky. */
+function corridorEnd(fine: boolean, high: boolean): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
@@ -83,7 +83,9 @@ function corridorEnd(fine: boolean): Part {
   m.face(quad(f, B, H - 0.29, W - B, H - 0.07, -0.07), FRAME)
   for (let k = 0; k < 3; k++)
     m.face(quad(f, B + 0.02, H - 0.275 + k * 0.066, W - B - 0.02, H - 0.24 + k * 0.066, -0.066), { mat: 'paint', tint: '#191b1a' })
-  // the corridor. There is no pane in the frame: the kit's lays a grey veil over what lies behind it, while from the street one sees straight in
+  // the corridor. Low down there is no pane in the frame: the kit's lays a grey veil over what lies behind it, while from the street one sees straight in.
+  // From the fourth storey on the photo shows just such a veil, of sky
+  if (high) p.clear.face(quad(f, B, 0.09, W - B, H - 0.34, -0.06), 'plain')
   const [a, b] = [0.02, W - 0.02],
     DIM: Paint = { mat: 'plaster', tint: '#4a4b43' }
   m.face([f.at(a, 0.02, -D), f.at(a, 0.02, -0.16), f.at(a, H, -0.16), f.at(a, H, -D)].reverse(), HALL)
@@ -149,7 +151,15 @@ function staircase(fine: boolean, storey: Part): Part {
     for (let k = 0; k < 3; k++)
       f.block(m, (W * k) / 3 + 0.045, Math.max(0, v - 0.035), (W * (k + 1)) / 3 - 0.045, Math.min(H, v + 0.035), -0.1, 0.02, GRID)
   }
-  for (let k = 0; k < 9; k++) p.clear.face(quad(f, 0.04, 3.6 * k, W - 0.04, Math.min(H, 3.6 * (k + 1)), -0.04), 'plain')
+  // the higher a pane, the more of the sky it mirrors: a quarter as bright as the wall at the top, below the third storey one looks straight into the dark
+  const r = random('panes')
+  for (let i = 0; i < n; i++)
+    for (let k = 0; k < 3; k++)
+      if (r() < (i - 6) / 13)
+        p.clear.face(
+          quad(f, (W * k) / 3 + 0.045, (H * i) / n + 0.035, (W * (k + 1)) / 3 - 0.045, (H * (i + 1)) / n - 0.035, -0.04),
+          'plain',
+        )
   // walls, floor and ceiling of the shaft
   m.face([f.at(0, -0.1, -DEEP), f.at(0, -0.1, -0.1), f.at(0, H, -0.1), f.at(0, H, -DEEP)].reverse(), WELL)
   m.face([f.at(W, -0.1, -DEEP), f.at(W, -0.1, -0.1), f.at(W, H, -0.1), f.at(W, H, -DEEP)], WELL)
@@ -413,7 +423,7 @@ export default landmark({
       for (const u of [3.85, 4.02]) m.face(quad(south, u, 3.91, u + 0.1, 3.97, 0.034), { mat: 'paint', tint: '#2b2d2c' })
     }
     // ---- the two narrow ends: a column of tall windows between slabs
-    const tall = corridorEnd(fine)
+    const tall = [false, true].map(high => corridorEnd(fine, high))
     for (const [f, L] of [
       [south, LS],
       [north, LN],
@@ -434,7 +444,7 @@ export default landmark({
         courses(m, f, right, rows, SLAB, r, fine)
         course(m, f, [5.25, 6.475, 7.7], z + 2.95, z + 3.6, SLAB, r, fine)
         if (f === north && k === 1) m.face(quad(f, 5.25, z + 0.08, 7.7, z + 2.95), SLAB)
-        else out.on(f, tall, 5.25, z + 0.08)
+        else out.on(f, tall[k > 2 ? 1 : 0], 5.25, z + 0.08)
       }
       head(out, f, all, L, [
         [0.2, 5.2],
