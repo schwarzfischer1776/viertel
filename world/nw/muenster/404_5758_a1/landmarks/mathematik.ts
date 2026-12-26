@@ -12,6 +12,7 @@ import {
   DARK,
   far,
   FOOT,
+  GAP,
   groove,
   inset,
   lid,
@@ -39,13 +40,14 @@ const O: V2 = [49, 187.8],
   /** Groove below storey k, which is also its floor. */ Z = (k: number) => 2 + 3.6 * k,
   TOP = 36.36,
   LOW = 1.32
-const ORANGE: Paint = { mat: 'wood', tint: '#6b3c25' },
-  /** Walls of the stairwell. They are pale in reality, but the shade in there is deeper than the light grid of the game can tell. */ WELL: Paint = { mat: 'plaster', tint: '#55554f' },
+const ORANGE: Paint = { mat: 'wood', tint: '#57301f' },
+  /** Walls of the stairwell. They are pale in reality, but the shade in there is deeper than the light grid of the game can tell. */ WELL: Paint =
+    { mat: 'plaster', tint: '#36352f' },
   CAP: Paint = { mat: 'paint', tint: '#5b5a57' },
-  FRAME: Paint = { mat: 'paint', tint: '#74766f' },
-  HALL: Paint = { mat: 'plaster', tint: '#a5a28d' },
-  GRID: Paint = { mat: 'paint', tint: '#959d9f' },
-  STAIR: Paint = { mat: 'concrete', tint: '#4c4d4c' },
+  FRAME: Paint = { mat: 'paint', tint: '#5a5c56' },
+  HALL: Paint = { mat: 'plaster', tint: '#7d7b6b' },
+  GRID: Paint = { mat: 'paint', tint: '#8d9597' },
+  STAIR: Paint = { mat: 'concrete', tint: '#2f302f' },
   TURQUOISE: Paint = { mat: 'paint', tint: '#a4d0cd' }
 
 /** The tall window at the end of every corridor, with the radiator behind it. Zero is its lower left corner. */
@@ -55,7 +57,7 @@ function corridorEnd(fine: boolean): Part {
     f = new Face([0, 0, 0], [0, -1, 0]),
     [W, H, D] = [2.45, 2.87, 2.6]
   if (!fine) {
-    p.panes.add(f, 0, 0, W, H, 0, { ...PANE, transom: 0.46, frame: '#74766f', fw: 0.16 }, 0.3)
+    p.panes.add(f, 0, 0, W, H, 0, { ...PANE, transom: 0.46, frame: '#5a5c56', fw: 0.16 }, 0.3)
     return p
   }
   // reveal, frame, the bar across and the grille above
@@ -68,6 +70,10 @@ function corridorEnd(fine: boolean): Part {
   ])
     f.block(m, u0, v0, u1, v1, -0.16, -0.02, FRAME)
   f.block(m, -0.02, -0.02, W + 0.02, 0.035, -0.02, 0.06, FRAME)
+  // the flanks of the opening, or one could look past the frame into the hollow house
+  m.face([f.at(0, 0, 0), f.at(0, 0, -0.17), f.at(0, H, -0.17), f.at(0, H, 0)], SEAM)
+  m.face([f.at(W, 0, -0.17), f.at(W, 0, 0), f.at(W, H, 0), f.at(W, H, -0.17)], SEAM)
+  m.face([f.at(0, H, -0.17), f.at(W, H, -0.17), f.at(W, H, 0), f.at(0, H, 0)], SEAM)
   m.face(quad(f, 0.13, H - 0.34, W - 0.13, H - 0.1, -0.12), DARK)
   for (let i = 0; i < 4; i++) f.block(m, 0.13, H - 0.33 + i * 0.058, W - 0.13, H - 0.305 + i * 0.058, -0.12, -0.05, ALU)
   p.clear.face(quad(f, 0.13, 0.1, W - 0.13, 1.28, -0.1), 'plain')
@@ -123,7 +129,7 @@ function staircase(fine: boolean, storey: Part): Part {
     [W, H] = [SW_, 32.32],
     n = 27
   if (!fine) {
-    p.panes.add(f, 0, 0, W, H, 0.01, { ...PANE, sashes: 3, bars: [1, 15], frame: '#959d9f', fw: 0.1, room: 'dark' }, 0.2)
+    p.panes.add(f, 0, 0, W, H, 0.01, { ...PANE, sashes: 3, bars: [1, 15], frame: '#8d9597', fw: 0.1, room: 'dark' }, 0.2)
     return p
   }
   for (let i = 0; i <= 3; i++) {
@@ -132,13 +138,14 @@ function staircase(fine: boolean, storey: Part): Part {
   }
   for (let i = 0; i <= n; i++) {
     const v = (H * i) / n
-    for (let k = 0; k < 3; k++) f.block(m, (W * k) / 3 + 0.045, Math.max(0, v - 0.035), (W * (k + 1)) / 3 - 0.045, Math.min(H, v + 0.035), -0.1, 0.02, GRID)
+    for (let k = 0; k < 3; k++)
+      f.block(m, (W * k) / 3 + 0.045, Math.max(0, v - 0.035), (W * (k + 1)) / 3 - 0.045, Math.min(H, v + 0.035), -0.1, 0.02, GRID)
   }
   for (let k = 0; k < 9; k++) p.clear.face(quad(f, 0.04, 3.6 * k, W - 0.04, Math.min(H, 3.6 * (k + 1)), -0.04), 'plain')
   // walls, floor and ceiling of the shaft
   m.face([f.at(0, -0.1, -DEEP), f.at(0, -0.1, -0.1), f.at(0, H, -0.1), f.at(0, H, -DEEP)].reverse(), WELL)
   m.face([f.at(W, -0.1, -DEEP), f.at(W, -0.1, -0.1), f.at(W, H, -0.1), f.at(W, H, -DEEP)], WELL)
-  m.face(quad(f, 0, -0.1, W, H, -DEEP), { mat: 'plaster', tint: '#33363a' })
+  m.face(quad(f, 0, -0.1, W, H, -DEEP), { mat: 'plaster', tint: '#1c1e21' })
   m.face([f.at(0, -0.1, -0.1), f.at(W, -0.1, -0.1), f.at(W, -0.1, -DEEP), f.at(0, -0.1, -DEEP)], STAIR)
   m.face([f.at(0, H, -DEEP), f.at(W, H, -DEEP), f.at(W, H, -0.1), f.at(0, H, -0.1)], WELL)
   for (let k = 0; k < 9; k++) p.put(storey, [0, 0, 3.6 * k - 0.05])
@@ -153,12 +160,55 @@ function roof(out: Part, fine: boolean) {
   if (!fine) return
   for (const d of [1.35, 1.75]) {
     const r = inset(HOUSE, d)
-    sweep(m, r, [[0.05, 0], [0.05, 0.1], [-0.05, 0.1], [-0.05, 0]], Z0, FOOT, true)
+    sweep(
+      m,
+      r,
+      [
+        [0.05, 0],
+        [0.05, 0.1],
+        [-0.05, 0.1],
+        [-0.05, 0],
+      ],
+      Z0,
+      FOOT,
+      true,
+    )
   }
   const fan = new Part()
-  lathe(fan.m, [0, 0, 0], [[1.3, 0], [1.36, 0.35], [1.3, 0.5], [0.85, 0.55], [0.8, 0.3]], 20, TURQUOISE)
-  lathe(fan.m, [0, 0, 0], [[0.8, 0.28], [0, 0.28]], 20, DARK)
-  lathe(fan.m, [0, 0, 0], [[0.3, 0.28], [0.3, 0.62], [0, 0.7]], 10, STEEL)
+  lathe(
+    fan.m,
+    [0, 0, 0],
+    [
+      [1.3, 0],
+      [1.36, 0.35],
+      [1.3, 0.5],
+      [0.85, 0.55],
+      [0.8, 0.3],
+    ],
+    20,
+    TURQUOISE,
+  )
+  lathe(
+    fan.m,
+    [0, 0, 0],
+    [
+      [0.8, 0.28],
+      [0, 0.28],
+    ],
+    20,
+    DARK,
+  )
+  lathe(
+    fan.m,
+    [0, 0, 0],
+    [
+      [0.3, 0.28],
+      [0.3, 0.62],
+      [0, 0.7],
+    ],
+    10,
+    STEEL,
+  )
   for (const [x, y] of [
     [49.1, 198.2],
     [49.2, 190.8],
@@ -187,7 +237,17 @@ function roof(out: Part, fine: boolean) {
     [50.7, 205.6, 3.1],
   ]) {
     const [a, b] = at(x, y)
-    tube(m, [[a, b, Z0], [a, b, Z0 + h * 0.6], [a, b, Z0 + h]], i => [0.045, 0.03, 0.012][i], 5, STEEL)
+    tube(
+      m,
+      [
+        [a, b, Z0],
+        [a, b, Z0 + h * 0.6],
+        [a, b, Z0 + h],
+      ],
+      i => [0.045, 0.03, 0.012][i],
+      5,
+      STEEL,
+    )
     if (h < 2) for (const t of [0, 2.1, 4.2]) box(m, [a + 0.16 * Math.cos(t), b + 0.16 * Math.sin(t), Z0 + 0.7], 0.12, 0.07, 0.75, t, BOX)
   }
   // two hoops over the eastern edge, where one climbs on to the ladder
@@ -223,7 +283,16 @@ function westBridge(out: Part, fine: boolean) {
     f.block(m, 0, SILL, L, SILL + 0.06, -0.14, 0.04, STEEL)
     m.face([f.at(0, HEAD, -0.14), f.at(L, HEAD, -0.14), f.at(L, HEAD, 0), f.at(0, HEAD, 0)], SEAM)
     for (let i = 0; i < n; i++) {
-      out.panes.add(f, us[i] + 0.04, SILL + 0.06, us[i + 1] - 0.04, HEAD, -0.12, { ...PANE, transom: 0.52, frame: '#7d8482', fw: 0.035 }, r())
+      out.panes.add(
+        f,
+        us[i] + 0.04,
+        SILL + 0.06,
+        us[i + 1] - 0.04,
+        HEAD,
+        -0.12,
+        { ...PANE, transom: 0.52, frame: '#7d8482', fw: 0.035 },
+        r(),
+      )
       f.block(m, us[i] - 0.04, SILL + 0.06, us[i] + 0.04, HEAD, -0.13, 0.02, ALU)
     }
     f.block(m, L - 0.04, SILL + 0.06, L, HEAD, -0.13, 0.02, ALU)
@@ -234,7 +303,17 @@ function westBridge(out: Part, fine: boolean) {
   soffit(m, ring, LO, { mat: 'concrete', tint: '#a8a49a' })
   if (fine) {
     const lamp = new Part()
-    lathe(lamp.m, [0, 0, 0], [[0, -0.09], [0.16, -0.07], [0.17, 0]], 14, { mat: 'glow', tint: '#e4dcc4' })
+    lathe(
+      lamp.m,
+      [0, 0, 0],
+      [
+        [0, -0.09],
+        [0.16, -0.07],
+        [0.17, 0],
+      ],
+      14,
+      { mat: 'glow', tint: '#e4dcc4' },
+    )
     for (const [x, y] of [
       [25.5, 176.6],
       [29.5, 176.6],
@@ -284,7 +363,16 @@ function entrance(out: Part, fine: boolean) {
       out.hit.face(ring)
       out.hit.face([...ring].reverse())
     }
-    if (fine) railing(m, [flat(x0 + 0.1, y + 0.06 * v, low + 0.05), flat(x1, y + 0.06 * v, high), flat(x2 - 0.08, y + 0.06 * v, high)], 0.95, 3, STEEL, true, 1.1)
+    if (fine)
+      railing(
+        m,
+        [flat(x0 + 0.1, y + 0.06 * v, low + 0.05), flat(x1, y + 0.06 * v, high), flat(x2 - 0.08, y + 0.06 * v, high)],
+        0.95,
+        3,
+        STEEL,
+        true,
+        1.1,
+      )
   }
 }
 
@@ -323,7 +411,7 @@ export default landmark({
       course(m, f, all, LOW, Z(0), SLAB, r, fine)
       for (let k = 0; k < 9; k++) {
         const z = Z(k),
-          rows = [z + 0.08, z + 1.05, z + 2.95, z + 3.6]
+          rows = [z + GAP, z + 1.05, z + 2.95, z + 3.6]
         courses(m, f, left, rows, SLAB, r, fine)
         courses(m, f, right, rows, SLAB, r, fine)
         course(m, f, [5.25, 6.475, 7.7], z + 2.95, z + 3.6, SLAB, r, fine)
@@ -346,7 +434,7 @@ export default landmark({
         [[0.25, 1.4767, 2.7033, 3.93], three],
         [usE, long],
       ] as const) {
-        course(m, east, us, z + 0.08, z + 1.05, SLAB, r, fine)
+        course(m, east, us, z + GAP, z + 1.05, SLAB, r, fine)
         course(m, east, us, z + 2.95, z + 3.6, SLAB, r, fine)
         out.on(east, part, us[0], z)
       }
@@ -357,7 +445,7 @@ export default landmark({
         [42.5, 42.75],
         [46.21, LE],
       ])
-        courses(m, east, [a, b], [z + 0.08, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
+        courses(m, east, [a, b], [z + GAP, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
     }
     for (const u of [4.12, 42.75]) out.on(east, stairs, u, 2.05)
     course(m, east, [0, 0.25, 1.4767, 2.7033, 4.12, 5.27, 6.43, ...usE, 42.75, 43.9, 45.05, 46.21, LE], LOW, Z(0), SLAB, r, fine)
@@ -375,19 +463,24 @@ export default landmark({
     for (let k = 0; k < 9; k++) {
       const z = Z(k)
       if (k) {
-        course(m, west, usW, z + 0.08, z + 1.05, SLAB, r, fine)
+        course(m, west, usW, z + GAP, z + 1.05, SLAB, r, fine)
         out.on(west, thirty, 0.25, z)
       } else {
         // under the bridge two windows make way for the door
-        course(m, west, usW.slice(0, 27), z + 0.08, z + 1.05, SLAB, r, fine)
-        course(m, west, usW.slice(28), z + 0.08, z + 1.05, SLAB, r, fine)
+        course(m, west, usW.slice(0, 27), z + GAP, z + 1.05, SLAB, r, fine)
+        course(m, west, usW.slice(28), z + GAP, z + 1.05, SLAB, r, fine)
         out.on(west, twentySix, 0.25, z)
         out.on(west, two, usW[28], z)
-        out.on(west, plain(2.4966, 2.87, { sashes: 2, transom: 0.8, frame: '#5d6263', fw: 0.09, room: 'hall', deep: 0.18 }, fine, SEAM, 0.7), usW[26], z + 0.08)
+        out.on(
+          west,
+          plain(2.4966, 2.87, { sashes: 2, transom: 0.8, frame: '#5d6263', fw: 0.09, room: 'hall', deep: 0.18 }, fine, SEAM, 0.7),
+          usW[26],
+          z + 0.08,
+        )
       }
       course(m, west, usW, z + 2.95, z + 3.6, SLAB, r, fine)
-      courses(m, west, [0, 0.25], [z + 0.08, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
-      courses(m, west, bare, [z + 0.08, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
+      courses(m, west, [0, 0.25], [z + GAP, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
+      courses(m, west, bare, [z + GAP, z + 1.05, z + 2.95, z + 3.6], SLAB, r, fine)
     }
     course(m, west, [0, ...usW, ...bare.slice(1)], LOW, Z(0), SLAB, r, fine)
     head(out, west, [0, ...usW, ...bare.slice(1)], LW, [[0.1, 37.7]])
@@ -407,7 +500,7 @@ export default landmark({
 
     /** From the last groove to the edge of the roof, with the slots through which the roof space breathes. */
     function head(out: Part, f: Face, us: number[], L: number, slots: number[][]) {
-      const [a, b, c, d] = [Z(9) + 0.08, 35.45, 35.75, 36.3]
+      const [a, b, c, d] = [Z(9) + GAP, 35.45, 35.75, 36.3]
       course(m, f, us, a, b, SLAB, r, fine)
       if (fine) {
         let u = 0

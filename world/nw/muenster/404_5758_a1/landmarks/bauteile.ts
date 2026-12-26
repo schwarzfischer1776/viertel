@@ -12,8 +12,9 @@ export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
   /** The recess that runs round the house below every storey. */ GROOVE: Paint = { mat: 'paint', tint: '#34322f' },
   FOOT: Paint = { mat: 'concrete', tint: '#4b4a47' },
   /** Aluminium that has stood in the rain for fifty years. */ ALU: Paint = { mat: 'paint', tint: '#a3a8a7' },
-  POST: Paint = { mat: 'paint', tint: '#6d6f6b' },
-  BOX: Paint = { mat: 'paint', tint: '#bfc3c2' },
+  POST: Paint = { mat: 'paint', tint: '#545652' },
+  RAIL: Paint = { mat: 'paint', tint: '#686a66' },
+  BOX: Paint = { mat: 'paint', tint: '#959998' },
   DARK: Paint = { mat: 'paint', tint: '#2d3032' },
   STEEL: Paint = { mat: 'metal', tint: '#8d9496' },
   TAR: Paint = { mat: 'roof-flat', tint: '#3d3d3e' },
@@ -35,6 +36,8 @@ export const quad = (f: Face, u0: number, v0: number, u1: number, v1: number, d 
 export const steps = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
 
 const HALF = 0.009
+/** Height of the grooves of the tower, read off the photo of 2025: 0.13 m. */
+export const GAP = 0.13
 /** One course of slabs between the joints `us`. Every slab has a shade of its own, and the joint is a strip beside it and not a line on top of it, so
  *  that nothing can flicker from afar. */
 export function course(m: Mesh, f: Face, us: readonly number[], v0: number, v1: number, p: Coat, r: Random, fine: boolean, d = 0) {
@@ -58,7 +61,7 @@ export function courses(m: Mesh, f: Face, us: readonly number[], vs: readonly nu
   }
 }
 /** A groove round a house at height z, `h` high and `d` deep. */
-export const groove = (m: Mesh, ring: readonly V2[], z: number, h = 0.08, d = 0.035, p: Paint = GROOVE) =>
+export const groove = (m: Mesh, ring: readonly V2[], z: number, h = GAP, d = 0.05, p: Paint = GROOVE) =>
   sweep(
     m,
     ring,
@@ -73,7 +76,17 @@ export const groove = (m: Mesh, ring: readonly V2[], z: number, h = 0.08, d = 0.
     true,
   )
 /** A sheet of metal round the edge of a flat roof: stands out, goes over the top and down again inside to the roof. */
-export const coping = (m: Mesh, ring: readonly V2[], z0: number, z1: number, p: Paint, out = 0.05, back = 0.3, roof = z1 - 0.45, inner: Paint = p) => {
+export const coping = (
+  m: Mesh,
+  ring: readonly V2[],
+  z0: number,
+  z1: number,
+  p: Paint,
+  out = 0.05,
+  back = 0.3,
+  roof = z1 - 0.45,
+  inner: Paint = p,
+) => {
   sweep(
     m,
     ring,
@@ -118,7 +131,11 @@ export const lid = (m: Mesh, ring: readonly V2[], z: number, p: Paint) =>
     ring.map(q => [q[0], q[1], z] as V3),
     p,
   )
-export const soffit = (m: Mesh, ring: readonly V2[], z: number, p: Paint) => m.face([...ring].reverse().map(q => [q[0], q[1], z] as V3), p)
+export const soffit = (m: Mesh, ring: readonly V2[], z: number, p: Paint) =>
+  m.face(
+    [...ring].reverse().map(q => [q[0], q[1], z] as V3),
+    p,
+  )
 
 export const PANE: WindowLook = {
   w: 1,
@@ -142,7 +159,7 @@ export function ribbon(n: number, w: number, fine: boolean, seed: string): Part 
     L = n * w,
     r = random(seed)
   if (!fine) {
-    p.panes.add(f, 0, 1.12, L, 2.42, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#7d807d' }, 0.4)
+    p.panes.add(f, 0, 1.12, L, 2.42, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#63655f' }, 0.4)
     m.face(quad(f, 0, 2.42, L, 2.7), BOX)
     m.face(quad(f, 0, 2.7, L, 2.95), POST)
     m.face(quad(f, 0, 1.05, L, 1.12), POST)
@@ -160,7 +177,7 @@ export function ribbon(n: number, w: number, fine: boolean, seed: string): Part 
       b = Math.min(L, u + 0.13)
     f.block(m, a, 1.12, b, 2.44, -0.19, -0.07, POST)
     const c = Math.max(0.02, Math.min(L - 0.02, u))
-    f.block(m, c - 0.018, 1.12, c + 0.018, 2.44, -0.07, 0.04, ALU) // the rail of the blind
+    f.block(m, c - 0.018, 1.12, c + 0.018, 2.44, -0.07, 0.04, RAIL) // the rail of the blind
     if (i === n) continue
     p.panes.add(f, a === 0 ? b : u + 0.13, 1.12, Math.min(L, u + w - 0.13), 2.42, -0.12, PANE, r())
   }

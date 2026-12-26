@@ -23,7 +23,17 @@ function herb(p: Part, x: number, y: number, h: number, r: Random) {
   const n = 4 + Math.floor(r() * 3)
   for (let i = 0; i < n; i++) {
     const k = 0.28 + (i / n) * 0.6
-    blade(m, x + Math.cos(dir) * lean * k * k, y + Math.sin(dir) * lean * k * k, h * k - 0.05, r.range(0.06, 0.11), dir + i * 2.4, r.range(0.09, 0.17), r.range(0.028, 0.05), 0.3)
+    blade(
+      m,
+      x + Math.cos(dir) * lean * k * k,
+      y + Math.sin(dir) * lean * k * k,
+      h * k - 0.05,
+      r.range(0.06, 0.11),
+      dir + i * 2.4,
+      r.range(0.09, 0.17),
+      r.range(0.028, 0.05),
+      0.3,
+    )
   }
   if (!r.chance(0.42)) return
   const [X, Y, Z, R] = [x + Math.cos(dir) * lean, y + Math.sin(dir) * lean, h - 0.06, r.range(0.03, 0.055)],
@@ -33,7 +43,10 @@ function herb(p: Part, x: number, y: number, h: number, r: Random) {
     [0.6, 0.02],
   ])
     m.face(
-      Array.from({ length: 6 }, (_, i) => [X + Math.cos((i / 6) * TURN + z * 20) * R * k, Y + Math.sin((i / 6) * TURN + z * 20) * R * k, Z + z] as V3),
+      Array.from(
+        { length: 6 },
+        (_, i) => [X + Math.cos((i / 6) * TURN + z * 20) * R * k, Y + Math.sin((i / 6) * TURN + z * 20) * R * k, Z + z] as V3,
+      ),
       head,
       [],
       undefined,
@@ -46,7 +59,16 @@ function patch(seed: string, tall: number): Part {
     r = random(seed)
   for (let i = 0; i < 46; i++) {
     p.m.paint(r.chance(0.12) ? r.pick(DRY) : r.pick(GRASS))
-    blade(p.m, r.range(-0.62, 0.62), r.range(-0.62, 0.62), -0.05, tall * r.range(0.32, 0.88), r() * TURN, r.range(0.08, 0.4), r.range(0.016, 0.034))
+    blade(
+      p.m,
+      r.range(-0.62, 0.62),
+      r.range(-0.62, 0.62),
+      -0.05,
+      tall * r.range(0.32, 0.88),
+      r() * TURN,
+      r.range(0.08, 0.4),
+      r.range(0.016, 0.034),
+    )
   }
   for (let i = 0; i < 13; i++) herb(p, r.range(-0.6, 0.6), r.range(-0.6, 0.6), tall * r.range(0.62, 1.05), r)
   return p
@@ -93,11 +115,21 @@ function ivyLeaf(m: Mesh, c: V3, n: V3, dir: number, s: number, shade: number) {
     d = h[0] * n[0] + h[1] * n[1],
     a = unit([h[0] - n[0] * d, h[1] - n[1] * d, -n[2] * d]),
     b = cross(n, a),
-    at = (u: number, v: number, w: number): V3 => [c[0] + (a[0] * u + b[0] * v + n[0] * w) * s, c[1] + (a[1] * u + b[1] * v + n[1] * w) * s, c[2] + (a[2] * u + b[2] * v + n[2] * w) * s],
+    at = (u: number, v: number, w: number): V3 => [
+      c[0] + (a[0] * u + b[0] * v + n[0] * w) * s,
+      c[1] + (a[1] * u + b[1] * v + n[1] * w) * s,
+      c[2] + (a[2] * u + b[2] * v + n[2] * w) * s,
+    ],
     f = m.verts
   // lit from the sky like the mass it is part of, not each like a mirror of its own
   const l = unit([n[0], n[1], n[2] + 0.6])
-  for (const [u, v, w] of [[-0.45, 0, 0], [0, -0.48, -0.14], [0.55, 0, 0], [0, 0.48, -0.14]]) { // prettier-ignore
+  for (const [u, v, w] of [
+    [-0.45, 0, 0],
+    [0, -0.48, -0.14],
+    [0.55, 0, 0],
+    [0, 0.48, -0.14],
+  ]) {
+    // prettier-ignore
     const p = at(u, v, w)
     m.vert(p[0], p[1], p[2], l[0], l[1], l[2], p[0], p[1], shade)
   }
@@ -111,7 +143,10 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
     n = Math.round((w + H) * 1.15 * 78),
     bump = [r.range(0, 6), r.range(0, 6)],
     // the pieces meet at their ends, so the humps die down there
-    top = (x: number, v: number) => (1 - Math.abs(v) ** 3) * H * (1 + (0.28 * Math.sin(x * 4 + bump[0]) + 0.2 * Math.sin(v * 5 + bump[1])) * Math.cos(Math.min(1, Math.abs(x) / 0.6) * 1.57))
+    top = (x: number, v: number) =>
+      (1 - Math.abs(v) ** 3) *
+      H *
+      (1 + (0.28 * Math.sin(x * 4 + bump[0]) + 0.2 * Math.sin(v * 5 + bump[1])) * Math.cos(Math.min(1, Math.abs(x) / 0.6) * 1.57))
   // a dark body under the leaves
   const X = [-0.6, -0.3, 0, 0.3, 0.6],
     V = [-1, -0.8, -0.45, 0, 0.45, 0.8, 1]
@@ -132,13 +167,23 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
   // a few shoots of other things that come through it
   for (let i = 0; i < 5; i++) {
     p.m.paint(r.pick(GRASS))
-    blade(p.m, r.range(-0.55, 0.55), r.range(-0.4, 0.4) * w, H * 0.3, H * 0.7 + r.range(0.1, 0.36), r() * TURN, r.range(0.05, 0.25), r.range(0.012, 0.03), 0.4)
+    blade(
+      p.m,
+      r.range(-0.55, 0.55),
+      r.range(-0.4, 0.4) * w,
+      H * 0.3,
+      H * 0.7 + r.range(0.1, 0.36),
+      r() * TURN,
+      r.range(0.05, 0.25),
+      r.range(0.012, 0.03),
+      0.4,
+    )
   }
   return p
 }
-const PRIVET = ['#62732f', '#728338', '#7f9042', '#566829', '#8c9a4e'].map(leaf),
-  TWIG = ['#6f6a38', '#7a6540'].map(leaf),
-  PRIVET_BODY = leaf('#45552a')
+const PRIVET = ['#455221', '#525f28', '#5b672f', '#3d4a1d', '#656f38'].map(leaf),
+  TWIG = ['#55532c', '#5b4f30'].map(leaf),
+  PRIVET_BODY = leaf('#1c2610')
 /** A round hedge of radius `R` and height `h`: a dark body, and small leaves all over it. */
 export function bush(seed: string, R: number, h: number): Part {
   const p = new Part(),
@@ -167,7 +212,7 @@ export function bush(seed: string, R: number, h: number): Part {
         q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
       p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
     }
-  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 270)
+  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 390)
   for (let i = 0; i < n; i++) {
     const side = r.chance((2 * h * 0.85) / (2 * h * 0.85 + R)),
       a = r() * TURN,
@@ -177,7 +222,15 @@ export function bush(seed: string, R: number, h: number): Part {
       c = at(a, k, long ? r.range(0.07, 0.15) : r.range(-0.02, 0.07)),
       o = out(a, k)
     p.m.paint(long || r.chance(0.03) ? r.pick(TWIG) : r.pick(PRIVET))
-    ivyLeaf(p.m, c, unit([o[0] + r.range(-0.7, 0.7), o[1] + r.range(-0.7, 0.7), o[2] + r.range(-0.3, 0.8)]), r() * TURN, r.range(0.055, 0.095), (0.55 + 0.45 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.8, 1))
+    // the leaves lie in flat sprays one over the other, with dark gaps between them
+    ivyLeaf(
+      p.m,
+      c,
+      unit([o[0] + r.range(-0.6, 0.6), o[1] + r.range(-0.6, 0.6), o[2] + r.range(0.5, 1.6)]),
+      r() * TURN,
+      r.range(0.05, 0.08),
+      (0.55 + 0.45 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.8, 1),
+    )
   }
   return p
 }
@@ -193,7 +246,14 @@ export function climber(seed: string, R: number, h: number, bare: number): Part 
     if (Math.cos(a - bare) > 0.97 - k * 0.85 && r.chance(0.9)) continue
     const q = R * (1.12 - 0.07 * Math.min(4, z)) + r.range(0.02, 0.12) * (1.2 - k)
     p.m.paint(r.pick(SHADED))
-    ivyLeaf(p.m, [Math.cos(a) * q, Math.sin(a) * q, z], unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]), r() * TURN, r.range(0.08, 0.14), r.range(0.7, 1))
+    ivyLeaf(
+      p.m,
+      [Math.cos(a) * q, Math.sin(a) * q, z],
+      unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]),
+      r() * TURN,
+      r.range(0.08, 0.14),
+      r.range(0.7, 1),
+    )
   }
   return p
 }
@@ -217,7 +277,13 @@ export function chestnut(seed: string, R: number, fork: number, up: number, bare
       out = r.range(0.85, 1.5),
       at = (q: number, z: number): V3 => [Math.cos(a) * q, Math.sin(a) * q, fork + z],
       thick = R * r.range(0.4, 0.52)
-    tube(p.m, [at(R * 0.42, -0.6), at(R * 0.72, 0.1), at(R + out * 0.3, 1.1), at(R + out * 0.62, 2.6), at(R + out, 5.2)], i => thick * [1.05, 1, 0.86, 0.72, 0.4][i], 8, BARK)
+    tube(
+      p.m,
+      [at(R * 0.42, -0.6), at(R * 0.72, 0.1), at(R + out * 0.3, 1.1), at(R + out * 0.62, 2.6), at(R + out, 5.2)],
+      i => thick * [1.05, 1, 0.86, 0.72, 0.4][i],
+      8,
+      BARK,
+    )
   }
   // ivy: a dark body, ragged at the top, with leaves all over it
   const K = 18,
@@ -234,7 +300,12 @@ export function chestnut(seed: string, R: number, fork: number, up: number, bare
       return [o[0] + Math.cos(a) * q, o[1] + Math.sin(a) * q, z - (k ? 0 : 0.1)]
     }
   for (let i = 0; i < K; i++)
-    for (const [k0, k1] of [[0, 0.3], [0.3, 0.7], [0.7, 1]]) { // prettier-ignore
+    for (const [k0, k1] of [
+      [0, 0.3],
+      [0.3, 0.7],
+      [0.7, 1],
+    ]) {
+      // prettier-ignore
       p.m.face([ring(i, k0), ring(i + 1, k0), ring(i + 1, k1)], CLOAK)
       p.m.face([ring(i, k0), ring(i + 1, k1), ring(i, k1)], CLOAK)
     }
@@ -248,8 +319,20 @@ export function chestnut(seed: string, R: number, fork: number, up: number, bare
       o = axis(z),
       q = R * (z < 0.7 ? 1.5 - 0.6 * z : 1.06) + 0.075 * Math.max(0, 1 - k ** 3) + r.range(0.01, 0.07)
     p.m.paint(r.pick(SHADED))
-    ivyLeaf(p.m, [o[0] + Math.cos(a) * q, o[1] + Math.sin(a) * q, z], unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]), r() * TURN, r.range(0.09, 0.16), r.range(0.72, 1))
+    ivyLeaf(
+      p.m,
+      [o[0] + Math.cos(a) * q, o[1] + Math.sin(a) * q, z],
+      unit([Math.cos(a) + r.range(-0.4, 0.4), Math.sin(a) + r.range(-0.4, 0.4), r.range(0.1, 0.8)]),
+      r() * TURN,
+      r.range(0.09, 0.16),
+      r.range(0.72, 1),
+    )
   }
-  prism(p.hit, Array.from({ length: 8 }, (_, i): V2 => [Math.cos((i / 8) * TURN) * R * 1.05, Math.sin((i / 8) * TURN) * R * 1.05]), -0.2, fork)
+  prism(
+    p.hit,
+    Array.from({ length: 8 }, (_, i): V2 => [Math.cos((i / 8) * TURN) * R * 1.05, Math.sin((i / 8) * TURN) * R * 1.05]),
+    -0.2,
+    fork,
+  )
   return p
 }

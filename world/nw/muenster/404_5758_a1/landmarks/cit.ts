@@ -3,7 +3,27 @@
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
-import { ALU, coping, course, courses, DARK, far, FOOT, groove, inset, lid, PANE, quad, railing, SEAM, side, SLAB, soffit, STEEL, steps } from './bauteile.ts'
+import {
+  ALU,
+  coping,
+  course,
+  courses,
+  DARK,
+  far,
+  FOOT,
+  groove,
+  inset,
+  lid,
+  PANE,
+  quad,
+  railing,
+  SEAM,
+  side,
+  SLAB,
+  soffit,
+  STEEL,
+  steps,
+} from './bauteile.ts'
 
 const O: V2 = [80, 180],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -11,12 +31,18 @@ const O: V2 = [80, 180],
   MAIN = [at(68.54, 173.06), at(92.75, 172.86), at(92.97, 194.59), at(68.77, 194.77)],
   SERVER = [at(70.1, 199.78), at(91.73, 199.61), at(91.81, 212.0), at(70.17, 212.17)],
   /** Distance of the windows. */ BAY = 1.277,
+  /** Metal beside a pane, so that one metre of glass is left. */ RIM = 0.11,
   LAND = 0.46
-const METAL: Paint = { mat: 'paint', tint: '#5f5e65' },
-  HUE = { r: '#872f35', g: '#5c9f6e', y: '#d6962f', b: '#2f4e8b', n: '#67666e' },
+/** The same slabs as on the tower, but older looking: two storeys under tall trees. Measured on two photos against the tower's south wall: 0.8 of its
+ *  brightness, and 0.65 under the roof, where the water runs down. */
+const STONE = { ...SLAB, tint: '#8e8b84' },
+  WORN = { ...SLAB, tint: '#807e77' },
+  METAL: Paint = { mat: 'paint', tint: '#4e4d53' },
+  HUE = { r: '#872f35', g: '#5c9f6e', y: '#d6962f', b: '#2f4e8b', n: '#5b5a61' },
   ROOF: Paint = { mat: 'copper', tint: '#69716f' },
   EDGE: Paint = { mat: 'metal', tint: '#3c4346' },
   GALVANISED: Paint = { mat: 'metal', tint: '#9aa3a5' },
+  /** Steel of porch, deck and ramp: zinc gone dull. */ PORCH: Paint = { mat: 'metal', tint: '#798081' },
   BOARD: Paint = { mat: 'paint', tint: '#1f272c' }
 
 /** A band of windows over panels, 2.9 m high. One letter for every bay: r, g, y, b, or n for the grey of the frame. */
@@ -28,7 +54,7 @@ function band(colours: string, w: number, fine: boolean, seed: string): Part {
     L = n * w,
     r = random(seed)
   if (!fine) {
-    p.panes.add(f, 0, 1.12, L, 2.64, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#5f5e65' }, 0.4)
+    p.panes.add(f, 0, 1.12, L, 2.64, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#4e4d53' }, 0.4)
     m.face(quad(f, 0, 2.64, L, 2.9), METAL)
     m.face(quad(f, 0, 0, L, 0.14), METAL)
     for (let i = 0; i < n; i++) {
@@ -40,7 +66,7 @@ function band(colours: string, w: number, fine: boolean, seed: string): Part {
     return p
   }
   // the sheet of metal with its windows cut out, set back a little; panels sit on it
-  const holes = Array.from({ length: n }, (_, i) => quad(f, i * w + 0.14, 1.16, (i + 1) * w - 0.14, 2.6, -0.04))
+  const holes = Array.from({ length: n }, (_, i) => quad(f, i * w + RIM, 1.16, (i + 1) * w - RIM, 2.6, -0.04))
   m.face(quad(f, 0, 0, L, 2.9, -0.04), METAL, holes)
   for (const [u, s] of [
     [0, 1],
@@ -52,7 +78,7 @@ function band(colours: string, w: number, fine: boolean, seed: string): Part {
   m.face([f.at(0, 2.9, -0.04), f.at(L, 2.9, -0.04), f.at(L, 2.9, 0), f.at(0, 2.9, 0)], SEAM)
   f.block(m, 0, 0, L, 0.05, -0.04, 0.05, METAL)
   for (let i = 0; i < n; i++) {
-    const [a, b] = [i * w + 0.14, (i + 1) * w - 0.14],
+    const [a, b] = [i * w + RIM, (i + 1) * w - RIM],
       grey = colours[i] === 'n'
     for (const e of [
       [f.at(a, 1.16, -0.04), f.at(a, 1.16, -0.13), f.at(a, 2.6, -0.13), f.at(a, 2.6, -0.04)],
@@ -61,8 +87,11 @@ function band(colours: string, w: number, fine: boolean, seed: string): Part {
       [f.at(a, 1.16, -0.04), f.at(b, 1.16, -0.04), f.at(b, 1.16, -0.13), f.at(a, 1.16, -0.13)],
     ])
       m.face(e, METAL)
-    p.panes.add(f, a, 1.16, b, 2.6, -0.12, { ...PANE, frame: '#5f5e65', fw: 0.045 }, r())
-    f.block(m, i * w + 0.12, 0.15, (i + 1) * w - 0.12, 1.02, -0.04, grey ? -0.028 : -0.018, { mat: 'paint', tint: HUE[colours[i] as keyof typeof HUE] })
+    p.panes.add(f, a, 1.16, b, 2.6, -0.12, { ...PANE, frame: '#4e4d53', fw: 0.03 }, r())
+    f.block(m, i * w + 0.12, 0.15, (i + 1) * w - 0.12, 1.02, -0.04, grey ? -0.028 : -0.018, {
+      mat: 'paint',
+      tint: HUE[colours[i] as keyof typeof HUE],
+    })
     if (i) f.block(m, i * w - 0.035, 0.05, i * w + 0.035, 2.86, -0.04, 0.0, METAL)
   }
   return p
@@ -94,18 +123,24 @@ export default landmark({
     ]
     for (const [i, [f, L, from, up, low]] of fronts.entries()) {
       const to = from + 15 * BAY,
-        us = [...new Set([0, ...Array.from({ length: 16 }, (_, k) => +(from + k * BAY).toFixed(4)), ...(L - to > 1.6 ? steps(to, L, Math.round((L - to) / 1.2)).slice(1) : [L])])]
-      course(m, f, us, 0.8, 1.6, SLAB, r, fine)
-      course(m, f, us, 4.5, 5.5, SLAB, r, fine)
-      course(m, f, us, 8.6, 9.2, SLAB, r, fine)
-      course(m, f, us, 9.3, 10.2, SLAB, r, fine)
+        us = [
+          ...new Set([
+            0,
+            ...Array.from({ length: 16 }, (_, k) => +(from + k * BAY).toFixed(4)),
+            ...(L - to > 1.6 ? steps(to, L, Math.round((L - to) / 1.2)).slice(1) : [L]),
+          ]),
+        ]
+      course(m, f, us, 0.8, 1.6, STONE, r, fine)
+      course(m, f, us, 4.5, 5.5, STONE, r, fine)
+      course(m, f, us, 8.6, 9.2, WORN, r, fine)
+      course(m, f, us, 9.3, 10.2, WORN, r, fine)
       for (const [a, b] of [
         [0, from],
         [to, L],
       ]) {
         const cut = b - a > 1.6 ? steps(a, b, Math.round((b - a) / 1.2)) : [a, b]
-        courses(m, f, cut, [1.6, 3.4, 4.5], SLAB, r, fine)
-        courses(m, f, cut, [5.6, 6.8, 8.6], SLAB, r, fine)
+        courses(m, f, cut, [1.6, 3.4, 4.5], STONE, r, fine)
+        courses(m, f, cut, [5.6, 6.8, 8.6], STONE, r, fine)
       }
       if (fine) m.face(quad(f, from, 5.6, to, 5.7), SEAM)
       else m.face(quad(f, 0, 5.5, L, 5.7), DARK)
@@ -137,7 +172,19 @@ export default landmark({
       ]) {
         const [a, b] = at(x, y)
         box(m, [a, b, 10.28], 1.75, 1.75, 0.35, 0, GALVANISED)
-        lathe(m, [a, b, 10.63], [[0.95, 0], [0.7, 0.18], [0, 0.26]], 4, { mat: 'paint', tint: '#d9dcd8' }, Math.PI / 4, Math.PI * 2.25)
+        lathe(
+          m,
+          [a, b, 10.63],
+          [
+            [0.95, 0],
+            [0.7, 0.18],
+            [0, 0.26],
+          ],
+          4,
+          { mat: 'paint', tint: '#d9dcd8' },
+          Math.PI / 4,
+          Math.PI * 2.25,
+        )
       }
       for (const [x, y] of [
         [86.4, 183.7],
@@ -146,7 +193,18 @@ export default landmark({
         [88.2, 187.5],
       ]) {
         const [a, b] = at(x, y)
-        lathe(m, [a, b, 10.28], [[0.16, 0], [0.16, 0.6], [0.26, 0.62], [0, 0.8]], 8, GALVANISED)
+        lathe(
+          m,
+          [a, b, 10.28],
+          [
+            [0.16, 0],
+            [0.16, 0.6],
+            [0.26, 0.62],
+            [0, 0.8],
+          ],
+          8,
+          GALVANISED,
+        )
       }
     }
     prism(out.hit, MAIN, -1.2, 10.4)
@@ -171,8 +229,8 @@ function link(out: Part, fine: boolean) {
     const f = side(p, q),
       L = far(p, q),
       us = steps(0, L, 10)
-    course(m, f, us, 4.93, 5.55, SLAB, r, fine)
-    course(m, f, us, 8.6, 9.2, SLAB, r, fine)
+    course(m, f, us, 4.93, 5.55, STONE, r, fine)
+    course(m, f, us, 8.6, 9.2, WORN, r, fine)
     f.block(m, 0, 5.55, L, 5.7, -0.1, -0.03, DARK)
     out.on(f, band(hue, L / 10, fine, `link${hue[0]}`), 0, 5.7)
     if (fine) out.stain('ledge', f, 0, 8.6, L, 9.2, 1.1)
@@ -195,12 +253,21 @@ function porch(out: Part, fine: boolean) {
   if (fine) {
     out.panes.add(f, 0.25, DECK + 0.06, 1.05, 3.82, 0.045, { ...PANE, frame: '#4d5358', fw: 0.05, room: 'hall' }, 0.2)
     out.panes.add(f, 1.4, DECK + 0.06, 3.6, 3.82, 0.045, { ...PANE, sashes: 2, transom: 0, frame: '#5a6166', fw: 0.09, room: 'hall' }, 0.6)
-    for (const u of [2.4, 2.6]) tube(m, [f.at(u, DECK + 0.8, 0.1), f.at(u, DECK + 1.4, 0.1)], 0.015, 5, GALVANISED)
+    for (const u of [2.4, 2.6]) tube(m, [f.at(u, DECK + 0.8, 0.1), f.at(u, DECK + 1.4, 0.1)], 0.015, 5, PORCH)
     const [x, y] = f.at(0.65, 0, 0.05),
       [p, q] = f.at(2.5, 0, 0.05)
     out.signs.push({ text: '60', at: [x, y, 4.28], bearing: 180.5, w: 0.62, h: 0.42, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
     out.signs.push({ text: 'CIT', at: [p, q, 4.36], bearing: 180.5, w: 0.62, h: 0.3, kind: 'letters', fg: '#d9dcda', bg: '#1f272c' })
-    out.signs.push({ text: 'Service und Beratung', at: [p, q, 4.12], bearing: 180.5, w: 1.1, h: 0.11, kind: 'letters', fg: '#c9cdcb', bg: '#1f272c' })
+    out.signs.push({
+      text: 'Service und Beratung',
+      at: [p, q, 4.12],
+      bearing: 180.5,
+      w: 1.1,
+      h: 0.11,
+      kind: 'letters',
+      fg: '#c9cdcb',
+      bg: '#1f272c',
+    })
   }
   // steel frame and glass roof
   const x0 = 78.72,
@@ -214,32 +281,37 @@ function porch(out: Part, fine: boolean) {
     [x1, 172.75],
   ]) {
     const [a, b] = at(x, y)
-    box(m, [a, b, fine ? 0.3 : 0.5], 0.1, 0.1, H - 0.3, 0, GALVANISED)
+    box(m, [a, b, fine ? 0.3 : 0.5], 0.1, 0.1, H - 0.3, 0, PORCH)
   }
   const bar = (a: V2, b: V2, z: number, h: number) => {
     const [cx, cy] = at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
       dx = b[0] - a[0],
       dy = b[1] - a[1]
-    box(m, [cx, cy, z], Math.hypot(dx, dy) + 0.1, 0.09, h, Math.atan2(dy, dx), GALVANISED, true)
+    box(m, [cx, cy, z], Math.hypot(dx, dy) + 0.1, 0.09, h, Math.atan2(dy, dx), PORCH, true)
   }
   for (const y of [y0, 172.75]) bar([x0, y], [x1, y], H - 0.16, 0.16)
   for (const x of steps(x0, x1, fine ? 4 : 1)) bar([x, y0 - 0.25], [x, 172.9], H, 0.07)
-  out.clear.face([p3(x0 - 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, 172.9, H + 0.13), p3(x0 - 0.2, 172.9, H + 0.13)], 'plain')
-  if (fine) for (const x of [x0, x1]) out.clear.face([p3(x, y0, DECK), p3(x, 172.75, DECK), p3(x, 172.75, H - 0.2), p3(x, y0, H - 0.2)], 'plain')
+  out.clear.face(
+    [p3(x0 - 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, y0 - 0.35, H + 0.09), p3(x1 + 0.2, 172.9, H + 0.13), p3(x0 - 0.2, 172.9, H + 0.13)],
+    'plain',
+  )
+  if (fine)
+    for (const x of [x0, x1]) out.clear.face([p3(x, y0, DECK), p3(x, 172.75, DECK), p3(x, 172.75, H - 0.2), p3(x, y0, H - 0.2)], 'plain')
 
   // the deck, a grid of steel one can see through at its edge only
   const slab = (xa: number, ya: number, xb: number, yb: number, z: number, t = 0.09) => {
       const [a, b] = at((xa + xb) / 2, (ya + yb) / 2)
-      box(m, [a, b, z - t], xb - xa, yb - ya, t, 0, GALVANISED, true)
+      box(m, [a, b, z - t], xb - xa, yb - ya, t, 0, PORCH, true)
     },
     [sx0, sx1] = [78.75, 82.6]
   slab(x0 - 0.05, 169.1, x1 + 0.05, 172.95, DECK, 0.16)
   const n = 6
-  for (let i = 0; i < n - 1; i++) slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, DECK - ((DECK - LAND) * (i + 1)) / n, 0.05)
+  for (let i = 0; i < n - 1; i++)
+    slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, DECK - ((DECK - LAND) * (i + 1)) / n, 0.05)
   for (const x of [sx0, sx1]) {
     const e = [p3(x, 167.4, LAND - 0.1), p3(x, 169.12, DECK - 0.2), p3(x, 169.12, DECK), p3(x, 167.4, LAND + 0.12)]
-    m.face(e, GALVANISED)
-    m.face([...e].reverse(), GALVANISED)
+    m.face(e, PORCH)
+    m.face([...e].reverse(), PORCH)
   }
   // the ramp: along the front to the west, round the corner, back east to the yard
   const Z = [DECK, 1.19, 0.95, LAND + 0.02],
@@ -252,11 +324,14 @@ function porch(out: Part, fine: boolean) {
       [[72.55, 164.68], [78.75, 164.68], [78.75, 166.12], [72.55, 166.12], Z[2], Z[3]],
     ]
   const plate = (q: V3[]) => {
-    m.face(q, GALVANISED)
-    m.face([...q].reverse().map(([x, y, z]) => [x, y, z - 0.1] as V3), GALVANISED)
+    m.face(q, PORCH)
+    m.face(
+      [...q].reverse().map(([x, y, z]) => [x, y, z - 0.1] as V3),
+      PORCH,
+    )
     for (let i = 0; i < 4; i++) {
       const [a, b] = [q[i], q[(i + 1) % 4]]
-      m.face([[a[0], a[1], a[2] - 0.1], [b[0], b[1], b[2] - 0.1], b, a], GALVANISED)
+      m.face([[a[0], a[1], a[2] - 0.1], [b[0], b[1], b[2] - 0.1], b, a], PORCH)
     }
     out.hit.face(q)
   }
@@ -283,15 +358,24 @@ function porch(out: Part, fine: boolean) {
       [75.2, 166.05, 0.82],
       [75.2, 164.8, 0.82],
     ])
-      box(m, [...at(x, y), LAND - 0.35], 0.07, 0.07, z - LAND + 0.27, 0, GALVANISED)
-  const outer = [p3(78.7, 171.05, Z[0]), p3(72.55, 171.05, Z[1]), p3(71.15, 171.05, Z[1]), p3(71.15, 169.62, Z[1]), p3(71.15, 166.12, Z[2]), p3(71.15, 164.73, Z[2]), p3(72.55, 164.73, Z[2]), p3(78.7, 164.73, Z[3])],
+      box(m, [...at(x, y), LAND - 0.35], 0.07, 0.07, z - LAND + 0.27, 0, PORCH)
+  const outer = [
+      p3(78.7, 171.05, Z[0]),
+      p3(72.55, 171.05, Z[1]),
+      p3(71.15, 171.05, Z[1]),
+      p3(71.15, 169.62, Z[1]),
+      p3(71.15, 166.12, Z[2]),
+      p3(71.15, 164.73, Z[2]),
+      p3(72.55, 164.73, Z[2]),
+      p3(78.7, 164.73, Z[3]),
+    ],
     inner = [p3(78.7, 169.67, Z[0]), p3(72.5, 169.67, Z[1]), p3(72.5, 166.07, Z[2]), p3(78.7, 166.07, Z[3])],
     stair = [
       [p3(sx0, 167.45, LAND + 0.1), p3(sx0, 169.12, DECK), p3(sx0, 169.6, DECK)],
       [p3(sx1, 167.45, LAND + 0.1), p3(sx1, 169.12, DECK), p3(sx1 + 0.15, 171.2, DECK)],
     ]
   for (const path of [outer, inner, ...stair]) {
-    railing(m, path, 0.95, 3, GALVANISED, fine, 1.25)
+    railing(m, path, 0.95, 3, PORCH, fine, 1.25)
     for (let i = 0; i + 1 < path.length; i++) {
       const [a, b] = [path[i], path[i + 1]],
         e = [a, b, [b[0], b[1], b[2] + 0.95] as V3, [a[0], a[1], a[2] + 0.95] as V3]
@@ -319,10 +403,10 @@ function server(out: Part, fine: boolean) {
       L = far(p, q),
       n = Math.round(L / 1.25),
       us = steps(0, L, n)
-    course(m, f, us, -0.8, 0.9, SLAB, r, fine)
-    courses(m, f, us, [1.0, 2.9, 4.6], SLAB, r, fine)
-    courses(m, f, us, [4.7, 6.6, 8.3], SLAB, r, fine)
-    course(m, f, us, 8.4, 9.2, SLAB, r, fine)
+    course(m, f, us, -0.8, 0.9, STONE, r, fine)
+    courses(m, f, us, [1.0, 2.9, 4.6], STONE, r, fine)
+    courses(m, f, us, [4.7, 6.6, 8.3], STONE, r, fine)
+    course(m, f, us, 8.4, 9.2, STONE, r, fine)
     if (fine && i % 2 === 0)
       for (let k = 2; k + 2 < n; k += 4) {
         const [a, b] = [us[k] + 0.1, us[k + 2] - 0.1]
