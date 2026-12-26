@@ -9,12 +9,24 @@ type Coat = Exclude<Paint, string>
 /** Washed concrete: pebbles in light grey cement. */
 export const SLAB: Coat = { mat: 'roof-flat', tint: '#9d9a92', uv: 1.5 },
   SEAM: Paint = { mat: 'concrete', tint: '#7a756d' },
-  /** The recess that runs round the house below every storey. */ GROOVE: Paint = { mat: 'paint', tint: '#34322f' },
+  /** The recess that runs round the house below every storey. */ GROOVE: Paint = { mat: 'paint', tint: '#464446' },
   FOOT: Paint = { mat: 'concrete', tint: '#4b4a47' },
+  /** Set-back foot of the houses, always in the shade: almost black on every photo. */ RECESS: Paint = {
+    mat: 'concrete',
+    tint: '#25241f',
+  },
   /** Aluminium that has stood in the rain for fifty years. */ ALU: Paint = { mat: 'paint', tint: '#a3a8a7' },
   POST: Paint = { mat: 'paint', tint: '#545652' },
+  MULLION: Paint = { mat: 'paint', tint: '#42443f' },
   RAIL: Paint = { mat: 'paint', tint: '#686a66' },
-  BOX: Paint = { mat: 'paint', tint: '#959998' },
+  BOX: Paint = { mat: 'paint', tint: '#8d9190' },
+  /** Over the windows of the tower: slats, the shade between them, the sheet above, and all three as one from afar. */ SLAT: Paint = {
+    mat: 'paint',
+    tint: '#7e8281',
+  },
+  GAPS: Paint = { mat: 'paint', tint: '#303233' },
+  SHEET: Paint = { mat: 'paint', tint: '#5a5d5b' },
+  LOUVRE: Paint = { mat: 'paint', tint: '#5c5f5e' },
   DARK: Paint = { mat: 'paint', tint: '#2d3032' },
   STEEL: Paint = { mat: 'metal', tint: '#8d9496' },
   TAR: Paint = { mat: 'roof-flat', tint: '#3d3d3e' },
@@ -150,19 +162,46 @@ export const PANE: WindowLook = {
   arch: 0,
   room: 'office',
 }
+const BLACK: Paint = { mat: 'lacquer', tint: '#0b0d0d' }
+/** Glass that is black by day: smooth black lacquer, which mirrors the sun and a little sky. (The kit's own dark room gives off some light of its own. In the
+ *  sun that looks black, under a roof it is a grey board, and so is every pane with clear glass before it.) With `w` it gets a flat frame of that width. */
+export function night(
+  p: Part,
+  f: Face,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  d: number,
+  fine: boolean,
+  w = 0,
+  frame: Paint = BLACK,
+) {
+  p.m.face(quad(f, u0, v0, u1, v1, d), BLACK)
+  if (fine && w)
+    for (const [a, b, c, e] of [
+      [u0, v0, u0 + w, v1],
+      [u1 - w, v0, u1, v1],
+      [u0 + w, v0, u1 - w, v0 + w],
+      [u0 + w, v1 - w, u1 - w, v1],
+    ])
+      p.m.face(quad(f, a, b, c, e, d + 0.012), frame)
+}
+
 /** A band of n windows, `w` apart, as it runs along every storey of the tower. Zero is the groove below the storey; the band fills the wall from 1.05
- *  to 2.95. From afar it is one long pane. */
-export function ribbon(n: number, w: number, fine: boolean, seed: string): Part {
+ *  to 2.95. From afar it is one long pane. `low`: panes near the ground get a second one. They mirror houses and trees and not the sky, and the game would
+ *  show a black hole where the photos show blue-grey glass. */
+export function ribbon(n: number, w: number, fine: boolean, seed: string, low = false): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
     L = n * w,
     r = random(seed)
   if (!fine) {
-    p.panes.add(f, 0, 1.12, L, 2.42, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#63655f' }, 0.4)
-    m.face(quad(f, 0, 2.42, L, 2.7), BOX)
-    m.face(quad(f, 0, 2.7, L, 2.95), POST)
-    m.face(quad(f, 0, 1.05, L, 1.12), POST)
+    p.panes.add(f, 0, 1.12, L, 2.38, 0, { ...PANE, sashes: n, fw: 0.2, frame: '#50524d' }, 0.4)
+    m.face(quad(f, 0, 2.38, L, 2.575), BOX)
+    m.face(quad(f, 0, 2.575, L, 2.95), LOUVRE)
+    m.face(quad(f, 0, 1.05, L, 1.12), MULLION)
     return p
   }
   // behind everything a dark sheet, and the flanks of the opening
@@ -170,19 +209,34 @@ export function ribbon(n: number, w: number, fine: boolean, seed: string): Part 
   m.face([f.at(0, 1.05, 0), f.at(0, 1.05, -0.2), f.at(0, 2.95, -0.2), f.at(0, 2.95, 0)], SEAM)
   m.face([f.at(L, 1.05, -0.2), f.at(L, 1.05, 0), f.at(L, 2.95, 0), f.at(L, 2.95, -0.2)], SEAM)
   m.face([f.at(0, 2.95, -0.2), f.at(L, 2.95, -0.2), f.at(L, 2.95, 0), f.at(0, 2.95, 0)], SEAM)
-  f.block(m, 0, 1.05, L, 1.12, -0.19, 0.045, STEEL)
+  f.block(m, 0, 1.05, L, 1.12, -0.19, 0.03, MULLION)
   for (let i = 0; i <= n; i++) {
     const u = i * w,
       a = Math.max(0, u - 0.13),
       b = Math.min(L, u + 0.13)
-    f.block(m, a, 1.12, b, 2.44, -0.19, -0.07, POST)
+    f.block(m, a, 1.12, b, 2.4, -0.19, -0.07, MULLION)
     const c = Math.max(0.02, Math.min(L - 0.02, u))
-    f.block(m, c - 0.018, 1.12, c + 0.018, 2.44, -0.07, 0.04, RAIL) // the rail of the blind
+    f.block(m, c - 0.018, 1.12, c + 0.018, 2.4, -0.07, -0.035, RAIL) // the rail of the blind
     if (i === n) continue
-    p.panes.add(f, a === 0 ? b : u + 0.13, 1.12, Math.min(L, u + w - 0.13), 2.42, -0.12, PANE, r())
+    // offices with a blind, or a light curtain: on the photos two windows out of three have one of them drawn
+    p.panes.add(
+      f,
+      a === 0 ? b : u + 0.13,
+      1.12,
+      Math.min(L, u + w - 0.13),
+      2.38,
+      -0.12,
+      r.chance(0.6) ? { ...PANE, room: 'home' } : PANE,
+      r(),
+    )
+    if (low) p.clear.face(quad(f, (a === 0 ? b : u + 0.13) + 0.03, 1.15, Math.min(L, u + w - 0.13) - 0.03, 2.35, -0.11), 'plain')
   }
-  f.block(m, -0.03, 2.42, L + 0.03, 2.66, -0.19, 0.14, BOX)
-  for (const v of [2.7, 2.765, 2.83, 2.895]) f.block(m, 0, v, L, v + 0.022, -0.16, 0.0, ALU)
+  // box of the blinds, three rounded slats over it, a dull sheet on top: measured on the photo of 2025, 28 times enlarged. Their contrast is low on
+  // purpose, as it is there: white slats on black flicker from the street
+  f.block(m, -0.03, 2.38, L + 0.03, 2.575, -0.19, 0.14, BOX)
+  m.face(quad(f, 0, 2.575, L, 2.856, -0.07), GAPS)
+  for (const v of [2.61, 2.7, 2.788]) f.block(m, 0, v, L, v + 0.047, -0.07, -0.035, SLAT)
+  f.block(m, 0, 2.856, L, 2.95, -0.19, -0.03, SHEET)
   p.stain('sill', f, 0, 0.15, L, 1.03, 0.55)
   return p
 }

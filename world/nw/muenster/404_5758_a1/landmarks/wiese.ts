@@ -181,11 +181,11 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
   }
   return p
 }
-const PRIVET = ['#455221', '#525f28', '#5b672f', '#3d4a1d', '#656f38'].map(leaf),
+const PRIVET = ['#434f22', '#4c5927', '#55612c', '#3c491d', '#5c6732'].map(leaf),
   TWIG = ['#55532c', '#5b4f30'].map(leaf),
-  PRIVET_BODY = leaf('#1c2610')
+  PRIVET_BODY = leaf('#2c3819')
 /** A round hedge of radius `R` and height `h`: a dark body, and small leaves all over it. */
-export function bush(seed: string, R: number, h: number): Part {
+export function bush(seed: string, R: number, h: number, long = 1): Part {
   const p = new Part(),
     r = random(seed),
     w = [r.range(0, 6), r.range(0, 6), r.range(0, 6)],
@@ -198,7 +198,7 @@ export function bush(seed: string, R: number, h: number): Part {
         z = k < 0.62 ? 0.74 * Math.min(1, up / 0.72) + 0.2 * Math.sin(t) : 0.94 + 0.06 * Math.sin(Math.min(1, (k - 0.62) / 0.3) * 1.57),
         n = 1 + 0.035 * Math.sin(a * 3 + w[0]) + 0.025 * Math.sin(a * 7 + w[1] + z * 3) + 0.02 * Math.sin(a * 13 + z * 7 + w[2]),
         s = q * R * n + d * (k < 0.62 ? 1 : 0.25)
-      return [Math.cos(a) * s, Math.sin(a) * s, z * h * (1 + 0.03 * Math.sin(a * 2 + q * 5 + w[1])) + (k < 0.62 ? 0 : d)]
+      return [Math.cos(a) * s, Math.sin(a) * s * long, z * h * (1 + 0.03 * Math.sin(a * 2 + q * 5 + w[1])) + (k < 0.62 ? 0 : d)]
     },
     out = (a: number, k: number): V3 => {
       const up = k < 0.45 ? 0.12 : k < 0.64 ? 0.12 + ((k - 0.45) / 0.19) * 1.9 : 4
@@ -212,7 +212,7 @@ export function bush(seed: string, R: number, h: number): Part {
         q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
       p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
     }
-  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 390)
+  const n = Math.round((2 * R * h * 0.62 + R * R * 0.7) * Math.PI * 520)
   for (let i = 0; i < n; i++) {
     const side = r.chance((2 * h * 0.85) / (2 * h * 0.85 + R)),
       a = r() * TURN,
@@ -228,8 +228,8 @@ export function bush(seed: string, R: number, h: number): Part {
       c,
       unit([o[0] + r.range(-0.6, 0.6), o[1] + r.range(-0.6, 0.6), o[2] + r.range(0.5, 1.6)]),
       r() * TURN,
-      r.range(0.05, 0.08),
-      (0.55 + 0.45 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.8, 1),
+      r.range(0.042, 0.066),
+      (0.6 + 0.4 * Math.min(1, c[2] / (h * 0.8))) * r.range(0.85, 1),
     )
   }
   return p

@@ -12,6 +12,7 @@ import {
   DARK,
   far,
   FOOT,
+  RECESS,
   GAP,
   groove,
   inset,
@@ -40,12 +41,13 @@ const O: V2 = [49, 187.8],
   /** Groove below storey k, which is also its floor. */ Z = (k: number) => 2 + 3.6 * k,
   TOP = 36.36,
   LOW = 1.32
-const ORANGE: Paint = { mat: 'wood', tint: '#57301f' },
+const ORANGE: Paint = { mat: 'wood', tint: '#40231a' },
   /** Walls of the stairwell. They are pale in reality, but the shade in there is deeper than the light grid of the game can tell. */ WELL: Paint =
     { mat: 'plaster', tint: '#36352f' },
   CAP: Paint = { mat: 'paint', tint: '#5b5a57' },
-  FRAME: Paint = { mat: 'paint', tint: '#5a5c56' },
-  HALL: Paint = { mat: 'plaster', tint: '#7d7b6b' },
+  FRAME: Paint = { mat: 'paint', tint: '#51524e' },
+  HALL: Paint = { mat: 'plaster', tint: '#d6d2ae' },
+  /** Slabs without the grey of fifty years. */ CLEAN = { ...SLAB, tint: '#a5a39e' },
   GRID: Paint = { mat: 'paint', tint: '#8d9597' },
   STAIR: Paint = { mat: 'concrete', tint: '#2f302f' },
   TURQUOISE: Paint = { mat: 'paint', tint: '#a4d0cd' }
@@ -55,38 +57,44 @@ function corridorEnd(fine: boolean): Part {
   const p = new Part(),
     m = p.m,
     f = new Face([0, 0, 0], [0, -1, 0]),
-    [W, H, D] = [2.45, 2.87, 2.6]
+    [W, H, D] = [2.45, 2.87, 5.6]
   if (!fine) {
     p.panes.add(f, 0, 0, W, H, 0, { ...PANE, transom: 0.46, frame: '#5a5c56', fw: 0.16 }, 0.3)
     return p
   }
   // reveal, frame, the bar across and the grille above
+  const B = 0.085
   for (const [u0, v0, u1, v1] of [
-    [0, 0, 0.13, H],
-    [W - 0.13, 0, W, H],
-    [0.13, 0, W - 0.13, 0.1],
-    [0.13, H - 0.1, W - 0.13, H],
-    [0.13, 1.28, W - 0.13, 1.37],
+    [0, 0, B, H],
+    [W - B, 0, W, H],
+    [B, 0, W - B, 0.09],
+    [B, H - 0.07, W - B, H],
+    [B, H - 0.34, W - B, H - 0.29],
+    [B, 1.29, W - B, 1.36],
   ])
     f.block(m, u0, v0, u1, v1, -0.16, -0.02, FRAME)
-  f.block(m, -0.02, -0.02, W + 0.02, 0.035, -0.02, 0.06, FRAME)
+  // the sill hangs over the groove below it
+  f.block(m, -0.03, -0.12, W + 0.03, 0.035, -0.02, 0.06, { mat: 'paint', tint: '#5f605c' })
   // the flanks of the opening, or one could look past the frame into the hollow house
   m.face([f.at(0, 0, 0), f.at(0, 0, -0.17), f.at(0, H, -0.17), f.at(0, H, 0)], SEAM)
   m.face([f.at(W, 0, -0.17), f.at(W, 0, 0), f.at(W, H, 0), f.at(W, H, -0.17)], SEAM)
   m.face([f.at(0, H, -0.17), f.at(W, H, -0.17), f.at(W, H, 0), f.at(0, H, 0)], SEAM)
-  m.face(quad(f, 0.13, H - 0.34, W - 0.13, H - 0.1, -0.12), DARK)
-  for (let i = 0; i < 4; i++) f.block(m, 0.13, H - 0.33 + i * 0.058, W - 0.13, H - 0.305 + i * 0.058, -0.12, -0.05, ALU)
-  p.clear.face(quad(f, 0.13, 0.1, W - 0.13, 1.28, -0.1), 'plain')
-  p.clear.face(quad(f, 0.13, 1.37, W - 0.13, H - 0.34, -0.1), 'plain')
-  // the corridor
-  const [a, b] = [0.02, W - 0.02]
+  // a strip of sheet with three slots lets the smoke out
+  m.face(quad(f, B, H - 0.29, W - B, H - 0.07, -0.07), FRAME)
+  for (let k = 0; k < 3; k++)
+    m.face(quad(f, B + 0.02, H - 0.275 + k * 0.066, W - B - 0.02, H - 0.24 + k * 0.066, -0.066), { mat: 'paint', tint: '#191b1a' })
+  // the corridor. There is no pane in the frame: the kit's lays a grey veil over what lies behind it, while from the street one sees straight in
+  const [a, b] = [0.02, W - 0.02],
+    DIM: Paint = { mat: 'plaster', tint: '#4a4b43' }
   m.face([f.at(a, 0.02, -D), f.at(a, 0.02, -0.16), f.at(a, H, -0.16), f.at(a, H, -D)].reverse(), HALL)
   m.face([f.at(b, 0.02, -D), f.at(b, 0.02, -0.16), f.at(b, H, -0.16), f.at(b, H, -D)], HALL)
   m.face([f.at(a, 0.02, -0.16), f.at(b, 0.02, -0.16), f.at(b, 0.02, -D), f.at(a, 0.02, -D)], { mat: 'paint', tint: '#77746a' })
-  m.face([f.at(a, H - 0.02, -D), f.at(b, H - 0.02, -D), f.at(b, H - 0.02, -0.16), f.at(a, H - 0.02, -0.16)], HALL)
-  m.face(quad(f, a, 0.02, b, H, -D), { mat: 'plaster', tint: '#6f7675' })
-  f.block(m, 0.95, 0.06, W - 0.06, 0.74, -0.42, -0.28, { mat: 'paint', tint: '#3f5868' })
-  f.block(m, 0.13, 1.0, W - 0.13, 1.035, -0.3, -0.26, FRAME)
+  m.face([f.at(a, H - 0.02, -D), f.at(b, H - 0.02, -D), f.at(b, H - 0.02, -0.16), f.at(a, H - 0.02, -0.16)], DIM)
+  m.face(quad(f, a, 0.02, b, H, -D), DIM)
+  // the radiator stands free before it, black, with ribs
+  f.block(m, 0.6, 0.24, W - 0.06, 1.02, -0.42, -0.3, { mat: 'paint', tint: '#0f1313' })
+  for (let u = 0.64; u < W - 0.1; u += 0.12) f.block(m, u, 0.26, u + 0.05, 1, -0.31, -0.285, { mat: 'paint', tint: '#171c1d' })
+  for (const u of [0.74, W - 0.3]) f.block(m, u, 0.02, u + 0.04, 0.24, -0.38, -0.34, { mat: 'paint', tint: '#171c1d' })
   return p
 }
 /** One storey of a glazed staircase as seen through the glass: half landing at the window, a flight down and one up, the floor behind. */
@@ -399,6 +407,11 @@ export default landmark({
     m.wear = 1.15
     // a blank white plate on the southern wall, seen in both photos from the street
     if (fine) south.block(m, 12.2, 10.35, 13.4, 11.25, 0, 0.06, { mat: 'paint', tint: '#dcdcd6' })
+    // and a small one with two dark marks, low on the left
+    if (fine) {
+      south.block(m, 3.8, 3.86, 4.24, 4.54, 0, 0.03, { mat: 'paint', tint: '#bfc3c2' })
+      for (const u of [3.85, 4.02]) m.face(quad(south, u, 3.91, u + 0.1, 3.97, 0.034), { mat: 'paint', tint: '#2b2d2c' })
+    }
     // ---- the two narrow ends: a column of tall windows between slabs
     const tall = corridorEnd(fine)
     for (const [f, L] of [
@@ -412,7 +425,12 @@ export default landmark({
       for (let k = 0; k < 9; k++) {
         const z = Z(k),
           rows = [z + GAP, z + 1.05, z + 2.95, z + 3.6]
-        courses(m, f, left, rows, SLAB, r, fine)
+        // somebody has cleaned the lowest slabs left of the window
+        if (fine && !k && f === south) {
+          course(m, f, left, rows[0], rows[1] - 0.009, CLEAN, r, fine)
+          m.face(quad(f, 0, rows[1] - 0.009, 5.25, rows[1] + 0.009), SEAM)
+          courses(m, f, left, [rows[1] + 0.009, rows[2], rows[3]], SLAB, r, fine)
+        } else courses(m, f, left, rows, SLAB, r, fine)
         courses(m, f, right, rows, SLAB, r, fine)
         course(m, f, [5.25, 6.475, 7.7], z + 2.95, z + 3.6, SLAB, r, fine)
         if (f === north && k === 1) m.face(quad(f, 5.25, z + 0.08, 7.7, z + 2.95), SLAB)
@@ -424,15 +442,15 @@ export default landmark({
       ])
     }
     // ---- the east front: offices between the two staircases
-    const three = ribbon(3, 1.2267, fine, 'three'),
-      long = ribbon(28, 1.2429, fine, 'east'),
+    const three = [false, true].map(low => ribbon(3, 1.2267, fine, `three${low}`, low)),
+      long = [false, true].map(low => ribbon(28, 1.2429, fine, `east${low}`, low)),
       stairs = staircase(fine, fine ? flight() : new Part()),
       usE = Array.from({ length: 29 }, (_, i) => 7.7 + 1.2429 * i)
     for (let k = 0; k < 9; k++) {
       const z = Z(k)
       for (const [us, part] of [
-        [[0.25, 1.4767, 2.7033, 3.93], three],
-        [usE, long],
+        [[0.25, 1.4767, 2.7033, 3.93], three[k < 4 ? 1 : 0]],
+        [usE, long[k < 4 ? 1 : 0]],
       ] as const) {
         course(m, east, us, z + GAP, z + 1.05, SLAB, r, fine)
         course(m, east, us, z + 2.95, z + 3.6, SLAB, r, fine)
@@ -455,16 +473,16 @@ export default landmark({
       [7.72, 42.5],
     ])
     // ---- the west front: thirty windows, then bare wall
-    const thirty = ribbon(30, 1.2483, fine, 'west'),
-      twentySix = ribbon(26, 1.2483, fine, 'west low'),
-      two = ribbon(2, 1.2483, fine, 'door'),
+    const thirty = [false, true].map(low => ribbon(30, 1.2483, fine, `west${low}`, low)),
+      twentySix = ribbon(26, 1.2483, fine, 'west low', true),
+      two = ribbon(2, 1.2483, fine, 'door', true),
       usW = Array.from({ length: 31 }, (_, i) => 0.25 + 1.2483 * i),
       bare = [37.7, 38.95, 40.2, 41.45, 42.7, 43.95, 45.2, 46.57, LW]
     for (let k = 0; k < 9; k++) {
       const z = Z(k)
       if (k) {
         course(m, west, usW, z + GAP, z + 1.05, SLAB, r, fine)
-        out.on(west, thirty, 0.25, z)
+        out.on(west, thirty[k < 4 ? 1 : 0], 0.25, z)
       } else {
         // under the bridge two windows make way for the door
         course(m, west, usW.slice(0, 27), z + GAP, z + 1.05, SLAB, r, fine)
@@ -495,8 +513,8 @@ export default landmark({
     coping(m, HOUSE, 36.28, TOP, CAP, 0.04, 0.25, 35.82, { mat: 'concrete', tint: '#77746d' })
     roof(out, fine)
     // the foot stands back, so the house seems to float a hand above the lawn
-    soffit(m, HOUSE, LOW, FOOT)
-    prism(m, inset(HOUSE, 0.55), -1.2, LOW, FOOT, false)
+    soffit(m, HOUSE, LOW, RECESS)
+    prism(m, inset(HOUSE, 0.55), -1.2, LOW, RECESS, false)
     prism(out.hit, HOUSE, -1.2, TOP)
 
     westBridge(out, fine)

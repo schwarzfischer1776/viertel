@@ -8,8 +8,8 @@ import { box, lathe, tube } from '../../../../../kit/shapes.ts'
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   WHITE = paint('#dcdedb'),
   BLACK = paint('#1b1d1e'),
-  BLUE = paint('#1f56a5'),
-  RED = paint('#a5282c'),
+  BLUE = paint('#17396e'),
+  RED = paint('#5a141a'),
   BACK: Paint = { mat: 'metal', tint: '#969b9c' },
   /** The back of a plate that hangs in a frame. */ REAR = paint('#2c3033')
 /** A flat shape that faces south, `d` before the pole. */
@@ -250,7 +250,8 @@ export function stop(): Part {
     BACK,
   )
   flat(p.m, eight(0.487), 0.045, WHITE)
-  flat(p.m, eight(0.428), 0.047, RED)
+  // under the crowns, so it takes a lighter red than the signs in the sun
+  flat(p.m, eight(0.428), 0.047, paint('#9c2229'))
   p.signs.push({ text: 'STOP', at: [0, -0.049, z], bearing: 180, w: 0.72, h: 0.3, kind: 'letters', fg: '#ecedea' })
   return p
 }
