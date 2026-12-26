@@ -1,9 +1,12 @@
 // Three rows of flats from the 1950s between Hittorfstraße and Rottendorffweg, each house in a colour of its own: ochre, pale yellow, orange, rose.
 // Entrances and staircases look east, balconies west. The fronts to Hittorfstraße were read from street pictures, the balconies from the air.
+// With them the clinker house on the corner (eckhaus.ts), its fence, and the white garden wall at the bend of Rottendorffweg.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, Face, prism, random, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { DARK, far, PANE, quad, side, STEEL } from './bauteile.ts'
+import { groundAt } from './boden.ts'
+import { CORNER, corner } from './eckhaus.ts'
 
 const O: V2 = [45, 60],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -113,7 +116,7 @@ const HOUSES: House[] = [
   // Hittorfstraße 65, 63, 61
   {
     ring: [at(80.48, 66.84), at(79.3, 89.37), at(69.83, 88.87), at(71.01, 66.35)],
-    z: 62.32, eaves: 71.91, ridge: 75.22, wall: '#c0852f',
+    z: 62.32, eaves: 71.91, ridge: 75.22, wall: '#bc8752',
     small: [4.35, 6.45, 13.35, 15.5], wide: [1.6, 18], stairs: [10.4],
     west: [[5.8, 2.2], [9.6, 2.2], [13.6, 2.2], [16.2, 1]], balconies: [[0.9, 4.4], [18.9, 22.3]],
     stacks: [0.2, 0.33, 0.78, 0.9],
@@ -135,21 +138,21 @@ const HOUSES: House[] = [
   // Rottendorffweg 46, 44, 42
   {
     ring: [at(42.74, 64.06), at(41.3, 83.19), at(31.9, 82.48), at(33.35, 63.35)],
-    z: 62.57, eaves: 72.14, ridge: 75.47, wall: '#b86238',
+    z: 62.57, eaves: 72.14, ridge: 75.47, wall: '#bb7f69',
     small: [4.2, 6.2, 11.2, 13.2], wide: [1.3, 15.6], stairs: [8.9],
     west: [[6, 2.7], [10.8, 2.7]], balconies: [[0.8, 4.2], [15.1, 18.6]],
     stacks: [0.2, 0.3, 0.72, 0.8],
   },
   {
     ring: [at(45.38, 49.44), at(44.21, 64.17), at(34.93, 63.47), at(36.1, 48.71)],
-    z: 62.6, eaves: 72.17, ridge: 75.46, wall: '#c0873a',
+    z: 62.6, eaves: 72.17, ridge: 75.46, wall: '#c59b63',
     small: [1.4, 6.9, 9.0], wide: [11.6], stairs: [4.2],
     west: [[1.8, 1], [8.3, 2]], balconies: [[3.3, 7.0], [11.0, 14.4]],
     stacks: [0.15, 0.5, 0.62, 0.9],
   },
   {
     ring: [at(46.18, 39.32), at(45.38, 49.44), at(36.1, 48.71), at(36.82, 38.55)],
-    z: 62.66, eaves: 72.14, ridge: 75.43, wall: '#c0873a',
+    z: 62.66, eaves: 72.14, ridge: 75.43, wall: '#c59b63',
     small: [1.2, 3.3, 8.2], wide: [], stairs: [5.8],
     west: [[1.2, 1.9]], balconies: [[4.2, 7.6]],
     gable: [2.2, 5.6], stacks: [0.35, 0.7],
@@ -157,25 +160,88 @@ const HOUSES: House[] = [
   // Rottendorffweg 52, 50
   {
     ring: [at(6.39, 62.16), at(4.9, 75.76), at(-4.04, 74.78), at(-2.54, 61.18)],
-    z: 62.81, eaves: 72.58, ridge: 75.72, wall: '#a0453f',
+    z: 62.81, eaves: 72.58, ridge: 75.72, wall: '#b56c64',
     small: [3.4, 5.5], wide: [10.2], stairs: [7.8],
     west: [[6.5, 2.7], [10.7, 2.2]], balconies: [[1.5, 5]],
     stacks: [0.25, 0.7, 0.88],
   },
   {
     ring: [at(10.99, 39.8), at(8.5, 62.39), at(-0.66, 61.39), at(1.85, 38.73)],
-    z: 62.83, eaves: 72.5, ridge: 75.76, wall: '#ba683b',
+    z: 62.83, eaves: 72.5, ridge: 75.76, wall: '#bb7f69',
     small: [4.3, 6.5, 12.6, 14.8], wide: [1.3, 18.8], stairs: [9.6],
     west: [[1.6, 2], [8.1, 2.3], [12, 2]], balconies: [[4, 8 - 0.3], [14.8, 19]],
     gable: [2.4], stacks: [0.12, 0.33, 0.55, 0.75, 0.92],
   },
 ]
 
+/** A point on the ground, or `up` metres above it. */
+const on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x, y) - BASE + up]
+/** The white wall of the garden at the bend, 1.75 m high, with a grey foot and a cap of tiles, and the steps beside it. */
+function garden(out: Part, fine: boolean) {
+  const m = out.m,
+    path = ([[36.24, 13.6], [35.75, 10], [35.12, 6], [34.75, 2.6]] as V2[]).map(q => on(...q)),
+    h = 1.75
+  sweep(m, path, [[0.12, 0.3], [0.12, h], [-0.12, h], [-0.12, 0.3]], 0, { mat: 'plaster', tint: '#cbc8bf', uv: 1.4 }, false)
+  sweep(m, path, [[0.14, -0.4], [0.14, 0.32], [-0.14, 0.32], [-0.14, -0.4]], 0, { mat: 'concrete', tint: '#8b8a86' }, false)
+  sweep(m, path, [[0.19, h - 0.01], [0.19, h + 0.04], [0, h + 0.13], [-0.19, h + 0.04], [-0.19, h - 0.01]], 0, { mat: 'roof-tile', tint: '#b9b2a6' }, false)
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [a, b] = [path[i], path[i + 1]]
+    box(out.hit, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2]) - 0.3], Math.hypot(b[0] - a[0], b[1] - a[1]), 0.26, h + 0.4, Math.atan2(b[1] - a[1], b[0] - a[0]))
+  }
+  for (let i = 0; i < 3; i++) {
+    const q = on(35.98 - i * 0.32, 15.52)
+    box(m, [q[0], q[1], q[2] - 0.3], 0.36, 1.3, 0.3 + 0.16 * (i + 1), 0, { mat: 'brick', tint: '#6d4a3e' })
+  }
+  if (!fine) return
+  // white paint runs grey under the cap and green over the foot
+  for (let i = 0; i + 1 < path.length; i++) {
+    const f = side([path[i + 1][0], path[i + 1][1]], [path[i][0], path[i][1]], Math.min(path[i][2], path[i + 1][2])),
+      L = far([path[i][0], path[i][1]], [path[i + 1][0], path[i + 1][1]])
+    out.stain('ledge', f, 0.05, h - 0.6, L - 0.05, h, 0.5, 0.135)
+    out.stain('damp', f, 0.05, 0.3, L - 0.05, 0.8, 0.35, 0.135)
+  }
+}
+/** Piers of clinker with a white fence between them, and a gate at the corner. */
+function fence(out: Part, fine: boolean) {
+  const m = out.m,
+    line = (y: number): V2 => [82.98 + (y - 3.2) * 0.125, y],
+    PIER: Paint = { mat: 'brick', tint: '#5f4b44' },
+    turn = Math.atan2(1, 0.125)
+  const spots: [y: number, w: number, h: number][] = [[16.45, 0.6, 1.3], [13.35, 0.4, 1.25], [10.75, 0.4, 1.05], [8.15, 0.4, 1.05], [5.55, 0.4, 1.05], [2.95, 0.4, 1.05]]
+  for (const [y, w, h] of spots) {
+    const q = on(...line(y))
+    box(m, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn, PIER)
+    box(m, [q[0], q[1], q[2] + h], w + 0.07, 0.47, 0.05, turn, { mat: 'concrete', tint: '#77716a' })
+  }
+  for (let i = 0; i + 1 < spots.length; i++) {
+    const [y1, w1] = spots[i],
+      [y0, w0] = spots[i + 1],
+      gate = i === 0,
+      a = on(...line(y0 + w0 / 2)),
+      b = on(...line(y1 - w1 / 2)),
+      L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+      at = (t: number, up: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + up]
+    if (gate) box(m, [mid[0], mid[1], mid[2] + 0.05], L, 0.035, 0.34, turn, WHITE)
+    else box(m, [mid[0], mid[1], mid[2] - 0.3], L, 0.24, 0.62, turn, PIER)
+    const [lo, hi] = gate ? [0.39, 1.14] : [0.38, 0.98]
+    box(m, [mid[0], mid[1], mid[2] + lo], L, 0.03, 0.03, turn, WHITE)
+    box(m, [mid[0], mid[1], mid[2] + hi], L, 0.03, 0.03, turn, WHITE)
+    if (fine) for (let k = 1, n = Math.round(L / 0.12); k < n; k++) tube(m, [at(k / n, lo), at(k / n, hi)], 0.011, 4, WHITE)
+    box(out.hit, [mid[0], mid[1], mid[2] - 0.3], L, 0.3, 1.4, turn)
+  }
+  // more fence out of sight of the solved picture: the wall runs on to the neighbour
+  for (const [y, w, h] of spots) { const q = on(...line(y)); box(out.hit, [q[0], q[1], q[2] - 0.3], w, 0.4, h + 0.3, turn) }
+}
+
 export default landmark({
   title: 'Wohnzeilen an Hittorfstraße und Rottendorffweg',
   sources: [
     'https://www.mapillary.com/app/?pKey=1195043016032686',
     'https://www.mapillary.com/app/?pKey=905301775380242',
+    'https://www.mapillary.com/app/?pKey=1694279020766125',
+    'https://www.mapillary.com/app/?pKey=471572404965074',
+    'https://www.mapillary.com/app/?pKey=1132833654270728',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Mensa_II_und_Mathematisches_Institut_--_2014_--_8257.jpg',
     'Geobasis NRW: LoD2, orthophoto',
   ],
@@ -295,6 +361,9 @@ export default landmark({
       }
       prism(out.hit, o.ring, g - 1.3, o.eaves - BASE)
     }
+    out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
+    garden(out, fine)
+    fence(out, fine)
     return out
   },
 })
