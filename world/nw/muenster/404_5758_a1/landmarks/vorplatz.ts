@@ -5,6 +5,7 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, facing, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { far, railing } from './bauteile.ts'
 import { groundAt } from './boden.ts'
+import { seams } from './naht.ts'
 import { names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, ivy, meadow, weeds } from './wiese.ts'
 
@@ -494,6 +495,7 @@ export default landmark({
     out.put(stopSign(), on(...plates), facing(195))
     out.put(names([['Einsteinstraße', 74, 3.1, 0.035, 0.6], ['Hittorfstraße', 171, 2.87, 0.035, 0.6]]), on(...plates)) // prettier-ignore
     overBlue(out, (x, y) => [x - O[0], y - O[1]], Z, 'north')
+    seams(out, O, Z)
     const large = new Part()
     tube(large.m, [[0, 0, -0.2], [0, 0, 2.94]], 0.035, 8, GALV, true) // prettier-ignore
     shared(large.m, 2.6, 0.3)
