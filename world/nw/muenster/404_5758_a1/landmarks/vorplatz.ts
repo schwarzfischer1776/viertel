@@ -619,20 +619,30 @@ export default landmark({
     box(m, [well[0], well[1], well[2] + 0.07], 5.8, 1.05, 0.012, 0, { mat: 'metal', tint: '#2b2e2f' })
     for (let i = 0; i <= 28; i++) box(m, [well[0] - 2.9 + (i * 5.8) / 28, well[1], well[2] + 0.082], 0.02, 1.05, 0.014, 0, GALV)
     // each lid lies in the slope of its street
-    const cover = (x: number, y: number) => {
+    const cover = (x: number, y: number, pale = false) => {
       const ring = (R: number, up: number) =>
           Array.from({ length: 24 }, (_, i) => [x + Math.cos((i / 24) * 6.2832) * R, y + Math.sin((i / 24) * 6.2832) * R, up] as V3).map(
             q => on(q[0], q[1], q[2] - 0.06),
           ),
-        [a, b, c] = [ring(0.42, 0.004), ring(0.4, 0.016), ring(0.32, 0.018)]
+        // the yard of the garages is not as even as the street, so its lids lie a little higher
+        up = pale ? 0.02 : 0,
+        [a, b, c] = [
+          ring(pale ? 0.38 : 0.42, pale ? -0.03 : 0.004),
+          ring(pale ? 0.36 : 0.4, 0.016 + up),
+          ring(pale ? 0.23 : 0.32, 0.018 + up),
+        ],
+        RIM: Paint = pale ? { mat: 'metal', tint: '#5a5853' } : { mat: 'concrete', tint: '#6f6e6a' },
+        LID: Paint = pale ? { mat: 'concrete', tint: '#a39c92' } : { mat: 'metal', tint: '#3f4140' }
       for (let i = 0; i < 24; i++) {
         const j = (i + 1) % 24
-        m.face([a[i], a[j], b[j], b[i]], { mat: 'concrete', tint: '#6f6e6a' })
-        m.face([b[i], b[j], c[j], c[i]], { mat: 'concrete', tint: '#6f6e6a' })
-        m.face([on(x, y, -0.042), c[i], c[j]], { mat: 'metal', tint: '#3f4140' })
+        m.face([a[i], a[j], b[j], b[i]], RIM)
+        m.face([b[i], b[j], c[j], c[i]], RIM)
+        m.face([on(x, y, -0.042 + up), c[i], c[j]], LID)
       }
     }
     for (const [x, y] of [[89.3, 132.32], [69, 129.6], [109.6, 139.3], [146.3, 153.5], [186, 171.4], [226.4, 192.2], [48.4, 120.3]]) cover(x, y) // prettier-ignore
+    // two in the yard of the garages have a filling of concrete
+    for (const [x, y] of [[49.75, 26.7], [50.6, 25.7]]) cover(x, y, true) // prettier-ignore
     // in the red lane of Hittorfstraße the covers were painted over with it: only the iron rim shows, 0.76 m wide
     for (const [x, y] of [[91.05, 18.27], [92.28, 19.04], [94.05, 54.92], [95.08, 55.68], [92.6, 91.05], [93.5, 91.9], [87.95, 109.85]])
       for (let i = 0; i < 24; i++) {

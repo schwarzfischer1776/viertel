@@ -6,23 +6,24 @@
   "about": "The mathematics and computer science tower of the University of Münster with its two lecture halls on stilts and the glazed bridge above the forecourt, the red cycle street, the brick and plaster rows of Rottendorffweg and the old barracks on Einsteinstraße.",
   "view": [99.33, 128.66, 304.56, 12.4, 62, 1.65],
   "compared": [
-    { "view": [99.33, 128.66, 304.56, 12.4, 52.18, 1.65], "photo": "https://commons.wikimedia.org/wiki/File:Hauptgeb%C3%A4ude_des_Fachbereichs_f%C3%BCr_Mathematik_und_Informatik_der_Universit%C3%A4t_M%C3%BCnster.jpg", "by": "DerStruffel, CC BY 4.0", "differs": "The photo is from April 2025: the limes on the left are only just in leaf, in the game they are full and hide a little more of the hall. Two building cranes behind the tower are left out on purpose. The kerb is lighter and has a gutter of setts that the real street lacks. Other cars are parked." },
-    { "view": [83.43, 129.72, 346.5, 2.2, 67.9, 1.31], "photo": "https://www.mapillary.com/app/?pKey=1211121374460209", "by": "Morina, CC BY-SA 4.0", "differs": "The photo is from a grey day in February 2026: trees and hedges are bare, the meadow on the bank is mown and brown, a crane stands behind the roof. The game shows summer with tall grass. Concrete and glass are lighter in the sun. The stickers on lamps and signs are left out." },
-    { "view": [191.94, 171.97, 67.27, 7.42, 52.42, 1.4], "photo": "https://www.mapillary.com/app/?pKey=1091574566425385", "by": "Morina, CC BY-SA 4.0", "differs": "The chestnuts are brown and half bare in September 2025, here they stand in full leaf with the leaves of a plane tree, the only model with a crown as high. The kerb is lighter and has a gutter of setts. The photo leans by two degrees and shows the bonnet of the car it was taken from." },
-    { "view": [96.81, 32.21, 7.71, 2.35, 66.7, 1], "photo": "https://www.mapillary.com/app/?pKey=905301775380242", "by": "Morina, CC BY-SA 4.0", "differs": "In February 2026 one sees the striped front of Hittorfstraße 62 through bare trees, in the summer of the game their leaves hide it. The old pine beside the sign is rounder and denser. The setts vary more in colour and the kerb is lighter. Other cars are parked, the white one in front is missing." },
-    { "view": [90.3, 25.1, 219.8, 8, 50], "photo": "https://www.mapillary.com/app/?pKey=1694279020766125", "by": "descilla, CC BY-SA 4.0", "differs": "The photo is from 2016. Since then the hedge on the right has grown and the sign and the thick dashes of the first cycle street are gone, so they are left out. The street names stand on blue signs on a pole of their own, in Münster they are white and hang below the priority sign. The grey cabinet is clean." }
+    { "view": [99.33, 128.66, 304.56, 12.4, 52.18, 1.65], "photo": "https://commons.wikimedia.org/wiki/File:Hauptgeb%C3%A4ude_des_Fachbereichs_f%C3%BCr_Mathematik_und_Informatik_der_Universit%C3%A4t_M%C3%BCnster.jpg", "by": "DerStruffel, CC BY 4.0", "differs": "April 2025: the limes are only just in leaf, in the summer of the game they hide a good part of the lecture halls and shade the street. Two building cranes are left out on purpose. The kerb is lighter and has a gutter of setts. The middle dashes come every nine metres, really every six. Posts and signs carry no stickers. Other cars are parked." },
+    { "view": [83.43, 129.72, 346.5, 2.2, 67.9, 1.31], "photo": "https://www.mapillary.com/app/?pKey=1211121374460209", "by": "Morina, CC BY-SA 4.0", "differs": "A grey day in February 2026: trees and hedges are bare, the meadow on the bank is brown, a crane stands behind the halls. The game shows summer with tall grass, and in its sun concrete and glass are lighter. The photo leans by three degrees. The stickers on lamps and signs are left out." },
+    { "view": [190.38, 171.75, 67.65, 7.77, 50.73, 1.08], "photo": "https://www.mapillary.com/app/?pKey=1091574566425385", "by": "Morina, CC BY-SA 4.0", "differs": "September 2025: the chestnuts are brown and half bare. Here they are in full leaf with the crown of a plane tree, the only model that branches as high, so the street lies in deeper shade. The footpath is more chequered than the worn clinker, the kerb lighter, with a gutter of setts. The photo leans by two degrees and shows a bonnet." },
+    { "view": [95.41, 35.25, 8.61, 2.45, 68.08, 1.07], "photo": "https://www.mapillary.com/app/?pKey=905301775380242", "by": "Morina, CC BY-SA 4.0", "differs": "In February 2026 one sees Hittorfstraße 62 through bare trees, in the summer of the game their leaves hide it. The great fir beside the sign is denser. The setts vary more in colour and the kerb is lighter. The red lane has fine cracks from the kit. Other cars are parked." },
+    { "view": [90.3, 25.1, 219.8, 4.6, 50], "photo": "https://www.mapillary.com/app/?pKey=1694279020766125", "by": "descilla, CC BY-SA 4.0", "differs": "The photo is from 2016. Since then the signs of the cycle street were replaced and the grey cabinet painted dark, here they are as in 2022 and 2026. The kit sets the pole with the street names by itself, two metres off its place and with boards twice as large. Beyond the pink house begins a block that nobody has built yet." },
+    { "view": [85.84, 118.97, 345.73, 2.39, 68.8, 1.01], "photo": "https://www.mapillary.com/app/?pKey=839240005838804", "by": "Morina, CC BY-SA 4.0", "differs": "February 2026: bare trees, a grey sky, leaves on the ground. Crane, fence and yellow signs of a building site are left out on purpose. The worn paint was traced from this picture, without its finest crumbs. The kerb is lighter and has a gutter of setts. The names on the left stand on a pole that the kit sets by itself." }
   ],
   "problems": [
     [208, 174, "green", "The four great chestnuts of the street carry the crown of a plane tree. The chestnut of the kit starts to branch much too low."],
-    [84.7, 18, "near", "Street names stand on blue signs. In Münster they are white with black letters; the kit has only the blue ones."],
-    [60, 128, "ground", "All kerbs are light and have a gutter of setts. The real ones are dark granite beside plain asphalt; a recipe cannot change that."],
-    [70, 141, "ground", "The small pavers of the cycle paths vary too much in colour. The real clinker is almost one shade."],
+    [86.2, 17.4, "near", "The kit sets this pole with street names by itself: two metres off, boards twice as large. The one at 77, 124 does not exist at all."],
+    [60, 128, "ground", "All kerbs are light with a gutter of setts, really dark granite beside plain asphalt. The middle dashes come every nine metres, really every six."],
+    [70, 141, "ground", "The small pavers of cycle paths, footpaths and bays vary too much in colour. The real clinker is almost one shade."],
     [140, 113, "outline", "Hittorfstraße 62: the fronts to the north and east repeat the western one. No free photo shows them."],
     [35, 205, "outline", "Tower, lecture halls and CIT: the fronts to the north follow the southern ones and the survey. No free photo shows them."],
     [150, 222, "near", "Barracks: the rear towards the yard is taken over from the street front. The yard is closed to the public."],
     [134, 17, "near", "Hittorfstraße 56 and 58: colours and roofs follow the aerial picture, most windows are what the kit makes of the height."],
     [130, 123, "near", "Container and hut behind the tall block are known from above only. Their height and walls are a guess."],
-    [238, 206, "near", "The bus shelter is the one of the kit: the same place and size, a plainer frame than in the picture of September 2025."]
+    [45.7, 45.6, "near", "Rottendorffweg 42, 44 and 46: no free picture shows the fronts to the east. Doors and stairs follow Hittorfstraße 61 to 65."]
   ],
   "landmarks": [
     { "src": "mathematik", "replaces": ["DENW49AL00009WlC", "UUID_a8a93681-7f71-4f29-b1d4-803816e97a09", "UUID_6260e013-02df-4e80-8aad-88118a7c3e96"] },
@@ -196,7 +197,10 @@
     { "s": "concrete", "r": "lane", "p": [[46.8, 21.5], [50.2, 21.2], [59.8, 20.5], [59.6, 18.7], [50.1, 19.9], [49.4, 13.2], [46.3, 13.5]], "tint": "#8d887d" },
     { "s": "asphalt", "r": "lane", "p": [[48.9, 82.8], [65.4, 83.6], [65.8, 89.9], [63, 89.4], [48.8, 89.4]], "tint": "#5d5e5f" },
     { "s": "sand", "r": "green", "p": [[17, 88.6], [27, 90.2], [26.6, 92.4], [16.6, 90.8]] },
-    { "s": "soil", "r": "green", "p": [[80.5, 116.5], [82.3, 117], [81.9, 118.8], [80.1, 118.3]], "tint": "#5a4a38" }
+    { "s": "soil", "r": "green", "p": [[80.5, 116.5], [82.3, 117], [81.9, 118.8], [80.1, 118.3]], "tint": "#5a4a38" },
+    { "s": "paving-red", "r": "lane", "p": [[77.2, 95.5], [82.2, 96.8], [80.9, 98.4], [79.9, 100.7], [78.5, 101.5], [76.6, 100.4], [76.8, 97.8]], "tint": "#8a7264" },
+    { "s": "concrete", "r": "road", "p": [[49.95, 26.7], [49.93, 26.79], [49.87, 26.86], [49.79, 26.89], [49.71, 26.89], [49.63, 26.86], [49.57, 26.79], [49.55, 26.7], [49.57, 26.61], [49.63, 26.54], [49.71, 26.51], [49.79, 26.51], [49.87, 26.54], [49.93, 26.61]], "tint": "#aca59c" },
+    { "s": "concrete", "r": "road", "p": [[50.8, 25.7], [50.78, 25.79], [50.72, 25.86], [50.64, 25.89], [50.56, 25.89], [50.48, 25.86], [50.42, 25.79], [50.4, 25.7], [50.42, 25.61], [50.48, 25.54], [50.56, 25.51], [50.64, 25.51], [50.72, 25.54], [50.78, 25.61]], "tint": "#aca59c" }
   ],
   "beds": [
     { "of": "cover", "h": 0.35, "p": [[0.4, 126], [9.6, 128.2], [20, 130.7], [27.4, 132.5], [27.5, 137.8], [0.4, 137.6]] },
@@ -812,6 +816,7 @@
     [97.35, 87.98, 349],
     [95.94, 95, 344],
     [93.1, 104.4, 344],
+    [79.55, 98.75, 323],
     [98.4, 185, 250],
     [98.89, 182.32, 250],
     [99.7, 179.3, 250],
