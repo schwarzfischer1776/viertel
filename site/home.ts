@@ -123,8 +123,15 @@ function start(b: Board, de: Germany) {
       p.redraw()
       lens.forEach(o => o.setAttribute('aria-pressed', String(o === q)))
     }
-  for (const q of document.querySelectorAll<HTMLButtonElement>('[data-hide]'))
-    q.onclick = () => q.setAttribute('aria-pressed', String(!map.classList.toggle(q.dataset.hide!)))
+  const layerControls = document.querySelectorAll<HTMLButtonElement>('[data-hide]')
+  for (const q of layerControls)
+    q.onclick = () => {
+      const visible = !map.classList.toggle(q.dataset.hide!)
+      // Recent builds and Layers expose the same contribution history.
+      for (const control of layerControls)
+        if (control.dataset.hide === q.dataset.hide) control.setAttribute('aria-pressed', String(visible))
+      p.redraw()
+    }
 
   // ---- points
   const all = scores(blocks),
