@@ -403,8 +403,36 @@ function no3(fine: boolean) {
     0.02,
   )
   // what belongs to the street: the grey box of the power company beside the entrance
-  f.block(m, 6.95, 57.6, 7.58, 59.28, 0, 0.36, { mat: 'paint', tint: '#8f9598' })
-  bump(out, new Face(q(0, 0, 0.36), f.n, f.t), 6.95, 57.6, 7.58, 59.28)
+  f.block(m, 6.95, 57.6, 7.58, 59.28, 0, 0.36, { mat: 'paint', tint: '#6d7477' })
+  if (fine) {
+    const box = new Face(q(0, 0, 0.36), f.n, f.t)
+    bump(out, box, 6.95, 57.6, 7.58, 59.28)
+    f.block(m, 6.92, 59.28, 7.61, 59.32, 0, 0.4, { mat: 'paint', tint: '#5d6467' })
+    // a door with its lock, a poster and the rests of older ones
+    for (const [u0, v0, u1, v1] of [
+      [6.98, 57.98, 7.55, 57.99],
+      [6.98, 59.23, 7.55, 59.24],
+      [6.98, 57.99, 6.99, 59.23],
+      [7.54, 57.99, 7.55, 59.23],
+    ])
+      box.panel(m, u0, v0, u1, v1, 0.004, { mat: 'plain', tint: '#383c3e' })
+    box.block(m, 7.45, 58.52, 7.49, 58.64, 0, 0.02, { mat: 'paint', tint: '#2c2f31' })
+    box.panel(m, 7.02, 58.55, 7.41, 59.12, 0.006, { mat: 'plain', tint: '#b2442f' })
+    for (const [v, w] of [
+      [59.0, 0.26],
+      [58.92, 0.3],
+      [58.84, 0.2],
+      [58.76, 0.28],
+    ])
+      box.panel(m, 7.06, v, 7.06 + w, v + 0.045, 0.012, { mat: 'plain', tint: '#e3ddcf' })
+    for (const [u, v, w, h, tint] of [
+      [7.04, 58.2, 0.09, 0.13, '#cfcbbf'],
+      [7.2, 58.12, 0.13, 0.08, '#a9a598'],
+      [7.38, 58.24, 0.07, 0.11, '#5b6b78'],
+      [7.46, 58.86, 0.07, 0.09, '#d2cec2'],
+    ] as [number, number, number, number, string][])
+      box.panel(m, u, v, u + w, v + h, 0.006, { mat: 'plain', tint })
+  }
 
   // ---- dormers with a gable, tiles at their sides
   const pane = windows(

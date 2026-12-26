@@ -101,7 +101,7 @@ export default landmark({
       D = 27.6,
       E = 44.45,
       S = -20.75,
-      /** Where the white wall ends, at the corner of the Bäckergasse. */ N = 45.45
+      /** Where the white wall ends, at the corner of the Bäckergasse. */ N = 46.24
     box(out.hit, [W / 2, D / 2, -1], W, D, 6.09)
     box(out.hit, [(W + E) / 2, (S + D) / 2, -1], E - W, D - S, 10.44)
     const street = wall(out, [0, D], [0, 0], -1, 5.08, aggregate, [], fine)
@@ -327,7 +327,7 @@ export default landmark({
       f.panel(m, 0, -1, L, foot, 0.02, pale)
       if (fine) m.face([f.at(0, foot, 0.02), f.at(L, foot, 0.02), f.at(L, foot, -0.02), f.at(0, foot, -0.02)], pale)
       for (let i = 0; i < n; i++) {
-        out.panes.add(f, i * w, foot, (i + 1) * w, LOW, 0, look(w, LOW - foot, 'dark'), 0.13 + i * 0.29)
+        f.panel(m, i * w, foot, (i + 1) * w, LOW, 0, { mat: 'lacquer', tint: i % 5 === 3 ? '#23292b' : '#14181a' })
         if (!fine) continue
         f.block(m, i * w - 0.04, foot, i * w + 0.04, LOW, 0, 0.05, dark)
       }

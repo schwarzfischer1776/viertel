@@ -174,14 +174,17 @@ const LOWERED: readonly V3[] = [
   [149.12, 120.14, 5.2],
   [235.55, 136.63, 4.5],
   [43.83, 113.54, 5.9],
+  // both ends of the Bäckergasse
+  [41.33, 90.18, 6.8],
+  [169.02, 37.35, 6.1],
 ]
-const rise = (x: number, y: number) =>
+export const rise = (x: number, y: number) =>
     LOWERED.reduce((k, [a, b, c]) => Math.min(k, Math.max(0, Math.min(1, (Math.hypot(x - a, y - b) / c - 0.9) / 0.45))), 1),
   /** Heights of the carriageway and of the pavement beside it. */
   road = (x: number, y: number) => land(x, y) - 0.06 * rise(x, y),
   walk = (x: number, y: number) => land(x, y) + 0.06 * rise(x, y)
 /** At most a metre between two points, as long as a kerbstone. */
-const stones = (l: readonly V2[]) =>
+export const stones = (l: readonly V2[]) =>
   l.flatMap((q, i): V2[] => {
     if (!i) return [q]
     const a = l[i - 1],
@@ -189,13 +192,13 @@ const stones = (l: readonly V2[]) =>
     return Array.from({ length: n }, (_, k): V2 => [a[0] + ((q[0] - a[0]) * (k + 1)) / n, a[1] + ((q[1] - a[1]) * (k + 1)) / n])
   })
 /** The kit lays kerbs of light concrete. These lie over them, a hair wider and higher, every stone its own shade. */
-function kerb(m: Mesh, line: readonly V2[], r: ReturnType<typeof random>) {
+export function kerb(m: Mesh, line: readonly V2[], r: ReturnType<typeof random>, tint = GRANITE) {
   const p = stones(line),
     off = mitres(p, false),
     at = (i: number, d: number, z: number): V3 => [p[i][0] + off[i][0] * d, p[i][1] + off[i][1] * d, z]
   for (let i = 0; i + 1 < p.length; i++) {
     const [a, b] = [i, i + 1].map(k => ({ k, foot: road(...p[k]) - 0.02, top: walk(...p[k]) + 0.021, slab: walk(...p[k]) }))
-    m.paint({ mat: 'concrete', tint: GRANITE, k: r.range(0.86, 1.1) })
+    m.paint({ mat: 'concrete', tint, k: r.range(0.86, 1.1) })
     m.face([at(a.k, -0.022, a.foot), at(a.k, -0.02, a.top - 0.014), at(b.k, -0.02, b.top - 0.014), at(b.k, -0.022, b.foot)])
     m.face([at(a.k, -0.02, a.top - 0.014), at(a.k, -0.004, a.top), at(b.k, -0.004, b.top), at(b.k, -0.02, b.top - 0.014)])
     m.face([at(a.k, -0.004, a.top), at(a.k, 0.15, a.top), at(b.k, 0.15, b.top), at(b.k, -0.004, b.top)])
@@ -204,7 +207,7 @@ function kerb(m: Mesh, line: readonly V2[], r: ReturnType<typeof random>) {
 }
 
 // ---- flat things on a face
-const looks = (x: number, y: number, z: number, bearing: number) =>
+export const looks = (x: number, y: number, z: number, bearing: number) =>
     new Face([x, y, z], [Math.sin((bearing * Math.PI) / 180), Math.cos((bearing * Math.PI) / 180), 0]),
   circle = (u: number, v: number, r: number, n = 24): V2[] =>
     Array.from({ length: n }, (_, i) => [u + Math.cos((i / n) * 6.2832) * r, v + Math.sin((i / n) * 6.2832) * r]),
@@ -261,7 +264,8 @@ function velo(m: Mesh, f: Face, u: number, v: number, s: number, d: number, p: P
 
 // ---- traffic signs, each on the face of its pole: `v` is the middle, `d` how far in front of the pole's axis
 /** Sheet metal is grey behind. */
-const metal = (m: Mesh, f: Face, ring: readonly V2[], d: number) => m.face(ring.map(q => f.at(q[0], q[1], d - 0.005)).reverse(), BACK),
+export const metal = (m: Mesh, f: Face, ring: readonly V2[], d: number) =>
+    m.face(ring.map(q => f.at(q[0], q[1], d - 0.005)).reverse(), BACK),
   plate = (m: Mesh, f: Face, u: number, v: number, w: number, h: number, p: Paint, d = 0.06, ...holes: (readonly V2[])[]) => {
     flat(m, f, oblong(u, v, w, h), d, p, ...holes)
     metal(m, f, oblong(u, v, w, h), d)
@@ -279,9 +283,36 @@ const metal = (m: Mesh, f: Face, ring: readonly V2[], d: number) => m.face(ring.
     out.signs.push({ text: word, at: f.at(0, v - 0.105, d + 0.01), bearing, w: 0.3, h: 0.1, kind: 'letters', fg: '#1d1d1c' })
   }
 
+/** Two signs under each other: a path for bicycles beside one for people, and no stopping. */
+function beside(m: Mesh, f: Face, top: number, low: number, d: number) {
+  const e = d + 0.008
+  flat(m, f, circle(0, top, 0.3), d, WHITE, circle(0, top, 0.287))
+  disc(m, f, 0, top, 0.287, d, BLUE, 26)
+  metal(m, f, circle(0, top, 0.3), d)
+  velo(m, f, -0.135, top + 0.01, 0.22, e, WHITE)
+  stroke(m, f, [0, top - 0.24], [0, top + 0.24], 0.014, e, WHITE)
+  for (const [u, dv, s] of [
+    [0.1, -0.01, 1],
+    [0.195, -0.04, 0.72],
+  ]) {
+    const v = top + dv
+    disc(m, f, u, v + 0.115 * s, 0.024 * s, e, WHITE, 10)
+    for (const [a, b, w] of [
+      [[u, v + 0.08 * s], [u, v - 0.01 * s], 0.05],
+      [[u - 0.005, v], [u - 0.03 * s, v - 0.12 * s], 0.02],
+      [[u + 0.005, v], [u + 0.03 * s, v - 0.12 * s], 0.02],
+    ] as [V2, V2, number][])
+      stroke(m, f, a, b, w * s, e, WHITE)
+  }
+  flat(m, f, circle(0, low, 0.21), d, RED, circle(0, low, 0.165))
+  disc(m, f, 0, low, 0.165, d, BLUE, 24)
+  metal(m, f, circle(0, low, 0.21), d)
+  for (const k of [-1, 1]) stroke(m, f, [-0.12, low - k * 0.12], [0.12, low + k * 0.12], 0.04, e, RED)
+}
+
 // ---- poles
 /** What years of stickers and torn posters leave on a pole. */
-function stickers(m: Mesh, [x, y, z]: V3, r: number, from: number, to: number, n: number, seed: string) {
+export function stickers(m: Mesh, [x, y, z]: V3, r: number, from: number, to: number, n: number, seed: string) {
   const q = random(seed)
   for (let i = 0; i < n; i++) {
     const a = q.range(0, 6.283),
@@ -296,7 +327,7 @@ function stickers(m: Mesh, [x, y, z]: V3, r: number, from: number, to: number, n
     f.panel(m, -w, 0, w, h, 0.009, p)
   }
 }
-const post = (out: Part, x: number, y: number, z: number, r: number, h: number, p: Paint, sides = 8) => {
+export const post = (out: Part, x: number, y: number, z: number, r: number, h: number, p: Paint, sides = 8) => {
   lathe(
     out.m,
     [x, y, z - 0.05],
@@ -415,7 +446,7 @@ function lamp(out: Part, x: number, y: number, h: number, to: number, fine: bool
   box(out.hit, [x, y, z - 0.1], 0.2, 0.2, 2.6, 0, 'plain')
 }
 /** The newer lamps of Schlossplatz: a straight pole on a black foot with a flat head on its tip. */
-function led(out: Part, x: number, y: number, h: number, to: number, fine: boolean) {
+export function led(out: Part, x: number, y: number, h: number, to: number, fine: boolean) {
   const z = walk(x, y),
     m = out.m
   lathe(
@@ -700,10 +731,10 @@ function old(): Part {
   return out
 }
 /** A wheeled bin with a coloured lid, its front to −y. */
-function bin(lid: string): Part {
+export function bin(lid: string, tint = '#33373a'): Part {
   const out = new Part(),
     m = out.m,
-    body: Paint = { mat: 'plain', tint: '#33373a' },
+    body: Paint = { mat: 'plain', tint },
     f = new Face([0, -0.34, 0], [0, -1, 0])
   prism(
     m,
@@ -785,12 +816,12 @@ function bin(lid: string): Part {
 const WOOD: Paint = { mat: 'wood', tint: '#8c4230' },
   IRON: Paint = { mat: 'metal', tint: '#8b9093' }
 /** A folding chair with red slats, facing −y. */
-function chair(): Part {
+export function chair(p: Paint = WOOD, legs: Paint = IRON): Part {
   const m = new Mesh(),
     out = new Part()
   m.solid = false
-  for (let i = 0; i < 5; i++) box(m, [0, -0.17 + i * 0.085, 0.44], 0.4, 0.07, 0.018, 0, WOOD, true)
-  for (const z of [0.66, 0.76]) box(m, [0, 0.235 + (z - 0.66) * 0.35, z], 0.4, 0.016, 0.075, 0, WOOD, true)
+  for (let i = 0; i < 5; i++) box(m, [0, -0.17 + i * 0.085, 0.44], 0.4, 0.07, 0.018, 0, p, true)
+  for (const z of [0.66, 0.76]) box(m, [0, 0.235 + (z - 0.66) * 0.35, z], 0.4, 0.016, 0.075, 0, p, true)
   for (const x of [-0.2, 0.2]) {
     tube(
       m,
@@ -801,7 +832,7 @@ function chair(): Part {
       ],
       0.009,
       4,
-      IRON,
+      legs,
     )
     tube(
       m,
@@ -811,17 +842,17 @@ function chair(): Part {
       ],
       0.009,
       4,
-      IRON,
+      legs,
     )
   }
   out.m.append(m)
   return out
 }
 /** The table that goes with it. */
-function table(): Part {
+export function table(p: Paint = WOOD, legs: Paint = IRON): Part {
   const out = new Part(),
     m = out.m
-  for (let i = 0; i < 7; i++) box(m, [0, -0.3 + i * 0.1, 0.72], 0.7, 0.088, 0.02, 0, WOOD, true)
+  for (let i = 0; i < 7; i++) box(m, [0, -0.3 + i * 0.1, 0.72], 0.7, 0.088, 0.02, 0, p, true)
   for (const x of [-0.29, 0.29]) {
     tube(
       m,
@@ -831,7 +862,7 @@ function table(): Part {
       ],
       0.011,
       4,
-      IRON,
+      legs,
     )
     tube(
       m,
@@ -841,7 +872,7 @@ function table(): Part {
       ],
       0.011,
       4,
-      IRON,
+      legs,
     )
   }
   out.hit.solid = true
@@ -849,7 +880,7 @@ function table(): Part {
   return out
 }
 /** A black board on the pavement, chalk on both sides. */
-function sandwich(text: string): Part {
+export function sandwich(text: string): Part {
   const out = new Part(),
     frame: Paint = { mat: 'wood', tint: '#5a3d28' }
   for (const [n, b] of [
@@ -865,7 +896,7 @@ function sandwich(text: string): Part {
   return out
 }
 /** A bicycle in its own colour that leans to its left by `lean` radians. */
-function cycle(kind: BikeKind, tint: string, basket: boolean, lean: number, fine: boolean): Part {
+export function cycle(kind: BikeKind, tint: string, basket: boolean, lean: number, fine: boolean): Part {
   const out = new Part(),
     b = bikeModel(kind, fine ? 2 : 0, basket),
     dip = (t: string) => new Mesh().paint({ mat: 'lacquer', tint: t }),
@@ -891,7 +922,15 @@ const UP: V3 = [0, -0.35, 0.937]
 
 /** A young tree in a box, with feathered leaves that hang from the ends of its branches: `h` high, the crown from `from` up, `spread` wide to
  *  each side. `thick`: leaves on each branch. */
-function sapling(h: number, from: number, spread: number, thick: number, tints: readonly string[], fine: boolean, seed: string): Part {
+export function sapling(
+  h: number,
+  from: number,
+  spread: number,
+  thick: number,
+  tints: readonly string[],
+  fine: boolean,
+  seed: string,
+): Part {
   const out = new Part(),
     m = out.m,
     q = random(seed),
@@ -953,7 +992,7 @@ function sapling(h: number, from: number, spread: number, thick: number, tints: 
 
 // ---- set into the ground
 /** An iron lid, with one or two rings of small setts around it. */
-function manhole(m: Mesh, x: number, y: number, rings: number) {
+export function manhole(m: Mesh, x: number, y: number, rings: number) {
   const q = random(`lid ${x}`),
     ring = (r: number, n: number, h: number): V3[] =>
       Array.from({ length: n }, (_, k) => [x + Math.cos((k / n) * 6.2832) * r, y + Math.sin((k / n) * 6.2832) * r, road(x, y) + h])
@@ -967,8 +1006,8 @@ function manhole(m: Mesh, x: number, y: number, rings: number) {
       m.face([at(a, s), at(b, s), at(b, t), at(a, t)], { mat: 'stone', tint: '#77736b', k: q.range(0.75, 1.15) })
     }
   }
-  m.face(ring(0.4, 26, 0.012), { mat: 'concrete', tint: '#55514c' })
-  m.face(ring(0.3, 24, 0.016), { mat: 'concrete', tint: '#8a867e' })
+  m.face(ring(0.4, 26, 0.012), { mat: 'concrete', tint: '#4b4540' })
+  m.face(ring(0.25, 24, 0.016), { mat: 'concrete', tint: '#726e67' })
   for (const [u, v] of [
     [0, 0],
     [0.17, 0.02],
@@ -987,7 +1026,7 @@ function manhole(m: Mesh, x: number, y: number, rings: number) {
     )
 }
 /** A seam in the asphalt filled with tar, as uneven as the hand that poured it. */
-function tar(m: Mesh, line: readonly V2[]) {
+export function tar(m: Mesh, line: readonly V2[]) {
   const q = random(`tar ${line[0]}`),
     l = line.flatMap((a, i) => {
       const b = line[i + 1]
@@ -1063,7 +1102,7 @@ function guarded(fine: boolean): Part {
   return out
 }
 /** Dry leaves that the wind leaves in the gutter. */
-function leaves(m: Mesh, line: readonly V2[], n: number, seed: string) {
+export function leaves(m: Mesh, line: readonly V2[], n: number, seed: string) {
   const q = random(seed),
     p = stones(line),
     off = mitres(p, false)
@@ -1089,7 +1128,7 @@ function leaves(m: Mesh, line: readonly V2[], n: number, seed: string) {
   }
 }
 /** Weeds in the joint between wall and pavement, along a → b. */
-function weeds(m: Mesh, a: V2, b: V2, n: number, seed: string) {
+export function weeds(m: Mesh, a: V2, b: V2, n: number, seed: string) {
   const q = random(seed)
   for (let i = 0; i < n; i++) {
     const k = q(),
@@ -1199,27 +1238,7 @@ function build({ fine }: Context): Part {
 
   // Schlossplatz: a path for bicycles beside one for people, no stopping, and where the water is for the fire brigade
   const shared = looks(50.75, 147.05, walk(50.75, 147.05), 180)
-  flat(m, shared, circle(0, 2.94, 0.3), 0.1, WHITE, circle(0, 2.94, 0.287))
-  disc(m, shared, 0, 2.94, 0.287, 0.1, BLUE, 26)
-  metal(m, shared, circle(0, 2.94, 0.3), 0.1)
-  velo(m, shared, -0.135, 2.95, 0.22, 0.108, WHITE)
-  stroke(m, shared, [0, 2.7], [0, 3.18], 0.014, 0.108, WHITE)
-  for (const [u, v, s] of [
-    [0.1, 2.93, 1],
-    [0.195, 2.9, 0.72],
-  ]) {
-    disc(m, shared, u, v + 0.115 * s, 0.024 * s, 0.108, WHITE, 10)
-    for (const [a, b, w] of [
-      [[u, v + 0.08 * s], [u, v - 0.01 * s], 0.05],
-      [[u - 0.005, v], [u - 0.03 * s, v - 0.12 * s], 0.02],
-      [[u + 0.005, v], [u + 0.03 * s, v - 0.12 * s], 0.02],
-    ] as [V2, V2, number][])
-      stroke(m, shared, a, b, w * s, 0.108, WHITE)
-  }
-  flat(m, shared, circle(0, 2.42, 0.21), 0.1, RED, circle(0, 2.42, 0.165))
-  disc(m, shared, 0, 2.42, 0.165, 0.1, BLUE, 24)
-  metal(m, shared, circle(0, 2.42, 0.21), 0.1)
-  for (const e of [-1, 1]) stroke(m, shared, [-0.12, 2.42 - e * 0.12], [0.12, 2.42 + e * 0.12], 0.04, 0.108, RED)
+  beside(m, shared, 2.94, 2.42, 0.1)
   plate(m, shared, 0, 2.1, 0.2, 0.15, RED, 0.1, oblong(0, 2.1, 0.176, 0.126))
   flat(m, shared, oblong(0, 2.1, 0.176, 0.126), 0.1, WHITE)
   for (const [x, y, n] of [
@@ -1228,6 +1247,21 @@ function build({ fine }: Context): Part {
     [49.25, 209.1, 9],
   ])
     stickers(m, at(x, y), 0.084, 0.9, 1.95, n, `led ${y}`)
+  // the same signs south of the inn's door, then posts between the red path and the slabs, every two metres
+  post(all, 47, 91.9, walk(47, 91.9), 0.038, 3.62, STEEL)
+  beside(m, looks(47, 91.9, walk(47, 91.9), 184), 3.08, 2.56, 0.06)
+  stickers(m, at(47, 91.9), 0.038, 0.7, 2, 9, 'pole inn')
+  for (const [x, y, h] of [
+    [46.88, 95.75, 0.92],
+    [47.14, 97.62, 0.9],
+    [47.37, 99.5, 0.93],
+    [47.63, 101.4, 0.88],
+    [47.87, 103.3, 0.92],
+    [48.14, 105.3, 0.9],
+    [48.42, 107.45, 0.93],
+    [48.68, 109.4, 0.9],
+  ])
+    post(all, x, y, walk(x, y), 0.04, h, { mat: 'metal', tint: '#a39d8e' })
   // two lids of concrete in the slabs
   for (const [x, y, w, l] of [
     [50.65, 171.45, 0.62, 0.86],
@@ -1540,6 +1574,8 @@ function build({ fine }: Context): Part {
     [53.42, 155, 172, 'trekking', '#4b3b30', true, -0.09],
     [53.55, 151.75, 4, 'trekking', '#6e7577', false, 0.08],
     [53.62, 149.85, 350, 'holland', '#1c1e1f', true, 0.09],
+    // red, beside the door of the inn
+    [49, 91.15, 172, 'holland', '#a3262b', true, -0.08],
   ]
   for (const [x, y, b, k, tint, basket, lean] of BIKES) all.put(cycle(k, tint, basket, lean, fine), at(x, y), facing(b))
 
