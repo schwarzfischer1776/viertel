@@ -10,7 +10,8 @@ import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared
 import { seams } from './naht.ts'
 import { DISK, GRATE, NARROW, PLATES } from './deckel.ts'
 import { corner as paved } from './ecke.ts'
-import { lantern, names, overBlue, stop as stopSign } from './schilder.ts'
+import { slabs } from './platten.ts'
+import { directions, lantern, names, overBlue, stop as stopSign } from './schilder.ts'
 import { bush, chestnut, climber, hay, hedgerow, ivy, meadow, weeds } from './wiese.ts'
 
 const DAMP = '#39362e'
@@ -34,6 +35,10 @@ const O: V2 = [50, 150],
     tint: '#505355',
   },
   MAST: Paint = { mat: 'paint', tint: '#55544f' },
+  /** Thin posts whose zinc has gone dull and beige: nearly as bright as the paving round them (photo of April 2025). */ POST: Paint = {
+    mat: 'paint',
+    tint: '#71716b',
+  },
   WHITE: Paint = { mat: 'paint', tint: '#dfe1df' },
   RED: Paint = { mat: 'paint', tint: '#5a141a' },
   BLUE: Paint = { mat: 'paint', tint: '#17396e' },
@@ -456,68 +461,66 @@ export default landmark({
     seams(out, O, Z)
     kerbs(out, O, Z)
     paved(m, (x, y, z) => [x - O[0], y - O[1], z - Z])
+    slabs(m, out.hit, (x, y, z) => [x - O[0], y - O[1], z - Z])
     const large = new Part()
     tube(large.m, [[0, 0, -0.2], [0, 0, 2.94]], 0.035, 8, GALV, true) // prettier-ignore
     shared(large.m, 2.6, 0.3, { mat: 'paint', tint: '#2a5a9c' })
     box(large.hit, [0, 0, 0], 0.1, 0.1, 2.4)
     out.put(large, on(91.05, 127.75), facing(268))
 
-    // the yellow direction sign faces those who drive west: three boards on a pole two metres from the lamp, most of their width over the verge (picture of April 2025, top 4.7 m in the
-    // height model)
-    const guide = new Part(),
-      g = guide.m,
-      [G0, G1, G2] = [2.86, 3.28, 4.17]
-    for (const [z, h] of [[G0, 0.38], [G1, 0.85], [G2, 0.57]]) {
-      box(g, [0.55, -0.1, z], 2.1, 0.02, h, 0, { mat: 'paint', tint: '#26241c' }, true)
-      box(g, [0.55, -0.112, z + 0.03], 2.04, 0.006, h - 0.06, 0, YELLOW, true)
-      box(g, [0.55, -0.088, z], 2.1, 0.006, h, 0, { mat: 'paint', tint: '#9fa3a3' }, true)
-      for (const v of [0.2, 0.75]) box(g, [0, -0.03, z + v * h], 0.16, 0.12, 0.03, 0, GALV, true)
-    } // prettier-ignore
-    box(g, [0.27, -0.117, G0 + 0.06], 1.16, 0.004, 0.26, 0, BLUE)
-    box(g, [0.67, -0.117, G1 + 0.29], 1.62, 0.004, 0.49, 0, BLUE)
-    const line = (text: string, x: number, z: number, w: number, h: number, fg: string) =>
-      guide.signs.push({ text, at: [x, -0.122, z], bearing: 180, w, h, kind: 'letters', fg })
-    line('↑', -0.24, G2 + 0.28, 0.32, 0.36, '#15181a')
-    line('Coesfeld', 0.62, G2 + 0.38, 0.88, 0.17, '#15181a')
-    line('MS-Roxel', 0.65, G2 + 0.17, 0.94, 0.17, '#15181a')
-    line('←', -0.3, G1 + 0.44, 0.32, 0.34, '#15181a')
-    line('A 1  Dortmund', 0.7, G1 + 0.66, 1.42, 0.17, '#ffffff')
-    line('A 43', 0.2, G1 + 0.42, 0.42, 0.17, '#ffffff')
-    line('B 54  Hamm', 0.42, G1 + 0.16, 1.06, 0.16, '#15181a')
-    line('A 1  Bremen', 0.27, G0 + 0.19, 1.04, 0.17, '#ffffff')
-    line('→', 1.3, G0 + 0.19, 0.34, 0.3, '#15181a')
-    tube(g, [[0, 0, -0.2], [0, 0, 4.76]], 0.045, 8, GALV, true) // prettier-ignore
-    box(guide.hit, [0, 0, 0], 0.14, 0.14, 2.6)
-    out.put(guide, on(37.96, 127.58), facing(74))
+    out.put(directions(), on(37.93, 127.65), facing(74))
 
     // ---- steel posts between cyclists and people on foot, a few with red and white tape
     const post = new Part(),
       taped = new Part()
-    lathe(post.m, [0, 0, -0.2], [[0.041, 0], [0.041, 1.07], [0.038, 1.075], [0, 1.077]], 10, ZINC) // prettier-ignore
+    lathe(post.m, [0, 0, -0.2], [[0.0295, 0], [0.0295, 1.065], [0.027, 1.07], [0, 1.072]], 10, POST) // prettier-ignore
     box(post.hit, [0, 0, 0], 0.22, 0.22, 0.95)
     // the bands sit a hand's width below the head; the posts are plain steel
     {
-      const STEEL: Paint = { mat: 'paint', tint: '#6b6d66' },
+      const STEEL: Paint = { mat: 'paint', tint: '#5f615d' },
         p = taped
-      tube(p.m, [[0, 0, -0.2], [0, 0, 0.7]], 0.062, 10, STEEL)
-      tube(p.m, [[0, 0, 0.7], [0, 0, 0.81]], 0.064, 10, { mat: 'paint', tint: '#a7a8a2' })
-      tube(p.m, [[0, 0, 0.81], [0, 0, 0.93]], 0.064, 10, RED)
-      lathe(p.m, [0, 0, 0.93], [[0.062, 0], [0.062, 0.11], [0.058, 0.12], [0, 0.125]], 10, STEEL)
-      box(p.hit, [0, 0, 0], 0.4, 0.4, 1)
+      tube(p.m, [[0, 0, -0.2], [0, 0, 0.59]], 0.035, 10, STEEL)
+      tube(p.m, [[0, 0, 0.59], [0, 0, 0.69]], 0.0365, 10, { mat: 'paint', tint: '#a7a8a2' })
+      tube(p.m, [[0, 0, 0.69], [0, 0, 0.79]], 0.0365, 10, RED)
+      lathe(p.m, [0, 0, 0.79], [[0.035, 0], [0.035, 0.085], [0.032, 0.09], [0, 0.092]], 10, STEEL)
+      // a scrap of white is left on one side of the head
+      box(p.m, [0.034, 0, 0.79], 0.006, 0.026, 0.08, 0, { mat: 'paint', tint: '#a7a8a2' })
+      box(p.hit, [0, 0, 0], 0.22, 0.22, 0.95)
     } // prettier-ignore
     const r = random('posts'),
       tufts = ['a', 'b', 'c'].map(k => weeds(`weeds ${k}`))
     for (const [x, y] of [
-      [44.1, 131.1], [47.25, 131.95], [50.35, 132.75], [56.05, 134.1], [59, 134.8], [61.7, 135.45], [64.4, 136.22], [67.4, 137.1], [73.28, 138.85], [76.3, 139.75],
+      [44.48, 131.11], [47.25, 131.95], [50.35, 132.75], [56.05, 134.1], [59, 134.8], [61.7, 135.45], [64.4, 136.22], [67.4, 137.1], [73.28, 138.85], [76.3, 139.75],
       [88.13, 142.72], [91.07, 143.62], [93.82, 144.46], [96.75, 145.45], [99.6, 146.45], [102.45, 147.45], [105.3, 148.5],
     ]) {
       out.put(post, on(x, y), 1.2 + r.range(-0.2, 0.2))
       if (r.chance(0.5)) out.put(r.pick(tufts), on(x, y), r() * 6)
     } // prettier-ignore
+    // round the one by the lawn hangs a white sheet that has come loose
+    tube(m, [on(91.07, 143.62, 0.53), on(91.07, 143.62, 0.66), on(91.075, 143.62, 0.79)], i => 0.032 + (i === 1 ? 0.003 : 0), 9, {
+      mat: 'paint',
+      tint: '#b5b2b0',
+    })
+    box(m, on(91.115, 143.6, 0.62), 0.05, 0.008, 0.13, 0.5, { mat: 'paint', tint: '#b5b2b0' })
+    // grass in the joint between the cycle path and the slabs beside the lawn (photo of April 2025)
+    {
+      const low = ['d', 'e', 'f', 'g'].map(k => weeds('joint ' + k, 0.55)),
+        JOIN: V2[] = [[84.9, 141.79], [91.03, 143.76], [96.69, 145.64], [101.5, 147.24]] // prettier-ignore
+      for (let s = 0; s < 3;) {
+        const [a, b] = [JOIN[Math.floor(s)], JOIN[Math.floor(s) + 1]],
+          t = s % 1
+        out.put(
+          r.pick(low),
+          on(a[0] + (b[0] - a[0]) * t + r.range(-0.03, 0.03), a[1] + (b[1] - a[1]) * t + r.range(-0.03, 0.03), UP),
+          r() * 6,
+        )
+        s += r.chance(0.25) ? r.range(0.15, 0.32) : r.range(0.02, 0.07)
+      }
+    }
     // at some of them, and where one is gone, the grass of last year still lies among old leaves
     const old = ['a', 'b'].map(k => hay(`hay ${k}`))
-    for (const [i, [x, y]] of [[44.1, 131.1], [47.25, 131.95], [53.2, 133.35], [56.05, 134.1], [40.4, 130.97], [36.2, 134.55], [64.4, 136.22], [67.4, 137.1]].entries()) out.put(old[i % 2], on(x, y, UP), i * 1.7) // prettier-ignore
-    for (const [x, y] of [[40.4, 130.97], [31.1, 217.4], [34.9, 221.4], [34.5, 220]]) out.put(taped, on(x, y)) // prettier-ignore
+    for (const [i, [x, y]] of [[44.48, 131.11], [47.25, 131.95], [53.2, 133.35], [56.05, 134.1], [41.35, 130.9], [36.2, 134.55], [64.4, 136.22], [67.4, 137.1]].entries()) out.put(old[i % 2], on(x, y, UP), i * 1.7) // prettier-ignore
+    for (const [x, y] of [[41.35, 130.9], [31.1, 217.4], [34.9, 221.4], [34.5, 220]]) out.put(taped, on(x, y)) // prettier-ignore
     // the two at the drive to the IT centre stand where three photos meet. The western one leans a little and is grey at its foot
     const brown = new Part(),
       up = (z: number): V3 => [z * 0.025, z * 0.036, z]
@@ -542,12 +545,32 @@ export default landmark({
     out.put(worn, on(84.12, 137.87))
     // one on the court is white almost to the ground, only its head was red once
     const pale = new Part()
-    tube(pale.m, [[0, 0, -0.2], [0, 0, 0.36]], 0.06, 10, { mat: 'paint', tint: '#a3a49f' }) // prettier-ignore
-    tube(pale.m, [[0, 0, 0.36], [0, 0, 0.46]], 0.059, 10, { mat: 'paint', tint: '#77787a' }) // prettier-ignore
-    tube(pale.m, [[0, 0, 0.46], [0, 0, 0.9]], 0.06, 10, { mat: 'paint', tint: '#b4b4ae' }) // prettier-ignore
-    tube(pale.m, [[0, 0, 0.9], [0, 0, 1]], 0.0595, 10, { mat: 'paint', tint: '#a37f76' }) // prettier-ignore
-    lathe(pale.m, [0, 0, 1], [[0.06, 0], [0.055, 0.02], [0, 0.025]], 10, { mat: 'paint', tint: '#8f8f8a' }) // prettier-ignore
-    box(pale.hit, [0, 0, 0], 0.4, 0.4, 1.05)
+    // tape, torn off in places, so that the steel shows
+    for (const [z0, z1, ...tones] of [
+      [-0.2, 0.02, '#6f706c'],
+      [0.02, 0.2, '#a9a9a4', '#a9a9a4', '#9c9c97'],
+      [0.2, 0.27, '#a9a9a4', '#6f706c', '#6a6b69'],
+      [0.27, 0.34, '#a9a9a4', '#77787a', '#a9a9a4'],
+      [0.34, 0.55, '#77787a', '#77787a', '#828380'],
+      [0.55, 0.77, '#b4b4ae'],
+      [0.77, 0.84, '#5c5552', '#b4b4ae'],
+      [0.84, 0.95, '#a48b88', '#b0a6a2', '#a48b88'],
+      [0.95, 0.985, '#6f6966'],
+    ] as [number, number, ...string[]][])
+      for (let i = 0; i < 9; i++) {
+        const [a, b] = [i, i + 1].map(k => [Math.cos(k * 0.69813) * 0.0345, Math.sin(k * 0.69813) * 0.0345])
+        pale.m.face(
+          [
+            [a[0], a[1], z0],
+            [b[0], b[1], z0],
+            [b[0], b[1], z1],
+            [a[0], a[1], z1],
+          ],
+          { mat: 'paint', tint: tones[i % tones.length] },
+        )
+      }
+    lathe(pale.m, [0, 0, 0.98], [[0.0345, 0], [0.031, 0.012], [0, 0.014]], 9, { mat: 'paint', tint: '#7f7d79' }) // prettier-ignore
+    box(pale.hit, [0, 0, 0], 0.22, 0.22, 1)
     out.put(pale, on(36.2, 134.55))
     // a row of narrow stones, a finger higher than the ground, parts the footpath from the court
     for (const [x, y, z, long, turn] of NARROW) box(m, [x - O[0], y - O[1], z - Z - 0.09], long - 0.006, 0.085, 0.105 + r.range(-0.004, 0.004), turn, { mat: 'concrete', tint: '#7d7970', k: r.range(0.88, 1.08) }) // prettier-ignore
@@ -591,32 +614,39 @@ export default landmark({
       const [x, y, turn] = beside(1.09, -0.012)
       out.put(faculty, on(x, y, 0.49 + UP), turn)
     }
-    // two short brown posts at the edge of the court, and the university's own display case: what hangs in it changes, so it stays a sheet without a picture
+    // two short brown posts at the edge of the court, and the university's own display case: what hangs in it changes, so here it is a sheet with a pattern and nobody's name
     for (const [x, y] of [[39.7, 137.1], [38.75, 136]]) {
       box(m, on(x, y, -0.2), 0.08, 0.08, 1.07, 0.4, { mat: 'paint', tint: '#4c382a' })
       box(out.hit, on(x, y), 0.2, 0.2, 0.87, 0.4)
     } // prettier-ignore
     const show = new Part()
     for (const x of [-0.73, 0.73]) {
-      tube(show.m, [[x, 0, -0.2], [x, 0, 2.4]], 0.03, 8, GALV, true) // prettier-ignore
-      box(show.m, [x * 0.955, 0, 0.5], 0.06, 0.03, 0.05, 0, GALV)
-      box(show.m, [x * 0.955, 0, 2.1], 0.06, 0.03, 0.05, 0, GALV)
+      lathe(show.m, [x, 0, -0.2], [[0.03, 0], [0.03, 2.36], [0.022, 2.376], [0, 2.38]], 10, GALV) // prettier-ignore
+      box(show.m, [x * 0.945, 0, 0.5], 0.09, 0.03, 0.05, 0, GALV)
+      box(show.m, [x * 0.945, 0, 1.95], 0.09, 0.03, 0.05, 0, GALV)
     }
-    box(show.m, [0, 0, 0.42], 1.34, 0.09, 1.86, 0, { mat: 'paint', tint: '#a9adad' }, true)
+    box(show.m, [0, 0, 0.38], 1.3, 0.09, 1.74, 0, { mat: 'paint', tint: '#8b8f90' }, true)
     for (const k of [1, -1]) {
       const flat = (x0: number, z0: number, x1: number, z1: number, d: number, p: Paint) =>
         show.m.face((k > 0 ? [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] : [[x1, z0], [x0, z0], [x0, z1], [x1, z1]]).map(([x, z]): V3 => [x, -k * d, z]), p) // prettier-ignore
-      flat(-0.61, 0.48, 0.61, 2.22, 0.047, WHITE)
-      flat(-0.6, 1.2, 0.6, 2, 0.049, { mat: 'paint', tint: '#8fa3b3' })
-      flat(-0.6, 1.2, 0.6, 1.36, 0.051, { mat: 'paint', tint: '#5f7486' })
-      for (let i = 0; i < 6; i++)
-        flat(-0.36, 1.06 - i * 0.055, 0.3 - (i % 3) * 0.08, 1.08 - i * 0.055, 0.049, { mat: 'paint', tint: '#6b7276' })
+      flat(-0.592, 0.438, 0.592, 2.062, 0.0465, NIGHT)
+      flat(-0.58, 0.45, 0.58, 2.05, 0.048, { mat: 'paint', tint: '#c9cbc7' })
+      const r = random('sheet'),
+        dot = Array.from({ length: 6 }, (_, a) => Array.from({ length: 4 }, (_, b): V2 => [-0.58 + a * 0.232 + (a % 5 ? r.range(-0.07, 0.07) : 0), 1.16 + b * 0.24 + (b % 3 ? r.range(-0.07, 0.07) : 0)])) // prettier-ignore
+      for (let a = 0; a < 5; a++)
+        for (let b = 0; b < 3; b++)
+          for (const t of [[dot[a][b], dot[a + 1][b], dot[a + 1][b + 1]], [dot[a][b], dot[a + 1][b + 1], dot[a][b + 1]]]) // prettier-ignore
+            show.m.face((k > 0 ? t : [...t].reverse()).map(([x, z]): V3 => [x, -k * 0.0495, z]), { mat: 'paint', tint: r.pick(['#27394b', '#2f4a63', '#3d5f7c', '#56799a', '#7d9bb3', '#93a9b8']) }) // prettier-ignore
+      const row = (a: number, b: number, z: number, h: number, p: Paint) => flat(k > 0 ? a : -b, z, k > 0 ? b : -a, z + h, 0.0495, p)
+      row(-0.46, 0.06, 1.03, 0.035, NIGHT)
+      for (let i = 0; i < 7; i++) row(-0.46, 0.34 - (i % 3) * 0.09, 0.94 - i * 0.045, 0.012, { mat: 'paint', tint: '#5b6165' }) // prettier-ignore
     }
-    box(show.hit, [0, 0, 0], 1.5, 0.12, 2.35)
-    out.put(show, on(40.85, 134), facing(90))
+    box(show.hit, [0, 0, 0], 1.52, 0.12, 2.18)
+    out.put(show, on(40.72, 134.23), facing(90))
 
     const light = column()
-    for (const [x, y] of [[61.65, 159.55], [45.2, 160.1], [76.42, 159.3], [92.8, 161.3], [103.2, 159.8], [38.15, 134.5], [24.2, 148.6], [31, 197.3]]) out.put(light, on(x, y), facing(143)) // prettier-ignore
+    for (const [x, y] of [[61.65, 159.55], [45.2, 160.1], [76.42, 159.3], [92.8, 161.3], [103.2, 159.8], [24.2, 148.6], [31, 197.3]]) out.put(light, on(x, y), facing(143)) // prettier-ignore
+    out.put(column(true), on(38.42, 134.49), facing(143))
     out.put(board(), on(58.56, 159.8, 0.09))
     // a small box on a post beside it, dark as well
     const note = new Part()
@@ -627,6 +657,20 @@ export default landmark({
     const slope = new Part()
     box(slope.m, [0, 0, -0.2], 0.05, 0.05, 1.05, 0, CUBE)
     slope.m.face([[-0.3, -0.2, 0.8], [0.3, -0.2, 0.8], [0.3, 0.16, 0.98], [-0.3, 0.16, 0.98]], WHITE) // prettier-ignore
+    // a heading and a few lines, too small to read
+    for (const [v, w, h, tint] of [
+      [0.86, 0.34, 0.022, '#6d7274'],
+      [0.74, 0.46, 0.012, '#9ba0a1'],
+      [0.66, 0.5, 0.012, '#9ba0a1'],
+      [0.58, 0.42, 0.012, '#9ba0a1'],
+      [0.45, 0.5, 0.012, '#9ba0a1'],
+      [0.37, 0.3, 0.012, '#9ba0a1'],
+      [0.14, 0.2, 0.03, '#8b98a3'],
+    ] as [number, number, number, string][]) {
+      // prettier-ignore
+      const p = (x: number, q: number): V3 => [x, -0.2 + 0.36 * q, 0.8015 + 0.18 * q]
+      slope.m.face([p(-0.26, v), p(-0.26 + w, v), p(-0.26 + w, v + h / 0.4), p(-0.26, v + h / 0.4)], { mat: 'paint', tint }) // prettier-ignore
+    }
     slope.m.face([[-0.3, 0.16, 0.975], [0.3, 0.16, 0.975], [0.3, -0.2, 0.795], [-0.3, -0.2, 0.795]], GALV) // prettier-ignore
     box(slope.hit, [0, 0, 0], 0.5, 0.3, 0.95)
     out.put(slope, on(64.5, 138.6), facing(165))
@@ -698,8 +742,24 @@ export default landmark({
     for (const [c, rusty] of PLATES) {
       const mid = [0, 1].map(k => c.reduce((a, q) => a + q[k] / 4, 0)),
         plate = (k: number, up: number, p: Paint) => m.face(c.map(([x, y, z]): V3 => [mid[0] + (x - mid[0]) * k - O[0], mid[1] + (y - mid[1]) * k - O[1], z - Z + up]), p)
-      plate(1, 0.005, { mat: 'metal', tint: rusty ? '#4a2c22' : '#55534e' })
-      plate(0.92, 0.009, { mat: 'concrete', tint: '#7d7a72' })
+      // the slabs round it lie up to 18 mm over the ground its corners were read from
+      if (rusty) {
+        plate(1, 0.019, { mat: 'metal', tint: '#4a2c22' })
+        plate(0.92, 0.022, { mat: 'concrete', tint: '#6c6965' })
+        continue
+      }
+      const spot = (u: number, v: number, up: number): V3 => {
+        const [a, b] = [0, 1].map(k => (i: number) => c[i][k] + (c[(i + 1) % 4][k] - c[i][k]) * u), // along the southern edge, and back along the northern
+          [p, q] = [[a(0), b(0)], [c[3][0] + (c[2][0] - c[3][0]) * u, c[3][1] + (c[2][1] - c[3][1]) * u]],
+          z = (c[0][2] * (1 - u) + c[1][2] * u) * (1 - v) + (c[3][2] * (1 - u) + c[2][2] * u) * v
+        return [p[0] + (q[0] - p[0]) * v - O[0], p[1] + (q[1] - p[1]) * v - O[1], z - Z + up]
+      }
+      const patch = (u0: number, v0: number, u1: number, v1: number, up: number, p: Paint) => m.face([spot(u0, v0, up), spot(u1, v0, up), spot(u1, v1, up), spot(u0, v1, up)], p) // prettier-ignore
+      patch(-0.012, -0.035, 1.012, 1.018, 0.0185, { mat: 'soil', tint: '#2a2622' })
+      patch(0, 0, 1, 1, 0.022, { mat: 'concrete', tint: '#7a7369' })
+      // where it is lifted: a square hole, rusty inside, with a slit on either side
+      patch(0.39, 0.36, 0.6, 0.62, 0.0235, { mat: 'metal', tint: '#3d2620' })
+      for (const [u, v] of [[0.46, 0.7], [0.55, 0.16]]) patch(u, v, u + 0.025, v + 0.14, 0.0235, { mat: 'metal', tint: '#2f2a26' })
     } // prettier-ignore
     {
       const [x, y, z] = DISK,
@@ -846,7 +906,7 @@ export default landmark({
 
     // a thicker post at the end of the block for sitting, with a ring to lock it
     const stub = new Part()
-    tube(stub.m, [[0, 0, -0.2], [0, 0, 1.13]], 0.062, 10, ZINC) // prettier-ignore
+    tube(stub.m, [[0, 0, -0.2], [0, 0, 1.13]], 0.062, 10, POST) // prettier-ignore
     lathe(stub.m, [0, 0, 1.12], [[0.066, 0], [0.066, 0.03], [0.04, 0.05], [0, 0.055]], 10, { mat: 'paint', tint: '#7d8284' }) // prettier-ignore
     box(stub.m, [0, -0.06, 0.5], 0.05, 0.04, 0.08, 0, NIGHT, true)
     box(stub.hit, [0, 0, 0], 0.13, 0.13, 1.15)

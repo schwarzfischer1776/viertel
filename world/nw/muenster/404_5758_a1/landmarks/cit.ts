@@ -45,11 +45,11 @@ const STONE = { ...SLAB, tint: '#8e8b84' },
   METAL: Paint = { mat: 'paint', tint: '#42454a' },
   SASH: Paint = { mat: 'paint', tint: '#40464a' },
   HUE = { r: '#64222c', g: '#4f8f68', y: '#c4740e', b: '#284676', n: '#4f5259' },
-  ROOF: Paint = { mat: 'copper', tint: '#69716f' },
+  /** Felt, on the air photo of 2014 a third as bright as concrete in the sun. */ ROOF: Paint = { mat: 'copper', tint: '#434b4a' },
   EDGE: Paint = { mat: 'metal', tint: '#3c4346' },
   GALVANISED: Paint = { mat: 'metal', tint: '#9aa3a5' },
   /** Steel of the porch, and the lighter zinc of deck and rails. */ PORCH: Paint = { mat: 'paint', tint: '#3a4143' },
-  ZINC: Paint = { mat: 'paint', tint: '#5c6263' },
+  ZINC: Paint = { mat: 'paint', tint: '#737a7b' },
   BOARD: Paint = { mat: 'paint', tint: '#1f272c' }
 /** What the panes mirror on the photo of April 2025: above the crowns across the street with sky between them, below their shade; on the bridge the pale
  *  tower; and one window stands ajar and shows nothing but sky. */
@@ -100,7 +100,21 @@ function band(colours: string, w: number, fine: boolean, seed: string, opposite:
       [f.at(a, 1.16, -0.04), f.at(b, 1.16, -0.04), f.at(b, 1.16, -0.13), f.at(a, 1.16, -0.13)],
     ])
       m.face(e, METAL)
-    mirror(p, f, a, 1.16, b, 2.6, -0.13, fine, seed === 'up0' && i === 2 ? AJAR : opposite, shift, 0.03, METAL)
+    mirror(
+      p,
+      f,
+      a,
+      1.16,
+      b,
+      2.6,
+      -0.13,
+      fine,
+      seed === 'up0' && i === 2 ? AJAR : opposite,
+      shift,
+      0.03,
+      METAL,
+      /^(up0|low0|linkg)$/.test(seed) ? 0.085 : 0.16,
+    )
     f.block(m, i * w + 0.12, 0.15, (i + 1) * w - 0.12, 1.02, -0.04, grey ? -0.028 : -0.018, {
       mat: 'paint',
       tint: HUE[colours[i] as keyof typeof HUE],
@@ -251,15 +265,16 @@ function link(out: Part, fine: boolean) {
     if (fine) out.stain('ledge', f, 0, 8.6, L, 9.2, 1.1)
   }
   coping(m, ring, 9.2, 9.36, ALU, 0.05, 0.25, 9.05)
-  lid(m, inset(ring, 0.25), 9.05, { mat: 'roof-flat', tint: '#a89c89' })
+  lid(m, inset(ring, 0.25), 9.05, { mat: 'roof-flat', tint: '#766e61' })
   soffit(m, ring, 4.93, { mat: 'concrete', tint: '#8c8981' })
   prism(out.hit, ring, 4.93, 9.3)
 }
 
-/** Entrance: an open frame of steel with a glass roof on a steel deck, six steps in front, and a ramp that goes round a bed of evergreens. */
+/** Entrance: an open frame of steel with a glass roof on a steel deck, five treads in front with darkness behind them, and a ramp that goes round a bed of evergreens. */
 function porch(out: Part, fine: boolean) {
   const m = out.m,
     DECK = 1.62,
+    /** The paving at the foot of the steps. */ FOOTING = 0.59,
     f = side(at(78.75, 172.97), at(82.75, 172.94)),
     W = 4
   // the dark portal in the front, with number and name
@@ -332,13 +347,16 @@ function porch(out: Part, fine: boolean) {
       box(m, [a, b, z - t], xb - xa, yb - ya, t, 0, ZINC, true)
     },
     [sx0, sx1] = [78.75, 82.6]
-  slab(x0 - 0.05, 169.1, x1 + 0.05, 172.95, DECK, 0.16)
-  const n = 6
-  // the paving rises a little towards the house, so the sixth step is the ground itself
-  for (let i = 0; i < n - 2; i++)
-    slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, DECK - ((DECK - LAND) * (i + 1)) / n, 0.05)
+  slab(x0 - 0.05, 169.1, x1 + 0.05, 172.95, DECK, 0.08)
+  const n = 6,
+    down = (i: number) => DECK - ((DECK - FOOTING) * (i + 1)) / n
+  // the sixth step down is the paving
+  for (let i = 0; i < n - 1; i++) slab(sx0, 169.1 - 0.29 * (i + 1), sx1, 169.1 - 0.29 * i + 0.02, down(i), 0.07)
+  // no light gets under the deck: what shows between the treads is black
+  box(m, [...at((sx0 + sx1) / 2, 171.15), 0.2], sx1 - sx0 - 0.04, 3.5, DECK - 0.3, 0, { mat: 'paint', tint: '#0b0c0c' })
+  if (fine) box(m, [...at(sx0 - 0.2, 169.72), DECK - 0.72], 0.3, 0.05, 0.56, 0, ZINC)
   for (const x of [sx0, sx1]) {
-    const e = [p3(x, 167.4, LAND - 0.1), p3(x, 169.12, DECK - 0.2), p3(x, 169.12, DECK), p3(x, 167.4, LAND + 0.12)]
+    const e = [p3(x, 167.6, FOOTING - 0.1), p3(x, 169.12, DECK - 0.24), p3(x, 169.12, DECK), p3(x, 167.6, FOOTING + 0.14)]
     m.face(e, ZINC)
     m.face([...e].reverse(), ZINC)
   }
@@ -400,8 +418,8 @@ function porch(out: Part, fine: boolean) {
     ],
     inner = [p3(78.7, 169.67, Z[0]), p3(72.5, 169.67, Z[1]), p3(72.5, 166.07, Z[2]), p3(78.7, 166.07, Z[3])],
     stair = [
-      [p3(sx0, 167.45, LAND + 0.1), p3(sx0, 169.12, DECK), p3(sx0, 169.6, DECK)],
-      [p3(sx1, 167.45, LAND + 0.1), p3(sx1, 169.12, DECK), p3(sx1 + 0.15, 171.2, DECK)],
+      [p3(sx0, 167.6, FOOTING + 0.1), p3(sx0, 169.12, DECK), p3(sx0, 169.6, DECK)],
+      [p3(sx1, 167.6, FOOTING + 0.1), p3(sx1, 169.12, DECK), p3(sx1 + 0.15, 171.2, DECK)],
     ]
   for (const path of [outer, inner, ...stair]) {
     railing(m, path, 0.95, 3, ZINC, fine, 1.25)
@@ -413,9 +431,9 @@ function porch(out: Part, fine: boolean) {
     }
   }
   // steps and deck as one walks on them; the frame is open to the south
-  for (let i = 0; i < n - 2; i++) {
+  for (let i = 0; i < n - 1; i++) {
     const y = 169.1 - 0.29 * (i + 1)
-    box(out.hit, [...at((sx0 + sx1) / 2, (y + 169.1) / 2), LAND - 0.3], sx1 - sx0, 169.1 - y, 0.3 + (DECK - LAND) * (1 - (i + 1) / n), 0)
+    box(out.hit, [...at((sx0 + sx1) / 2, (y + 169.1) / 2), 0.1], sx1 - sx0, 169.1 - y, down(i) - 0.1, 0)
   }
   out.hit.face([p3(x0 - 0.05, 169.1, DECK), p3(x1 + 0.05, 169.1, DECK), p3(x1 + 0.05, 172.95, DECK), p3(x0 - 0.05, 172.95, DECK)])
   for (const x of [x0, x1]) {
@@ -425,7 +443,7 @@ function porch(out: Part, fine: boolean) {
   }
 }
 
-/** The server wing and the covered way to it. No free photo shows it: slabs and grooves as next door, louvres where the machines breathe. */
+/** The server wing. No free photo shows its walls: slabs and grooves as next door, louvres where the machines breathe. */
 function server(out: Part, fine: boolean) {
   const m = out.m,
     r = random('server')
@@ -449,21 +467,85 @@ function server(out: Part, fine: boolean) {
   }
   if (fine) for (const z of [0.9, 4.6, 8.3]) groove(m, SERVER, z, 0.1, 0.05)
   else prism(m, inset(SERVER, 0.12), -0.8, 9.1, SEAM, false)
-  coping(m, SERVER, 9.2, 9.4, { mat: 'paint', tint: '#a3adb2' }, 0.05, 0.55, 9.1)
-  lid(m, inset(SERVER, 0.55), 9.1, { mat: 'copper', tint: '#93a08e' })
+  coping(m, SERVER, 9.2, 9.4, { mat: 'paint', tint: '#737b7d' }, 0.05, 0.55, 9.1)
+  lid(m, inset(SERVER, 0.55), 9.1, { mat: 'copper', tint: '#5f6860' })
   const [a, b] = at(90, 205.8)
   if (fine) box(m, [a, b, 9.1], 1.7, 1.2, 0.8, 0, { mat: 'paint', tint: '#d5d7d2' })
   prism(out.hit, SERVER, -1.2, 9.3)
-  const way = [at(85.21, 194.6), at(87.9, 194.6), at(87.91, 199.7), at(85.23, 199.7)]
-  for (const [p, q] of [
-    [way[1], way[2]],
-    [way[3], way[0]],
+  passage(out, fine)
+}
+
+/** What joins the two houses. By the official height model it is as high as both floors and its roof falls from 8.6 m in the west to 8.3 m in the east; on the
+ *  aerial picture that roof is white and has a rib every third of a metre, as panels of sheet with foam between them have. It is two bays of the main house wide.
+ *  Its walls are on no free photo: the same panels a metre wide with a window in every second one are a guess. */
+function passage(out: Part, fine: boolean) {
+  const m = out.m,
+    [W, E, S, N] = [85.24, 87.98, 194.5, 199.72],
+    top = (x: number) => 8.6 - ((x - W) * 0.3) / (E - W),
+    SKIN: Paint = { mat: 'paint', tint: '#a4a8a6' },
+    WHITE: Paint = { mat: 'paint', tint: '#dfe3e2' }
+  for (const [x, a, b] of [
+    [W, N, S],
+    [E, S, N],
   ]) {
-    const f = side(p, q),
-      L = far(p, q)
-    out.panes.add(f, 0, 0.5, L, 3.1, 0, { ...PANE, sashes: 4, frame: '#7f8788', fw: 0.05, room: 'hall' }, 0.4)
-    m.face(quad(f, 0, -0.8, L, 0.5), FOOT)
+    const f = side(at(x, a), at(x, b)),
+      L = Math.abs(b - a),
+      H = top(x),
+      w = L / 5,
+      panes = fine ? [2.62, 6.4].flatMap(v => [0, 2, 4].map(i => [i * w + 0.1, v, (i + 1) * w - 0.1, v + 1.3])) : []
+    m.face(
+      quad(f, 0, 0.62, L, H),
+      SKIN,
+      panes.map(([a, b, c, d]) => quad(f, a, b, c, d)),
+    )
+    m.face(quad(f, 0, -0.8, L, 0.62, -0.04), FOOT)
+    if (!fine) continue
+    for (let i = 0; i <= 5; i++) m.face(quad(f, Math.max(0, i * w - 0.007), 0.62, Math.min(L, i * w + 0.007), H, 0.003), SEAM)
+    m.face(quad(f, 0, 5.05, L, 5.07, 0.003), SEAM)
+    f.block(m, 0, 0.58, L, 0.63, -0.04, 0.03, SKIN)
+    for (const [a, b, c, d] of panes) {
+      for (const e of [
+        [f.at(a, b, 0), f.at(a, b, -0.07), f.at(a, d, -0.07), f.at(a, d, 0)],
+        [f.at(c, b, -0.07), f.at(c, b, 0), f.at(c, d, 0), f.at(c, d, -0.07)],
+        [f.at(a, d, -0.07), f.at(c, d, -0.07), f.at(c, d, 0), f.at(a, d, 0)],
+        [f.at(a, b, 0), f.at(c, b, 0), f.at(c, b, -0.07), f.at(a, b, -0.07)],
+      ])
+        m.face(e, SASH)
+      mirror(out, f, a, b, c, d, -0.07, fine, SHADE, b * 3, 0.06, SASH, 0.16)
+      f.block(m, a - 0.03, b - 0.03, c + 0.03, b, -0.02, 0.04, SKIN)
+    }
   }
-  prism(m, way, 3.1, 3.4, { mat: 'paint', tint: '#d3d6d3' })
-  prism(out.hit, way, -1, 3.4)
+  // the roof: panels across, a cap along the high edge, a gutter along the low one with its pipe in the corner
+  const [x0, x1] = [W - 0.1, E + 0.08],
+    z = (x: number, up = 0) => top(x) + 0.08 + up,
+    row = (ya: number, yb: number, up: number, a = x0, b = x1) =>
+      m.face([p3(a, ya, z(a, up)), p3(b, ya, z(b, up)), p3(b, yb, z(b, up)), p3(a, yb, z(a, up))], WHITE)
+  row(S, N, 0)
+  for (const [x, s] of [
+    [x0, -1],
+    [x1, 1],
+  ]) {
+    const e = [p3(x, S, z(x, -0.12)), p3(x, N, z(x, -0.12)), p3(x, N, z(x)), p3(x, S, z(x))]
+    m.face(s > 0 ? e : e.reverse(), WHITE)
+    const under = [p3(x, S, z(x, -0.12)), p3(x, N, z(x, -0.12)), p3(s > 0 ? E : W, N, z(x, -0.12)), p3(s > 0 ? E : W, S, z(x, -0.12))]
+    m.face(s > 0 ? under : under.reverse(), SKIN)
+  }
+  if (fine) {
+    for (let y = S + 0.2; y < N - 0.1; y += 1 / 3) {
+      row(y, y + 0.05, 0.035, x0 + 0.24)
+      for (const [ya, yb] of [
+        [y - 0.03, y],
+        [y + 0.05, y + 0.08],
+      ]) {
+        const [a, b] = [x0 + 0.24, x1],
+          up = [ya < y ? 0 : 0.035, ya < y ? 0.035 : 0]
+        m.face([p3(a, ya, z(a, up[0])), p3(b, ya, z(b, up[0])), p3(b, yb, z(b, up[1])), p3(a, yb, z(a, up[1]))], WHITE)
+      }
+    }
+    row(S, N, 0.045, x0 - 0.01, x0 + 0.26)
+    m.face([p3(x0 + 0.26, S, z(x0 + 0.26)), p3(x0 + 0.26, N, z(x0 + 0.26)), p3(x0 + 0.26, N, z(x0 + 0.26, 0.045)), p3(x0 + 0.26, S, z(x0 + 0.26, 0.045))], WHITE) // prettier-ignore
+    box(m, [...at(x1 + 0.06, (S + N) / 2), z(x1, -0.13)], 0.11, N - S - 0.3, 0.1, 0, GALVANISED, true)
+    tube(m, [p3(x1 + 0.05, N - 0.3, z(x1, -0.1)), p3(x1 + 0.05, N - 0.3, z(x1, -0.4)), p3(E + 0.07, N - 0.3, z(x1, -0.6)), p3(E + 0.07, N - 0.3, 0.1)], 0.045, 7, GALVANISED) // prettier-ignore
+  } else prism(m, [at(W + 0.05, S), at(E - 0.05, S), at(E - 0.05, N), at(W + 0.05, N)], -0.8, 8.2, SEAM, false)
+  prism(out.hit, [at(W, S), at(E, S), at(E, N), at(W, N)], -1, 8.4)
 }

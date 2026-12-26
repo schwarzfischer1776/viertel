@@ -214,9 +214,11 @@ export function mirror(
   shift = 0,
   w = 0,
   frame: Paint = BLACK,
+  /** How fine the picture is, in metres. What is smaller than two of these cannot be drawn and would come out as blocks. */ grain = 0.085,
 ) {
   const m = p.m,
-    [nu, nv] = fine ? [u1 - u0, v1 - v0].map(l => Math.max(1, Math.round(l / 0.16))) : [1, 1],
+    [nu, nv] = fine ? [u1 - u0, v1 - v0].map(l => Math.max(1, Math.round(l / grain))) : [1, 1],
+    small = (x: number, y: number) => (grain > 0.1 ? 0.5 : hills(x, y)),
     corners: number[] = []
   for (let j = 0; j <= nv; j++)
     for (let i = 0; i <= nu; i++) {
@@ -226,13 +228,13 @@ export function mirror(
         leaf = ramp(
           0.36,
           0.6,
-          0.45 * hills(x * 0.45, v * 0.5 + 3) + 0.35 * hills(x * 1.7, v * 1.9 + 9) + 0.2 * hills(x * 4.3, v * 4.1 + 5),
+          0.45 * hills(x * 0.45, v * 0.5 + 3) + 0.35 * hills(x * 1.7, v * 1.9 + 9) + 0.2 * small(x * 4.3, v * 4.1 + 5),
         ),
         gap = 0.7 - 0.34 * o.gaps,
         sky = ramp(
           gap - 0.07,
           gap + 0.07,
-          0.45 * hills(x * 0.9 + 31, v * 0.8) + 0.33 * hills(x * 2.6 + 17, v * 2.2) + 0.22 * hills(x * 5.1, v * 4.7 + 23),
+          0.45 * hills(x * 0.9 + 31, v * 0.8) + 0.33 * hills(x * 2.6 + 17, v * 2.2) + 0.22 * small(x * 5.1, v * 4.7 + 23),
         ),
         q = f.at(u, v, d)
       m.paint({ mat: 'lacquer', tint: o.dark.map((c, k) => (c + (o.leaf[k] - c) * leaf) * (1 - sky) + o.sky[k] * sky) as unknown as V3 })

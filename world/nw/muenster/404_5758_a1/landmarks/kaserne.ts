@@ -5,6 +5,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { DARK, far, PANE, quad, side } from './bauteile.ts'
+import { slabs } from './platten.ts'
 
 /** Where the plinth ends, the lower edges of the sandstone frames, where the wall ends. Read off street pictures whose cameras were solved against the
  *  surveyed roofs: the eastern wing stands lower in its yard than the others. */
@@ -12,6 +13,7 @@ type Levels = { foot: number; rows: readonly number[]; top: number }
 const WEST: Levels = { foot: 2.35, rows: [3.15, 6.15, 9.65], top: 12.72 },
   EAST: Levels = { foot: 1.35, rows: [2.1, 5.68, 9.22], top: 12.45 },
   O: V2 = [140, 210],
+  Z = 60.69,
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
   PLASTER: Paint = { mat: 'plaster', tint: '#ccc8b4', uv: 1.3 },
   PLINTH: Paint = { mat: 'brick', tint: '#5b3f3a', uv: 1.2 },
@@ -111,7 +113,7 @@ export default landmark({
   ],
   at: [O[0], O[1]],
   bearing: 180,
-  z: 60.69,
+  z: Z,
   build({ fine }) {
     const out = new Part(),
       m = out.m,
@@ -393,6 +395,8 @@ export default landmark({
       box(m, [px, py, z - 0.6], 1.35, 0.82, 2.15, 0.3, { mat: 'brick', tint: '#6d5648' })
       box(m, [px, py, z + 1.55], 1.5, 0.96, 0.12, 0.3, SAND, true)
       for (const s of [-0.33, 0.33]) lathe(m, [px + s * 0.955, py + s * 0.295, z + 1.67], [[0.14, 0], [0.12, 0.28], [0.09, 0.28], [0.09, 0.05]], 8, DARK) // prettier-ignore
+      // the pavement and the parking bay before the barracks
+      slabs(m, out.hit, (x, y, h) => [x - O[0], y - O[1], h - Z], true)
     }
     return out
   },

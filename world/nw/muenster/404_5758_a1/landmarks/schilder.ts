@@ -388,6 +388,103 @@ export function paleCabinet(): Part {
   box(p.hit, [0, 0, 0], 0.74, 0.36, 1.24)
   return p
 }
+/** The yellow boards for those who drive west, two metres from the lamp: three on one thick post, most of their width over the verge. Every size is read off
+ *  a street picture of February 2026 whose camera is solved; the top edge agrees with the height model. */
+export function directions(): Part {
+  const p = new Part(),
+    m = p.m,
+    [X, W, D] = [-0.516, 1.87, 0.112],
+    [YELLOW, FIELD, INK, STEEL] = [paint('#a87a14'), paint('#1f5f9e'), '#15181a', { mat: 'metal', tint: '#7e8486' } as Paint],
+    /** An oblong with round corners. */
+    soft = (x0: number, z0: number, x1: number, z1: number, r: number) =>
+      [[x1 - r, z0 + r, -90], [x1 - r, z1 - r, 0], [x0 + r, z1 - r, 90], [x0 + r, z0 + r, 180]].flatMap(([x, z, a]) =>
+        [0, 30, 60, 90].map((b): V2 => [x + Math.cos(((a + b) * Math.PI) / 180) * r, z + Math.sin(((a + b) * Math.PI) / 180) * r]),
+      ) // prettier-ignore
+  /** One board from `z` up; what is drawn on it counts from its lower left corner. */
+  const board = (z: number, h: number) => {
+    const ring = soft(X, z, X + W, z + h, 0.06),
+      shift = (r: readonly V2[]) => r.map(([x, y]): V2 => [X + x, z + y])
+    flat(m, ring, D, WHITE)
+    flat(m, soft(X + 0.03, z + 0.03, X + W - 0.03, z + h - 0.03, 0.045), D + 0.0015, BLACK)
+    flat(m, soft(X + 0.058, z + 0.058, X + W - 0.058, z + h - 0.058, 0.03), D + 0.003, YELLOW)
+    m.face([...ring].reverse().map(([x, y]): V3 => [x, 0.012 - D, y]), BACK) // prettier-ignore
+    ring.forEach(([x, y], i) => {
+      const [u, v] = ring[(i + 1) % ring.length]
+      m.face([[x, -D, y], [x, 0.012 - D, y], [u, 0.012 - D, v], [u, -D, v]], BACK) // prettier-ignore
+    })
+    for (const v of [0.22, 0.78]) {
+      box(m, [X + W / 2, -0.092, z + v * h - 0.02], W - 0.16, 0.016, 0.04, 0, STEEL, true)
+      tube(m, [[0, 0, z + v * h - 0.02], [0, 0, z + v * h + 0.02]], 0.089, 12, STEEL) // prettier-ignore
+    }
+    return {
+      field: (x0: number, z0: number, x1: number, z1: number) => flat(m, shift(soft(x0, z0, x1, z1, 0.025)), D + 0.0045, FIELD),
+      /** The number of a road in its frame. */
+      road(text: string, x0: number, z0: number, x1: number, z1: number, on: Paint, fg: string) {
+        flat(m, shift(soft(x0, z0, x1, z1, 0.03)), D + 0.006, fg === INK ? BLACK : WHITE)
+        flat(m, shift(soft(x0 + 0.011, z0 + 0.011, x1 - 0.011, z1 - 0.011, 0.02)), D + 0.0075, on)
+        this.say(text, (x0 + x1) / 2, (z0 + z1) / 2, 0.055 * text.length, (z1 - z0) * 0.62, fg)
+      },
+      /** Two lanes under a bridge: the sign of a motorway. */
+      motorway(x: number, z0: number, z1: number) {
+        const [c, k] = [(z0 + z1) / 2, (z1 - z0) / 2],
+          bit = (r: V2[], d: number, q: Paint) => flat(m, shift(r.map(([a, b]): V2 => [x + a, c + b * k])), D + d, q)
+        bit([[-0.056, -1], [-0.012, -1], [-0.005, 1], [-0.022, 1]], 0.006, WHITE) // prettier-ignore
+        bit([[0.012, -1], [0.056, -1], [0.022, 1], [0.005, 1]], 0.006, WHITE) // prettier-ignore
+        bit([[-0.075, -0.02], [0.075, -0.02], [0.075, 0.54], [-0.075, 0.54]], 0.0075, FIELD) // prettier-ignore
+        bit([[-0.075, -0.18], [-0.06, 0.1], [0.06, 0.1], [0.075, -0.18], [0.075, 0.44], [-0.075, 0.44]], 0.009, WHITE) // prettier-ignore
+      },
+      /** An arrow with its tip at x, z that points to 90 (left), 0 (up) or -90 (right). */
+      arrow(x: number, z: number, turn: number, long: number) {
+        const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)],
+          half: V2[] = [[0.106, -0.106], [0.078, -0.134], [0.02, -0.077], [0.02, -long]] // prettier-ignore
+        flat(m, shift([[0, 0], ...half.map(([a, b]): V2 => [-a, b]), ...half.reverse()].map(([a, b]): V2 => [x + a * c - b * s, z + a * s + b * c])), D + 0.0045, BLACK) // prettier-ignore
+      },
+      say: (text: string, x: number, y: number, w: number, cap: number, fg: string) =>
+        p.signs.push({ text, at: [X + x, -D - 0.0105, z + y], bearing: 180, w: w / 0.92, h: cap / 0.684, kind: 'letters', fg }),
+    }
+  }
+  const PALE = '#e4e6e3',
+    top = board(4.32, 0.51),
+    mid = board(3.425, 0.83),
+    low = board(2.91, 0.44)
+  top.arrow(0.246, 0.358, 0, 0.206)
+  top.say('Coesfeld', 0.733, 0.336, 0.6, 0.109, INK)
+  top.say('MS-Roxel', 0.754, 0.168, 0.662, 0.109, INK)
+  mid.arrow(0.151, 0.412, 90, 0.206)
+  mid.field(0.437, 0.283, 1.784, 0.704)
+  mid.road('1', 0.492, 0.532, 0.738, 0.671, FIELD, PALE)
+  mid.motorway(0.898, 0.525, 0.686)
+  mid.say('Dortmund', 1.403, 0.594, 0.677, 0.109, PALE)
+  mid.road('43', 0.492, 0.323, 0.738, 0.452, FIELD, PALE)
+  mid.motorway(0.898, 0.305, 0.473)
+  mid.road('54', 0.431, 0.1, 0.667, 0.234, YELLOW, INK)
+  mid.say('Hamm', 0.957, 0.16, 0.443, 0.109, INK)
+  low.field(0.234, 0.115, 1.421, 0.328)
+  low.road('1', 0.279, 0.152, 0.519, 0.285, FIELD, PALE)
+  low.motorway(0.683, 0.14, 0.3)
+  low.say('Bremen', 1.108, 0.2125, 0.534, 0.109, PALE)
+  low.arrow(1.709, 0.21, -90, 0.215)
+  tube(m, [[0, 0, -0.2], [0, 0, 4.8]], 0.084, 14, paint('#6b6f6f'), true) // prettier-ignore
+  // stickers on the side towards the pavement, old ones without a word on them
+  for (const [z, a, w, h, tint] of [
+    [1.25, -8, 0.05, 0.07, '#4a6b45'],
+    [1.44, 14, 0.06, 0.05, '#b9bab4'],
+    [1.66, -20, 0.05, 0.05, '#a3a59f'],
+    [1.78, 6, 0.07, 0.05, '#c3c4be'],
+    [1.93, -12, 0.05, 0.08, '#8e6f63'],
+    [2.16, 10, 0.06, 0.06, '#b4b5af'],
+    [2.32, -4, 0.05, 0.05, '#6f7f8c'],
+    [2.47, 18, 0.06, 0.05, '#bfc0ba'],
+  ] as [number, number, number, number, string][])
+    // prettier-ignore
+    for (const k of [-1, 0, 1]) {
+      const [a0, a1] = [k - 0.5, k + 0.5].map(q => (a * Math.PI) / 180 + (q * w) / 3 / 0.084),
+        at = (b: number, y: number): V3 => [Math.sin(b) * 0.0855, -Math.cos(b) * 0.0855, z + y]
+      m.face([at(a0, 0), at(a1, 0), at(a1, h), at(a0, h)], paint(tint))
+    }
+  box(p.hit, [0, 0, 0], 0.2, 0.2, 2.6)
+  return p
+}
 /** Wide blue-green board of the university on two posts. What it says cannot be read on any photo, so there are only lines. */
 export function info(): Part {
   const p = new Part(),

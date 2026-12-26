@@ -11,6 +11,7 @@ const leaf = (tint: string): Paint => ({ mat: 'foliage', tint }),
   GRASS = ['#4d5d2b', '#58692f', '#46582a', '#626f38', '#716f42'].map(leaf),
   HERB = ['#4d5f2c', '#586a33', '#62713a'].map(leaf),
   DRY = ['#6f6340', '#62573a'].map(leaf),
+  STRAW = ['#a07a4c', '#8a6a42', '#ad8856', '#77603f'].map(leaf),
   HEADS = ['#bdb89f', '#a98d38', '#7d637d', '#8f8461'].map(leaf)
 const TURN = 6.2832
 
@@ -95,13 +96,22 @@ export function meadow(out: Part, ring: readonly V2[], at: (x: number, y: number
     }
 }
 /** What grows at the foot of a post where no mower gets to. */
-export function weeds(seed: string): Part {
+export function weeds(seed: string, size = 1): Part {
   const p = new Part(),
     r = random(seed)
   for (let i = 0; i < 9; i++) {
     const a = r() * TURN
     p.m.paint(r.chance(0.35) ? r.pick(DRY) : r.pick(GRASS))
-    blade(p.m, Math.cos(a) * 0.06, Math.sin(a) * 0.06, -0.02, r.range(0.07, 0.2), a, r.range(0.08, 0.2), r.range(0.012, 0.022))
+    blade(
+      p.m,
+      Math.cos(a) * 0.06,
+      Math.sin(a) * 0.06,
+      -0.02,
+      r.range(0.07, 0.2) * size,
+      a,
+      r.range(0.08, 0.2) * size,
+      r.range(0.012, 0.022),
+    )
   }
   return p
 }
@@ -112,17 +122,8 @@ export function hay(seed: string): Part {
   for (let i = 0; i < 90; i++) {
     const a = r() * TURN,
       d = r.range(0.03, 0.17)
-    p.m.paint(r.pick(DRY))
-    blade(
-      p.m,
-      Math.cos(a) * d,
-      Math.sin(a) * d,
-      -0.02,
-      r.range(0.08, 0.24),
-      a + r.range(-0.6, 0.6),
-      r.range(0.1, 0.3),
-      r.range(0.007, 0.013),
-    )
+    p.m.paint(r.pick(STRAW))
+    blade(p.m, Math.cos(a) * d, Math.sin(a) * d, -0.02, r.range(0.05, 0.17), a + r.range(-1, 1), r.range(0.1, 0.28), r.range(0.007, 0.013))
   }
   for (let i = 0; i < 34; i++) {
     const a = r() * TURN,

@@ -3,7 +3,7 @@
 // solved, places from the aerial picture. Everything faces south; vorplatz.ts turns it and puts it on the ground.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, prism, tube } from '../../../../../kit/shapes.ts'
+import { box, lathe, prism, tube } from '../../../../../kit/shapes.ts'
 
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   /** Closed sides of the benches: dark steel. */ SIDE = paint('#20272a'),
@@ -198,13 +198,19 @@ export function plate(): Part {
   return p
 }
 /** Light column: a thin post, and on it four dark arms round one axis, each with a white end. Three sight lines agree on its place and turn: from the
- *  south-east one looks straight at one arm, from the sides the arms cover each other. */
-export function column(): Part {
+ *  south-east one looks straight at one arm, from the sides the arms cover each other. `old`: the one beside the display case hangs a little lower, on a post with a dark
+ *  sleeve and stickers (three street pictures of February 2026). */
+export function column(old = false): Part {
   const p = new Part(),
     m = p.m,
     DARK = paint('#25282a'),
-    [Z0, H, R, T] = [1.76, 1.3, 0.14, 0.12]
-  tube(m, [[0, 0, -0.2], [0, 0, 1.8]], 0.041, 8, STEEL) // prettier-ignore
+    [Z0, H, R, T] = old ? [1.63, 1.24, 0.14, 0.12] : [1.76, 1.3, 0.14, 0.12]
+  tube(m, [[0, 0, old ? 1.17 : -0.2], [0, 0, Z0 + 0.04]], 0.041, 8, STEEL) // prettier-ignore
+  if (old) {
+    lathe(m, [0, 0, -0.2], [[0.058, 0], [0.058, 0.78], [0.044, 0.785], [0.044, 1.365], [0.041, 1.37]], 10, paint('#34373a')) // prettier-ignore
+    for (const [z, y, h] of [[1.23, -0.042, 0.06], [1.36, -0.042, 0.05], [1.47, -0.042, 0.07]]) box(m, [0, y, z], 0.045, 0.004, h, 0, WHITE, true) // prettier-ignore
+    box(m, [0.042, 0, 1.3], 0.004, 0.045, 0.06, 0, WHITE, true)
+  }
   box(m, [0, 0, Z0], 2 * R, T, H, 0, DARK, true)
   box(m, [0, 0, Z0], T, 2 * R, H, 0, DARK, true)
   for (const s of [-1, 1]) {

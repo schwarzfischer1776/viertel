@@ -41,21 +41,23 @@ const O: V2 = [6, 169],
   UNDER = 4.88,
   TOP = 12.48,
   /** The ground around the house. */ LAND = 0.72
-const FASCIA: Paint = { mat: 'paint', tint: '#919a9e' },
-  /** Louvres over the glass, half as bright as the slabs round them. */ LOUVRES: Paint = { mat: 'paint', tint: '#7e8382' },
-  COLUMN: Paint = { mat: 'concrete', tint: '#a49e93' },
+/** The slabs of the tower, but in the photo of April 2025 only 0.73 times as bright. */
+const WALL = { ...SLAB, tint: '#87857e' },
+  FASCIA: Paint = { mat: 'paint', tint: '#919a9e' },
+  /** Louvres over the glass, half as bright as the slabs round them. */ LOUVRES: Paint = { mat: 'paint', tint: '#6a6e6d' },
+  COLUMN: Paint = { mat: 'concrete', tint: '#7c7162' },
   SOFFIT: Paint = { mat: 'concrete', tint: '#8f8b83' },
   /** Posts of the glass band: pale caps on dark flanks. */ CAP: Paint = { mat: 'paint', tint: '#878c8e' },
   FLANK: Paint = { mat: 'paint', tint: '#2c3133' },
   STRIP: Paint = { mat: 'paint', tint: '#57544d' },
   DOOR: Paint = { mat: 'paint', tint: '#6c7276' },
-  /** Between the louvres it is never quite dark. */ GAP: Paint = { mat: 'paint', tint: '#3b3d3c' },
+  /** Between the louvres it is never quite dark. */ GAP: Paint = { mat: 'paint', tint: '#4d504f' },
   /** Windows and doors of the ground floor: grey blue, always in the shade. */ LOW: Paint = { mat: 'paint', tint: '#3b4348' },
   /** Above their glass a strip of grey board closes the gap to the ceiling. */ LINTEL = UNDER - 0.38,
   /** Along the east front everything repeats with the columns. */ BAY = 7.557
 /** What the panes above mirror, on the photo of April 2025: the dark side of the tower and a little sky. */
-const HALL: Opposite = { dark: [9, 11, 11], leaf: [21, 24, 25], sky: [50, 58, 65], gaps: 0.2 },
-  CURTAIN: Opposite = { dark: [27, 32, 36], leaf: [43, 50, 56], sky: [70, 80, 88], gaps: 0.3 }
+const HALL: Opposite = { dark: [9, 11, 11], leaf: [14, 17, 16], sky: [23, 27, 28], gaps: 0.2 },
+  CURTAIN: Opposite = { dark: [29, 34, 35], leaf: [36, 42, 43], sky: [43, 50, 51], gaps: 0.3 }
 /** Posts of the glass band, narrow and wide panes in turn, from either end. */
 const POSTS = (L: number) => {
   const us = [0.33],
@@ -88,9 +90,9 @@ export default landmark({
     for (const f of [south, north]) {
       const L = far(SW, SE),
         us = Array.from({ length: 26 }, (_, i) => (L * i) / 25)
-      courses(m, f, us, [UNDER, 5.85], SLAB, r, fine)
-      courses(m, f, us, [5.95, 6.85, 8.9, 10.35, 11.1], SLAB, r, fine)
-      course(m, f, us, 11.2, 12.12, SLAB, r, fine)
+      courses(m, f, us, [UNDER, 5.85], WALL, r, fine)
+      courses(m, f, us, [5.95, 6.85, 8.9, 10.35, 11.1], WALL, r, fine)
+      course(m, f, us, 11.2, 12.12, WALL, r, fine)
       if (fine) {
         out.stain('ledge', f, 0, 10.9, L, 12.1, 0.9)
         out.stain('ledge', f, 0, 9.4, L, 11.05, 0.5)
@@ -102,15 +104,15 @@ export default landmark({
         posts = POSTS(L),
         [a, b] = [posts[0], posts[posts.length - 1]],
         us = Array.from({ length: 44 }, (_, i) => a + ((b - a) * i) / 43)
-      course(m, f, [0, ...us, L], UNDER, 5.85, SLAB, r, fine)
-      course(m, f, [0, ...us, L], 5.95, 7.0, SLAB, r, fine)
-      course(m, f, [0, ...us, L], 10.5, 11.1, SLAB, r, fine)
-      course(m, f, [0, ...us, L], 11.2, 12.12, SLAB, r, fine)
+      course(m, f, [0, ...us, L], UNDER, 5.85, WALL, r, fine)
+      course(m, f, [0, ...us, L], 5.95, 7.0, WALL, r, fine)
+      course(m, f, [0, ...us, L], 10.5, 11.1, WALL, r, fine)
+      course(m, f, [0, ...us, L], 11.2, 12.12, WALL, r, fine)
       for (const [p, q] of [
         [0, a],
         [b, L],
       ])
-        courses(m, f, [p, q], [7.0, 8.9, 10.5], SLAB, r, fine)
+        courses(m, f, [p, q], [7.0, 8.9, 10.5], WALL, r, fine)
       if (!fine) {
         out.panes.add(f, a, 7, b, 9.4, 0, { ...PANE, sashes: 29, fw: 0.09, room: 'dark', frame: '#5b6062' }, 0.3)
         m.face(quad(f, a, 9.4, b, 9.66), BOX)
@@ -118,7 +120,9 @@ export default landmark({
         continue
       }
       f.block(m, a, 6.98, b, 7.05, -0.28, 0.05, STEEL)
-      m.face(quad(f, a, 9.4, b, 10.5, -0.3), f === east ? GAP : DARK)
+      m.face(quad(f, a, 9.4, b, 10.5, -0.3), DARK)
+      // a sheet close behind the louvres: with deep black slits between them they would flicker from the street
+      if (f === east) m.face(quad(f, a, 9.66, b, 10.5, -0.06), GAP)
       m.face([f.at(a, 7, 0), f.at(a, 7, -0.3), f.at(a, 10.5, -0.3), f.at(a, 10.5, 0)], SEAM)
       m.face([f.at(b, 7, -0.3), f.at(b, 7, 0), f.at(b, 10.5, 0), f.at(b, 10.5, -0.3)], SEAM)
       m.face([f.at(a, 10.5, -0.3), f.at(b, 10.5, -0.3), f.at(b, 10.5, 0), f.at(a, 10.5, 0)], SEAM)
@@ -132,7 +136,7 @@ export default landmark({
         if (f !== east && r() < 0.12) {
           out.panes.add(f, u + 0.03, 7.05, v - 0.03, 9.38, -0.2, { ...PANE, fw: 0.03, frame: '#33393b', room: 'hall' }, r())
           out.clear.face(quad(f, u + 0.05, 7.08, v - 0.05, 9.35, -0.18), 'plain')
-        } else mirror(out, f, u + 0.03, 7.05, v - 0.03, 9.38, -0.2, fine, i % 2 || r() < 0.4 ? HALL : CURTAIN, 7, 0.03, FLANK)
+        } else mirror(out, f, u + 0.03, 7.05, v - 0.03, 9.38, -0.2, fine, i % 2 || r() < 0.4 ? HALL : CURTAIN, 7, 0.03, FLANK, 0.2)
         if (f === west) {
           out.panes.add(
             f,
@@ -147,7 +151,7 @@ export default landmark({
           f.block(m, u - 0.09, 9.66, u + 0.09, 10.5, -0.28, 0.0, { mat: 'paint', tint: '#6f7876' })
         }
       }
-      if (f === east) for (let k = 0; k < 9; k++) f.block(m, a, 9.69 + k * 0.089, b, 9.746 + k * 0.089, -0.2, -0.01, LOUVRES)
+      if (f === east) for (let k = 0; k < 9; k++) f.block(m, a, 9.69 + k * 0.089, b, 9.746 + k * 0.089, -0.06, -0.015, LOUVRES)
       out.stain('ledge', f, 0, 11.3, L, 12.1, 0.8)
       out.stain('sill', f, a, 6.0, b, 6.95, 0.5)
     }
@@ -156,7 +160,7 @@ export default landmark({
     else prism(m, inset(HOUSE, 0.12), UNDER, 12.1, SEAM, false)
     // ---- roof: a sheet of aluminium round the edge, pale gravel, two boxes, domes and fans
     coping(m, HOUSE, 12.12, TOP, FASCIA, 0.07, 0.35, 12.02)
-    lid(m, inset(HOUSE, 0.35), 12.02, { mat: 'roof-flat', tint: '#a79c8d' })
+    lid(m, inset(HOUSE, 0.35), 12.02, { mat: 'roof-flat', tint: '#827c74' })
     if (fine) {
       const fan = new Part(),
         dome = new Part()
@@ -267,7 +271,7 @@ export default landmark({
           f.block(m, a, b, c, d, -0.14, -0.07, LOW)
       },
       glass = (f: Face, u0: number, u1: number, low: number) => {
-        if (low > -0.9) courses(m, f, [u0, u1], [-0.9, low], SLAB, r, fine)
+        if (low > -0.9) courses(m, f, [u0, u1], [-0.9, low], WALL, r, fine)
         const n = Math.max(1, Math.round((u1 - u0) / 1.35)),
           us = Array.from({ length: n + 1 }, (_, i) => u0 + 0.035 + ((u1 - u0 - 0.07) * i) / n)
         lintel(f, u0, u1)
@@ -279,7 +283,7 @@ export default landmark({
       bay = (f: Face, u0: number, first: boolean, door = false) => {
         const [a, b, c, d] = [u0, u0 + 2.52, u0 + 3.78, u0 + 6.27],
           low = LAND + 0.2
-        courses(m, f, [a, b, c, d], [-0.9, low], SLAB, r, fine)
+        courses(m, f, [a, b, c, d], [-0.9, low], WALL, r, fine)
         lintel(f, a, d)
         pane(f, a, b, low, first)
         pane(f, b, c, low, false)
