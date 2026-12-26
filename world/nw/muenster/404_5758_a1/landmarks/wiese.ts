@@ -7,10 +7,10 @@ import { prism, random, tube, type Random } from '../../../../../kit/shapes.ts'
 import { blade } from '../../../../../kit/shore.ts'
 
 const leaf = (tint: string): Paint => ({ mat: 'foliage', tint }),
-  GRASS = ['#5d6b32', '#6b7739', '#536230', '#788044', '#8b8650'].map(leaf),
+  GRASS = ['#4d5d2b', '#58692f', '#46582a', '#626f38', '#716f42'].map(leaf),
   HERB = ['#4d5f2c', '#586a33', '#62713a'].map(leaf),
-  DRY = ['#8a7a4e', '#7b6c48'].map(leaf),
-  HEADS = ['#d9d3b8', '#c9a63c', '#8d6f8e', '#b7a878'].map(leaf)
+  DRY = ['#6f6340', '#62573a'].map(leaf),
+  HEADS = ['#bdb89f', '#a98d38', '#7d637d', '#8f8461'].map(leaf)
 const TURN = 6.2832
 
 /** An upright herb: a stalk with small leaves going up it, and on some a flat head of flowers. */

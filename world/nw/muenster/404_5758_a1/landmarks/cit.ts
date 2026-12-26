@@ -155,6 +155,8 @@ export default landmark({
     if (fine) {
       groove(m, MAIN, 9.2, 0.1, 0.05)
       groove(m, MAIN, 5.5, 0.1, 0.05)
+      // a core that nobody sees keeps the sun off the ledges on the shaded side
+      prism(m, inset(MAIN, 0.6), 0.8, 10.1, SEAM, false)
     } else prism(m, inset(MAIN, 0.12), 0.8, 10.2, SEAM, false) // from afar one dark box keeps the sky out of the joints
     soffit(m, MAIN, 0.8, FOOT)
     prism(m, inset(MAIN, 0.5), -1.2, 0.8, FOOT, false)

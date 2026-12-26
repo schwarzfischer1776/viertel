@@ -260,6 +260,8 @@ export default landmark({
             r(),
           )
         }
+        // a post at either end closes the gap between the glass and the wall beside it
+        for (const u of [u0, u1 - 0.07]) f.block(m, u, low, u + 0.07, UNDER, -0.14, 0.012, { mat: 'paint', tint: '#6f7876' })
         f.block(m, u0, low - 0.05, u1, low + 0.03, -0.1, 0.05, STEEL)
       },
       /** Double doors of glass with a plain metal frame, and what is above them. */
@@ -287,6 +289,10 @@ export default landmark({
     const fn = side(cn, cw)
     walls(fn, 0, 9.6)
     doors(fn, 10.55, 1)
+    // three steps before it, as high as the door needs them
+    for (const [i, z] of [0.72, 0.545, 0.37].entries())
+      for (const o of fine ? [m, out.hit] : [out.hit])
+        fn.block(o, 9.2 - i * 0.32, -0.9, 11.9 + i * 0.32, z, 0, 1.15 + i * 0.32, o === m ? SLAB : undefined)
     walls(fn, 11.5, LS)
     // west: from the photo taken on the car park
     const fw = side(cw, cs)
@@ -378,7 +384,14 @@ export default landmark({
     for (let i = 0; i < 4; i++) {
       const [p, q] = [stand[i], stand[(i + 1) % 4]],
         n = i % 2 ? 7 : 4
-      for (let k = 0; k < n; k++) box(out.hit, [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n, -1], 0.5, 0.5, UNDER + 1)
+      // the gap between a column and the wall behind it is narrower than a body: closed, or somebody gets caught in it
+      const l = far(p, q),
+        [ux, uy] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]
+      for (let k = 0; k < n; k++) {
+        const [x, y] = [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n],
+          c = (a: number, d: number): V2 => [x + ux * a - uy * d, y + uy * a + ux * d]
+        prism(out.hit, [c(-0.25, -0.25), c(0.25, -0.25), c(0.25, k ? BACK - 0.6 : 0.25), c(-0.25, k ? BACK - 0.6 : 0.25)], -1, UNDER)
+      }
     }
     return out
   },
@@ -407,6 +420,7 @@ function glassDoor(out: Part, f: Face, u: number, w: number, pairs: number, fine
         tube(m, [f.at((a + b) / 2 + s, base + 0.85, 0.05), f.at((a + b) / 2 + s, base + 1.35, 0.05)], 0.014, 5, STEEL)
   }
   out.panes.add(f, u, base + H, u + w, UNDER, -0.05, { ...PANE, sashes: pairs * 2, fw: 0.06, frame: '#5f6867', room: 'hall' }, 0.77)
+  if (fine) for (const a of [u, u + w - 0.07]) f.block(m, a, base, a + 0.07, UNDER, -0.14, 0.012, { mat: 'paint', tint: '#5f6867' })
 }
 
 /** The steel stairs from the library down to the lawn in the west. */

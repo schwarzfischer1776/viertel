@@ -99,10 +99,10 @@ function guests(p: Part, z: number, k: number) {
 }
 export function cycleStreet(): Part {
   const p = new Part()
-  pole(p, 3.2)
-  plate(p.m, 0, 2.52, 0.6, 0.68)
-  disc(p, 2.92, 1)
-  guests(p, 2.13, 1)
+  pole(p, 3.3)
+  plate(p.m, 0, 2.53, 0.7, 0.8)
+  disc(p, 3, 1.17)
+  guests(p, 2.12, 1.13)
   return p
 }
 /** The narrow one for those who come down from Einsteinstraße; three plates, the lowest with a few lines of small print. */
@@ -124,8 +124,8 @@ function smallPrint(p: Part, z: number) {
 /** The large one that hangs on the lamp post before no. 65, for the same people. */
 export function cycleStreetLamp(): Part {
   const p = new Part()
-  plate(p.m, 0, 2.69, 0.95, 1.1)
-  disc(p, 3.33, 1.6)
+  plate(p.m, 0, 2.68, 0.89, 1.13)
+  disc(p, 3.35, 1.55)
   return p
 }
 /** The same on the lamp before no. 55, almost square, with the cars let in on a plate of its own. */
@@ -287,18 +287,32 @@ export function deadEnd(): Part {
     flat(m, oblong(-w / 2, z - 0.15 - i * 0.1, w / 2, z - 0.11 - i * 0.1), 0.0885, paint('#3c4042'))
   return p
 }
-/** The street lamp of this quarter: a steel pole with a dark foot, a cup of frosted glass under a wide flat hat. Seven solved photos and the shadows in
- *  the aerial photo give 4.8 to 5.5 m; it stands at 5.05. */
-export function lantern(fine: boolean): Part {
+/** The street lamp of this quarter: a steel pole with a dark foot, a cup of frosted glass under a flat hat. Seven solved photos and the shadows in the
+ *  aerial photo give 4.8 to 5.5 m; it stands at 5.05. The hat is 63 cm wide in four of them. The footpath of Einsteinstraße has slimmer ones: a
+ *  narrow cup of clear glass on a long dark collar, the hat 53 cm. */
+export function lantern(fine: boolean, slim = false): Part {
   const p = new Part(),
     n = fine ? 10 : 4,
+    round = fine ? 16 : 6,
     FOOT = paint('#3a3b3a'),
-    STEEL = paint('#8f9695')
+    STEEL = paint('#8f9695'),
+    HAT = paint('#5c5e5a')
   lathe(p.m, [0, 0, -0.2], [[0.078, 0], [0.078, 0.5]], n, FOOT) // prettier-ignore
-  lathe(p.m, [0, 0, 0.3], [[0.072, 0], [0.068, 1.6], [0.052, 1.75], [0.044, 4.13]], n, STEEL) // prettier-ignore
-  lathe(p.m, [0, 0, 4.4], [[0.05, 0], [0.098, 0.03], [0.112, 0.13]], n, FOOT) // prettier-ignore
-  lathe(p.m, [0, 0, 4.53], [[0.112, 0], [0.15, 0.14], [0.19, 0.35]], fine ? 14 : 5, { mat: 'glow', tint: '#c4c6bd', k: 0.6 }) // prettier-ignore
-  lathe(p.m, [0, 0, 4.87], [[0.19, 0], [0.415, 0.025], [0.415, 0.05], [0.2, 0.125], [0.05, 0.17], [0, 0.17]], fine ? 20 : 6, paint('#5c5e5a')) // prettier-ignore
+  lathe(p.m, [0, 0, 0.3], [[0.072, 0], [0.068, 1.6], [0.052, 1.75], [0.039, 4.26]], n, STEEL) // prettier-ignore
+  if (slim) {
+    lathe(p.m, [0, 0, 4.5], [[0.039, 0], [0.047, 0.005], [0.047, 0.14], [0, 0.145]], n, FOOT) // prettier-ignore
+    if (fine) {
+      const cup: V2[] = [[0.045, 0], [0.062, 0.1], [0.1, 0.33]] // prettier-ignore
+      lathe(p.clear, [0, 0, 4.64], cup, 14, 'plain') // prettier-ignore
+      lathe(p.m, [0, 0, 4.64], [[0.016, 0], [0.016, 0.2], [0, 0.205]], 6, { mat: 'glow', tint: '#d6d6cc', k: 0.8 }) // prettier-ignore
+      for (let i = 0; i < 4; i++) tube(p.m, [0, 1].map((k): V3 => [Math.cos(i * 1.571) * (0.047 + k * 0.054), Math.sin(i * 1.571) * (0.047 + k * 0.054), 4.64 + k * 0.33]), 0.0035, 4, paint('#a9aeac')) // prettier-ignore
+    } else lathe(p.m, [0, 0, 4.64], [[0.045, 0], [0.1, 0.33]], 4, { mat: 'glow', tint: '#8d9184', k: 0.5 }) // prettier-ignore
+    lathe(p.m, [0, 0, 4.96], [[0, 0.004], [0.258, 0], [0.265, 0.012], [0.25, 0.032], [0.15, 0.068], [0, 0.082]], round, HAT) // prettier-ignore
+  } else {
+    lathe(p.m, [0, 0, 4.54], [[0.039, 0], [0.09, 0.028], [0.098, 0.07]], n, paint('#39443c')) // prettier-ignore
+    lathe(p.m, [0, 0, 4.61], [[0.098, 0], [0.122, 0.06], [0.135, 0.16], [0.147, 0.35]], fine ? 14 : 5, { mat: 'glow', tint: '#c4c6bd', k: 0.6 }) // prettier-ignore
+    lathe(p.m, [0, 0, 4.95], [[0.147, 0], [0.308, 0.012], [0.316, 0.026], [0.3, 0.044], [0.15, 0.078], [0, 0.09]], round, HAT) // prettier-ignore
+  }
   box(p.hit, [0, 0, 0], 0.22, 0.22, 2.6)
   return p
 }
@@ -363,12 +377,12 @@ export function cabinet(): Part {
 export function info(): Part {
   const p = new Part(),
     m = p.m
-  for (const x of [-0.52, 0.52]) box(m, [x, 0.035, -0.3], 0.06, 0.06, 3.5, 0, paint('#7d8284'))
-  box(m, [0, -0.01, 2.15], 1.3, 0.03, 1, 0, paint('#8a9496'), true)
-  flat(m, oblong(-0.635, 2.165, 0.635, 3.135), 0.0265, paint('#2c5562'))
-  for (const [i, w] of [0.86, 0.5, 0.72, 0.4, 0.8, 0.66, 0.74].entries())
-    flat(m, oblong(-w / 2, 2.98 - i * 0.115, w / 2, 3.015 - i * 0.115), 0.028, paint('#a8b9bd'))
-  box(p.hit, [0, 0.03, 0], 1.3, 0.12, 3.2)
+  tube(m, [[0, 0.045, -0.3], [0, 0.045, 2.17]], 0.03, 8, paint('#7d8284'), true) // prettier-ignore
+  box(m, [0, -0.006, 1.5], 0.8, 0.024, 0.62, 0, paint('#8a9496'), true)
+  flat(m, oblong(-0.388, 1.512, 0.388, 2.108), 0.0195, paint('#2c5562'))
+  for (const [i, w] of [0.36, 0.24, 0.5, 0.42, 0.56, 0.3, 0.5].entries())
+    flat(m, oblong(-w / 2, 2.018 - i * 0.068, w / 2, 2.04 - i * 0.068), 0.021, paint('#a8b9bd'))
+  box(p.hit, [0, 0.03, 0], 0.8, 0.1, 2.2)
   return p
 }
 /** Dark notice on a pole that leans, a white one below it. */

@@ -371,19 +371,6 @@ export function row(out: Part, at: (x: number, y: number) => V2, base: number, f
     )
     out.panes.add(f, 0.16, v0 + 0.1, w - 0.16, v1 - 0.06, 0.01, { ...LOOK, sashes: w > 1.5 ? 2 : 1 }, 0.4)
   }
-  if (!fine) return
-  // the gable at the bend: a flat canopy over the door, and the white boards under the verge
-  const g = side(at(31.66, 11.21), at(30.93, 19.89)),
-    L = far(at(31.66, 11.21), at(30.93, 19.89)),
-    v = 63.12 + 2.84 - base,
-    [eave, ridge] = [69.37 - base, 72.45 - base]
-  g.block(m, 2.85, v, 4.8, v + 0.14, 0, 0.85, FRAME)
-  g.block(m, 2.83, v + 0.14, 4.82, v + 0.18, 0, 0.88, ZINC)
-  for (const [u0, z0, u1, z1] of [
-    [-0.1, eave, L / 2, ridge],
-    [L / 2, ridge, L + 0.1, eave],
-  ])
-    m.face([g.at(u0, z0 - 0.3, 0.05), g.at(u1, z1 - 0.3, 0.05), g.at(u1, z1 - 0.08, 0.05), g.at(u0, z0 - 0.08, 0.05)], FRAME)
 }
 /** A level field at height `v`, between two distances from the wall. */
 const quadUp = (f: Face, u0: number, u1: number, v: number, d0: number, d1: number): V3[] => [

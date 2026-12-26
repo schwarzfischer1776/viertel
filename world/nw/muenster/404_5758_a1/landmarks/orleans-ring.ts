@@ -1,7 +1,7 @@
 // Orléans-Ring 10 and 12: the offices of Mathematics Münster in silver sheet metal, and the Seminarraumzentrum of 2013, whose storeys are bands of
 // pale metal and dark clinker. A bridge on the third floor joins them. Fronts and heights from the photo taken on the car park across the ring.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { ALU, coping, DARK, far, FOOT, inset, lid, PANE, plain, quad, railing, SEAM, side, soffit, STEEL } from './bauteile.ts'
 
@@ -102,6 +102,8 @@ function seminar(out: Part, fine: boolean) {
               (j * 0.37) % 1,
             )
           f.block(m, a, 0, a + count * W, 0.36, -0.14, 0.01, FOOT)
+          // posts at both ends, so that nobody looks past the glass into the hollow wall
+          for (const e of [a, a + count * W - 0.07]) f.block(m, e, 0.36, e + 0.07, z + HIGH, -0.2, 0.012, { mat: 'paint', tint: '#3f4449' })
         }
         u = a + count * W
       }
@@ -230,7 +232,7 @@ function offices(out: Part, fine: boolean) {
   }
   const every = (from: number, step: number, n: number) => Array.from({ length: n }, (_, i) => from + step * i),
     fs = front(T[0], T[1], every(5.28, 3.83, 8), [], (u, k) => k === 1 && u < 4)
-  front(
+  const fe = front(
     T[1],
     T[2],
     [],
@@ -293,39 +295,96 @@ function offices(out: Part, fine: boolean) {
   const u = 27.5
   out.panes.add(fw, u, 0.42, u + 2, 2.85, 0.03, { ...PANE, sashes: 2, frame: '#3f4449', fw: 0.09, room: 'hall' }, 0.5)
   fw.block(m, u - 0.3, 2.95, u + 2.3, 3.08, 0, 1.25, LEAD)
-  // stairs of steel at the eastern end
-  const [x0, x1, y0, y1] = [82.75, 85.2, 222.1, 228.9]
+  prism(out.hit, T, -1, ROOF)
+  fireStairs(out, fe, fine)
+}
+/** Stairs of steel at the eastern end. Plan from the orthophoto: landings with doors at the north end, half landings in the south, flights of 2.9 m. No
+ *  photo shows them; their levels are the floors behind the windows. */
+function fireStairs(out: Part, wall: Face, fine: boolean) {
+  const m = out.m,
+    [x0, xm, x1] = [82.72, 83.92, 85.2],
+    [y0, ys, yn, y1] = [222.1, 223.5, 226.4, 229],
+    floors = [4.37, 7.92, 11.5],
+    p = (x: number, y: number, z: number): V3 => [...at(x, y), z],
+    /** An upright sheet between two points, seen from both sides. */ sheet = (
+      o: Mesh,
+      x: number,
+      ya: number,
+      za: number,
+      yb: number,
+      zb: number,
+      lo: number,
+      hi: number,
+    ) => {
+      const q = [p(x, ya, za + lo), p(x, yb, zb + lo), p(x, yb, zb + hi), p(x, ya, za + hi)]
+      o.face(q)
+      o.face([...q].reverse())
+    },
+    /** A landing, and the solid rails along its open sides. */ landing = (
+      xa: number,
+      xb: number,
+      ya: number,
+      yb: number,
+      z: number,
+      open: V3[],
+    ) => {
+      for (const o of [m, out.hit]) {
+        if (o === m) m.paint(STEEL)
+        box(o, p((xa + xb) / 2, (ya + yb) / 2, z - 0.14), xb - xa, yb - ya, 0.14, 0, o === m ? STEEL : undefined, true)
+      }
+      if (fine) railing(m, open, 1.05, 2, STEEL, true, 1.3)
+      for (let i = 0; i + 1 < open.length; i++) {
+        const [q, r] = [open[i], open[i + 1]]
+        out.hit.face([q, r, [r[0], r[1], r[2] + 1.05], [q[0], q[1], q[2] + 1.05]])
+      }
+    }
   for (const [x, y] of [
-    [x0 + 0.1, y0],
+    [x0 + 0.05, y0],
     [x1, y0],
-    [x0 + 0.1, y1],
+    [x0 + 0.05, y1],
     [x1, y1],
   ])
-    box(m, [...at(x, y), -0.5], 0.1, 0.1, 12.2, 0, STEEL)
-  for (let k = 0; k < 3; k++) {
-    const z = 3.55 + 3.55 * k
-    for (const [ya, yb, h] of [
-      [y0, y0 + 1.4, z],
-      [y1 - 1.4, y1, z - 1.78],
+    // prettier-ignore
+    for (const o of [m, out.hit]) box(o, p(x, y, -0.5), 0.1, 0.1, 13, 0, o === m ? STEEL : undefined)
+  for (const [k, z] of floors.entries()) {
+    const low = k ? floors[k - 1] : 0,
+      half = (z + low) / 2,
+      last = k === 2
+    // on the top floor the landing is only as wide as the flight beside the wall
+    if (last) landing(x0, xm, yn, y1, z, [p(x0 + 0.05, y1, z), p(xm, y1, z), p(xm, yn, z)])
+    else landing(x0, x1, yn, y1, z, [p(x0 + 0.05, y1, z), p(x1, y1, z), p(x1, yn, z)])
+    landing(x0, x1, y0, ys, half, [p(x1, ys, half), p(x1, y0, half), p(x0 + 0.05, y0, half)])
+    // two flights: one along the wall down to the half landing, one on the outside from there to the next floor
+    for (const [xa, xb, ya, za, yb, zb] of [
+      [x0 + 0.06, xm - 0.04, yn, z, ys, half],
+      [xm + 0.04, x1, ys, half, yn, low],
     ]) {
-      const [a, b] = at((x0 + x1) / 2, (ya + yb) / 2)
-      box(m, [a, b, h - 0.08], x1 - x0, yb - ya, 0.08, 0, STEEL, true)
+      m.paint(STEEL)
+      for (const x of [xa, xb]) sheet(m, x, ya, za, yb, zb, -0.24, 0.03)
+      if (fine) {
+        for (let i = 1; i < 10; i++)
+          box(
+            m,
+            p((xa + xb) / 2, ya + ((yb - ya) * (i - 0.5)) / 10, za + ((zb - za) * i) / 10 - 0.035),
+            xb - xa,
+            0.29,
+            0.035,
+            0,
+            STEEL,
+            true,
+          )
+        for (const x of [xa, xb]) if (x !== x0 + 0.06) railing(m, [p(x, ya, za), p(x, yb, Math.max(0.1, zb))], 1.05, 2, STEEL, true, 1.4)
+      }
+      const [q, r, s, t] = [p(xa, ya, za), p(xb, ya, za), p(xb, yb, zb), p(xa, yb, zb)]
+      out.hit.face(ya < yb ? [q, r, s, t] : [t, s, r, q])
+      for (const x of [xa, xb]) out.hit.face([p(x, ya, za), p(x, yb, zb), p(x, yb, zb + 1.05), p(x, ya, za + 1.05)])
     }
-    if (!fine) continue
-    for (const [xa, ya, za, yb, zb] of [
-      [x0 + 0.65, y0 + 1.4, z, y1 - 1.4, z - 1.78],
-      [x1 - 0.65, y1 - 1.4, z - 1.78, y0 + 1.4, z - 3.55],
-    ]) {
-      const n = 9
-      for (let i = 0; i < n; i++)
-        box(m, [...at(xa, ya + ((yb - ya) * (i + 0.5)) / n), za + ((zb - za) * (i + 1)) / n], 1.1, 0.27, 0.04, 0, STEEL, true)
-      for (const s of [-0.55, 0.55]) railing(m, [p3(xa + s, ya, za), p3(xa + s, yb, Math.max(0.5, zb))], 1, 2, STEEL, true, 1.4)
-    }
-    railing(m, [p3(x0 + 0.1, y0, z), p3(x1, y0, z), p3(x1, y0 + 1.4, z)], 1, 2, STEEL, true, 1.3)
-    railing(m, [p3(x1, y1 - 1.4, z - 1.78), p3(x1, y1, z - 1.78), p3(x0 + 0.1, y1, z - 1.78)], 1, 2, STEEL, true, 1.3)
+    // the way out of each floor
+    const u = 227.05 - 220.86
+    wall.block(m, u - 0.07, z, u + 1.12, z + 2.17, 0, 0.035, { mat: 'paint', tint: '#7d8486' })
+    wall.block(m, u, z, u + 1.05, z + 2.1, 0.035, 0.05, { mat: 'paint', tint: '#5c6467' })
+    if (fine) wall.block(m, u + 0.92, z + 1, u + 0.98, z + 1.14, 0.05, 0.1, STEEL)
   }
-  prism(out.hit, T, -1, ROOF)
-  box(out.hit, [...at((x0 + x1) / 2, (y0 + y1) / 2), -1], x1 - x0, y1 - y0, 13)
 }
 /** The bridge on the third floor. */
 function bridge(out: Part, fine: boolean) {

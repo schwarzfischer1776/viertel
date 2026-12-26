@@ -58,7 +58,12 @@ export function corner(fine: boolean): Part {
     keep = (k: string, make: () => Part) => kept.get(k) ?? (kept.set(k, make()), kept.get(k)!),
     big = (w: number, h: number, sashes = 2) => keep(`f${w} ${h}`, () => framed(w, h, sashes, fine)),
     bare = (w: number, h: number) =>
-      keep(`p${w} ${h}`, () => plain(w, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.13 }, fine, CLINKER))
+      keep(`p${w} ${h}`, () => {
+        const p = plain(w, h, { frame: FRAME, fw: 0.07, room: 'home', deep: 0.13 }, fine, CLINKER)
+        // the sill is a row of bricks on edge
+        if (fine) new Face([0, 0, 0], [0, -1, 0]).block(p.m, -0.07, -0.11, w + 0.07, 0.016, -0.12, 0.056, ROLL)
+        return p
+      })
   /** A wall with its holes; [middle, lower edge, part, width, height, whether the wall is cut open behind it]. */
   type Hole = [u: number, v: number, p: Part, w: number, h: number]
   const front = (a: V2, b: V2, v0: number, v1: number, p: Paint, holes: Hole[] = []) => {
@@ -186,7 +191,7 @@ export function corner(fine: boolean): Part {
   ])
   const rest = front([w, 0], [-14.5, 0], -0.5, SOFFIT, CLINKER, [
     ...FLOOR.slice(0, 3).map((z): Hole => [1.55, z + 1.15, bare(0.82, 1.3), 0.82, 1.3]),
-    ...FLOOR.slice(0, 3).map((z): Hole => [4.4, z + 0.85, big(1.35, 2.05, 1), 1.35, 2.05]),
+    ...FLOOR.slice(0, 3).map((z): Hole => [4.4, z + 0.85, bare(1.05, 2.05), 1.05, 2.05]),
   ])
   if (fine) {
     // bricks on end over the openings
@@ -199,7 +204,7 @@ export function corner(fine: boolean): Part {
   }
   // the roof over the door, and the steps up to it
   box(m, [-8.75, 0.72, 3.02], 2.75, 1.1, 0.12, 0, CAST, true)
-  for (const [i, z] of [0.56, 0.38, 0.2].entries())
+  for (const [i, z] of [0.735, 0.55, 0.37, 0.19].entries())
     for (const o of fine ? [m, out.hit] : [out.hit])
       box(o, [-8.53, 0.5 + 0.3 * i, -0.4], 1.5, 0.62 + 0.3 * i - 0.2, z + 0.4, 0, o === m ? CAST : undefined)
 
@@ -441,11 +446,14 @@ export function corner(fine: boolean): Part {
       [0, 0.1],
       [-14.5, 0.1],
       [-14.5, -6.1],
-      [-14.45, -12.58],
+      [-11.92, -6.1],
+      [-11.92, -12.58],
     ],
     -0.5,
     SOFFIT,
   )
+  // the balconies over the court
+  box(out.hit, [-13.2, -9.35, FLOOR[1] - 0.2], 2.6, 6.45, 4.35)
   return out
 }
 
@@ -461,6 +469,7 @@ function door(fine: boolean): Part {
     [f.at(0, 0, 0), f.at(0, 0, -0.14), f.at(0, 2.1, -0.14), f.at(0, 2.1, 0)],
     [f.at(1.05, 0, -0.14), f.at(1.05, 0, 0), f.at(1.05, 2.1, 0), f.at(1.05, 2.1, -0.14)],
     [f.at(0, 2.1, -0.14), f.at(1.05, 2.1, -0.14), f.at(1.05, 2.1, 0), f.at(0, 2.1, 0)],
+    [f.at(0, 0, 0), f.at(1.05, 0, 0), f.at(1.05, 0, -0.14), f.at(0, 0, -0.14)],
   ])
     p.m.face(r, WHITE)
   p.m.face(quad(f, 0, 0, 1.05, 2.1, -0.14), WHITE)

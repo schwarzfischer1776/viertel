@@ -6,8 +6,10 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { ALU, coping, DARK, far, inset, lid, PANE, quad, SEAM, side, soffit, STEEL } from './bauteile.ts'
 import { groundAt } from './boden.ts'
+import { glazed, SLATE, yard } from './hinterhof.ts'
 import { deck } from './nachbar.ts'
 import { rules, yardLamp } from './schilder.ts'
+import { ivy } from './wiese.ts'
 
 const O: V2 = [160, 80],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -18,61 +20,70 @@ const O: V2 = [160, 80],
   GRAVEL: Paint = { mat: 'roof-flat', tint: '#8d7a68' },
   GREEN: Paint = { mat: 'roof-flat', tint: '#9fb5a4' },
   BLUE: Paint = { mat: 'roof-flat', tint: '#77879a' },
-  BLIND: Paint = { mat: 'paint', tint: '#b9bdbd' }
+  BLIND: Paint = { mat: 'paint', tint: '#b9bdbd' },
+  /** Clinker under the roof's edge, bleached and grimy. */ WORN: Paint = { mat: 'brick', tint: '#6d584d', uv: 1.27 },
+  /** The wall round the top storey. */ GREY: Paint = { mat: 'concrete', tint: '#56524d' },
+  SHEET: Paint = { mat: 'paint', tint: '#cbc8ba' },
+  CAST: Paint = { mat: 'concrete', tint: '#8f8c84' }
 const SLAB_ = [at(134.9, 74.2), at(150.0, 75.5), at(146.7, 112.7), at(131.6, 111.5)],
   [SW, SE, NE, NW] = SLAB_,
-  EDGE = 22.4,
-  /** Lower edge of every band of windows; 2.12 high. */ BANDS = [2.1, 5.62, 9.14, 12.66, 16.18, 19.7],
+  /** The roof's edge in the laser model. */ EDGE = 22.15,
+  /** Lower edge of every band of windows, 2.12 high: their distance from the roof's edge is the same in five pictures. */
+  BANDS = [1.75, 5.24, 8.72, 12.21, 15.69, 19.18],
   HIGH = 2.12,
-  BAY = 1.652
+  BAY = 1.652,
+  /** The ground before the entrance. */ LAND = 0.32,
+  /** The gravel behind that edge. */ ROOF = EDGE - 0.12,
+  /** The glazed porch under the canopy: from, to along the west front, how far it stands out, its height. */ PORCH = [
+    30.6, 36.75, 2.5, 3.77,
+  ]
 
-/** A tree that fell and was left there: the plate of its roots on edge, sand still in it, the stem and two limbs towards the north-east. Seen in the aerial
- *  photo and, as a pale heap, in a street picture of February 2026. */
+/** A big trunk that was felled and left there: its sawn end, orange like alder in the rain, a hand above the ground, ivy on its back, two limbs and
+ *  brushwood towards the north-east. Seen in the aerial photo and in a street picture of February 2026. The stem runs along x. */
 function fallen(): Part {
   const p = new Part(),
     m = p.m,
     r = random('fallen'),
-    SAND: Paint = { mat: 'compacted', tint: '#6f583d' },
-    ROOT: Paint = { mat: 'bark', tint: '#5f4d3b' },
-    STEM: Paint = { mat: 'bark-smooth', tint: '#9a8567' },
-    n = 21,
-    // the plate stands across the stem, which runs along x
-    ring = (x: number, k: number): V3[] =>
-      Array.from({ length: n }, (_, i): V3 => {
-        const t = (i / n) * 2 * Math.PI,
-          R = k * (1.2 + 0.14 * Math.sin(3 * t + 0.6) + 0.1 * Math.sin(5 * t + 2) + 0.07 * Math.sin(8 * t))
-        return [x + 0.05 * Math.sin(4 * t), R * Math.cos(t), Math.max(-0.15, 1.05 + R * Math.sin(t))]
-      }),
-    [a, b, c, d] = [ring(-0.42, 0.55), ring(-0.2, 0.95), ring(0.1, 1), ring(0.3, 0.6)]
-  for (const [u, v] of [
-    [a, b],
-    [b, c],
-    [c, d],
-  ])
-    // prettier-ignore
-    for (let i = 0; i < n; i++) m.face([u[i], u[(i + 1) % n], v[(i + 1) % n], v[i]], i % 3 ? SAND : { mat: 'compacted', tint: '#5d4831' })
-  m.face([...a].reverse(), SAND)
-  m.face(d, SAND)
-  // roots torn off at the rim, and stumps on the side that was below
-  for (let i = 0; i < 30; i++) {
-    const t = ((i + r() * 0.7) / 30) * 2 * Math.PI,
-      R = 1.3 + r() * 0.65,
-      x = -0.15 + r() * 0.3,
-      q = (k: number, turn: number, d: number): V3 => [x + d, R * k * Math.cos(t + turn), 1.05 + R * k * Math.sin(t + turn)]
-    if (1.05 + R * Math.sin(t) > 0.1)
-      tube(m, [q(0.45, 0, 0), q(0.8, 0.05, -0.05), q(1, 0.05 + r() * 0.2, -0.25 * r())], 0.018 + r() * 0.035, 5, ROOT, true)
+    BARK: Paint = { mat: 'bark', tint: '#83776a' },
+    LIMB: Paint = { mat: 'bark-smooth', tint: '#9a8a70' },
+    n = 16,
+    C = 0.6,
+    ring = (R: number): V3[] =>
+      Array.from({ length: n }, (_, k): V3 => {
+        const t = (k / n) * 2 * Math.PI,
+          q = R * (1 + 0.05 * Math.sin(2 * t + 1) + 0.03 * Math.sin(3 * t))
+        return [0, -Math.cos(t) * q, C + Math.sin(t) * q]
+      })
+  // the sawn face: bark, a pale ring of sapwood, then the orange heart that darkens towards the middle
+  const rings = [0.385, 0.35, 0.29, 0.12].map(ring)
+  for (const [k, tint] of ['#5d5248', '#ad8156', '#9c5c37'].entries())
+    for (let a = 0; a < n; a++) {
+      const b = (a + 1) % n
+      m.face([rings[k][a], rings[k][b], rings[k + 1][b], rings[k + 1][a]], { mat: 'paint', tint })
+    }
+  m.face(rings[3], { mat: 'paint', tint: '#7d4226' })
+  tube(m, [[0, 0, C], [1.2, 0.02, C - 0.03], [2.4, 0.05, C - 0.09], [3.3, 0.1, C - 0.16]], i => [0.382, 0.365, 0.33, 0.27][i], n, BARK) // prettier-ignore
+  tube(m, [[3, 0.08, C - 0.14], [4.2, -0.22, 0.32], [5.5, -0.55, 0.16]], i => 0.2 - i * 0.045, 9, LIMB, true) // prettier-ignore
+  tube(m, [[2.7, 0.14, C - 0.1], [3.7, 0.62, 0.52], [5, 1.05, 0.26]], i => 0.17 - i * 0.04, 9, LIMB, true) // prettier-ignore
+  tube(m, [[3.9, 0.7, 0.5], [4.4, 0.62, 0.95], [4.8, 0.66, 1.4]], i => 0.055 - i * 0.012, 6, LIMB, true) // prettier-ignore
+  tube(m, [[4.4, -0.27, 0.32], [4.9, -0.1, 0.8], [5, 0.05, 1.15]], i => 0.05 - i * 0.012, 6, LIMB, true) // prettier-ignore
+  // stubs where branches were taken off, and what lies about
+  for (const [x, a] of [[0.9, 0.5], [1.7, -0.9], [2.2, 1.3]]) // prettier-ignore
+    tube(m, [[x, Math.sin(a) * 0.3, C + Math.cos(a) * 0.3], [x + 0.08, Math.sin(a) * 0.52, C + Math.cos(a) * 0.5]], 0.07, 7, LIMB, true) // prettier-ignore
+  for (let k = 0; k < 30; k++) {
+    const x = r.range(0.5, 5),
+      y = r.range(0.25, 1.15) * r.pick([-1, 1]),
+      a = r.range(-0.7, 0.7) + (r.chance(0.3) ? 1.6 : 0),
+      l = r.range(0.7, 1.9),
+      z = r.range(0.02, 0.3),
+      e = z + r.range(-0.08, 0.35)
+    tube(m, [[x, y, z], [x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.5, (z + e) / 2 + 0.05], [x + Math.cos(a) * l, y + Math.sin(a) * l, Math.max(0.01, e)]], r.range(0.008, 0.024), 4, r.chance(0.5) ? BARK : LIMB) // prettier-ignore
   }
-  for (const [y, z, l] of [[-0.35, 1.5, 0.5], [0.3, 1.25, 0.7], [0.05, 0.75, 0.45], [-0.5, 0.8, 0.6], [0.55, 0.65, 0.4], [0.1, 1.7, 0.35]]) // prettier-ignore
-    tube(m, [[-0.2, y, z], [-0.35 - l * 0.4, y * 1.15, z - 0.03], [-0.4 - l, y * 1.4, z - 0.16]], 0.035 + l * 0.04, 6, ROOT, true) // prettier-ignore
-  tube(m, [[0.1, 0, 0.98], [1.6, 0.04, 0.8], [3.1, 0.02, 0.58]], 0.26, 11, STEM, true) // prettier-ignore
-  tube(m, [[2.9, 0.02, 0.62], [4.2, -0.12, 0.45], [5.3, -0.3, 0.3]], 0.17, 9, STEM, true) // prettier-ignore
-  tube(m, [[2.2, 0.1, 0.78], [3.3, 0.55, 0.72], [4.7, 0.95, 0.42]], 0.11, 8, STEM, true) // prettier-ignore
-  tube(m, [[1.7, -0.1, 0.7], [2.6, -0.6, 0.45], [3.9, -0.95, 0.16]], 0.1, 8, STEM, true) // prettier-ignore
-  tube(m, [[4, 0.72, 0.58], [4.5, 0.6, 1.02], [4.9, 0.62, 1.5]], 0.05, 6, STEM, true) // prettier-ignore
-  tube(m, [[4.6, -0.2, 0.42], [5, -0.05, 0.9], [5.1, 0.1, 1.25]], 0.045, 6, STEM, true) // prettier-ignore
-  box(p.hit, [-0.1, 0, 0], 0.7, 2.3, 2.1)
-  box(p.hit, [2.6, 0, 0], 4.8, 0.6, 0.95)
-  box(p.hit, [3.5, 0, 0], 2.4, 1.7, 0.6)
+  for (const [x, y, w, h, t] of [[0.95, 0, 0.42, 0.15, 0], [1.85, 0.05, 0.5, 0.17, 0.03], [2.75, 0.1, 0.46, 0.2, 0.06]]) p.put(ivy(`log ${x}`, w, h), [x, y, C + 0.27 - x * 0.03], t) // prettier-ignore
+  p.put(ivy('beside', 0.7, 0.3), [1.5, 0.62, 0], 0.1)
+  p.put(ivy('behind', 0.8, 0.34), [2.6, -0.6, 0], -0.1)
+  box(p.hit, [1.65, 0.04, 0], 3.3, 0.72, 0.95)
+  box(p.hit, [4.2, 0.2, 0], 2.2, 1.3, 0.55)
   return p
 }
 /** One bay: a white frame with the pane in its upper half and a slot for air below it. `shut` is how far the blind has come down. */
@@ -148,7 +159,7 @@ export default landmark({
       out.put(yardLamp(fine, !!two), on(x, y), ((90 - b) * Math.PI) / 180)
     if (fine) {
       out.put(rules(), on(172.25, 116.5))
-      out.put(fallen(), on(115.4, 97.4), 0.6)
+      out.put(fallen(), on(115.3, 97.25), 0.6)
     }
     m.wear = 1.15
     // ---- the two long fronts
@@ -156,13 +167,19 @@ export default landmark({
       const L = far(NW, SW),
         from = 0.96,
         to = from + 22 * BAY,
-        /** In the west the ground floor ends at the entrance, in the east the halls lean on it. */ last = i ? 0 : 17
-      m.face(quad(f, 0, -0.8, L, BANDS[0]), RED)
+        /** In the west the ground floor's band ends at the glass beside the entrance, in the east the halls lean on it. */ last = i
+          ? 0
+          : 15
+      if (i) m.face(quad(f, 0, -0.8, L, BANDS[0]), RED)
+      else {
+        m.face(quad(f, 0, -0.8, from + last * BAY, BANDS[0]), RED)
+        m.face(quad(f, PORCH[0], -0.8, L, BANDS[0] + HIGH), RED)
+      }
       for (const [k, z] of BANDS.entries()) {
         const n = k ? 22 : last,
           end = k ? to : from + last * BAY,
-          top = k < 5 ? BANDS[k + 1] : EDGE - 0.35
-        m.face(quad(f, 0, z + HIGH, L, top), RED)
+          top = k < 5 ? BANDS[k + 1] : EDGE - 0.1
+        m.face(quad(f, 0, z + HIGH, L, top), k < 5 ? RED : WORN)
         m.face(quad(f, 0, z, from, z + HIGH), RED)
         if (!n) {
           m.face(quad(f, from, z, L, z + HIGH), RED)
@@ -178,6 +195,8 @@ export default landmark({
         const holes = Array.from({ length: n }, (_, j) => quad(f, from + j * BAY + 0.3, z + 0.4, from + j * BAY + 1.36, z + 1.82, -0.05))
         m.face(quad(f, from, z, end, z + HIGH, -0.05), WHITE, holes)
         m.face([f.at(from, z + HIGH, -0.05), f.at(end, z + HIGH, -0.05), f.at(end, z + HIGH, 0), f.at(from, z + HIGH, 0)], SEAM)
+        m.face([f.at(from, z, 0), f.at(from, z, -0.05), f.at(from, z + HIGH, -0.05), f.at(from, z + HIGH, 0)], RED)
+        m.face([f.at(end, z, -0.05), f.at(end, z, 0), f.at(end, z + HIGH, 0), f.at(end, z + HIGH, -0.05)], RED)
         f.block(m, from, z - 0.04, end, z + 0.02, -0.05, 0.05, ALU)
         for (let j = 0; j < n; j++)
           out.on(
@@ -196,15 +215,14 @@ export default landmark({
         out.stain('sill', f, from, z - 0.9, end, z - 0.05, 0.5)
       }
       if (!i) entrance(out, f, from + last * BAY, L, fine)
-      out.stain('ledge', f, 0, EDGE - 1.1, L, EDGE - 0.36, 0.8)
     }
     // ---- the gables: clinker, with three windows on every floor to the south
     const fs = side(SW, SE),
       LS = far(SW, SE),
-      rows = [5.0, 8.47, 12.0, 15.5, 19.0],
+      rows = [4.58, 8.06, 11.55, 15.03, 18.52],
       cols = [6.4, 8.5, 10.65],
       openings = fine ? rows.flatMap(z => cols.map(u => quad(fs, u + 0.4, z + 0.95, u + 1.5, z + 2.1))) : []
-    m.face(quad(fs, 0, -0.8, LS, EDGE - 0.35), RED, openings)
+    m.face(quad(fs, 0, -0.8, LS, EDGE - 0.92), RED, openings)
     for (const z of rows)
       for (const u of cols) {
         const [a, b, c, d] = [u + 0.4, u + 1.5, z + 0.95, z + 2.1]
@@ -217,26 +235,28 @@ export default landmark({
           fs.block(m, u0, v0, u1, v1, -0.08, 0.03, WHITE)
         out.panes.add(fs, a, c, b, d, fine ? -0.06 : 0.035, { ...PANE, frame: FRAME, fw: 0.04 }, r())
       }
-    m.face(quad(side(NE, NW), 0, -0.8, LS, EDGE - 0.35), RED)
-    // ---- the roof: a kerb of concrete, and the top storey set back under a white lid
-    coping(m, SLAB_, EDGE - 0.35, EDGE, RIM, 0.06, 0.4, EDGE - 0.4)
-    lid(m, inset(SLAB_, 0.4), EDGE - 0.4, GRAVEL)
+    m.face(quad(side(NE, NW), 0, -0.8, LS, EDGE - 0.92), RED)
+    for (const f of [fs, side(NE, NW)]) m.face(quad(f, 0, EDGE - 0.92, LS, EDGE - 0.1), WORN)
+    // ---- the roof: a thin edge of pale sheet, and the top storey set back behind a dark wall with a ledge
+    coping(m, SLAB_, EDGE - 0.1, EDGE, SHEET, 0.05, 0.25, ROOF, GRAVEL)
+    lid(m, inset(SLAB_, 0.25), ROOF, GRAVEL)
     const top = [at(137.2, 77.7), at(148.1, 78.6), at(145.4, 109.1), at(134.6, 108.1)]
     for (let i = 0; i < 4; i++) {
       const f = side(top[i], top[(i + 1) % 4]),
         L = far(top[i], top[(i + 1) % 4])
-      m.face(quad(f, 0, EDGE - 0.5, L, 23.1), { mat: 'paint', tint: '#8f9290' })
-      if (i % 2) out.panes.add(f, 0.4, 23.1, L - 0.4, 24.35, 0, { ...PANE, sashes: 22, frame: '#9a9d9b', fw: 0.05 }, 0.3)
-      m.face(quad(f, 0, i % 2 ? 24.35 : 23.1, L, 24.8), { mat: 'paint', tint: '#8f9290' })
-      if (i % 2)
-        for (const [a, b] of [
-          [0, 0.4],
-          [L - 0.4, L],
-        ])
-          m.face(quad(f, a, 23.1, b, 24.35), { mat: 'paint', tint: '#8f9290' })
+      if (!(i % 2)) {
+        // the ends are closed with pale sheet
+        m.face(quad(f, 0, ROOF - 0.1, L, 24.8), { mat: 'paint', tint: '#a5a7a3' })
+        continue
+      }
+      m.face(quad(f, 0, ROOF - 0.1, L, 23.36), GREY)
+      f.block(m, 0, 23.36, L, 23.48, -0.32, 0.04, { mat: 'concrete', tint: '#a8a69d' })
+      m.face(quad(f, 0, 23.48, L, 24.8, -0.32), { mat: 'paint', tint: '#5f6162' })
+      out.panes.add(f, 0.4, 23.6, L - 0.4, 24.6, -0.29, { ...PANE, sashes: 22, frame: '#85898a', fw: 0.05, room: 'dark' }, 0.3)
+      for (const e of [0, L - 0.16]) f.block(m, e, 23.48, e + 0.16, 24.8, -0.34, 0, { mat: 'paint', tint: '#a5a7a3' })
     }
-    coping(m, top, 24.8, 25.02, WHITE, 0.25, 0.3, 24.95)
-    soffit(m, inset(top, -0.25), 24.8, WHITE)
+    coping(m, top, 24.8, 25.0, { mat: 'paint', tint: '#8d8f8c' }, 0.06, 0.3, 24.95)
+    soffit(m, inset(top, -0.06), 24.8, { mat: 'paint', tint: '#8d8f8c' })
     lid(m, inset(top, 0.3), 24.95, { mat: 'paint', tint: '#d9dbd9' })
     // ---- the stairs at the northern end, darker, with a slit of glass on every floor
     const tower = [at(135.92, 111.75), at(141.2, 112.2), at(140.79, 116.84), at(135.52, 116.38)]
@@ -249,13 +269,13 @@ export default landmark({
     ]) {
       const f = side(p, q)
       for (let k = 0; k < 6; k++) {
-        f.block(m, 1.1, 1.2 + 3.52 * k, 3.4, 3.7 + 3.52 * k, 0, 0.05, { mat: 'paint', tint: '#66707a' })
+        f.block(m, 1.1, 1.2 + 3.485 * k, 3.4, 3.7 + 3.485 * k, 0, 0.05, { mat: 'paint', tint: '#66707a' })
         out.panes.add(
           f,
           1.25,
-          2.3 + 3.52 * k,
+          2.3 + 3.485 * k,
           3.25,
-          3.55 + 3.52 * k,
+          3.55 + 3.485 * k,
           0.06,
           { ...PANE, sashes: 2, frame: '#8d959b', fw: 0.05, room: 'dark' },
           0.2 + k * 0.13,
@@ -267,43 +287,86 @@ export default landmark({
     prism(out.hit, SLAB_, -1, EDGE)
     prism(out.hit, tower, -1, 22.3)
     halls(out, fine)
+    yard(out, at, 62.2, fine)
     deck(out, at, 62.2, fine)
     return out
   },
 })
 
-/** The way in: glass behind slim posts under a white slab. */
+/** The way in: a porch of glass under a white canopy, and beside it glass from floor to ceiling where three bays of windows used to be. Corners of the
+ *  canopy from the orthophoto, its heights from the laser model, posts from two street pictures and the aerial photo; the doors are a guess. */
 function entrance(out: Part, f: Face, from: number, L: number, fine: boolean) {
   const m = out.m,
-    z = BANDS[0],
-    n = 4,
-    [a, b] = [from + 1, L - 0.9]
-  m.face(quad(f, from, z, a, z + HIGH), RED)
-  m.face(quad(f, b, z, L, z + HIGH), RED)
-  f.block(m, a, z, b, z + HIGH, -0.02, 0.02, WHITE)
-  for (let i = 0; i < n; i++)
-    out.panes.add(
-      f,
-      a + ((b - a) * i) / n + 0.05,
-      0.15,
-      a + ((b - a) * (i + 1)) / n - 0.05,
-      3.2,
-      0.04,
-      { ...PANE, sashes: 2, transom: 0.72, frame: '#80878a', fw: 0.07, room: 'hall' },
-      0.2 + 0.21 * i,
+    [n, s, deep, top] = PORCH,
+    GLASS = { ...PANE, transom: 0.86, frame: '#7f8886', fw: 0.05, room: 'hall' as const },
+    POST: Paint = { mat: 'paint', tint: '#c3c6c4' },
+    P = (u: number, d: number): V2 => [f.at(u, 0, d)[0], f.at(u, 0, d)[1]]
+  // beside the porch: a narrow clear pane, then broad ones, with a white post where the clinker ends
+  m.face(quad(f, from, -0.8, n, LAND + 0.1, 0.01), CAST)
+  for (const [k, [a, b]] of [
+    [from + 0.07, from + 0.38],
+    [from + 0.38, from + 1.25],
+    [from + 1.25, from + 3.1],
+    [from + 3.1, n],
+  ].entries())
+    // prettier-ignore
+    out.panes.add(f, a, LAND + 0.1, b, BANDS[0] + HIGH, -0.05, { ...GLASS, sashes: k > 1 ? 2 : 1, room: k ? 'hall' : 'dark' }, 0.15 + 0.23 * k)
+  f.block(m, from, -0.8, from + 0.07, BANDS[0] + HIGH, -0.12, 0.03, WHITE)
+  if (fine)
+    m.face(
+      [f.at(from, BANDS[0] + HIGH, -0.05), f.at(n, BANDS[0] + HIGH, -0.05), f.at(n, BANDS[0] + HIGH, 0), f.at(from, BANDS[0] + HIGH, 0)],
+      SEAM,
     )
-  const roof = [at(128.55, 74.3), at(134.8, 74.85), at(134.25, 81.35), at(127.95, 80.8)]
-  prism(m, roof, 3.72, 4.08, WHITE, { mat: 'roof-flat', tint: '#6d7377' })
-  soffit(m, roof, 3.72, WHITE)
-  prism(out.hit, roof, 3.72, 4.08)
-  for (const [x, y] of [
-    [128.9, 75],
-    [128.45, 80.3],
-  ]) {
-    box(m, [...at(x, y), -0.6], 0.14, 0.14, 4.35, 0.087, { mat: 'paint', tint: '#5d6a78' })
-    box(out.hit, [...at(x, y), -0.6], 0.2, 0.2, 4.3)
+  // the porch: fields of glass between white posts on three sides
+  const front = [0, 1.02, 2.04, 4.11, 5.13, s - n],
+    west = side(P(n, deep), P(s, deep))
+  for (let k = 0; k < 5; k++)
+    out.panes.add(
+      west,
+      front[k],
+      LAND + 0.1,
+      front[k + 1],
+      top - 0.1,
+      0,
+      { ...GLASS, sashes: k === 2 ? 2 : 1, transom: 0.68 },
+      0.2 + 0.17 * k,
+    )
+  for (const [k, g] of [side(P(s, deep), P(s, 0)), side(P(n, 0), P(n, deep))].entries()) {
+    out.panes.add(g, 0, LAND + 0.1, deep, top - 0.1, 0, { ...GLASS, sashes: 2, transom: 0.68 }, 0.4 + 0.3 * k)
+    for (const u of [0.02, deep / 2 - 0.05, deep - 0.12]) g.block(m, u, -0.5, u + 0.1, top, -0.04, 0.05, POST)
+    g.block(m, 0, top - 0.12, deep, top, -0.04, 0.04, POST)
+    g.block(m, 0, -0.5, deep, LAND + 0.1, -0.04, 0.03, STEEL)
   }
-  if (fine) box(m, [...at(131.4, 77.8), 3.66], 1.1, 0.3, 0.06, 0.087, { mat: 'glow', tint: '#dfe0d6' }, true)
+  for (const u of front) west.block(m, Math.max(0, u - 0.05), -0.5, Math.min(s - n, u + 0.05), top, -0.04, 0.05, POST)
+  west.block(m, 0, top - 0.12, s - n, top, -0.04, 0.04, POST)
+  for (const [a, b] of [[0, front[2]], [front[3], s - n]]) west.block(m, a, -0.5, b, LAND + 0.1, -0.04, 0.03, STEEL) // prettier-ignore
+  west.block(m, front[2], -0.5, front[3], LAND + 0.02, -0.04, 0.03, STEEL)
+  const mid = (front[2] + front[3]) / 2
+  if (fine) {
+    // frames of the two leaves, handles on both, a bar to push at the panes beside them
+    for (const [a, b] of [
+      [front[2] + 0.05, mid - 0.005],
+      [mid + 0.005, front[3] - 0.05],
+    ])
+      // prettier-ignore
+      for (const [u0, v0, u1, v1] of [[a, LAND + 0.03, a + 0.08, 2.72], [b - 0.08, LAND + 0.03, b, 2.72], [a, LAND + 0.03, b, LAND + 0.2], [a, 2.62, b, 2.72]]) // prettier-ignore
+        west.block(m, u0, v0, u1, v1, -0.02, 0.035, { mat: 'paint', tint: '#8b918f' })
+    for (const u of [mid - 0.14, mid + 0.14]) {
+      tube(m, [west.at(u, LAND + 0.75, 0.1), west.at(u, LAND + 1.45, 0.1)], 0.016, 7, STEEL)
+      for (const v of [LAND + 0.8, LAND + 1.4]) tube(m, [west.at(u, v, 0.03), west.at(u, v, 0.1)], 0.01, 5, STEEL)
+    }
+  }
+  prism(out.hit, [P(n, 0), P(n, deep), P(s, deep), P(s, 0)], -0.6, top)
+  // ---- the canopy: white concrete with an upstand round a felt roof
+  const roof = [at(128.95, 74.17), at(134.8, 74.72), at(134.24, 81.2), at(128.37, 80.66)]
+  coping(m, roof, top, 4.47, WHITE, 0, 0.14, 4.08, WHITE)
+  lid(m, inset(roof, 0.14), 4.08, { mat: 'roof-flat', tint: '#6b6660' })
+  soffit(m, roof, top, { mat: 'paint', tint: '#a9aaa6' })
+  prism(out.hit, roof, top, 4.47)
+  if (fine) {
+    for (const [i, e] of [side(roof[3], roof[0]), side(roof[0], roof[1]), side(roof[2], roof[3])].entries()) out.stain('sill', e, 0, top, i ? 5.6 : 6.4, 4.45, 0.35) // prettier-ignore
+    box(m, [...at(130.6, 77.5), top - 0.06], 1.1, 0.3, 0.06, 0.087, { mat: 'glow', tint: '#dfe0d6' }, true)
+  }
 }
 
 /** The halls: gravel in the north, a taller block in the middle, a roof of pale green sheets in the south, and the long low wing in the east. */
@@ -312,16 +375,31 @@ function halls(out: Part, fine: boolean) {
     dome = light(),
     put = (x: number, y: number, z: number) => {
       const [a, b] = at(x, y)
-      out.put(dome, [a, b, z], 0.087)
+      if (fine) out.put(dome, [a, b, z], 0.087)
+      else m.face([[a - 0.55, b - 0.6, z + 0.35], [a + 0.6, b - 0.5, z + 0.35], [a + 0.5, b + 0.6, z + 0.35], [a - 0.6, b + 0.5, z + 0.35]], SHEET) // prettier-ignore
     }
-  const house = (ring: V2[], h: number, wall: Paint, roof: Paint, rim: Paint, bands: [from: number, z: number, high: number][]) => {
+  const house = (
+    ring: V2[],
+    h: number,
+    wall: Paint,
+    roof: Paint,
+    rim: Paint,
+    bands: [from: number, z: number, high: number][],
+    glass: [edge: number, from: number, pairs: number][] = [],
+  ) => {
+    const edge = glass.length ? 0.4 : 0.3
     for (let i = 0; i < ring.length; i++) {
       const [p, q] = [ring[i], ring[(i + 1) % ring.length]],
         f = side(p, q),
         L = far(p, q),
-        band = bands.find(b => b[0] === i)
+        band = bands.find(b => b[0] === i),
+        pairs = glass.find(g => g[0] === i)
+      if (pairs) {
+        glazed(out, side(p, q, 0.08), L, pairs[1], pairs[2], h - edge - 0.08, wall, fine)
+        continue
+      }
       if (!band) {
-        m.face(quad(f, 0, -0.8, L, h - 0.3), wall)
+        m.face(quad(f, 0, -0.8, L, h - edge), wall)
         continue
       }
       const [, z, high] = band,
@@ -347,7 +425,8 @@ function halls(out: Part, fine: boolean) {
           )
       if (fine) out.stain('ledge', f, 0, h - 1, L, h - 0.3, 0.7)
     }
-    coping(m, ring, h - 0.3, h, rim, 0.05, 0.3, h - 0.3)
+    if (glass.length) prism(m, inset(ring, 0.5), -0.4, h - 0.5, DARK)
+    coping(m, ring, h - edge, h, rim, 0.05, 0.3, h - 0.3)
     lid(m, inset(ring, 0.3), h - 0.3, roof)
     prism(out.hit, ring, -1, h)
   }
@@ -356,10 +435,18 @@ function halls(out: Part, fine: boolean) {
     middle = [at(151.6, 62.6), at(183.6, 65.6), at(182.1, 82.3), at(150.0, 79.5)],
     east = [at(189.28, 44.26), at(202.73, 45.45), at(197.41, 105.67), at(183.93, 104.48)]
   house(north, 4.6, RED, GRAVEL, RIM, [[2, 1.0, 2.3]])
-  house(south, 4.3, RED, GREEN, { mat: 'metal', tint: '#7e8a84' }, [
-    [0, 0.9, 2.2],
-    [5, 0.9, 2.2],
-  ])
+  house(
+    south,
+    4.3,
+    RED,
+    GREEN,
+    SLATE,
+    [],
+    [
+      [0, 15.6, 8],
+      [5, 1.3, 10],
+    ],
+  )
   house(middle, 7.75, { mat: 'concrete', tint: '#8f8b83' }, GRAVEL, RIM, [])
   house(east, 7.25, RED, BLUE, { mat: 'metal', tint: '#6f7f92' }, [
     [0, 4.1, 1.9],
@@ -373,7 +460,7 @@ function halls(out: Part, fine: boolean) {
   if (fine)
     for (let k = 0; k < n; k++)
       out.panes.add(f, 1.2 + k * 1.7, 0.95, 2.5 + k * 1.7, 2.6, 0.015, { ...PANE, frame: FRAME, fw: 0.09 }, (k * 0.41) % 1)
-  if (!fine) return
+  else out.panes.add(f, 1.2, 0.95, 0.8 + n * 1.7, 2.6, 0.03, { ...PANE, sashes: n, frame: FRAME, fw: 0.4 }, 0.4)
   // rooflights in rows, as counted in the orthophoto
   for (let j = 0; j < 3; j++) for (let i = 0; i < 11; i++) put(151.6 + i * 2.95 + j * 0.25, 92.4 - 3 * j + i * 0.28, 4.3)
   for (let j = 0; j < 4; j++)
@@ -396,6 +483,7 @@ function halls(out: Part, fine: boolean) {
     box(m, [...at(x, y), z], w, d, h, 0.087, { mat: 'metal', tint: '#6e7773' })
   box(m, [...at(193.2, 71.8), 6.95], 4.4, 15.4, 1.5, 0.087, { mat: 'paint', tint: '#5d5148' })
   box(m, [...at(194.9, 57.6), 6.95], 4.7, 12, 2.1, 0.087, { mat: 'paint', tint: '#cfcfc6' })
+  if (!fine) return
   for (const [x, y] of [
     [133.2, 104.5],
     [135.9, 88.9],
@@ -404,7 +492,7 @@ function halls(out: Part, fine: boolean) {
   ] as const)
     lathe(
       m,
-      [...at(x, y), EDGE - 0.4] as V3,
+      [...at(x, y), ROOF] as V3,
       [
         [0.12, 0],
         [0.12, 0.45],

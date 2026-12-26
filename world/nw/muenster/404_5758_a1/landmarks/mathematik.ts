@@ -485,7 +485,11 @@ export default landmark({
     course(m, west, [0, ...usW, ...bare.slice(1)], LOW, Z(0), SLAB, r, fine)
     head(out, west, [0, ...usW, ...bare.slice(1)], LW, [[0.1, 37.7]])
 
-    if (fine) for (let k = 0; k < 10; k++) groove(m, HOUSE, Z(k))
+    if (fine) {
+      for (let k = 0; k < 10; k++) groove(m, HOUSE, Z(k))
+      // a core that nobody sees: without it the sun reaches the ledges on the shaded side, which lie too close behind their own wall to get its shadow
+      prism(m, inset(HOUSE, 0.6), Z(0), TOP - 0.4, DARK, false)
+    }
     // from afar one dark box behind all slabs does the same. Without it the sky shines through the joints
     else prism(m, inset(HOUSE, 0.12), LOW, TOP - 0.2, SEAM, false)
     coping(m, HOUSE, 36.28, TOP, CAP, 0.04, 0.25, 35.82, { mat: 'concrete', tint: '#77746d' })

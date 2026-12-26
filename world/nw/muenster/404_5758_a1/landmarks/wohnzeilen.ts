@@ -2,8 +2,8 @@
 // Entrances and staircases look east, balconies west. The fronts to Hittorfstraße and the southern ends of nos. 42 and 50 were measured in street
 // pictures, the balconies and everything on the roofs from the air. The houses are of two kinds: some have their balconies in the wall, the others
 // carry them in front of it like shelves.
-// With them the clinker house on the corner (eckhaus.ts) and its neighbour (nachbar.ts), its fence, the white garden wall at the bend of
-// Rottendorffweg, the garages in the yards (garagen.ts), and the signs of the cycle street (schilder.ts).
+// With them the clinker house on the corner (eckhaus.ts) and its neighbour (nachbar.ts), its fence, the gable and the garden at the bend of
+// Rottendorffweg (knick.ts), the garages in the yards (garagen.ts), and the signs of the cycle street (schilder.ts).
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
@@ -11,6 +11,7 @@ import { DARK, far, PANE, quad, side } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
 import { garages } from './garagen.ts'
+import { bend, gable, lights } from './knick.ts'
 import { neighbour, row } from './nachbar.ts'
 import {
   cabinet,
@@ -124,7 +125,7 @@ function round(r: number, fine: boolean, tint: string): Part {
   }
   const [a, b, c] = [circle(f, 0, 0, r, 0.02), circle(f, 0, 0, r, -0.3), circle(f, 0, 0, r + 0.07, 0.02)]
   p.m.face(c, WHITE, [a])
-  for (let i = 0; i < 20; i++) p.m.face([a[(i + 1) % 20], a[i], b[i], b[(i + 1) % 20]], WHITE)
+  for (let i = 0; i < 20; i++) p.m.face([a[i], a[(i + 1) % 20], b[(i + 1) % 20], b[i]], WHITE)
   p.m.face(b, glass)
   return p
 }
@@ -538,82 +539,17 @@ const HOUSES: House[] = [
 
 /** A point on the ground, or `up` metres above it. */
 const on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x, y) - BASE + up]
-/** The white wall of the garden at the bend, 1.75 m high, with a grey foot and a cap of tiles, and the steps beside it. */
-function garden(out: Part, fine: boolean) {
+/** One wing of the white garden gate, from its hinge in the direction `turn`. */
+function wing(out: Part, hinge: V3, turn: number, L: number, fine: boolean) {
   const m = out.m,
-    path = (
-      [
-        [36.24, 13.6],
-        [35.75, 10],
-        [35.12, 6],
-        [34.75, 2.6],
-      ] as V2[]
-    ).map(q => on(...q)),
-    h = 1.75
-  sweep(
-    m,
-    path,
-    [
-      [0.12, 0.3],
-      [0.12, h],
-      [-0.12, h],
-      [-0.12, 0.3],
-    ],
-    0,
-    { mat: 'plaster', tint: '#cbc8bf', uv: 1.4 },
-    false,
-  )
-  sweep(
-    m,
-    path,
-    [
-      [0.14, -0.4],
-      [0.14, 0.32],
-      [-0.14, 0.32],
-      [-0.14, -0.4],
-    ],
-    0,
-    { mat: 'concrete', tint: '#8b8a86' },
-    false,
-  )
-  sweep(
-    m,
-    path,
-    [
-      [0.19, h - 0.01],
-      [0.19, h + 0.04],
-      [0, h + 0.13],
-      [-0.19, h + 0.04],
-      [-0.19, h - 0.01],
-    ],
-    0,
-    { mat: 'roof-tile', tint: '#b9b2a6' },
-    false,
-  )
-  for (let i = 0; i + 1 < path.length; i++) {
-    const [a, b] = [path[i], path[i + 1]]
-    box(
-      out.hit,
-      [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.min(a[2], b[2]) - 0.3],
-      Math.hypot(b[0] - a[0], b[1] - a[1]),
-      0.26,
-      h + 0.4,
-      Math.atan2(b[1] - a[1], b[0] - a[0]),
-    )
+    at = (t: number, up: number): V3 => [hinge[0] + Math.cos(turn) * L * t, hinge[1] + Math.sin(turn) * L * t, hinge[2] + up]
+  box(m, at(0.5, 0.05), L, 0.035, 0.34, turn, WHITE)
+  for (const z of [0.39, 1.14]) box(m, at(0.5, z), L, 0.03, 0.03, turn, WHITE)
+  if (fine) {
+    for (const t of [0.012, 0.988]) box(m, at(t, 0.05), 0.035, 0.035, 1.12, turn, WHITE)
+    for (let k = 1, n = Math.round(L / 0.12); k < n; k++) tube(m, [at(k / n, 0.39), at(k / n, 1.14)], 0.011, 4, WHITE)
   }
-  for (let i = 0; i < 3; i++) {
-    const q = on(35.98 - i * 0.32, 15.52)
-    for (const o of [m, out.hit])
-      box(o, [q[0], q[1], q[2] - 0.3], 0.36, 1.3, 0.3 + 0.16 * (i + 1), 0, o === m ? { mat: 'brick', tint: '#6d4a3e' } : undefined)
-  }
-  if (!fine) return
-  // white paint runs grey under the cap and green over the foot
-  for (let i = 0; i + 1 < path.length; i++) {
-    const f = side([path[i + 1][0], path[i + 1][1]], [path[i][0], path[i][1]], Math.min(path[i][2], path[i + 1][2])),
-      L = far([path[i][0], path[i][1]], [path[i + 1][0], path[i + 1][1]])
-    out.stain('ledge', f, 0.05, h - 0.6, L - 0.05, h, 0.5, 0.135)
-    out.stain('damp', f, 0.05, 0.3, L - 0.05, 0.8, 0.35, 0.135)
-  }
+  box(out.hit, at(0.5, -0.3), L, 0.06, 1.47, turn)
 }
 /** Piers of clinker with a white fence between them, and a gate at the corner. */
 function fence(out: Part, fine: boolean) {
@@ -643,9 +579,14 @@ function fence(out: Part, fine: boolean) {
       L = Math.hypot(b[0] - a[0], b[1] - a[1]),
       mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
       at = (t: number, up: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + up]
-    if (gate) box(m, [mid[0], mid[1], mid[2] + 0.05], L, 0.035, 0.34, turn, WHITE)
-    else box(m, [mid[0], mid[1], mid[2] - 0.3], L, 0.24, 0.62, turn, PIER)
-    const [lo, hi] = gate ? [0.39, 1.14] : [0.38, 0.98]
+    if (gate) {
+      // two wings; the one before the front door stands open, towards the garden
+      wing(out, a, turn, L / 2 - 0.01, fine)
+      wing(out, b, turn + Math.PI - 1.35, L / 2 - 0.01, fine)
+      continue
+    }
+    box(m, [mid[0], mid[1], mid[2] - 0.3], L, 0.24, 0.62, turn, PIER)
+    const [lo, hi] = [0.38, 0.98]
     box(m, [mid[0], mid[1], mid[2] + lo], L, 0.03, 0.03, turn, WHITE)
     box(m, [mid[0], mid[1], mid[2] + hi], L, 0.03, 0.03, turn, WHITE)
     if (fine) for (let k = 1, n = Math.round(L / 0.12); k < n; k++) tube(m, [at(k / n, lo), at(k / n, hi)], 0.011, 4, WHITE)
@@ -1017,7 +958,9 @@ export default landmark({
     out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
     neighbour(out, at, on, BASE, fine)
     row(out, at, BASE, fine)
-    garden(out, fine)
+    gable(out, at, BASE, fine)
+    lights(out, at, BASE, fine)
+    bend(out, on, BASE, fine)
     fence(out, fine)
     garages(out, at, on, BASE, fine)
     if (fine) {
@@ -1027,7 +970,7 @@ export default landmark({
       out.put(giveWay(), on(86.203, 17.377), facing(276))
       out.put(whoWasIt(), on(86.203, 17.377), facing(185.5))
       out.put(notice(), on(103.1, 38.9), facing(222))
-      out.put(info(), on(102.9, 10), facing(230))
+      out.put(info(), on(99.97, 7.43), facing(274))
       out.put(noStopping(), on(54.05, 29.3), facing(105))
       overBlue(out, at, BASE, 'south')
       out.put(
