@@ -1,12 +1,14 @@
 // Three rows of flats from the 1950s between Hittorfstraße and Rottendorffweg, each house in a colour of its own: ochre, pale yellow, orange, rose.
 // Entrances and staircases look east, balconies west. The fronts to Hittorfstraße were read from street pictures, the balconies from the air.
-// With them the clinker house on the corner (eckhaus.ts), its fence, and the white garden wall at the bend of Rottendorffweg.
+// With them the clinker house on the corner (eckhaus.ts), its fence, the white garden wall at the bend of Rottendorffweg, and the signs of the cycle
+// street (schilder.ts).
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import { box, Face, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
+import { box, Face, facing, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { DARK, far, PANE, quad, side, STEEL } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
+import { cycleStreet, giveWay, notice, priority } from './schilder.ts'
 
 const O: V2 = [45, 60],
   at = (x: number, y: number): V2 => [x - O[0], y - O[1]],
@@ -123,14 +125,14 @@ const HOUSES: House[] = [
   },
   {
     ring: [at(82.74, 52.12), at(81.97, 66.92), at(72.57, 66.43), at(73.34, 51.63)],
-    z: 62.38, eaves: 71.93, ridge: 75.21, wall: '#d0bf92',
+    z: 62.38, eaves: 71.93, ridge: 75.21, wall: '#cbbf9b',
     small: [0.45 - 0.3, 1.85 - 0.3, 6.85, 9.05], wide: [11.5], stairs: [4.15],
     west: [[0.7, 0.95], [7.2, 1.9]], balconies: [[2.4, 5.9], [10.1, 13.6]],
     stacks: [0.16, 0.28, 0.56, 0.78],
   },
   {
     ring: [at(83.53, 36.96), at(82.74, 52.12), at(73.34, 51.63), at(74.22, 36.57)],
-    z: 62.38, eaves: 71.93, ridge: 75.2, wall: '#d0bf92',
+    z: 62.38, eaves: 71.93, ridge: 75.2, wall: '#cbbf9b',
     small: [4.9, 7.0, 10.3, 12.4], wide: [1.25], stairs: [8.55],
     west: [[0.6, 1.9], [5.2, 1.9]], balconies: [[7.7, 11.1], [2.0 + 0.7, 5.0]],
     gable: [2.35], stacks: [0.22, 0.45, 0.74, 0.85],
@@ -241,6 +243,9 @@ export default landmark({
     'https://www.mapillary.com/app/?pKey=905301775380242',
     'https://www.mapillary.com/app/?pKey=1694279020766125',
     'https://www.mapillary.com/app/?pKey=471572404965074',
+    'https://www.mapillary.com/app/?pKey=1632327557954817',
+    'https://www.mapillary.com/app/?pKey=1269789871756163',
+    'https://www.mapillary.com/app/?pKey=470881190848847',
     'https://www.mapillary.com/app/?pKey=1132833654270728',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Mensa_II_und_Mathematisches_Institut_--_2014_--_8257.jpg',
     'Geobasis NRW: LoD2, orthophoto',
@@ -258,6 +263,8 @@ export default landmark({
         const shut = r.weighted([[0, 6], [0.35, 2], [0.75, 1], [1, 2]] as const)
         return keep(`${w} ${h} ${shut} ${hood}`, () => pane(w, h, shut, hood, fine))
       }
+    // insulated and painted not long ago
+    m.wear = 0.55
     for (const o of HOUSES) {
       const [a, b, c, d] = o.ring,
         g = o.z - BASE,
@@ -364,6 +371,12 @@ export default landmark({
     out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
     garden(out, fine)
     fence(out, fine)
+    if (fine) {
+      out.put(cycleStreet(), on(101.75, 36), facing(188))
+      out.put(priority(), on(87.55, 31.7), facing(8))
+      out.put(giveWay(), on(84.8, 18.4), facing(276))
+      out.put(notice(), on(103.7, 35.8), facing(222))
+    }
     return out
   },
 })
