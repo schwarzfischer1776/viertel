@@ -1,13 +1,14 @@
 // The forecourt of the maths complex and the kerb of Einsteinstraße: concrete walls, planters and blocks from the seventies, benches of wood on dark
 // cubes, two table tennis tables, a blackboard under the open sky, three flagpoles, the signs of the university, tall street lamps, thin steel posts.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, facing, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { far, railing } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { kerbs } from './bordstein.ts'
 import { afar } from './ferne.ts'
 import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared, stele, table } from './moebel.ts'
+import { yards } from './hof.ts'
 import { seams } from './naht.ts'
 import { DISK, GRATE, NARROW, PLATES } from './deckel.ts'
 import { corner as paved } from './ecke.ts'
@@ -22,6 +23,13 @@ const O: V2 = [50, 150],
   on = (x: number, y: number, up = 0): V3 => [x - O[0], y - O[1], groundAt(x, y) - Z + up],
   // fifty years out in the rain: hardly lighter than the street, measured in the pictures of April and February
   RAW: Paint = { mat: 'concrete', tint: '#4c4941' },
+  /** What lies open to the sky, tops of walls and treads: nearly twice as light as the sides, paler than the paving (orthophoto). A
+   *  fine grain like that of asphalt: the kit's concrete has the holes and lines of a mould, which nothing that lies flat shows. */ DRY: Paint =
+    {
+      mat: 'asphalt',
+      tint: '#5c5b54',
+    },
+  /** The top of the low walls that stand in the wet. */ MOSS: Paint = { mat: 'asphalt', tint: '#4b493f' },
   /** Low walls that have stood in the wet for fifty years: a tenth as bright as the tower in the photo of April 2025. */ CAST: Paint = {
     mat: 'concrete',
     tint: '#39362e',
@@ -55,6 +63,12 @@ const IVY: V2[][] = [
 const WALL: [V2, V2] = [[75.69, 141.97], [78.11, 142.71]] // prettier-ignore
 const angle = (a: V2, b: V2) => Math.atan2(b[1] - a[1], b[0] - a[0])
 
+/** A box whose top has a tone of its own. */
+function slabbed(m: Mesh, [x, y, z]: V3, w: number, d: number, h: number, turn: number, side: Paint, top: Paint) {
+  const [c, s] = [Math.cos(turn) / 2, Math.sin(turn) / 2]
+  const ring = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]): V2 => [x + u * c - v * s, y + u * s + v * c]) // prettier-ignore
+  prism(m, ring, z, z + h, side, top)
+}
 /** A wall of shuttered concrete with a level top, cast in pieces of about two and a half metres. Their joints are dark strips a hair before the faces: a real
  *  slit lets the sun through. */
 function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, p: Paint = RAW) {
@@ -65,7 +79,7 @@ function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, 
     q = (t: number): V2 => [a[0] + (b[0] - a[0]) * t - O[0], a[1] + (b[1] - a[1]) * t - O[1]]
   const [x, y] = q(0.5),
     GAP: Paint = { mat: 'concrete', tint: '#34332f' }
-  box(out.m, [x, y, top - h - 0.5], L, thick, h + 0.5, turn, p)
+  slabbed(out.m, [x, y, top - h - 0.5], L, thick, h + 0.5, turn, p, p === RAW ? DRY : MOSS)
   for (let i = 1; i < n; i++) box(out.m, [...q(i / n), top - h - 0.5], 0.013, thick + 0.012, h + 0.506, turn, GAP)
   // a core that nobody sees: the shadow of a wall begins a hand behind its far side and would leave a bright line at the foot
   if (fine && thick > 0.28) box(out.m, [x, y, top - h - 0.5], L - 0.26, thick - 0.26, h + 0.4, turn, GAP)
@@ -263,6 +277,9 @@ export default landmark({
     wall(out, [74.3, 141.55], [75.72, 141.98], 0.42, 0.44, fine, WET)
     wall(out, WALL[0], WALL[1], 0.36, 1, fine, CAST)
     wall(out, [78.14, 142.95], [78.22, 149.55], 0.3, 0.3, fine, WET)
+    // this one is built from hollow blocks half a metre long: from above a row of eleven dark squares of earth
+    if (fine)
+      for (let i = 0; i < 11; i++) box(m, on(78.15 + i * 0.006, 144.33 + i * 0.507, Math.max(groundAt(78.14, 142.95), groundAt(78.22, 149.55)) - groundAt(78.15 + i * 0.006, 144.33 + i * 0.507) + 0.28), 0.2, 0.3, 0.026, 0, { mat: 'soil', tint: '#1f1d15' }) // prettier-ignore
     // a block of concrete by the wall of the lower yard
     box(out.m, on(40.22, 156.05, -0.3), 0.5, 1.36, 0.92, 0, RAW)
     box(out.hit, on(40.22, 156.05, -0.3), 0.5, 1.36, 0.92)
@@ -270,20 +287,23 @@ export default landmark({
 
     // two steps down from the terrace, four at the house of seminar rooms with a rail beside them, and its raised bed
     const flight = (x0: number, x1: number, ys: readonly number[], zs: readonly number[]) => {
-      for (let i = 0; i < zs.length; i++)
-        for (const t of [m, out.hit])
-          box(
-            t,
-            [(x0 + x1) / 2 - O[0], (ys[i] + ys[i + 1]) / 2 - O[1], zs[i] - 0.5 - Z],
-            x1 - x0,
-            ys[i + 1] - ys[i],
-            0.5,
-            0,
-            t === m ? RAW : undefined,
-          )
+      for (let i = 0; i < zs.length; i++) {
+        const [at, w, d]: [V3, number, number] = [
+          [(x0 + x1) / 2 - O[0], (ys[i] + ys[i + 1]) / 2 - O[1], zs[i] - 0.5 - Z],
+          x1 - x0,
+          ys[i + 1] - ys[i],
+        ]
+        slabbed(m, at, w, d, 0.5, 0, RAW, DRY)
+        // three blocks to a tread
+        if (fine)
+          for (const k of [-1, 1])
+            box(m, [at[0] + (k * w) / 6, at[1], at[2]], 0.009, d + 0.004, 0.504, 0, { mat: 'concrete', tint: '#2b2a26' })
+        box(out.hit, at, w, d, 0.5)
+      }
     }
-    flight(36.05, 39.7, [152.3, 153.1, 154, 154.7], [62.53, 62.39, 62.25])
-    flight(27, 30.75, [197.3, 198.2, 199, 199.9, 200.7], [62.36, 62.25, 62.14, 62.03])
+    // the height model knows no steps, only a slope: every tread lies just over the highest ground it covers, or the paving would come through it
+    flight(36.05, 39.7, [152.3, 153.1, 153.95], [62.53, 62.425])
+    flight(27.05, 30.75, [197.3, 198.2, 199.1, 199.95, 200.75], [62.385, 62.34, 62.28, 62.22])
     for (const [a, b] of [[[21.95, 195.9], [21.95, 200.6]], [[21.95, 200.6], [26.95, 200.6]], [[26.95, 200.6], [26.95, 195.9]]] as [V2, V2][]) wall(out, a, b, 0.2, 0.18, fine) // prettier-ignore
     railing(
       m,
@@ -779,6 +799,8 @@ export default landmark({
       disk(0.47, 0.004, { mat: 'concrete', tint: '#4d4a46' })
       disk(0.34, 0.008, { mat: 'metal', tint: '#3f4140' })
     }
+    // gutters, gullies and lids in the yards of the north
+    if (fine) yards(m, O, Z)
     // two in the yard of the garages have a filling of concrete
     for (const [x, y] of [[49.75, 26.7], [50.6, 25.7]]) cover(x, y, true) // prettier-ignore
     // in the red lane of Hittorfstraße the covers were painted over with it: only the iron rim shows, 0.76 m wide

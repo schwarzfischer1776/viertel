@@ -38,7 +38,8 @@ export function seams(out: Part, O: V2, Z: number) {
           const [a, b] = [p[i], p[i + 1]].map(q => ({ s: q[0] / 100, z: 60 + top(q) / 1000 - Z }))
           return [at(a.s, k, a.z - 0.3), at(a.s, k, a.z), at(b.s, k, b.z), at(b.s, k, b.z - 0.3)]
         }
-        const [its, own] = [strip(0.003, q => q[1]), strip(-0.003, q => q[1] - q[2])]
+        // two millimetres more than was read out: a dark hairline nobody sees, a white one everybody
+        const [its, own] = [strip(0.003, q => q[1] + 2), strip(-0.003, q => q[1] - q[2] + 1)]
         out.m.face(side === 'north' ? its.reverse() : its, JOINT)
         out.m.face(side === 'north' ? own : own.reverse(), JOINT)
       }
