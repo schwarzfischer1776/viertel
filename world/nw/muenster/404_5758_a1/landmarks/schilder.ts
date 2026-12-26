@@ -350,7 +350,7 @@ export function shortPost(): Part {
   bit(0.55, 0.64, '#a5282c')
   bit(0.64, 0.73, '#d9dad6')
   bit(0.73, 0.83, '#8f8d88', true)
-  box(p.hit, [0.03, 0, 0], 0.22, 0.22, 0.83)
+  box(p.hit, [0.03, 0, 0], 0.22, 0.22, 1.05)
   return p
 }
 /** A gully in the kerb: a dark mouth in an iron frame, facing south, and its lid in the pavement behind. */
