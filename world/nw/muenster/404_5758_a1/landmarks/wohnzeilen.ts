@@ -1,13 +1,14 @@
 // Three rows of flats from the 1950s between Hittorfstraße and Rottendorffweg, each house in a colour of its own: ochre, pale yellow, orange, rose.
 // Entrances and staircases look east, balconies west. The fronts to Hittorfstraße were read from street pictures, the balconies from the air.
-// With them the clinker house on the corner (eckhaus.ts), its fence, the white garden wall at the bend of Rottendorffweg, and the signs of the cycle
-// street (schilder.ts).
+// With them the clinker house on the corner (eckhaus.ts), its fence, the white garden wall at the bend of Rottendorffweg, the garages in the yards
+// (garagen.ts), and the signs of the cycle street (schilder.ts).
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, facing, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { DARK, far, PANE, quad, side, STEEL } from './bauteile.ts'
 import { groundAt } from './boden.ts'
 import { CORNER, corner } from './eckhaus.ts'
+import { garages } from './garagen.ts'
 import { cycleStreet, giveWay, notice, priority } from './schilder.ts'
 
 const O: V2 = [45, 60],
@@ -247,8 +248,10 @@ export default landmark({
     'https://www.mapillary.com/app/?pKey=1269789871756163',
     'https://www.mapillary.com/app/?pKey=470881190848847',
     'https://www.mapillary.com/app/?pKey=1132833654270728',
+    'https://www.mapillary.com/app/?pKey=5767036136650925',
+    'https://www.mapillary.com/app/?pKey=803582370711934',
     'https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Mensa_II_und_Mathematisches_Institut_--_2014_--_8257.jpg',
-    'Geobasis NRW: LoD2, orthophoto',
+    'Geobasis NRW: LoD2, DOM1, orthophoto',
   ],
   at: [O[0], O[1]],
   bearing: 180,
@@ -371,6 +374,7 @@ export default landmark({
     out.put(corner(fine), [CORNER.at[0] - O[0], CORNER.at[1] - O[1], CORNER.z - BASE], CORNER.turn)
     garden(out, fine)
     fence(out, fine)
+    garages(out, at, on, BASE, fine)
     if (fine) {
       out.put(cycleStreet(), on(101.75, 36), facing(188))
       out.put(priority(), on(87.55, 31.7), facing(8))
