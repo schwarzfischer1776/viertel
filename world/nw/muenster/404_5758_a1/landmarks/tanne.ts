@@ -16,13 +16,25 @@ const TOP = 28.3,
 /** How far the boughs reach whose tips are this high (laser model: 7.3 m near the ground, 5 m at 18 m, 3.2 m at 24 m). */
 const reach = (z: number) => 7.35 * Math.max(0, 1 - (z - 2) / (TOP - 2)) ** 0.44
 
-const unit = ([x, y, z]: V3): V3 => {
+export const unit = ([x, y, z]: V3): V3 => {
   const l = Math.hypot(x, y, z) || 1
   return [x / l, y / l, z / l]
 }
 /** A spray of needles from p along d, `l` long: a closed frond with a serrated edge. `n` is its upper side. High up, where nobody looks down on it
  *  from nearby, a plain outline is enough for that side. */
-function spray(m: Mesh, r: Random, p: V3, d: V3, n: V3, l: number, step: number, wide: number, k: number, paint: Paint, plain: boolean) {
+export function spray(
+  m: Mesh,
+  r: Random,
+  p: V3,
+  d: V3,
+  n: V3,
+  l: number,
+  step: number,
+  wide: number,
+  k: number,
+  paint: Paint,
+  plain: boolean,
+) {
   const s = unit([d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]]),
     teeth = Math.max(2, Math.round(l / step)),
     sag = (t: number) => -0.1 * l * t * t,

@@ -245,9 +245,51 @@ export default landmark({
     porch(out, fine)
     server(out, fine)
     court(out, (x, y, up = 0) => p3(x, y, groundAt(x, y) - 61.83 + up), fine)
+    if (fine) well(out)
     return fine ? out : afar(out)
   },
 })
+
+/** Before the eastern front a grating lies over a light well, sixteen metres long; a rail guards its northern end (orthophoto, no photo from the ground). */
+function well(out: Part) {
+  const m = out.m,
+    [x0, x1, y0, y1] = [92.42, 94.06, 176.9, 193.2],
+    DARK: Paint = { mat: 'paint', tint: '#131412' },
+    IRON: Paint = { mat: 'metal', tint: '#4b4e4d' },
+    RIM: Paint = { mat: 'asphalt', tint: '#a5a197' },
+    /** The finished ground at each joint, in millimetres, where it is highest across the shaft: nothing must come through the bars. */
+    HIGH = [467, 465, 461, 458, 454, 449, 436, 406, 373, 341, 306],
+    z = (y: number) => {
+      const f = Math.max(0, Math.min(9.999, (y - y0) / 1.63)),
+        i = Math.floor(f)
+      return (HIGH[i] + (HIGH[i + 1] - HIGH[i]) * (f - i)) / 1000 + 0.006
+    },
+    lid = (a: number, b: number, c: number, d: number, up: number, paint: Paint) =>
+      m.face([p3(a, b, z(b) + up), p3(c, b, z(b) + up), p3(c, d, z(d) + up), p3(a, d, z(d) + up)], paint)
+  for (let y = y0; y < y1 - 0.01; y += 1.63) {
+    const e = Math.min(y1, y + 1.63)
+    lid(x0, y, x1, e, 0.012, DARK)
+    // bars along the wall, a flat iron across at every joint
+    for (let i = 0; i < 14; i++) lid(x0 + 0.05 + i * 0.115, y, x0 + 0.075 + i * 0.115, e, 0.018, IRON)
+    lid(x0, y - 0.03, x1, y + 0.03, 0.022, IRON)
+  }
+  // its rim of concrete. The shaft lies level across while the ground falls away from the wall, so the rim shows a side there
+  const joints = Array.from({ length: 11 }, (_, i) => y0 + i * 1.63),
+    out3: V2[] = [[x0, y0 - 0.1], [x1 + 0.1, y0 - 0.1], ...joints.map((y): V2 => [x1 + 0.1, y]), [x1 + 0.1, y1 + 0.1], [x0, y1 + 0.1]] // prettier-ignore
+  lid(x0, y0 - 0.1, x1 + 0.1, y0, 0.026, RIM)
+  lid(x0, y1, x1 + 0.1, y1 + 0.1, 0.026, RIM)
+  for (let i = 0; i < 10; i++) lid(x1, joints[i], x1 + 0.1, joints[i + 1], 0.026, RIM)
+  for (let i = 0; i + 1 < out3.length; i++) {
+    const [[a, b], [c, d]] = [out3[i], out3[i + 1]]
+    m.face([p3(a, b, z(b) - 0.25), p3(c, d, z(d) - 0.25), p3(c, d, z(d) + 0.026), p3(a, b, z(b) + 0.026)], RIM)
+  }
+  // the rail: posts, two bars and an end that turns to the wall
+  const ZINC: Paint = { mat: 'metal', tint: '#50534f' },
+    at3 = (x: number, y: number, up: number): V3 => p3(x, y, groundAt(x, y) - 61.83 + up)
+  for (const up of [0.5, 0.95]) tube(m, [at3(94.35, 192, up), at3(94.95, 192, up), at3(94.97, 195, up), at3(95, 198.2, up)], 0.021, 6, ZINC)
+  for (const [x, y] of [[94.35, 192], [94.95, 192], [94.96, 193.55], [94.97, 195.1], [94.98, 196.65], [95, 198.2]]) tube(m, [at3(x, y, -0.2), at3(x, y, 0.95)], 0.021, 6, ZINC) // prettier-ignore
+  prism(out.hit, [at(94.75, 191.9), at(95.2, 191.9), at(95.2, 198.3), at(94.75, 198.3)], 0, 1.05)
+}
 
 /** The bridge to the tower. The light path to the courtyard runs through under it. */
 function link(out: Part, fine: boolean) {

@@ -285,7 +285,7 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
   return p
 }
 /** A dense evergreen hedge that nobody has cut to a line: `path` is its middle, `R` half its depth, `h` its height along the path (0 to 1). Its ends are round. */
-export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: number) => number): Part {
+export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: number) => number, privet = false, leaves = 78): Part {
   const p = new Part(),
     r = random(seed),
     w = [r.range(0, 6), r.range(0, 6), r.range(0, 6)],
@@ -337,7 +337,10 @@ export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: nu
     p.m.face([at(a, 0, -0.24), at(b, 0, -0.24), at(b, 0.4, -0.24), at(a, 0.4, -0.24)], HEDGE_BODY)
   }
   // four rows of sprays up the sides, the last on the shoulder, and two rings on the top
-  const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, EVERGREEN, FRESH, 78, 1)),
+  const kinds = (tip: number, shade: number) =>
+      [0, 1, 2].map(i =>
+        spray(`${seed} ${tip} ${i}`, tip, shade, privet ? PRIVET : EVERGREEN, privet ? TWIG : FRESH, leaves, leaves < 70 ? 1.3 : 1),
+      ),
     rows: [k: number, reach: number, kinds: Part[]][] = [
       [0.1, 0.94, kinds(0, 0.68)],
       [0.27, 1, kinds(0.02, 0.86)],

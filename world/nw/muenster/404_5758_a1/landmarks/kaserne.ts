@@ -5,6 +5,9 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { coping, core, DARK, far, inset, PANE, quad, side } from './bauteile.ts'
+import { groundAt } from './boden.ts'
+import { yew } from './eibe.ts'
+import { hedgerow } from './wiese.ts'
 import { afar } from './ferne.ts'
 import { slabs } from './platten.ts'
 
@@ -51,13 +54,18 @@ const EASTERN: Slope = [[-0.55, 12.36], [2, 13.91], [8.29, 18.87]], // prettier-
   }
 /** A dormer under a level lid: how wide the lid is, how far its front edge stands behind the wall, how high it lies. With `cut` the roof before it is
  *  cut out down to the gutter, so that one can climb out of a tall window. Read off the orthophoto, the surface model and two street pictures. */
-type Kind = { w: number; front: number; top: number; cut?: boolean }
+type Kind = { w: number; front: number; top: number; cut?: boolean; dark?: boolean }
 const PLAIN: Kind = { w: 2.3, front: 0.95, top: 14.93 },
   ESCAPE: Kind = { ...PLAIN, cut: true },
   GABLED: Kind = { w: 2.2, front: 0.5, top: 14.66, cut: true },
   SOUTH: Kind = { w: 2.1, front: 0.42, top: 14.96 },
   NORTH: Kind = { w: 2.1, front: 0.9, top: 14.75 },
-  WEST_: Kind = { w: 1.65, front: 0.49, top: 14.45 },
+  /** Two street pictures show its boards and cheeks far darker than the tiles, unlike those of the eastern wing. */ WEST_: Kind = {
+    w: 1.65,
+    front: 0.49,
+    top: 14.45,
+    dark: true,
+  },
   /** Where a cut ends before the gutter, and how far the body of a dormer stands behind the edges of its lid. */ LIP = -0.42,
   body = (k: Kind): V2 => [k.w / 2 - 0.08, k.front + 0.12]
 
@@ -110,6 +118,7 @@ function dormer(s: Slope, k: Kind, fine: boolean): Part {
     [h, top, under] = [k.w / 2, k.top, k.top - 0.26],
     low = k.cut ? climb(s, LIP) + 0.02 : climb(s, y),
     f = new Face([-b, y, 0], [0, -1, 0]),
+    [board, slate]: Paint[] = k.dark ? [{ mat: 'paint', tint: '#38342f' }, { mat: 'roof-slate', tint: '#43443f' }] : [BOARD, SLATE],
     /** One side of something, and its mirror image on the other. */
     both = (x: number, e: V2[], paint: Paint) => {
       m.face(e.map(([q, z]) => [x, q, z] as V3), paint) // prettier-ignore
@@ -117,7 +126,7 @@ function dormer(s: Slope, k: Kind, fine: boolean): Part {
     },
     onRoof = (x0: number, x1: number, y0: number, y1: number, up: number) =>
       m.face([[x0, y0, climb(s, y0) + up], [x1, y0, climb(s, y0) + up], [x1, y1, climb(s, y1) + up], [x0, y1, climb(s, y1) + up]], SHEET) // prettier-ignore
-  m.face(quad(f, 0, low - 0.05, 2 * b, under), SLATE)
+  m.face(quad(f, 0, low - 0.05, 2 * b, under), slate)
   const W = k.cut ? 1.2 : k.w > 2 ? 1.1 : 0.9,
     sill = low + (k.cut ? 0.2 : 0.13),
     head = Math.min(sill + 1.45, under - 0.14)
@@ -133,17 +142,17 @@ function dormer(s: Slope, k: Kind, fine: boolean): Part {
   )
   // the cheeks, slated as well
   const e = behind(s, under)
-  both(b, [[y, climb(s, y)], ...(y < s[1][0] && s[1][0] < e ? [s[1]] : []), [e, under], [y, under]], SLATE)
+  both(b, [[y, climb(s, y)], ...(y < s[1][0] && s[1][0] < e ? [s[1]] : []), [e, under], [y, under]], slate)
   // the lid with boards round it
   const end = behind(s, top)
   m.face([[-h, k.front, top], [h, k.front, top], [h, end, top], [-h, end, top]], LID) // prettier-ignore
-  m.face([[-h, k.front, under], [h, k.front, under], [h, k.front, top], [-h, k.front, top]], BOARD) // prettier-ignore
-  both(h, [[k.front, under], [e, under], [end, top], [k.front, top]], BOARD) // prettier-ignore
+  m.face([[-h, k.front, under], [h, k.front, under], [h, k.front, top], [-h, k.front, top]], board) // prettier-ignore
+  both(h, [[k.front, under], [e, under], [end, top], [k.front, top]], board) // prettier-ignore
   if (!fine) {
     onRoof(-b, b, k.cut ? LIP : y - 0.3, y, 0.03)
     return p
   }
-  m.face([[-h, k.front, under], [-h, e, under], [h, e, under], [h, k.front, under]], BOARD) // prettier-ignore
+  m.face([[-h, k.front, under], [-h, e, under], [h, e, under], [h, k.front, under]], board) // prettier-ignore
   if (k.cut) {
     // the floor of the cut, its sides, and the sheet dressed over the slates along them
     m.face([[-b, LIP, low], [b, LIP, low], [b, y, low], [-b, y, low]], SHEET) // prettier-ignore
@@ -279,7 +288,8 @@ export default landmark({
 
     // ---- the western wing
     const [wa, wb, wc, wd] = [at(123.38, 175.32), at(136.82, 179.48), at(120.08, 233.57), at(106.64, 229.41)],
-      axes = every(3.2 - 0.675, SPACE, 17)
+      // two street pictures solved together (cit3, mouth in NOTES.md) see them 3.00 m apart, the first 3.65 m from the northern corner; the downpipes follow the 4th and the 13th
+      axes = every(3.65 - 0.675, 3.0, 17)
     for (const q of [wa, wb, wc, wd]) posts.add(q)
     const west = front(wd, wa, axes),
       L = far(wb, wc)
@@ -287,7 +297,7 @@ export default landmark({
     const east = front(
       wb,
       wc,
-      axes.map(u => u + 0.1).filter(u => u < 32.6 || u > 42.6),
+      every(3.3 - 0.675, SPACE, 17).filter(u => u < 32.6 || u > 42.6),
     )
     front(wa, wb, [4.2, 6.95, 9.5])
     front(wc, wd, [3.3, 6.2, 9.2])
@@ -432,11 +442,61 @@ export default landmark({
       for (const [x, y, z] of [[211.3, 231, 18.8], [208.9, 241.8, 18.8], [214.1, 219.9, 18.3], [216.2, 217.8, 17.2], [207.1, 249.6, 18.8]]) lathe(m, [...at(x, y), z - 0.7] as V3, [[0.13, 0], [0.13, 0.75], [0.2, 0.8], [0.18, 1.0], [0, 1.08]], 8, { mat: 'metal', tint: '#8d8f8c' }) // prettier-ignore
     }
 
+    out.put(yew(fine), [...at(170.3, 182.6), groundAt(170.3, 182.6) - Z], 0)
+    // three lamps in the garden beside the drive, 28 m apart: a thin mast with one long flat head. Two photos and the orthophoto agree on places and height
+    const lamp = new Part(),
+      ZINC: Paint = { mat: 'metal', tint: '#8c908e' }
+    tube(lamp.m, [[0, 0, -0.3], [0, 0, 3.2], [0, 0, 7.8]], (i: number) => [0.062, 0.05, 0.036][i], fine ? 9 : 4, ZINC) // prettier-ignore
+    box(lamp.m, [0.5, 0, 7.76], 1.08, 0.26, 0.085, 0, { mat: 'paint', tint: '#a3a7a5' }, true)
+    if (fine) box(lamp.m, [0.55, 0, 7.745], 0.84, 0.18, 0.012, 0, { mat: 'paint', tint: '#8f9492' }, true)
+    box(lamp.hit, [0, 0, 0], 0.4, 0.4, 3)
+    for (const [x, y] of [[108.42, 200.1], [116.65, 173.2], [100.05, 225.5]]) out.put(lamp, [...at(x, y), groundAt(x, y) - Z] as V3, 0.3) // prettier-ignore
+    // three bushes clipped to boxes before the cars at the IT centre: sight lines of two street pictures of February 2026 cross at their corners. The
+    // outer two had kept their brown winter leaves, the middle one is evergreen
+    for (const [seed, x0, x1, y, R, h] of [
+      ['hornbeam', 93.35, 93.6, 162.4, 0.62, 1.2],
+      ['box', 95.85, 96.05, 162.3, 0.62, 1.08],
+      ['beech', 97.75, 99.1, 162.5, 0.62, 1.15],
+    ] as const) {
+      const mid = (x0 + x1) / 2,
+        z = groundAt(mid, y) - Z - 0.02,
+        p = fine ? hedgerow(seed, [[x0 - mid, 0], [x1 - mid, 0]], R, () => h, seed !== 'box', 46) : new Part() // prettier-ignore
+      if (fine) box(p.hit, [0, 0, 0], x1 - x0 + 1.6 * R, 1.6 * R, h - 0.05, 0)
+      else box(p.m, [0, 0, 0], x1 - x0 + 2 * R, 1.9 * R, h, 0, { mat: 'foliage', tint: seed === 'box' ? '#33442a' : '#48552a' }, true)
+      out.put(p, [x0 - O[0] + (x1 - x0) / 2, y - O[1], z], 0)
+    }
+    // beside the eastern forecourt: a white cabinet as high as a table, and a low box of concrete with a pale rim
+    const [cx, cy] = [180.25, 238],
+      [bx, by] = [185.4, 247.55]
+    for (const o of fine ? [m, out.hit] : [m]) {
+      box(
+        o,
+        [...at(cx, cy), groundAt(cx, cy) - Z - 0.1],
+        0.45,
+        0.45,
+        1.1,
+        0.3,
+        o === m ? { mat: 'paint', tint: '#d9dad5' } : undefined,
+        true,
+      )
+      box(
+        o,
+        [...at(bx, by), groundAt(bx, by) - Z - 0.2],
+        1.6,
+        1.7,
+        1.07,
+        0.02,
+        o === m ? { mat: 'concrete', tint: '#8f8b80' } : undefined,
+        true,
+      )
+    }
+    if (fine) box(m, [...at(bx, by), groundAt(bx, by) - Z + 0.8], 1.68, 1.78, 0.09, 0.02, { mat: 'concrete', tint: '#b8b3a6' }, true)
+
     // pipes, vents and roof lights
     if (fine) {
       for (const [f, u] of [
-        [west, 13.8],
-        [west, 40.9],
+        [west, 14.4],
+        [west, 41.25],
         [west, 0.3],
         [west, 56.3],
         [south, 32.9],

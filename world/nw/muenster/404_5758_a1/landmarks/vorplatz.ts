@@ -804,9 +804,9 @@ export default landmark({
     // two in the yard of the garages have a filling of concrete
     for (const [x, y] of [[49.75, 26.7], [50.6, 25.7]]) cover(x, y, true) // prettier-ignore
     // in the red lane of Hittorfstraße the covers were painted over with it: only the iron rim shows, 0.76 m wide
-    for (const [x, y] of [[91.05, 18.27], [92.28, 19.04], [94.05, 54.92], [95.08, 55.68], [92.6, 91.05], [93.5, 91.9], [87.95, 109.85]])
+    for (const [x, y, d] of [[91.05, 18.27, -45], [92.28, 19.04, -66], [94.05, 54.92, -40], [95.08, 55.68, -54], [92.6, 91.05, -43], [93.5, 91.9, -26], [87.95, 109.85, -45]])
       for (let i = 0; i < 24; i++) {
-        const q = (k: number, R: number) => on(x + Math.cos((k / 24) * 6.2832) * R, y + Math.sin((k / 24) * 6.2832) * R, -0.05)
+        const q = (k: number, R: number) => on(x + Math.cos((k / 24) * 6.2832) * R, y + Math.sin((k / 24) * 6.2832) * R, d / 1000)
         m.face([q(i, 0.27), q(i, 0.38), q(i + 1, 0.38), q(i + 1, 0.27)], { mat: 'asphalt', tint: '#6e3b3c' })
       } // prettier-ignore
 
