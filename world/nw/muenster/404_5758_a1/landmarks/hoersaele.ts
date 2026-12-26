@@ -142,6 +142,8 @@ export default landmark({
       out.stain('sill', f, a, 6.0, b, 6.95, 0.5)
     }
     if (fine) for (const z of [5.85, 11.1]) groove(m, HOUSE, z, 0.1, 0.05)
+    // from afar one dark box behind the slabs keeps the sky out of the joints
+    else prism(m, inset(HOUSE, 0.12), UNDER, 12.1, SEAM, false)
     // ---- roof: a sheet of aluminium round the edge, pale gravel, two boxes, domes and fans
     coping(m, HOUSE, 12.12, TOP, FASCIA, 0.07, 0.35, 12.02)
     lid(m, inset(HOUSE, 0.35), 12.02, { mat: 'roof-flat', tint: '#a79c8d' })

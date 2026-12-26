@@ -155,7 +155,7 @@ export default landmark({
     if (fine) {
       groove(m, MAIN, 9.2, 0.1, 0.05)
       groove(m, MAIN, 5.5, 0.1, 0.05)
-    }
+    } else prism(m, inset(MAIN, 0.12), 0.8, 10.2, SEAM, false) // from afar one dark box keeps the sky out of the joints
     soffit(m, MAIN, 0.8, FOOT)
     prism(m, inset(MAIN, 0.5), -1.2, 0.8, FOOT, false)
     coping(m, MAIN, 10.2, 10.42, EDGE, 0.07, 0.2, 10.28)
@@ -420,6 +420,7 @@ function server(out: Part, fine: boolean) {
     if (fine) out.stain('ledge', f, 0, 8.4, L, 9.2, 0.9)
   }
   if (fine) for (const z of [0.9, 4.6, 8.3]) groove(m, SERVER, z, 0.1, 0.05)
+  else prism(m, inset(SERVER, 0.12), -0.8, 9.1, SEAM, false)
   coping(m, SERVER, 9.2, 9.4, { mat: 'paint', tint: '#a3adb2' }, 0.05, 0.55, 9.1)
   lid(m, inset(SERVER, 0.55), 9.1, { mat: 'copper', tint: '#93a08e' })
   const [a, b] = at(90, 205.8)

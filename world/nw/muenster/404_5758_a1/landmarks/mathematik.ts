@@ -486,6 +486,8 @@ export default landmark({
     head(out, west, [0, ...usW, ...bare.slice(1)], LW, [[0.1, 37.7]])
 
     if (fine) for (let k = 0; k < 10; k++) groove(m, HOUSE, Z(k))
+    // from afar one dark box behind all slabs does the same. Without it the sky shines through the joints
+    else prism(m, inset(HOUSE, 0.12), LOW, TOP - 0.2, SEAM, false)
     coping(m, HOUSE, 36.28, TOP, CAP, 0.04, 0.25, 35.82, { mat: 'concrete', tint: '#77746d' })
     roof(out, fine)
     // the foot stands back, so the house seems to float a hand above the lawn
