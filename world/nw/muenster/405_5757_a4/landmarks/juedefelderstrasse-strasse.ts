@@ -7,6 +7,7 @@ import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, lathe, random } from '../../../../../kit/shapes.ts'
 import { hedge, hornbeam, hydrangea } from './gruen.ts'
+import { NEXT_EAST as EAST } from './kerbs.ts'
 import { flat, kerb, leaves, looks, metal, noStop, oblong, post, stickers, walk } from './strasse.ts'
 
 // ---- kerbs: the road lies on the left. The same points as the carriageway in recipe.json
@@ -22,20 +23,6 @@ const WEST: readonly V2[] = [
     [221.85, 134.3],
     [222.05, 133.1],
     [221.5, 131.7],
-  ],
-  EAST: readonly V2[] = [
-    [232.62, 138.46],
-    [232.3, 137.95],
-    [231.2, 137.72],
-    [229.9, 138],
-    [228.7, 138.25],
-    [227.15, 139],
-    [225.9, 139.25],
-    [225.2, 139.85],
-    [224.7, 141.1],
-    [218.9, 152.1],
-    [211.4, 166.2],
-    [195, 197.1],
   ],
   STEEL: Paint = { mat: 'metal', tint: '#8f9694' },
   WHITE: Paint = { mat: 'paint', tint: '#e2e1da' },

@@ -4,7 +4,7 @@
 // off. In recipe.json the carriageway therefore reaches 35 cm under the pavement, so that its gutter lies hidden below these slabs.
 import { Mesh, type Paint, type V2, type V3 } from '../../../../../kit/mesh.ts'
 import { mitres, random } from '../../../../../kit/shapes.ts'
-import { beside, KERBS, pave, road, stones } from './kerbs.ts'
+import { beside, KERBS, NEXT_EAST, pave, road, stones } from './kerbs.ts'
 
 const LIFT = 0.024,
   SLAB = 0.018,
@@ -16,7 +16,11 @@ export const lay = (x: number, y: number) => road(x, y) + LIFT
 const SOUTH = beside(KERBS[0], -GUTTER),
   LANE_E = beside(KERBS[1], -GUTTER),
   LANE_W = beside(KERBS[2], -GUTTER),
-  EAST = beside(KERBS[4], -0.02)
+  EAST = beside(KERBS[4], -0.02),
+  /** Round the corner of no. 42, from the setts with the bicycles to Jüdefelderstraße. */
+  TURN: readonly V2[] = [...KERBS[3].slice(-4, -1), ...NEXT_EAST.slice(0, 9)],
+  // there the asphalt ends at the kerb from the last sett to the first paver
+  [T0, T1, T2] = beside(TURN, -0.02).slice(3, 6)
 /** Counter-clockwise. What is not a kerb: the mouth of the red cycle path, the lane beside no. 32, the red band across Jüdefelderstraße, the
  *  setts for bicycles on the way to the church and the end of the block. */
 const ASPHALT: readonly V2[] = [
@@ -29,8 +33,9 @@ const ASPHALT: readonly V2[] = [
   [249.4, 145.84],
   [237.82, 140.88],
   [234.13, 138.81],
-  [232.5, 138],
-  [231.25, 137.68],
+  T0,
+  T1,
+  T2,
   [230.1, 136.4],
   [228.9, 135.2],
   [227.4, 134.3],
@@ -143,20 +148,8 @@ function asphalt(m: Mesh) {
       [50.35, 122],
       [50.25, 120.35],
     ],
-    [
-      EAST[EAST.length - 1],
-      [249.4, 140.3],
-      [249.4, 145.84],
-      [237.82, 140.88],
-      [234.13, 138.81],
-      [232.5, 138],
-      [231.25, 137.68],
-      [230.1, 136.4],
-      [228.9, 135.2],
-      [227.4, 134.3],
-      [224.2, 132.65],
-      LANE_E[0],
-    ],
+    [EAST[EAST.length - 1], [249.4, 140.3], [249.4, 145.84], [237.82, 140.88], [234.13, 138.81], T0],
+    [T2, [230.1, 136.4], [228.9, 135.2], [227.4, 134.3], [224.2, 132.65], LANE_E[0]],
     [LANE_E[LANE_E.length - 1], LANE_W[0]],
     [SOUTH[SOUTH.length - 2], EAST[0]],
   ] as V2[][]) {
@@ -354,8 +347,8 @@ function marks(m: Mesh) {
   // a surveyor's circle behind the last ring
   ribbon(
     m,
-    Array.from({ length: 13 }, (_, i): V2 => [220.6 + Math.cos(i * 0.5236) * 0.2, 126.8 + Math.sin(i * 0.5236) * 0.2]),
-    0.022,
+    Array.from({ length: 25 }, (_, i): V2 => [220.6 + Math.cos(i * 0.2618) * 0.2, 126.8 + Math.sin(i * 0.2618) * 0.2]),
+    0.02,
   )
   m.wear = 1
 }
@@ -594,6 +587,8 @@ function pavements(m: Mesh) {
     0.3,
     '#6d6c69',
   )
+  // round the corner of no. 42, where the hornbeam stands
+  rows(m, [...beside(TURN, 0.14).reverse(), [232.45, 144.5], [226, 141.7]], -24, 0.3, 0.3, '#6b6862')
   // round the corner of no. 9
   rows(m, [[238.5, 128.4], [237.4, 132.9], ...o.slice(1, 5).reverse()], 257, 0.3, 0.3, '#77756f')
   rows(m, [[237.4, 132.9], [249.4, 138.05], [249.4, 140.04], ...o.slice(4, 9).reverse()], 157, 0.3, 0.3, '#77756f')

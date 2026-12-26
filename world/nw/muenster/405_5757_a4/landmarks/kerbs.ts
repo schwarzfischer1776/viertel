@@ -6,6 +6,21 @@ import { land } from './plans.ts'
 
 const GRANITE = '#6a6a68'
 
+/** The east kerb of Jüdefelderstraße, from the corner at the hornbeam to the school. The road lies on its left. */
+export const NEXT_EAST: readonly V2[] = [
+  [232.62, 138.46],
+  [232.3, 137.95],
+  [231.2, 137.72],
+  [229.9, 138],
+  [228.7, 138.25],
+  [227.15, 139],
+  [225.9, 139.25],
+  [225.2, 139.85],
+  [224.7, 141.1],
+  [218.9, 152.1],
+  [211.4, 166.2],
+  [195, 197.1],
+]
 /** The road lies on the left. The same points as the carriageway in recipe.json. */
 export const KERBS: readonly (readonly V2[])[] = [
   [

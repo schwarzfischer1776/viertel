@@ -884,8 +884,9 @@ export function frond(m: Mesh, o: V3, a: number, l: number, fall: number, p: Pai
           [q[0] + x, q[1] + y, q[2] + z],
           [q[0] + x * 0.45 - i, q[1] + y * 0.45 - j, q[2] + z * 0.4],
         ]
+      // first the lower side, a little deeper: otherwise the light takes the air below for solid (see `spray` in gruen.ts)
+      side(ring.map(([x, y, z]): V3 => [x, y, z - 0.003]))
       side([...ring].reverse())
-      side(ring)
     },
     side = (r: V3[]) => {
       if (!n) return m.face(r)

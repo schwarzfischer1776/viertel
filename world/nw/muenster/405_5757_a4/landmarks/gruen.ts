@@ -358,12 +358,14 @@ function spray(m: Mesh, o: V3, a: number, l: number, wide: number, fall: number,
   const [c, s, ct, st] = [Math.cos(a), Math.sin(a), Math.cos(tilt), Math.sin(tilt)],
     PAIRS = 4
   m.paint(p)
-  for (const up of [1, -1]) {
+  // The lower side comes first and lies 2 mm deeper. The light of the game (kit/columns.ts) looks for the next surface below one that faces up;
+  // when both have the same height it takes the air down to the next spray for solid, and the crown throws green light on everything around.
+  for (const up of [-1, 1]) {
     const at = (t: number, y: number) => {
         const pos = [
             o[0] + c * l * t - s * y * ct,
             o[1] + s * l * t + c * y * ct,
-            o[2] + l * 0.1 * Math.sin(t * 3) - fall * t * t + y * st - Math.abs(y) * 0.22,
+            o[2] + l * 0.1 * Math.sin(t * 3) - fall * t * t + y * st - Math.abs(y) * 0.22 - (up < 0 ? 0.002 : 0),
           ] as const,
           // where this side of the leaf really faces. It is lit as if it looked to n, as far as that does not turn it inside out:
           // the lower side gets its light from the side, for a leaf in the sun is bright from below too

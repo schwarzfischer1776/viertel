@@ -7,10 +7,10 @@ import { blossoms, bond, clinker } from './fronts.ts'
 import { leafage, type Skin } from './gruen.ts'
 import { bracket, brazier, capital, cloud, corbel, herm, pendant, shield } from './stuck.ts'
 
-const BLUE: Paint = { mat: 'plaster', tint: '#6f8db0' },
+const BLUE: Paint = { mat: 'plaster', tint: '#7698b4' },
   DARK: Paint = { mat: 'paint', tint: '#242731' },
-  EDGE: Paint = { mat: 'paint', tint: '#5f7ea3' },
-  CERAMIC: Paint = { mat: 'lacquer', tint: '#e8e6dc' },
+  EDGE: Paint = { mat: 'paint', tint: '#678aa8' },
+  CERAMIC: Paint = { mat: 'lacquer', tint: '#e9e3ce' },
   JOINT: Paint = { mat: 'plain', tint: '#a9a48f' },
   CARVED: Paint = { mat: 'stone', tint: '#ddd5c2' },
   CREAM: Paint = { mat: 'paint', tint: '#e8e4d8' },
