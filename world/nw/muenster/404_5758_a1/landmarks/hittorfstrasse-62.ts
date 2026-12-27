@@ -195,7 +195,7 @@ export default landmark({
     const on = (x: number, y: number): V3 => [...at(x, y), groundAt(x, y) - 62.2]
     // the footpath of Hittorfstraße passes west of the trunk
     out.put(fir(fine, Math.PI), on(103.55, 19.5))
-    if (fine) parking(m, (x, y, z) => [x - O[0], y - O[1], z - 62.2])
+    if (fine) parking(m, (x, y, z) => [x - O[0], y - O[1], z - 62.2], out.hit)
     // and beside the wood the cycle path and the lay-by of Einsteinstraße
     if (fine) slabs(m, out.hit, (x, y, z) => [x - O[0], y - O[1], z - 62.2], 'south')
     // for the whole block: here is room for its triangles

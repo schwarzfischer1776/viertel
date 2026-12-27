@@ -92,8 +92,8 @@ function on(f: Field, s: number, d: number): V3 {
   return [at(0), at(1), at(2)]
 }
 
-/** `at` turns places of the block into those of the landmark. */
-export function bay(m: Mesh, at: (x: number, y: number, z: number) => V3) {
+/** `at` turns places of the block into those of the landmark. The setts of the drive are solid (`hit`): the ramp under them lies up to a hand lower. */
+export function bay(m: Mesh, at: (x: number, y: number, z: number) => V3, hit: Mesh) {
   const r = random('hittorfstrasse, bay'),
     put = (q: V3, n: V3, u: number, v: number, k = 1) => m.vert(...at(q[0], q[1], q[2]), n[0], n[1], n[2], u, v, k)
   /** Laid flat from section s0 to s1, between two columns of the field. */
@@ -200,6 +200,15 @@ export function bay(m: Mesh, at: (x: number, y: number, z: number) => V3) {
   // in short steps: where the kerb sinks the ground is twisted, and long pieces would come through between the stones
   for (let s = 0; s < PATH.rows.length - 1; s += 0.125) flat(PATH, s, s + 0.125, 0, PATH.d.length - 1, JOINT, (g, d) => [d, g])
   stones(PATH, 0, PATH.rows.length - 1, PATH.d[0], PATH.d.at(-1)!, true)
+  const wide = PATH.d.length,
+    foot = hit.verts
+  for (const row of PATH.rows) for (const [x, y, z] of row) hit.vert(...at(x, y, z + 0.006), 0, 0, 1, 0, 0)
+  for (let i = 0; i + 1 < PATH.rows.length; i++)
+    for (let c = 0; c + 1 < wide; c++) {
+      const a = foot + i * wide + c
+      hit.tri(a, a + 1, a + wide + 1)
+      hit.tri(a, a + wide + 1, a + wide)
+    }
   for (const [g, d] of STUDS) {
     const [x, y, z] = on(BAY, g, d)
     lathe(m, at(x, y, z), [[0.052, 0.002], [0.044, 0.012], [0, 0.017]], 10, { mat: 'paint', tint: '#d9d9d4' }) // prettier-ignore
