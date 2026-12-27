@@ -7,8 +7,8 @@ import { lathe, random, type Random } from '../../../../../kit/shapes.ts'
 import { unit } from './tanne.ts'
 
 const leaf = (tint: string): Paint => ({ mat: 'foliage', tint }),
-  CYPRESS = ['#6f7c5b', '#636f51', '#7b8866', '#576448', '#87926f'].map(leaf),
-  YEW = ['#455534', '#4e5f3a', '#3c4b2d', '#586840'].map(leaf),
+  CYPRESS = ['#9bae7f', '#8b9b71', '#acbe8f', '#7a8c65', '#bdcc9b'].map(leaf),
+  YEW = ['#4f623c', '#5a6d43', '#455634', '#65784a'].map(leaf),
   BARK: Paint = { mat: 'bark', tint: '#5a4a3e' },
   TURN = 6.2832
 /** How far a crown reaches, against its widest, at a height given as a share of the whole and in metres. */
@@ -66,7 +66,8 @@ function string(m: Mesh, r: Random, [x, y]: V2, a: number, z: number, rho: numbe
         n[2],
         own[0] + side * 1.6,
         own[1] + h * 0.8,
-        k * light,
+        // brighter than this and the lightest tint would run over its byte and come out pink
+        Math.min(1.18, k * light),
       )
     },
     out = r.range(0.04, 0.2),
