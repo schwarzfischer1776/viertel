@@ -69,9 +69,11 @@ export function bed(out: Part, on: (x: number, y: number, up?: number) => V3, Z:
     /** What stops feet and wheels: the row is one piece for them, nobody fits into its gaps. */
     stop = (a: V2, b: V2, top: number) => {
       const [x, y] = mid(a, b, 0.32),
-        low = Math.min(groundAt(...a), groundAt(...b))
+        ground = [0, 0.25, 0.5, 0.75, 1].map(t => groundAt(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)),
+        low = Math.min(...ground)
       box(out.hit, [x, y, low - 0.3 - Z], far(a, b), 0.32, top - low + 0.3, turn(a, b))
-      edge(out, x, y, top - Z, far(a, b), 0.32, turn(a, b), top - low)
+      // bumpers are held as high over the highest place before the row (see edge() in moebel.ts)
+      edge(out, x, y, top - Z, far(a, b), 0.32, turn(a, b), top - Math.max(...ground) - 0.07)
     },
     CORE: Paint = { mat: 'concrete', tint: '#1d1b17' }
   stop([17.11, 129.5], [21.2, 130.57], 62.84)

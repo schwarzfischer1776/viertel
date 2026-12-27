@@ -126,7 +126,7 @@ const read = (text: string) =>
       }),
     )
 const middle = (q: readonly V3[]) => [0, 1, 2].map(k => q.reduce((s, c) => s + c[k], 0) / q.length) as unknown as V3
-const JOINT: Paint = { mat: 'soil', tint: '#37342f' },
+const JOINT: Paint = { mat: 'asphalt', tint: '#3a3731' },
   /** Near the kerb moss fills the joints. */ MOSS: Paint = { mat: 'soil', tint: '#4b4d2c' }
 
 /** A cap of iron, 14 cm wide, with small setts and earth around it, on a patch of 30 cm. */
