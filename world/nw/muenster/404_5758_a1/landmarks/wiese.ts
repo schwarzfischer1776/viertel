@@ -403,7 +403,7 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
   // a second skin inside, which nobody sees: the shadow of the outer one begins a hand behind it and would leave a bright line at the foot
   skin(p.m, at, TURN, (TURN * R * (1 + long)) / 2, N, [0, 0.44], -Math.min(0.24, R * 0.4), PRIVET_BODY)
   // leaves lie in flat sprays one over the other, with dark gaps between them: five rows up the side, then rings on the top
-  const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, PRIVET, TWIG, 66, 0.9)),
+  const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, PRIVET, TWIG, 57, 0.97)),
     top = kinds(1, 1),
     /** Nobody looks onto the middle of the top. */ thin = [0, 1].map(i => spray(`${seed} thin ${i}`, 1, 1, PRIVET, TWIG, 30, 1)),
     rows: [k: number, reach: number, kinds: Part[]][] = [
@@ -472,7 +472,7 @@ export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: nu
   // four rows of sprays up the sides, the last on the shoulder, and two rings on the top
   const kinds = (tip: number, shade: number) =>
       [0, 1, 2].map(i =>
-        spray(`${seed} ${tip} ${i}`, tip, shade, privet ? PRIVET : EVERGREEN, privet ? TWIG : FRESH, leaves, leaves < 70 ? 1.3 : 1),
+        spray(`${seed} ${tip} ${i}`, tip, shade, privet ? PRIVET : EVERGREEN, privet ? TWIG : FRESH, leaves, Math.sqrt(78 / leaves)),
       ),
     rows: [k: number, reach: number, kinds: Part[]][] = [
       [0.1, 0.94, kinds(0, 0.68)],
@@ -489,6 +489,72 @@ export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: nu
         // the ring lies at the same places along the path as the outline, only nearer to its middle
         [, , nx, ny] = foot(u)
       p.put(r.pick(parts), at(u, k + r.range(-0.03, 0.03)), Math.atan2(nx, -ny) + r.range(-0.12, 0.12))
+    }
+  }
+  return p
+}
+const YEW = ['#2f4531', '#374f38', '#40583f', '#293c2b', '#4b6547'].map(leaf),
+  TIPS = ['#5d7a50', '#557149'].map(leaf),
+  YEW_BODY = leaf('#1a261b')
+/** Short shoots on 40 × 34 cm of a clipped yew, looking to -y and pointing up. `tip` is how far the place leans back, from 0 on an upright side to 1 on the flat top. */
+function shoots(seed: string, tip: number, shade: number, n: number): Part {
+  const p = new Part(),
+    m = p.m,
+    r = random(seed),
+    [c, s] = [Math.cos((tip * TURN) / 4), Math.sin((tip * TURN) / 4)],
+    /** From across, up along the surface and out of it into the frame of the plant. */
+    lay = (x: number, up: number, out: number): V3 => [x, s * up - c * out, c * up + s * out]
+  for (let i = 0; i < n; i++) {
+    const [x, up, d] = [r.range(-0.22, 0.22), r.range(-0.24, 0.13), r.range(-0.045, 0.02)],
+      a = r.range(-0.8, 0.8) * (1 + tip),
+      [l, w, rise] = [r.range(0.11, 0.19), r.range(0.017, 0.026), r.range(0.2, 0.75)],
+      [dx, dy] = [Math.sin(a), Math.cos(a)],
+      lean = r.range(-0.5, 0.5),
+      q = [[0, -1], [0, 1], [1, 0]].map(([k, e]) => lay(x + dx * k * l + dy * e * w, up + dy * k * l - dx * e * w, d + rise * l * k + lean * e * w)), // prettier-ignore
+      v = unit(lay(lean * -dy + r.range(-0.2, 0.2), 0.35 * (1 - tip) + lean * dx + r.range(-0.2, 0.2), 1)),
+      light = shade * r.range(0.85, 1)
+    m.paint(r.chance(0.08) ? r.pick(TIPS) : r.pick(YEW))
+    const k = m.verts
+    q.forEach((o, j) => m.vert(o[0], o[1], o[2], v[0], v[1], v[2], j / 3, j % 2, light * (j === 2 ? 1 : 0.6)))
+    m.tri(k, k + 1, k + 2)
+  }
+  return p
+}
+/** A yew clipped to a round head that stands on the ground like half an egg: `R` its radius, `h` its height. From afar only its body. */
+export function dome(seed: string, R: number, h: number, fine: boolean): Part {
+  const p = new Part(),
+    r = random(seed),
+    w = [r.range(0, 6), r.range(0, 6)],
+    /** A point of the outside: `a` round, `k` from the foot (0) to the crown (1). */
+    at = (a: number, k: number, d = 0): V3 => {
+      const [c, s] = [Math.max(0, Math.cos((k * TURN) / 4)), Math.sin((k * TURN) / 4)],
+        n = 1 + 0.045 * Math.sin(a * 3 + w[0] + k * 4) + 0.03 * Math.sin(a * 5 + w[1] - k * 7),
+        q = R * n * c ** 0.85 * (0.92 + 0.08 * Math.min(1, k / 0.2)) + d * c
+      return [Math.cos(a) * q, Math.sin(a) * q, h * s * (1 + 0.02 * Math.sin(a * 2 + w[1]) * c) + d * s]
+    }
+  if (!fine) {
+    skin(p.m, at, TURN, TURN * R, 9, [0, 0.3, 0.65, 1], 0, YEW[1])
+    return p
+  }
+  skin(p.m, at, TURN, TURN * R, 20, [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1], -0.05, YEW_BODY)
+  // the skin inside, for the shadow at the foot
+  skin(p.m, at, TURN, TURN * R, 20, [0, 0.3], -0.2, YEW_BODY)
+  const kinds = [0, 0.25, 0.5, 0.75, 1].map(tip =>
+      [0, 1, 2].map(i => shoots(`${seed} ${tip} ${i}`, tip, 0.72 + 0.28 * Math.min(1, tip * 1.6), 58)),
+    ),
+    rows = Math.round((1.2 * Math.hypot(R, h)) / 0.31)
+  for (let j = 0; j < rows; j++) {
+    const k = (j + 0.45) / rows,
+      [c, s] = [Math.cos((k * TURN) / 4), Math.sin((k * TURN) / 4)],
+      n = Math.max(3, Math.round((TURN * R * c ** 0.85) / 0.36)),
+      lean = (Math.atan2(s * R, c * h) * 4) / TURN
+    for (let i = 0; i < n; i++) {
+      const g = ((i + r.range(0.3, 0.7)) / n) * TURN
+      p.put(
+        r.pick(kinds[Math.round(lean * 4)]),
+        at(g, k + r.range(-0.02, 0.02)),
+        Math.atan2(Math.cos(g), -Math.sin(g)) + r.range(-0.12, 0.12),
+      )
     }
   }
   return p

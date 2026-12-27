@@ -451,6 +451,17 @@ export default landmark({
       else box(p.m, [0, 0, 0], x1 - x0 + 2 * R, 1.9 * R, h, 0, { mat: 'foliage', tint: seed === 'box' ? '#33442a' : '#48552a' }, true)
       out.put(p, [x0 - O[0] + (x1 - x0) / 2, y - O[1], z], 0)
     }
+    // the kit's coping on the wall of the cemetery is open from below; heights read out of the built wall (whoever moves it reads them anew)
+    if (fine) {
+      m.paint({ mat: 'stone', tint: '#aaa08c' })
+      const wall = [[234.5, 212, 63.057], [236.333, 212.983, 62.882], [238.167, 213.967, 62.747], [240, 214.95, 62.728], [241.667, 215.867, 62.644], [243.333, 216.783, 62.689], [245, 217.7, 62.641], [246.667, 218.6, 62.674], [248.333, 219.5, 62.734], [250, 220.4, 62.792]] // prettier-ignore
+      for (let i = 0; i + 1 < wall.length; i++)
+        for (const s of [-1, 1]) {
+          const rim = (q: readonly number[], d: number): V3 => [...at(q[0] + 0.4745 * d * s, q[1] - 0.8803 * d * s), q[2] - Z + 0.001],
+            strip = [rim(wall[i], 0.17), rim(wall[i + 1], 0.17), rim(wall[i + 1], 0.23), rim(wall[i], 0.23)]
+          m.face(s > 0 ? strip : strip.reverse())
+        }
+    }
     // beside the eastern forecourt: a white cabinet as high as a table, and a low box of concrete with a pale rim
     const [cx, cy] = [180.25, 238],
       [bx, by] = [185.4, 247.55]

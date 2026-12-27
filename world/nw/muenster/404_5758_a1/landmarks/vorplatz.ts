@@ -911,7 +911,7 @@ export default landmark({
         const [x, y] = beside(s, d)
         return [x - 53, y - 137]
       }), // prettier-ignore
-      green = hedgerow('green', middle, 1.12, t => 1.24 + 0.2 * Math.min(1, t * 1.5) - 0.3 * Math.max(0, (t - 0.8) / 0.2) ** 2)
+      green = hedgerow('green', middle, 1.12, t => 1.24 + 0.2 * Math.min(1, t * 1.5) - 0.3 * Math.max(0, (t - 0.8) / 0.2) ** 2, false, 62)
     // solid up to 1.9 m, or one could jump from the blocks onto the hedge and walk over it
     for (const [s, long, deep] of [[0.08, 0.7, 1.35], ...[0, 1, 2, 3, 4, 5, 6].map(i => [1.1 + i * 1.4, 1.4, 1.75]), [10.5, 0.6, 1.3]]) {
       const [x, y, turn] = beside(s, 1.6)

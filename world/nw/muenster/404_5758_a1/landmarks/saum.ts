@@ -15,7 +15,7 @@ const leaf = (tint: string): Paint => ({ mat: 'foliage', tint }),
   ROSETTE = ['#4f642e', '#5a6f36'].map(leaf),
   LAUREL = ['#3b5023', '#475e2a', '#546d32'].map(leaf),
   /** The mass under them, from its rim, where it takes the tone of the lawn, to its middle. */ RIM = [0x64, 0x78, 0x3a],
-  MASS = { grass: [0x46, 0x54, 0x29], nettle: [0x31, 0x40, 0x20], row: [0x33, 0x2b, 0x24] },
+  MASS = { grass: [0x46, 0x54, 0x29], nettle: [0x31, 0x40, 0x20], row: [0x33, 0x2b, 0x24], herb: [0x46, 0x49, 0x2b] },
   BLOOM: Paint = { mat: 'paint', tint: '#c8960c' }
 const TURN = 6.2832
 
@@ -167,13 +167,15 @@ function mass(x: number, y: number): [h: number, tint: string, nettles: boolean]
     each = {
       grass: Math.max(0.15 * ease(west - x, 0.7) * ease(147.6 - y, 0.8), 0.07 * ease(x - east, 0.6) * ease(96.5 - x, 3)),
       nettle: 0.2 * ease(x - east, 0.6) * ease(2.7 - d, 1) * ease(152.2 - y, 0.8) * ease(line - 0.2, 0.3),
+      // between the two low herbs with earth showing through, none in the shade right under the hedge
+      herb: 0.06 * ease(d - 0.25, 0.5) * ease(0.42 + Math.sin(x * 4.1 + y * 2.3) * Math.sin(y * 6.1 - x * 1.7) + 1.4 * ease(0.5 - y + level(EDGE, x), 0.3), 0.6) * ease(x - west + 0.4, 0.4) * ease(east + 0.4 - x, 0.4),
       row: 0.16 * ease(0.58 - Math.abs(line - 0.14), 0.34) * ease(x - 84.6, 0.4) * ease(95.6 - x, 1.5),
     },
-    h = Math.max(each.grass, each.nettle, each.row) * rim * lump - 0.015,
+    h = Math.max(each.grass, each.nettle, each.row, each.herb) * rim * lump - 0.015,
     // the kinds run into each other, and all of them into the lawn
-    sum = each.grass ** 2 + each.nettle ** 2 + each.row ** 2 + 1e-9,
+    sum = each.grass ** 2 + each.nettle ** 2 + each.row ** 2 + each.herb ** 2 + 1e-9,
     k = ease(h, 0.05),
-    tint = [0, 1, 2].map(i => Math.round(RIM[i] * (1 - k) + (k * (MASS.grass[i] * each.grass ** 2 + MASS.nettle[i] * each.nettle ** 2 + MASS.row[i] * each.row ** 2)) / sum)) // prettier-ignore
+    tint = [0, 1, 2].map(i => Math.round(RIM[i] * (1 - k) + (k * (MASS.grass[i] * each.grass ** 2 + MASS.nettle[i] * each.nettle ** 2 + MASS.row[i] * each.row ** 2 + MASS.herb[i] * each.herb ** 2)) / sum)) // prettier-ignore
   return [h, '#' + tint.map(v => v.toString(16).padStart(2, '0')).join(''), each.nettle > each.grass && each.nettle > each.row]
 }
 
@@ -225,7 +227,7 @@ export function hem(out: Part, ground: (x: number, y: number, up?: number) => V3
     if (hedge(x, y) < 0.05) return
     if (nettle && h > 0.03) return [r.pick(r.chance(0.22) ? tall : nettles), h - 0.02]
     if (x < 86 && y < 147.4) return [r.pick(long), Math.max(0, h - 0.03)]
-    if (x < 87.9 && y < 147) return r.chance(0.45) ? [r.pick([...short, ...plain, ...herbs]), 0] : undefined
+    if (x < 87.9 && y < 147) return r.chance(0.85) ? [r.pick([...short, ...plain, ...herbs, ...herbs]), Math.max(0, h)] : undefined
     return r.chance(x > 92 ? (98 - x) / 8 : 0.6) ? [r.pick(short), Math.max(0, h)] : undefined
   }) // prettier-ignore
   // along the footpath grass and herbs lean over the edge of the slabs

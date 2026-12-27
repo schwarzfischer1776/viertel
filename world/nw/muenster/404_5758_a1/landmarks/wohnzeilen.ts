@@ -36,7 +36,7 @@ import {
   shortPost,
   whoWasIt,
 } from './schilder.ts'
-import { sprouts } from './wiese.ts'
+import { dome, sprouts } from './wiese.ts'
 import { capAt, CAPS, turning } from './winkel.ts'
 
 const O: V2 = [45, 60],
@@ -986,6 +986,15 @@ export default landmark({
     bend(out, on, BASE, fine)
     fence(out, fine)
     garages(out, at, on, BASE, fine)
+    // before their store room a clipped yew, 3 m high with a round head, and a lower one west of it (street picture of Rottendorffweg, aerial picture)
+    for (const [x, y, R, h] of [
+      [54.35, 32, 1.14, 3],
+      [52.85, 31.95, 0.86, 1.85],
+    ] as const) {
+      // prettier-ignore
+      out.put(dome(`yew ${h}`, R, h, fine), on(x, y, 0.03))
+      box(out.hit, on(x, y), R * 1.5, R * 1.5, h * 0.8, 0.4, { mat: 'grass' })
+    }
     if (fine) {
       out.put(cycleStreet(), on(101, 39.2), facing(188))
       out.put(priority(), on(88.39, 31.1), facing(8))
