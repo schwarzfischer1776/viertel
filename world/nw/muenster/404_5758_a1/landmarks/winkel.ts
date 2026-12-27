@@ -109,10 +109,10 @@ const FOOT = `
 /** Here a cap of iron among small setts takes the place of a slab. */
 const CAP = `1799 5961 130, 1626 6109 130, 1605 6122 133, 1501 6120 156, 1508 5825 195, 1803 5833 151`
 
-/** More such caps in the slabs along Rottendorffweg: x, y, height, turn, and whether it is a square one. */
-export const CAPS: readonly (readonly [number, number, number, number, number])[] = [
-  [75.05, 20.9, 62.294, -0.1, 0],
-  [75.05, 20.35, 62.296, -0.1, 1],
+/** More such caps in place of slabs along Rottendorffweg: x, y, height, turn, whether it is a square one, and how the pavement rises along and across. */
+export const CAPS: readonly (readonly [number, number, number, number, number, number, number])[] = [
+  [75.036, 20.892, 62.295, -0.119, 0, -0.007, 0],
+  [74.959, 20.297, 62.304, -0.119, 1, -0.01, -0.027],
 ]
 
 const read = (text: string) =>
@@ -130,12 +130,12 @@ const JOINT: Paint = { mat: 'soil', tint: '#37342f' },
   /** Near the kerb moss fills the joints. */ MOSS: Paint = { mat: 'soil', tint: '#4b4d2c' }
 
 /** A cap of iron, 14 cm wide, with small setts and earth around it, on a patch of 30 cm. */
-export function capAt(m: Mesh, [x, y, z]: V3, turn: number, square = false) {
+export function capAt(m: Mesh, [x, y, z]: V3, turn: number, square = false, [su, sv]: V2 = [0, 0]) {
   const r = random(`cap ${x.toFixed(1)}`),
     on = (u: number, v: number, up: number): V3 => [
       x + Math.cos(turn) * u - Math.sin(turn) * v,
       y + Math.sin(turn) * u + Math.cos(turn) * v,
-      z + up,
+      z + up + u * su + v * sv,
     ],
     flat = (u: number, v: number, w: number, d: number, up: number, p: Paint) =>
       m.face([on(u - w / 2, v - d / 2, up), on(u + w / 2, v - d / 2, up), on(u + w / 2, v + d / 2, up), on(u - w / 2, v + d / 2, up)], p)

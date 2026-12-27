@@ -153,6 +153,17 @@ export function gardens(out: Part, on: On, fine: boolean) {
     prism(m, p, low, level, { mat: 'concrete', tint }, { mat: 'paving', tint })
     prism(out.hit, p, low, level)
   }
+  // two steps up to each terrace door; the doors are in the recipe and, like the steps, a guess
+  for (const [x, y] of [
+    [9.67, 9.51],
+    [14.05, 9.81],
+    [21.36, 10.32],
+    [28.14, 10.89],
+  ]) {
+    const [a, b, z] = on(x, y),
+      turn = 0.085
+    for (const [d, h] of [[0.64, 0.4], [0.32, 0.58]]) for (const to of fine ? [m, out.hit] : [out.hit]) box(to, [a + (Math.sin(turn) * d) / 2, b - (Math.cos(turn) * d) / 2, z - 0.05], 1.75, d, h, turn, { mat: 'concrete', tint: '#9a9587' }) // prettier-ignore
+  }
   // screens between the terraces: rendered walls with a pale cover, their ends seen from the air
   for (const [a, b, h] of [
     [[4.2, 9.4], [4.15, 4], 1.65],

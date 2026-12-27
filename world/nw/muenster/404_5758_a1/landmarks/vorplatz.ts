@@ -10,7 +10,7 @@ import { afar } from './ferne.ts'
 import { beamBench, bench, board, column, edge, mesh, plate as namePlate, shared, stele, table } from './moebel.ts'
 import { yards } from './hof.ts'
 import { seams } from './naht.ts'
-import { DISK, GRATES, HATCHES, NARROW, PLATES } from './deckel.ts'
+import { DISK, GRATES, HATCHES, HOLES, NARROW, PALE, PLATES } from './deckel.ts'
 import { corner as paved } from './ecke.ts'
 import { slabs } from './platten.ts'
 import { boxes, directions, hydrant, lantern, names, overBlue, stop as stopSign } from './schilder.ts'
@@ -86,39 +86,6 @@ function wall(out: Part, a: V2, b: V2, thick: number, h: number, fine: boolean, 
   box(out.hit, [x, y, top - h - 0.5], L, thick, h + 0.5, turn)
   // on a kerb as narrow as a hand no foot comes down between them
   if (h >= 0.25 && h < 0.8 && thick > 0.25) edge(out, x, y, top, L, thick, turn, h)
-}
-/** Rows of heavy blocks as the photos of February 2026 show them: long ones and cubes, no two level, moss on top, gaps between some. `rhythm`: how long,
- *  how much higher than `h`, how wide the gap after it. */
-type Rhythm = readonly [len: number, up: number, gap?: number][]
-const BED_BLOCKS: Rhythm = [[1.7, 0.03, 0.07], [0.7, -0.13], [0.55, 0], [0.5, -0.15, 0.05], [0.55, 0.02], [0.95, -0.03], [1.5, -0.02, 0.16], [0.38, -0.05, 0.05], [0.38, -0.03, 0.12], [0.95, 0.02, 0.3], [0.8, -0.12]] // prettier-ignore
-function blocks(out: Part, path: readonly V2[], h: number, fine: boolean, seed: string, rhythm: Rhythm) {
-  const r = random(seed)
-  let n = 0
-  for (let i = 0; i + 1 < path.length; i++) {
-    const [a, b] = [path[i], path[i + 1]],
-      L = far(a, b),
-      turn = angle(a, b),
-      [ux, uy] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L],
-      m = on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    edge(out, m[0], m[1], m[2] + h, L, 0.3, turn, h)
-    if (!fine) box(out.m, [m[0], m[1], m[2] - 0.3], L, 0.3, h + 0.3, turn, CAST)
-    for (let s = 0; s < L - 0.01;) {
-      const [l, up, gap = 0.014] = rhythm[n++ % rhythm.length],
-        len = L - s - l < 0.35 ? L - s : l,
-        side = r.range(-0.03, 0.03),
-        t = s + len / 2,
-        [x, y, z] = on(a[0] + ux * t - uy * side, a[1] + uy * t + ux * side),
-        high = h + up + r.range(-0.012, 0.012)
-      box(out.hit, [x, y, z - 0.3], len, 0.3, high + 0.3, turn)
-      s += len
-      if (!fine) continue
-      const [mx, my] = [x - (ux * gap) / 2, y - (uy * gap) / 2],
-        wide = len - gap,
-        skew = turn + r.range(-0.014, 0.014)
-      box(out.m, [mx, my, z - 0.3], wide, 0.3, high + 0.3, skew, { mat: 'concrete', tint: DAMP, k: r.range(0.78, 1.2) })
-      if (r.chance(0.65)) box(out.m, [mx, my, z + high - 0.02], wide * r.range(0.7, 0.96), 0.3 * r.range(0.6, 0.95), 0.032, skew, { mat: 'soil', tint: '#454a2a', k: r.range(0.8, 1.15) }) // prettier-ignore
-    }
-  }
 }
 /** Front line of the wall with the old plate and of the row of blocks beside the footpath, read off five street pictures of February 2026. */
 const FRONT: V2[] = [[47, 133.98], [49.2, 134.53], [54, 135.65], [58.4, 136.7], [62, 137.65], [64, 138.3]] // prettier-ignore
@@ -264,7 +231,6 @@ export default landmark({
     planter(out, 43.85, 146.4, 1.7, 1.6, 0.78, 0.14, fine)
     planter(out, 44.75, 144, 1.7, 1.6, 0.24, 0, fine, CAST)
     planter(out, 45.6, 139.6, 2.4, 2.2, 0.98, 0.34, fine)
-    blocks(out, [[27.92, 137.2], [27.68, 131.8], [22.2, 130.74], [18.35, 130.18], [16.75, 129.66]], 0.42, fine, 'bed', BED_BLOCKS) // prettier-ignore
     row(out, fine)
     if (!fine)
       for (const [s, h] of [[1.6, 1.22], [4.8, 1.36], [8, 1.38], [10.1, 1.15]]) {
@@ -282,26 +248,26 @@ export default landmark({
       const top = Math.max(groundAt(78.14, 142.95), groundAt(78.22, 149.55)) + 0.3 - Z,
         s = random('runs'),
         face = (y: number, up: number, d: number): V3 => [78.29 + (y - 142.95) * 0.0121 + d - O[0], y - O[1], top + up],
-        runs = [143.5, 144.26, 145.08, 145.62, 146.2, 147.19, 147.66, 148.1, 148.64, 149.2].map(y => [
-          y,
-          s.range(0.03, 0.13),
-          s.range(0.03, 0.09),
-        ]),
-        low = Array.from(
-          { length: 89 },
-          (_, i) =>
-            0.09 +
-            s.range(0, 0.035) +
-            0.025 * Math.sin(i * 0.31) +
-            Math.max(...runs.map(([y, deep, wide]) => deep * Math.exp(-(((142.97 + i * 0.0745 - y) / wide) ** 2)))),
-        )
-      for (let i = 0; i + 1 < low.length; i++) {
-        const [a, b] = [142.97 + i * 0.0745, 143.0445 + i * 0.0745]
-        m.face([face(a, -0.5, 0.004), face(b, -0.5, 0.004), face(b, -low[i + 1], 0.004), face(a, -low[i], 0.004)], {
-          mat: 'concrete',
-          tint: '#403d34',
-        })
-      }
+        COLS = 110,
+        /** How far down the black of each upright strip reaches, as a share of the face: hand-wide runs, some of them to the ground. */
+        wide = Array.from({ length: 24 }, (_, i): [number, number, number] => [143.05 + i * 0.274 + s.range(-0.1, 0.1), s.chance(0.35) ? s.range(0.75, 1.15) : s.range(0.35, 0.65), s.range(0.05, 0.14)]), // prettier-ignore
+        deep = Array.from({ length: COLS + 1 }, (_, i) => Math.max(0.3 + s.range(-0.05, 0.05), ...wide.map(([y, d, w]) => d * Math.exp(-(((142.97 + (i * 6.56) / COLS - y) / w) ** 4))))), // prettier-ignore
+        mix = (k: number) => '#' + [0, 1, 2].map(c => Math.round([0x4a, 0x47, 0x3d][c] + ([0x1f, 0x1e, 0x1a][c] - [0x4a, 0x47, 0x3d][c]) * Math.min(1, Math.max(0, k))).toString(16).padStart(2, '0')).join(''), // prettier-ignore
+        ROWS = [0, 0.03, 0.09, 0.15, 0.21, 0.27, 0.5]
+      const first = m.verts
+      for (let i = 0; i <= COLS; i++)
+        for (const [j, d] of ROWS.entries()) {
+          const p = face(142.97 + (i * 6.56) / COLS, -d, 0.004)
+          m.paint({ mat: 'concrete', tint: mix(0.5 + (deep[i] * 0.3 - d) / 0.1 + s.range(-0.12, 0.12)) })
+          m.vert(p[0], p[1], p[2], 1, 0, 0, p[1], p[2], j ? 1 : 0.85)
+        }
+      for (let i = 0; i < COLS; i++)
+        for (let j = 0; j + 1 < ROWS.length; j++) {
+          const a = first + i * ROWS.length + j,
+            b = a + ROWS.length
+          m.tri(a, a + 1, b + 1)
+          m.tri(a, b + 1, b)
+        }
       for (let i = 0; i < 26; i++) {
         const [y, up, w] = [s.range(143, 149.5), -s.range(0.03, 0.27), s.range(0.004, 0.011)]
         m.face(
@@ -641,7 +607,7 @@ export default landmark({
     box(pale.hit, [0, 0, 0], 0.4, 0.4, 1)
     out.put(pale, on(36.2, 134.55))
     // a row of narrow stones, a finger higher than the ground, parts the footpath from the court
-    for (const [x, y, z, long, turn] of NARROW) box(m, [x - O[0], y - O[1], z - Z - 0.09], long - 0.006, 0.085, 0.105 + r.range(-0.004, 0.004), turn, { mat: 'concrete', tint: '#7d7970', k: r.range(0.88, 1.08) }) // prettier-ignore
+    for (const [x, y, z, long, turn] of NARROW) box(m, [x - O[0], y - O[1], z - Z - 0.09], long - 0.006, 0.085, 0.115 + r.range(-0.004, 0.004), turn, { mat: 'concrete', tint: '#787a7e', k: r.range(0.88, 1.08) }) // prettier-ignore
     // two at the porch of the IT centre are white with three red rings; the second one stands in a loose foot of concrete (April photo)
     const ringed = new Part(),
       RINGS = [-0.2, 0.267, 0.354, 0.529, 0.616, 0.791, 0.878, 0.94]
@@ -865,6 +831,21 @@ export default landmark({
       ring(0.318, 0.36, 0.009, { mat: 'paint', tint: '#6b523f' })
       ring(0, 0.306, 0.0075, { mat: 'asphalt', tint: '#83745f' })
       for (const s of [-1, 1]) box(m, [at[0] + s * 0.235, at[1], at[2] + 0.006], 0.03, 0.06, 0.004, 0, { mat: 'paint', tint: '#1b1814' })
+    }
+    // in the court of the halls one with a broad pale ring round a middle hardly darker than the stones (from the air), and three slots in a row, whatever they drain
+    {
+      const [x, y, z] = PALE,
+        ring = (a: number, b: number, up: number, p: Paint) => lathe(m, [x - O[0], y - O[1], z - Z + up], [[b, 0], [a, 0]], 24, p) // prettier-ignore
+      ring(0, 0.355, 0.012, SOIL)
+      ring(0.215, 0.345, 0.0165, { mat: 'asphalt', tint: '#7e7f7a' })
+      ring(0.2, 0.215, 0.0155, { mat: 'paint', tint: '#5b5a54' })
+      ring(0, 0.2, 0.0165, { mat: 'asphalt', tint: '#777772' })
+      ring(0, 0.055, 0.0175, { mat: 'paint', tint: '#4d4c46' })
+      for (const h of HOLES) {
+        const at = (k: number, up: number) => h.map(([X, Y, H]): V3 => [h[0][0] + (h[2][0] - h[0][0]) / 2 + (X - (h[0][0] + h[2][0]) / 2) * k - O[0], (h[0][1] + h[2][1]) / 2 + (Y - (h[0][1] + h[2][1]) / 2) * k - O[1], H - Z + up]) // prettier-ignore
+        m.face(at(1.12, 0.02), { mat: 'soil', tint: '#4b4843' })
+        m.face(at(1, 0.0215), { mat: 'paint', tint: '#15120f' })
+      }
     }
     // gutters, gullies and lids in the yards of the north
     if (fine) yards(m, O, Z)

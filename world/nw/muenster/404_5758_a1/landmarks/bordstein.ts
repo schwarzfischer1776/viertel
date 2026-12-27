@@ -246,22 +246,22 @@ const PAVED: [n: number, from: number, to: number, mat: MatName, tint: string, a
   [1, 50, 116, 'asphalt', '#5f5e5b'],
   [1, 116, 127, 'asphalt', '#61605e'],
   [1, 152, 154, 'paving-red', '#5c5956'],
-  [1, 154, 179, 'paving-red', '#57514b'],
+  [1, 154, 179, 'paving-red', '#595551'],
   [1, 179, 197, 'grass', '#676943'],
-  [1, 197, 239, 'paving-red', '#57514b'],
+  [1, 197, 239, 'paving-red', '#595551'],
   [1, 239, 253, 'grass', '#676943'],
-  [1, 253, 345, 'paving-red', '#57514b'],
+  [1, 253, 345, 'paving-red', '#595551'],
   [1, 345, 346, 'grass', '#445329'],
   [2, 0, 26, 'grass', '#445329'],
   [2, 26, 80, 'paving', '#706d69'],
   [2, 80, 94, 'asphalt', '#58564f'],
-  [3, 0, 18, 'paving', '#6a6661'],
-  [3, 18, 158, 'paving-red', '#6c655f'],
-  [3, 158, 186, 'paving-red', '#5d5b57', true],
-  [3, 186, 187, 'paving-red', '#5d5b57'],
-  [3, 187, 188, 'paving-red', '#615e5a', true],
+  [3, 0, 18, 'paving', '#666766'],
+  [3, 18, 158, 'paving-red', '#6b6a68'],
+  [3, 158, 186, 'paving-red', '#626361', true],
+  [3, 186, 187, 'paving-red', '#626361'],
+  [3, 187, 188, 'paving-red', '#696967', true],
   [3, 188, 189, 'paving-red', '#84655f', true],
-  [3, 189, 229, 'paving-red', '#615e5a', true],
+  [3, 189, 229, 'paving-red', '#696967', true],
   [3, 229, 282, 'forest', '#5d5140'],
   [4, 0, 34, 'paving', '#706d6a'],
   [4, 34, 61, 'asphalt', '#53514e'],
@@ -368,6 +368,19 @@ export function kerbs(out: Part, O: V2, Z: number) {
           Math.hypot(between(p[i].x, p[i + 2].x) - p[i + 1].x, between(p[i].y, p[i + 2].y) - p[i + 1].y) > 0.05 ||
           Math.abs(between(p[i].z, p[i + 2].z) - p[i + 1].z) > 0.008
       dirt(i, bent ? i + 1 : i + 2)
+      // behind the face of the stones the kit's pale gutter lies hidden. The engine pulls it forward a little, and from some metres away a line of it would shine
+      // through: dirt right on it keeps that line as dark as the foot of a kerb is
+      if (closed.has(i) && closed.has(i + 1))
+        for (let k = 0; k < 2; k++) {
+          const on = (j: number, d: number) => at(j, d, 0.021 - p[j].h + Math.max(0, p[j].back) * 0.62)
+          out.stains.push({
+            kind: 'seam',
+            p: [on(i, -0.1), on(i, 0.2), on(i + 2, 0.2), on(i + 2, -0.1)],
+            w: 0.3,
+            h: way(i) + way(i + 1) + k,
+            strength: 1,
+          })
+        }
     }
   })
 }

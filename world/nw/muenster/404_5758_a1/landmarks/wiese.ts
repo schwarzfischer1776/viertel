@@ -229,6 +229,95 @@ export function ivy(seed: string, w: number, H = 0.36): Part {
   }
   return p
 }
+/** Old leaves blown together: `n` of them round a place, up to `long` away along `dir` and `wide` across it. */
+export function leaves(m: Mesh, r: Random, [x, y, z]: V3, n: number, long: number, wide: number, dir: number) {
+  const [c, s] = [Math.cos(dir), Math.sin(dir)]
+  for (let i = 0; i < n; i++) {
+    const [u, v] = [r.range(-long, long) * r.range(0.5, 1), r.range(-wide, wide) * r.range(0.3, 1)]
+    m.paint(r.pick(FALLEN))
+    ivyLeaf(
+      m,
+      [x + u * c - v * s, y + u * s + v * c, z + r.range(0, 0.02)],
+      unit([r.range(-0.5, 0.5), r.range(-0.5, 0.5), 1]),
+      r() * TURN,
+      r.range(0.05, 0.09),
+      r.range(0.75, 1),
+    )
+  }
+}
+const LOW = ['#5c6f35', '#6d8040', '#4f6330', '#7a8747', '#455729'].map(leaf),
+  MAT = leaf('#33431f'),
+  // green in summer, but with a breath of red in it
+  RUSTY = ['#575a32', '#645a38', '#4f5a30', '#6b5f3c', '#5a6234'].map(leaf)
+/** Low shrubs grown together into a carpet between two borders of as many points each, up to `H` high over `z`: small leaves in upright sprays over a humped
+ *  body. Along `outer` it leans against a wall, along `inner` it rounds off to the ground. */
+export function thicket(
+  m: Mesh,
+  seed: string,
+  outer: readonly V2[],
+  inner: readonly V2[],
+  z: number,
+  H: number,
+  fine: boolean,
+  rusty = false,
+) {
+  const r = random(seed),
+    w = [r.range(0, 6), r.range(0, 6), r.range(0, 6)],
+    N = outer.length - 1,
+    spot = (u: number, v: number): V2 => {
+      const i = Math.min(N - 1, Math.floor(u)),
+        f = u - i,
+        [p, q] = [outer, inner].map(l => [0, 1].map(k => l[i][k] + (l[i + 1][k] - l[i][k]) * f))
+      return [p[0] + (q[0] - p[0]) * v, p[1] + (q[1] - p[1]) * v]
+    },
+    top = (u: number, v: number) => {
+      const [x, y] = spot(u, v),
+        humps = 0.84 + 0.09 * Math.sin(x * 2.3 + w[0]) * Math.sin(y * 1.9 + w[1]) + 0.07 * Math.sin(x * 5.1 + y * 3.7 + w[2]),
+        end = Math.min(u, N - u)
+      return (
+        H *
+        humps *
+        (1 - 0.32 * Math.max(0, 1 - v / 0.12) ** 2) *
+        (1 - 0.86 * Math.max(0, 1 - (1 - v) / 0.17) ** 2) *
+        (1 - 0.7 * Math.max(0, 1 - end / 0.16) ** 2)
+      )
+    },
+    V = [0, 0.07, 0.2, 0.42, 0.64, 0.8, 0.9, 0.96, 1],
+    rows = fine ? N * 5 : N,
+    first = m.verts
+  m.paint(MAT)
+  for (let i = 0; i <= rows; i++)
+    for (const v of V) {
+      const u = (i / rows) * N,
+        [x, y] = spot(u, v),
+        h = top(u, v)
+      m.vert(x, y, z - 0.04 + Math.max(0, h - (fine ? 0.05 : 0)), 0, 0, 1, x, y, fine ? 0.6 + 0.4 * (h / H) : 1.2)
+    }
+  const n = V.length,
+    [p, q, s] = [spot(0, 0), spot(1, 0), spot(0, 1)],
+    left = (q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]) > 0
+  for (let i = 0; i < rows; i++)
+    for (let k = 0; k + 1 < n; k++) {
+      const [e, f, g, h] = [i * n + k, (i + 1) * n + k, (i + 1) * n + k + 1, i * n + k + 1].map(j => first + j)
+      if (left) (m.tri(e, f, g), m.tri(e, g, h))
+      else (m.tri(e, g, f), m.tri(e, h, g))
+    }
+  if (!fine) return
+  for (let i = 0; i < N; i++) {
+    const [a, b, c, d] = [outer[i], outer[i + 1], inner[i + 1], inner[i]],
+      area = Math.abs((c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1])) / 2
+    for (let k = Math.round(area * 200); k > 0; k--) {
+      const [u, v] = [i + r(), r.range(-0.015, 1.01)],
+        [x, y] = spot(Math.min(N, u), v),
+        h = top(Math.min(N, u), Math.max(0, Math.min(1, v))),
+        shoot = r.chance(0.08) ? r.range(0.03, 0.1) : r.range(-0.045, 0.03),
+        up = Math.max(0.02, h - 0.03 + shoot)
+      m.paint(r.pick(rusty ? RUSTY : LOW))
+      // sprays stand up rather than lie: each leaf leans some way or other
+      ivyLeaf(m, [x, y, z + up], unit([r.range(-0.9, 0.9), r.range(-0.9, 0.9), 0.8]), r() * TURN, r.range(0.045, 0.088), 0.55 + 0.45 * Math.min(1, up / (0.85 * H))) // prettier-ignore
+    }
+  }
+}
 const PRIVET = ['#434f22', '#4c5927', '#52602b', '#3e4b1f', '#566330'].map(leaf),
   // brownish, but still more green than red: the game shows such leaves half as bright as others
   TWIG = ['#555630', '#5e5f36'].map(leaf),
@@ -236,6 +325,62 @@ const PRIVET = ['#434f22', '#4c5927', '#52602b', '#3e4b1f', '#566330'].map(leaf)
   EVERGREEN = ['#33442a', '#3c4e30', '#455833', '#2e3e25', '#52643b'].map(leaf),
   FRESH = ['#64763f', '#5b6d39'].map(leaf),
   HEDGE_BODY = leaf('#1d2716')
+/** The body under the leaves of a hedge: a skin over `at`, once round in `turn`, through the heights K. Its normals run smoothly round it, so that the sun fades out along
+ *  the hedge; on flat facets it would end at an upright line. `round` is its length in metres. */
+function skin(
+  m: Mesh,
+  at: (a: number, k: number, d?: number) => V3,
+  turn: number,
+  round: number,
+  N: number,
+  K: readonly number[],
+  d: number,
+  p: Paint,
+) {
+  m.paint(p)
+  const w = K.length,
+    P = Array.from({ length: N }, (_, i) => K.map(k => at((i / N) * turn, k, d))),
+    sum = P.map(row => row.map((): [number, number, number] => [0, 0, 0])),
+    up = P[0].map((q, i, all) => (i ? Math.hypot(q[0] - all[i - 1][0], q[1] - all[i - 1][1], q[2] - all[i - 1][2]) : 0)),
+    tris: [n: V3, ...corners: V2[]][] = []
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j + 1 < w; j++)
+      for (const c of [
+        [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+        ],
+        [
+          [i, j],
+          [i + 1, j + 1],
+          [i, j + 1],
+        ],
+      ] as V2[][]) {
+        // prettier-ignore
+        const [q, e, f] = c.map(([x, y]) => P[x % N][y]),
+          n = cross([e[0] - q[0], e[1] - q[1], e[2] - q[2]], [f[0] - q[0], f[1] - q[1], f[2] - q[2]])
+        // on the middle of a round top all corners meet in one point
+        if (Math.hypot(...n) < 1e-7) continue
+        tris.push([n, ...c])
+        for (const [x, y] of c) for (const o of [0, 1, 2]) sum[x % N][y][o] += n[o]
+      }
+  const first = m.verts
+  for (let j = 1; j < w; j++) up[j] += up[j - 1]
+  for (let i = 0; i <= N; i++)
+    for (let j = 0; j < w; j++) {
+      const [q, s] = [P[i % N][j], sum[i % N][j]],
+        n = Math.hypot(...s) < 1e-7 ? [0, 0, 1] : unit(s)
+      m.vert(q[0], q[1], q[2], n[0], n[1], n[2], (i / N) * round, up[j])
+    }
+  for (const [n, ...c] of tris) {
+    const s = c.map(([x, y]) => sum[x % N][y])
+    // what folds over at a bend lies under its neighbours
+    if (s.some(v => v[0] * n[0] + v[1] * n[1] + v[2] * n[2] <= 0)) continue
+    const [q, e, f] = c.map(([x, y]) => first + x * w + y)
+    m.tri(q, e, f)
+  }
+}
 /** A round hedge of radius `R` and height `h`: a dark body, and small leaves all over it. */
 export function bush(seed: string, R: number, h: number, long = 1): Part {
   const p = new Part(),
@@ -254,27 +399,21 @@ export function bush(seed: string, R: number, h: number, long = 1): Part {
     },
     N = 34,
     K = [0, 0.22, 0.44, 0.5, 0.56, 0.62, 0.72, 0.85, 1]
-  for (let i = 0; i < N; i++)
-    for (let j = 0; j + 1 < K.length; j++) {
-      const [a, b] = [(i / N) * TURN, ((i + 1) / N) * TURN],
-        q = [at(a, K[j], -0.05), at(b, K[j], -0.05), at(b, K[j + 1], -0.05), at(a, K[j + 1], -0.05)]
-      p.m.face(j + 2 < K.length ? q : q.slice(0, 3), PRIVET_BODY)
-    }
+  skin(p.m, at, TURN, (TURN * R * (1 + long)) / 2, N, K, -Math.min(0.05, R * 0.12), PRIVET_BODY)
   // a second skin inside, which nobody sees: the shadow of the outer one begins a hand behind it and would leave a bright line at the foot
-  for (let i = 0; i < N; i++) {
-    const [a, b] = [(i / N) * TURN, ((i + 1) / N) * TURN]
-    p.m.face([at(a, 0, -0.24), at(b, 0, -0.24), at(b, 0.44, -0.24), at(a, 0.44, -0.24)], PRIVET_BODY)
-  }
+  skin(p.m, at, TURN, (TURN * R * (1 + long)) / 2, N, [0, 0.44], -Math.min(0.24, R * 0.4), PRIVET_BODY)
   // leaves lie in flat sprays one over the other, with dark gaps between them: five rows up the side, then rings on the top
   const kinds = (tip: number, shade: number) => [0, 1, 2].map(i => spray(`${seed} ${tip} ${i}`, tip, shade, PRIVET, TWIG, 66, 0.9)),
     top = kinds(1, 1),
+    /** Nobody looks onto the middle of the top. */ thin = [0, 1].map(i => spray(`${seed} thin ${i}`, 1, 1, PRIVET, TWIG, 30, 1)),
     rows: [k: number, reach: number, kinds: Part[]][] = [
       [0.065, 0.95, kinds(0, 0.72)],
       [0.2, 1, kinds(0.01, 0.86)],
       [0.34, 1, kinds(0.04, 0.96)],
       [0.484, 0.97, kinds(0.2, 1)],
       [0.589, 0.88, kinds(0.62, 1)],
-      ...[0.76, 0.62, 0.48, 0.34, 0.2, 0.07].map((s): [number, number, Part[]] => [1 - (0.38 * s) / 0.86, s, top]),
+      [0.632, 0.84, kinds(0.8, 1)],
+      ...[0.76, 0.62, 0.48, 0.34, 0.2, 0.07].map((s): [number, number, Part[]] => [1 - (0.38 * s) / 0.86, s, s > 0.55 ? top : thin]),
     ]
   for (const [k, reach, parts] of rows) {
     const n = Math.max(3, Math.round((TURN * R * reach * (1 + long)) / 2 / 0.42))
@@ -327,16 +466,9 @@ export function hedgerow(seed: string, path: readonly V2[], R: number, h: (t: nu
     },
     N = Math.round(round / 0.45),
     K = [0, 0.2, 0.4, 0.48, 0.55, 0.62, 0.72, 0.85, 1]
-  for (let i = 0; i < N; i++)
-    for (let j = 0; j + 1 < K.length; j++) {
-      const [a, b] = [i / N, (i + 1) / N]
-      p.m.face([at(a, K[j], -0.06), at(b, K[j], -0.06), at(b, K[j + 1], -0.06), at(a, K[j + 1], -0.06)], HEDGE_BODY)
-    }
+  skin(p.m, at, 1, round, N, K, -0.06, HEDGE_BODY)
   // the skin inside, for the shadow at the foot
-  for (let i = 0; i < N; i++) {
-    const [a, b] = [i / N, (i + 1) / N]
-    p.m.face([at(a, 0, -0.24), at(b, 0, -0.24), at(b, 0.4, -0.24), at(a, 0.4, -0.24)], HEDGE_BODY)
-  }
+  skin(p.m, at, 1, round, N, [0, 0.4], -0.24, HEDGE_BODY)
   // four rows of sprays up the sides, the last on the shoulder, and two rings on the top
   const kinds = (tip: number, shade: number) =>
       [0, 1, 2].map(i =>

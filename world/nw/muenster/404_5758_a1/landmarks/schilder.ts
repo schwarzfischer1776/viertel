@@ -377,20 +377,45 @@ export function shortPost(): Part {
   box(p.hit, [0.03, 0, 0], 0.4, 0.4, 1.05)
   return p
 }
-/** A gully in the kerb: a dark mouth in an iron frame, facing south, and its lid in the pavement behind. */
-export function gully(): Part {
+/** A gully in the kerb, half a metre wide: an arched dark mouth in an iron frame, facing south, and behind it an iron plate in the pavement (street picture of
+ *  2016 at the corner of Rottendorffweg). Its place is the edge of the kerb, its height the top of the stones; so much over that lies the plate. */
+export function gully(plate = 0.029): Part {
   const p = new Part(),
-    IRON = paint('#4b4846')
-  box(p.m, [0, -0.012, -0.075], 0.58, 0.024, 0.139, 0, IRON)
-  flat(p.m, oblong(-0.24, -0.052, 0.24, 0.036), 0.028, paint('#0f0f0f'))
-  box(p.m, [0, 0.45, 0], 0.42, 0.6, 0.079, 0, IRON)
-  // rows of studs, worn bright by feet
-  for (let i = 0; i < 6; i++)
-    for (let j = 0; j < 9; j++)
-      p.m.face(
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]): V3 => [(i - 2.5) * 0.064 + u * 0.017, 0.45 + (j - 4) * 0.063 + v * 0.017, 0.083]),
-        paint('#6d6a66'),
-      ) // prettier-ignore
+    m = p.m,
+    FRAME: Paint = { mat: 'concrete', tint: '#56534c' },
+    HALF = 0.25,
+    LOW = -0.17,
+    FRONT = -0.043
+  // the mouth, from left to right: upright sides, and between them a flat arch
+  const arch: V2[] = Array.from({ length: 11 }, (_, i) => {
+    const s = i / 5 - 1
+    return [s * 0.208, -0.06 + 0.031 * (1 - Math.abs(s) ** 2.6)]
+  })
+  m.paint(FRAME)
+  for (const s of [-1, 1]) {
+    const [u0, u1] = s < 0 ? [-HALF, -0.208] : [0.208, HALF]
+    m.face([[u0, FRONT, LOW], [u1, FRONT, LOW], [u1, FRONT, 0.005], [u0, FRONT, 0.005]]) // prettier-ignore
+    m.face([[s * HALF, s < 0 ? 0 : FRONT, LOW], [s * HALF, s < 0 ? FRONT : 0, LOW], [s * HALF, s < 0 ? FRONT : 0, 0.005], [s * HALF, s < 0 ? 0 : FRONT, 0.005]]) // prettier-ignore
+  }
+  for (let i = 0; i + 1 < arch.length; i++) {
+    const [[u0, z0], [u1, z1]] = [arch[i], arch[i + 1]]
+    m.face([[u0, FRONT, z0], [u1, FRONT, z1], [u1, FRONT, 0.005], [u0, FRONT, 0.005]]) // prettier-ignore
+    m.face([[u0, FRONT, z0], [u0, -0.029, z0], [u1, -0.029, z1], [u1, FRONT, z1]], paint('#23211e')) // prettier-ignore
+  }
+  m.face([[-0.212, -0.029, LOW], [0.212, -0.029, LOW], [0.212, -0.029, -0.02], [-0.212, -0.029, -0.02]], paint('#0d0c0b')) // prettier-ignore
+  m.paint({ mat: 'concrete', tint: '#6d6a63' })
+  m.face([[-HALF, FRONT, 0.005], [HALF, FRONT, 0.005], [HALF, FRONT + 0.009, 0.0135], [-HALF, FRONT + 0.009, 0.0135]]) // prettier-ignore
+  m.face([[-HALF, FRONT + 0.009, 0.0135], [HALF, FRONT + 0.009, 0.0135], [HALF, 0.152, 0.0135], [-HALF, 0.152, 0.0135]]) // prettier-ignore
+  // the plate: a rim, rows of studs worn bright by feet, and dirt between them
+  const [W, D0, D1, TOP] = [0.235, 0.156, 0.62, plate],
+    middle = (D0 + D1) / 2
+  box(m, [0, middle, -0.03], W * 2, D1 - D0, TOP + 0.03, 0, paint('#3b3733'))
+  m.face([[-W + 0.025, D0 + 0.025, TOP + 0.0015], [W - 0.025, D0 + 0.025, TOP + 0.0015], [W - 0.025, D1 - 0.025, TOP + 0.0015], [-W + 0.025, D1 - 0.025, TOP + 0.0015]], { mat: 'soil', tint: '#332d26' }) // prettier-ignore
+  for (let i = 0; i < 7; i++)
+    for (let j = 0; j < 7; j++) {
+      const [u, v] = [(i - 3) * 0.058, middle + (j - 3) * 0.057]
+      m.face([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, q]): V3 => [u + s * 0.015, v + q * 0.015, TOP + 0.004]), paint((i * 3 + j * 5) % 7 ? '#565049' : '#665f56')) // prettier-ignore
+    }
   return p
 }
 /** The cabinet by the hedge at the corner: dark in 2022, with a pale lid and a foot of concrete. */

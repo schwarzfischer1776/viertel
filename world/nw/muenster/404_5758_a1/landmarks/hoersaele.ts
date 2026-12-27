@@ -30,6 +30,8 @@ import {
   soffit,
   STEEL,
 } from './bauteile.ts'
+import { bed } from './beet.ts'
+import { groundAt } from './boden.ts'
 import { afar } from './ferne.ts'
 import { hallsRoof, SHEET } from './hallendach.ts'
 import { slabs } from './platten.ts'
@@ -450,6 +452,8 @@ export default landmark({
     }
     landing(out, fe, 12.8, 14.13, fine)
     if (fine) slabs(out.m, out.hit, (x, y, z) => [x - 6, y - 169, z - 61.45], 'hall')
+    // the bed between the court and the footpath
+    bed(out, (x, y, up = 0) => [x - 6, y - 169, groundAt(x, y) - 61.45 + up], 61.45, fine)
     doors(fe, 33.32, 4, true, 1.7)
     walls(fe, 36.72, 44)
     glass(fe, 44, LE - 1.2, 2.9)

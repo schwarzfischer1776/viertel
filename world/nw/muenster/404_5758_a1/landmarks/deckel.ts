@@ -108,6 +108,29 @@ export const HATCHES: readonly V3[] = [
   [23.5, 171.5, 62.293],
   [23.2, 164.67, 62.263],
 ]
+/** The same for a lid with a broad pale ring in the court of the halls. */
+export const PALE: V3 = [32.45, 152.74, 62.36]
+/** Corners of three slots across the rows of stones there. */
+export const HOLES: readonly (readonly V3[])[] = [
+  [
+    [30.84, 134.26, 62.427],
+    [30.994, 134.457, 62.425],
+    [30.937, 134.501, 62.425],
+    [30.783, 134.304, 62.427],
+  ],
+  [
+    [32.604, 134.244, 62.432],
+    [32.758, 134.441, 62.431],
+    [32.701, 134.486, 62.43],
+    [32.547, 134.288, 62.431],
+  ],
+  [
+    [34.368, 134.228, 62.448],
+    [34.523, 134.426, 62.445],
+    [34.466, 134.47, 62.444],
+    [34.312, 134.273, 62.446],
+  ],
+]
 /** Middle and height of the cap over a valve in the cycle path. */
 export const DISK: V3 = [73.8, 138.2, 62.252]
 /** Middle, height, length and direction of each narrow stone. */

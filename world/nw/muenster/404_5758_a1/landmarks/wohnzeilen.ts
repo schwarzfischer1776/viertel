@@ -1016,15 +1016,16 @@ export default landmark({
       out.put(deadEnd(), on(29.9, 31.55), facing(100))
       out.put(shortPost(), on(87.88, 29.47))
       out.put(cabinet(), on(82.6, 18.15), facing(8))
-      out.put(gully(), on(89.297, 30.513), facing(97))
-      out.put(gully(), on(83.3, 20.11), facing(7))
       // the footpath of Rottendorffweg slab by slab, and what grows in its joints near the kerb
       const place = (x: number, y: number, z: number): V3 => [x - O[0], y - O[1], z - BASE]
+      out.put(gully(), place(89.305, 30.59, 62.219), facing(100.7))
+      out.put(gully(0.042), place(83.395, 20.1, 62.214), facing(7.05))
       slabs(out.m, out.hit, place, 'corner')
       turning(out.m, place)
-      for (const [x, y, z, turn, square] of CAPS) capAt(out.m, place(x, y, z), turn, !!square)
+      for (const [x, y, z, turn, square, su, sv] of CAPS) capAt(out.m, place(x, y, z), turn, !!square, [su, sv])
       const tufts = ['a', 'b', 'c', 'd'].map(k => sprouts(`corner ${k}`))
-      for (const [i, [x, y]] of [[85.43, 18.83], [85.47, 18.76], [84.52, 19.42], [84.6, 19.63], [84.1, 19.27], [83.02, 19.97], [81.95, 20.02], [81.7, 20.08], [80.4, 20.32], [86.66, 16.03], [86.72, 15.9], [86.78, 17.62]].entries()) out.put(tufts[i % 4], on(x, y, 0.07), i * 1.7) // prettier-ignore
+      const JOINTS: [number, number, number?][] = [[85.43, 18.83], [85.47, 18.76], [84.51, 19.47, -0.2], [84.7, 19.63, 1.37], [84.01, 19.26, 1.38], [83.01, 19.92, -0.18], [82.02, 19.99, 1.39], [81.73, 20.09, 1.39], [80.39, 20.24, -0.18], [86.66, 16.03], [86.72, 15.9], [86.78, 17.62], [83.72, 19.79, -0.18], [83.82, 19.86, 1.38], [83.78, 19.62, 1.38], [83.76, 19.52, 1.38], [83.01, 19.61, -0.18], [81.3, 19.92, -0.18], [81.13, 20.14, 1.4], [80.98, 20.13, -0.18], [80.76, 19.75, 1.4], [80.47, 19.86, 1.4], [82.54, 20, -0.18]] // prettier-ignore
+      for (const [i, [x, y, way]] of JOINTS.entries()) out.put(tufts[i % 4], on(x, y, 0.08), way ?? i * 1.7)
     }
     return fine ? out : afar(out)
   },
