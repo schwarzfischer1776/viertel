@@ -91,7 +91,8 @@ export function spray(
   for (const [t, v] of [[0, 0], [0.4, 0.8], [0.8, 0.75], [1.06, 0], [0.8, -0.75], [0.4, -0.8]]) put(at(l * t, half(t) * v, sag(t) + 0.004), top, k * (0.8 + 0.25 * t)) // prettier-ignore
   for (const [a, b, c] of [[0, 1, 5], [1, 4, 5], [1, 2, 4], [2, 3, 4]]) m.tri(g + a, g + b, g + c) // prettier-ignore
 }
-/** A shoot from p along d: a slender spike, `wide` across at its foot, with the rows of needles across it. `n` is its upper side; `both` false leaves that side out. */
+/** A shoot from p along d: a slender spike, `wide` across at its foot, with the rows of needles across it. `n` is its upper side; `both` false leaves that side out.
+ *  It lies a hair above the underside: at the same height the light of the game (kit/columns.ts) could meet the two in the wrong order and take what is below for solid. */
 function shoot(m: Mesh, p: V3, d: V3, n: V3, l: number, wide: number, k: number, own: number, both: boolean) {
   const s = unit([d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]]),
     at = (u: number, v: number): V3 => [p[0] + d[0] * u + s[0] * v, p[1] + d[1] * u + s[1] * v, p[2] + d[2] * u + s[2] * v],
@@ -109,7 +110,7 @@ function shoot(m: Mesh, p: V3, d: V3, n: V3, l: number, wide: number, k: number,
       m.vert(
         e[0],
         e[1],
-        e[2],
+        e[2] + (up ? 0.004 : 0),
         N[0],
         N[1],
         N[2],
@@ -125,6 +126,7 @@ function shoot(m: Mesh, p: V3, d: V3, n: V3, l: number, wide: number, k: number,
 /** One bough along x: it sinks from the trunk and lifts its tip. `drop` is how far it sinks, as a share of its length. Twigs leave it on both sides, and from
  *  each twig and from its own end grow slender shoots in all directions but straight up. */
 function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
+  let nth = 0
   const p = new Part(),
     r = random(seed),
     z = (s: number) => l * drop * (-2 * s + 1.25 * s * s),
@@ -133,8 +135,9 @@ function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
     STEP = [0.2, 0.28, 0.37][fine],
     gap = Math.min([0.42, 0.5, 0.62][fine], 0.12 + l * 0.11),
     n = Math.max(2, Math.round((l * 0.8) / gap)),
-    /** Shoots along a line from q along d. */
-    twig = (q: V3, d: V3, long: number, k0: number, k1: number, green: string) => {
+    /** Shoots along a line from q along d. Nobody looks down on them from nearby: of those that see the `sky` every fourth one has an upper side. Never give a bough
+     *  one plain face on top instead: for the light of the game a face that looks up begins a body, and without an underside right below it is a block down to the ground. */
+    twig = (q: V3, d: V3, long: number, k0: number, k1: number, green: string, sky: boolean) => {
       const up = unit([-d[2] * d[0], -d[2] * d[1], 1 - d[2] * d[2]]),
         side = unit([d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]),
         count = Math.max(1, Math.round(long / STEP))
@@ -165,7 +168,7 @@ function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
             [0.095, 0.17, 0.23][fine],
             k,
             r() * 3,
-            fine < 2,
+            sky && nth++ % 4 === 0,
           )
         }
       }
@@ -188,9 +191,10 @@ function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
         light * 0.7,
         light,
         r.chance(0.06) ? FRESH : r.pick(GREENS),
+        s > 0.4,
       )
     }
-  twig(at(0.72), unit([1, bend, slopeAt(drop, 0.85)]), l * 0.28, 0.8, 1, r.pick(GREENS))
+  twig(at(0.72), unit([1, bend, slopeAt(drop, 0.85)]), l * 0.28, 0.8, 1, r.pick(GREENS), true)
   // hanging twigs under the bough, where hardly any light arrives, close the crown. Those one can stand under are drawn singly, higher up they are a ragged
   // dark curtain
   if (fine === 0) {
@@ -220,14 +224,6 @@ function bough(seed: string, l: number, drop: number, fine: 0 | 1 | 2): Part {
         else p.m.tri(a, c, b)
       }
     }
-  if (fine === 2) {
-    // from above: a plain outline is enough where nobody looks down on it from nearby
-    const g = p.m.verts,
-      W = l * 0.26
-    p.m.paint({ mat: 'foliage', tint: GREENS[3] })
-    for (const [u, v] of [[0.08, 0], [0.4, 1], [0.75, 0.75], [1, 0], [0.75, -0.75], [0.4, -1]]) p.m.vert(l * u, v * W, z(u) + 0.02, 0.2, 0, 0.98, l * u * 6, v * W * 2, 0.75 + 0.2 * u) // prettier-ignore
-    for (const [a, b, c] of [[0, 1, 5], [1, 4, 5], [1, 2, 4], [2, 3, 4]]) p.m.tri(g + a, g + c, g + b) // prettier-ignore
-  }
   return p
 }
 const slopeAt = (drop: number, s: number) => 2 * drop * (1.25 * s - 1) + 0.12

@@ -9,6 +9,7 @@ import { groundAt } from './boden.ts'
 import { hedgerow } from './wiese.ts'
 import { afar } from './ferne.ts'
 import { slabs } from './platten.ts'
+import { cypress, yew } from './zypresse.ts'
 
 /** Where the plinth ends, the lower edges of the sandstone frames, where the wall ends. Read off street pictures whose cameras were solved against the
  *  surveyed roofs: the eastern wing stands lower in its yard than the others. */
@@ -451,6 +452,21 @@ export default landmark({
       else box(p.m, [0, 0, 0], x1 - x0 + 2 * R, 1.9 * R, h, 0, { mat: 'foliage', tint: seed === 'box' ? '#33442a' : '#48552a' }, true)
       out.put(p, [x0 - O[0] + (x1 - x0) / 2, y - O[1], z], 0)
     }
+    // behind the wall of the cemetery: false cypresses, and dark yews before them (laser model, orthophoto of winter, street picture 1867822960808167)
+    for (const [grow, x, y, high, wide] of [
+      [cypress, 240.6, 219.7, 16.4, 2.25],
+      [cypress, 241.9, 225.2, 19.2, 2.6],
+      [cypress, 238.9, 224.8, 17.6, 2.2],
+      [cypress, 244.4, 222.5, 16.4, 2.05],
+      [cypress, 246.6, 222.4, 16.2, 1.9],
+      [cypress, 248.5, 222.6, 17, 1.75],
+      [yew, 243, 218.4, 6.3, 1.25],
+      [yew, 244.2, 219.2, 7.9, 1.4],
+      [yew, 245.5, 219.3, 8.4, 1.4],
+      [yew, 246.7, 220.1, 7.1, 1.4],
+      [yew, 247.9, 220.7, 6.7, 1.25],
+    ] as const)
+      out.put(grow(`${x}`, high, wide, fine, -1.8), [...at(x, y), groundAt(x, y) - Z + 0.03], 0)
     // the kit's coping on the wall of the cemetery is open from below; heights read out of the built wall (whoever moves it reads them anew)
     if (fine) {
       m.paint({ mat: 'stone', tint: '#aaa08c' })
