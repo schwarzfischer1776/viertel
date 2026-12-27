@@ -52,7 +52,7 @@ const O: V2 = [50, 150],
   RED: Paint = { mat: 'paint', tint: '#5a141a' },
   BLUE: Paint = { mat: 'paint', tint: '#17396e' },
   YELLOW: Paint = { mat: 'paint', tint: '#a87a14' },
-  SOIL: Paint = { mat: 'soil', tint: '#4f4234' },
+  SOIL: Paint = { mat: 'soil', tint: '#454029' },
   LEAF: Paint = { mat: 'foliage', tint: '#3b4b22' }
 /** Where ivy covers the ground: between cycle path and footpath, and south of the footpath at the edge of the wood. */
 const IVY: V2[][] = [
