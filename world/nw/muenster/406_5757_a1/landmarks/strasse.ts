@@ -3,7 +3,8 @@
 import { landmark, Part, type Context } from '../../../../../kit/landmark.ts'
 import { facing } from '../../../../../kit/shapes.ts'
 import { bus } from './bus.ts'
-import { age, E, kerbs, lay, marks, skin, W, walk } from './fahrbahn.ts'
+import { age, E, kerbs, lay, marks, run, skin, W, walk } from './fahrbahn.ts'
+import { hedge } from './hecke.ts'
 import * as stadt from './stadt.ts'
 
 const Z = 59.1,
@@ -23,6 +24,34 @@ export const TAXIS: readonly (readonly [number, number, number, number])[] = [
   [167.01, 83.19, 190, 1.48],
 ]
 type Line = typeof W
+/** The hedges on the strips, after the survey and, where it has none, after the aerial picture. recipe.json takes the kit's own away and
+ *  lays bare earth under these. */
+export const HEDGES: readonly (readonly (readonly [number, number])[])[] = [
+  run(W, 4.5, 81, 106.5, 6),
+  run(W, 4.5, 111.5, 135.5, 6),
+  run(W, 3.6, 17, 56, 6),
+  [
+    [139.32, 97.08],
+    [134.52, 90.79],
+    [129.71, 84.5],
+    [125.15, 78.72],
+    [118.68, 70.81],
+  ],
+  [
+    [148.95, 143.45],
+    [145.94, 136.44],
+    [141.43, 125.92],
+  ],
+  [
+    [157.26, 171.63],
+    [161.2, 190.89],
+    [171.44, 240.95],
+  ],
+  [
+    [154.01, 159.23],
+    [152.88, 155.55],
+  ],
+]
 /** Compass bearing of a line at `t`. */
 const along = (L: Line, t: number) => {
   const [a, b] = [L(t - 1, 0), L(t + 1, 0)]
@@ -73,6 +102,8 @@ function build({ fine }: Context): Part {
     [9.5, 57.3],
   ])
     at(stadt.hat(fine), x, y, 0)
+  // ---- green
+  HEDGES.forEach((l, i) => hedge(out, l as [number, number][], fine, `strip ${i}`))
   const done = () => new Part().put(out, [-AT[0], -AT[1], -Z])
   // from afar nobody sees what is lower than a bus
   if (!fine) return done()
