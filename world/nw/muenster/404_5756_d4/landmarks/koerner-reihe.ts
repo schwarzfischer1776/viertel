@@ -2,7 +2,7 @@
 // storeys, a stair in every house with two windows in dark stone, red tiles and red dormers. And what the other houses of the street share.
 //
 // MEASURED: outlines and ridges from the survey, eaves and dormers from the surface model and the aerial picture, both fronts laid flat from
-// the drive of 21 May 2026, three frames each: about 10 cm along the street, 20 cm in height. The bays,
+// the drive of 21 May 2026, three frames each: about 10 cm along the street, 20 cm in height, the west gable from s23/6. The bays,
 // balconies and dormers at the back stand where the aerial picture and the surface model (1 m) show them; their windows are a guess.
 import type { Opening } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
@@ -205,12 +205,12 @@ function openings(
   return list
 }
 const LID: Paint = { mat: 'metal', tint: '#6d7275' }
-/** A dormer hung with red tiles, its roof a gently sloping sheet. `kinds`: panel (p) and window (w) from left to right. */
+/** A dormer hung with red tiles, its roof a gently sloping sheet. `kinds`: panel (p) and window (w, or g in one frame) from left to right. */
 function dormer(out: Part, f: Face, s: Slope, u: number, kinds: string, w: number, fine: boolean) {
   const white: Paint = { mat: 'paint', tint: WHITE },
     part = (width: number, cols: string) => gridAt({ w: width, h: 1.25, cols: [...cols].map(k => [0, [[0, k === 'p' ? 'solid' : 'glass']]]), frame: white, fill: { mat: 'paint', tint: '#d6d6d1' }, side: TILED, e: 0.075, deep: 0.05, room: 'home', seed: cols.length + Math.round(u) }, fine), // prettier-ignore
     // a panel and a window fill the front; two windows stand apart with tiles between them
-    list = kinds.includes('p')
+    list = /[pg]/.test(kinds)
       ? [part(w - 0.24, kinds)(u - w / 2 + 0.12, 11.82)]
       : [...kinds].map((k, i) => part(0.86, k)(u + (i - (kinds.length - 1) / 2) * 1.22 - 0.43, 11.82))
   dormerLean(out, f, s, { u0: u - w / 2, u1: u + w / 2, v0: s.eave + s.tan * 0.55, v1: 13.25, rise: 0.17, front: TILED, cheek: TILED, tile: LID, soffit: LID, over: 0.1, list }, fine) // prettier-ignore
@@ -231,7 +231,7 @@ export function reihe(fine: boolean) {
   if (fine) foot(out, f, L, 0.5)
   // the ends and the yard
   const win = { o: sash(1.15, H, PALE, { deep: 0.24, seed: 5 }), v: SILLS }
-  const west = side(out, at(0, BACK), A, 11.25, WALL, [], fine),
+  const west = side(out, at(0, BACK), A, 11.25, WALL, [{ ...win, at: [6.95] }], fine),
     east = side(out, E, at(L, BACK), 11.2, WALL, [], fine)
   // the yard front, seen from the yard: windows at the ends, a balcony door in each gap between the bays
   const BAYS = [9.8, 16.9, 23.45, 30.4],
@@ -243,7 +243,7 @@ export function reihe(fine: boolean) {
   cove(out, f, [[0, BACK], [0, 0], [L, 0], [L, -5.3]], 10.22, 10.46, OVER, WALL, fine, GUTTER) // prettier-ignore
   cove(out, yard.f, [[2.6, 0], [L, 0]], 10.22, 10.46, OVER, WALL, fine, GUTTER) // prettier-ignore
   for (const [u, k] of [[4.4, 'pw'], [8.9, 'wp'], [17.7, 'pw'], [22.2, 'wp'], [31.0, 'pw'], [35.5, 'wp']] as const) dormer(out, f, s.front, u, k, 2.1, fine) // prettier-ignore
-  dormer(out, west.f, s.left, 4.9, 'pw', 2.1, fine)
+  dormer(out, west.f, s.left, 5.95, 'gg', 1.75, fine)
   dormer(out, east.f, s.right, 6, 'w', 1.5, fine)
   for (const u of [4.85, 35.6]) dormer(out, yard.f, s.back, u, 'pw', 2.0, fine)
   // four bays with gables of their own climb from the yard into the roof

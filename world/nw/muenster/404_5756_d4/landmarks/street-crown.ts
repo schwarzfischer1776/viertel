@@ -37,20 +37,29 @@ export function crown(out: Part) {
       out.hit.face(q)
     }
 }
-/** How far the crown stands over the road at a place, for what lies on it. */
-export function crownAt(x: number, y: number): number {
-  let best = 0
+/** The crown at a place: how far it stands over the road there, and its height above sea level, or null beside it. */
+function find(x: number, y: number): { over: number; top: number } | null {
+  let best: { over: number; top: number } | null = null,
+    near = 1
   for (let i = 1; i + 1 < ROWS.length; i++) {
     const r = ROWS[i],
       [a, b] = side(i),
       [dx, dy] = [x - r[0] / 100, y - r[1] / 100],
       along = Math.abs(dx * b - dy * a)
-    if (along > 1) continue
+    if (along > near) continue
     const d = dx * a + dy * b,
       t = d / (r[d > 0 ? 2 : 3] / 100)
     for (let k = 0; k + 1 < ACROSS.length; k++)
-      if (t >= ACROSS[k] && t <= ACROSS[k + 1])
-        best = Math.max(best, OVER[k] + ((t - ACROSS[k]) / (ACROSS[k + 1] - ACROSS[k])) * (OVER[k + 1] - OVER[k]))
+      if (t >= ACROSS[k] && t <= ACROSS[k + 1]) {
+        const w = (t - ACROSS[k]) / (ACROSS[k + 1] - ACROSS[k]),
+          over = OVER[k] + w * (OVER[k + 1] - OVER[k])
+        near = along
+        best = { over, top: 57 + (r[4 + k] * (1 - w) + r[5 + k] * w) / 1000 + over }
+      }
   }
   return best
 }
+/** How far the crown stands over the road at a place, for what lies on it. */
+export const crownAt = (x: number, y: number): number => Math.max(0, find(x, y)?.over ?? 0)
+/** Its height above sea level there, or null where there is none. */
+export const crownTop = (x: number, y: number): number | null => find(x, y)?.top ?? null

@@ -391,9 +391,21 @@ export function no30(fine: boolean) {
   )
 }
 
-/** Scharnhorststraße 28: pink plaster, a shop at the right end, four black dormers, a bare gable over the drive. */
+/** The roof of no. 28 ends in a hip over the drive, its ridge 3.6 m before the wall (aerial picture, n26b/39 and 41). */
+const LAST = [[107.8, 68.45], [122.9, 74.1], [119.1, 84.2], [104.0, 78.5]] as const satisfies readonly V2[] // prettier-ignore
+function hipEnd() {
+  const { f } = line(LAST[0], LAST[1], Z),
+    [A, B, C, D] = LAST.map(q => local(f, q)),
+    e = 9.75,
+    p = ([u, d]: V2): P3 => [u, d, e],
+    P: P3 = [(A[0] + D[0]) / 2, (A[1] + D[1]) / 2, 15.15],
+    Q: P3 = [12.5, (B[1] + C[1]) / 2, 15.15]
+  return body('batax', f, [A, B, C, D], [[p(A), p(B), Q], [p(A), Q, P], [p(C), p(D), P], [p(C), P, Q], [p(B), p(C), Q]]) // prettier-ignore
+}
+
+/** Scharnhorststraße 28: plaster like its neighbour's, a shade lighter, a shop at the right end, four black dormers, a hip over the drive. */
 export function no28(fine: boolean) {
-  const wall = plaster('#ad968e'),
+  const wall = plaster('#a1968b'),
     light = plaster('#d3cfc7'),
     rows: Row[] = [
       { o: sash(2.2, 1.35, light, { sashes: [0.5, 0.5], deep: 0.34, shutter: '#c8c8c4', seed: 19 }), at: [2.32, 5.78], v: [2.02, 4.82, 7.5], shut: (i, k) => (!i && !k ? 0.45 : 0) },
@@ -405,12 +417,8 @@ export function no28(fine: boolean) {
   return raised(
     {
       id: 'batax',
-      c: [
-        [107.8, 68.45],
-        [122.9, 74.1],
-        [119.1, 84.2],
-        [104.0, 78.5],
-      ],
+      c: LAST,
+      plan: hipEnd(),
       z: Z,
       roof: { eave: 9.75, ridge: 15.15, at: 0.5 },
       reach: 0.28,
@@ -459,8 +467,6 @@ export function no28(fine: boolean) {
         const slate: Paint = { mat: 'roof-slate', tint: '#393c3f' },
           pane = windows({ w: 1.0, h: 0.72, frame: WHITE, e: 0.05, deep: 0.06, side: slate, sill: null }, fine)
         for (const [a, b] of [[0.25, 2.3], [3.7, 5.6], [6.7, 8.6], [12.8, 14.7]] as V2[]) dormerBox(out, f, { u0: a, u1: b, v0: s.eave + 0.42, v1: 11.2, eave: s.eave, tan: s.tan, skin: slate, lid: slate, over: 0.14, list: [pane((a + b) / 2, 10.3)] }, fine) // prettier-ignore
-        f.block(m, 10.3, 11.5, 11.9, 14.3, -4.6, -3.9, clinker('#8a5142'))
-        f.block(m, 10.22, 14.3, 11.98, 14.42, -4.68, -3.82, { mat: 'concrete', tint: '#8f8a80' })
         if (!fine) return
         // the hairdresser's boards
         f.block(m, 11.72, 3.2, 14.85, 4.5, 0, 0.05, { mat: 'paint', tint: '#26282b' })

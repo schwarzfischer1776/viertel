@@ -5,15 +5,15 @@
 // 0.5 m). GUESSED: every window and door, the railings, the downpipes, the lower balconies, which the upper ones hide from above, and the
 // colour of the dormers. No free photo shows this side.
 import type { Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
-import type { Face } from '../../../../../kit/shapes.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
+import { prism, type Face } from '../../../../../kit/shapes.ts'
 import { bump, foot, line, pipe, plate, rect, roofWindow, skin, windows, type P3 } from './fronts.ts'
 import { rails } from './haus.ts'
-import { BRICK, FRAME, HUNG, LEAD, PAINT, PIPE, passage, SHADE, win } from './kreuz-ziegel.ts'
+import { BRICK, FRAME, HUNG, LEAD, PAINT, PIPE, passage, SHADE, slanted, win } from './kreuz-ziegel.ts'
 import { kasten, stack, type Kasten } from './nord-rear.ts'
 import { spot } from './plain.ts'
 
-const PALE: Paint = { mat: 'paint', tint: '#c4c5c0' },
+export const PALE: Paint = { mat: 'paint', tint: '#c4c5c0' },
   DECK: Paint = { mat: 'paving', tint: '#8d8a82' }
 
 /** A piece cut out of a roof from ridge to slope: along the front from u0 to u1, in depth from d0 back to d1 (both negative). */
@@ -90,13 +90,28 @@ function terrace(out: Part, f: Face, c: Cut, r: Dach, floor: number, fine: boole
 const metal = (out: Part, f: Face, u0: number, u1: number, [d, v]: V2, [e, w]: V2, fine: boolean) =>
   plate(out.m, f, [[u0, d, v], [u1, d, v], [u1, e, w], [u0, e, w]], LEAD, LEAD, fine, 0.05) // prettier-ignore
 
+/** A railing along a front between two heights, `d` before it. */
+export function rail(m: Mesh, f: Face, u0: number, u1: number, d: number, v0: number, v1: number, fine: boolean) {
+  const p: Paint = { mat: 'metal', tint: '#8d9194' }
+  f.block(m, u0, v1 - 0.035, u1, v1, d - 0.02, d + 0.02, p)
+  if (!fine) return
+  f.block(m, u0, v0 + 0.06, u1, v0 + 0.085, d - 0.012, d + 0.012, p)
+  const n = Math.max(1, Math.round((u1 - u0) / 0.115))
+  for (let i = 0; i <= n; i++) {
+    const u = u0 + ((u1 - u0) * i) / n,
+      // every tenth bar is a post that carries the rail
+      [w, low] = i % 10 && i < n ? [0.006, v0 + 0.06] : [0.016, v0]
+    f.block(m, u - w, low, u + w, v1 - 0.03, d - w, d + w, p)
+  }
+}
+
 /** A glazed door to a balcony or the garden, two leaves of unequal width, and a window; `v` is the floor. */
-const door = (out: Part, g: Face, fine: boolean, u0: number, u1: number, v: number, seed: number) =>
+export const door = (out: Part, g: Face, fine: boolean, u0: number, u1: number, v: number, seed: number) =>
   win(out, g, fine, u0, v + 0.06, u1, v + 2.2, { sashes: u1 - u0 > 1.2 ? [0.42, 0.58] : undefined, sill: null, room: 'home', seed })
-const fenster = (out: Part, g: Face, fine: boolean, u0: number, u1: number, v: number, seed: number, shut = 0) =>
+export const fenster = (out: Part, g: Face, fine: boolean, u0: number, u1: number, v: number, seed: number, shut = 0) =>
   win(out, g, fine, u0, v + 0.92, u1, v + 2.2, { sashes: u1 - u0 > 1.05 ? [0.5, 0.5] : undefined, seed }, shut)
 /** The small window of a bathroom, high up in the wall. */
-const bath = (out: Part, g: Face, fine: boolean, u: number, v: number, seed: number) =>
+export const bath = (out: Part, g: Face, fine: boolean, u: number, v: number, seed: number) =>
   win(out, g, fine, u - 0.3, v + 1.4, u + 0.3, v + 2.2, { seed })
 
 /** The flat dormers of a row, all with the same top. */
@@ -235,6 +250,36 @@ export const edges16 = (f: Face, L: number): [V2, V2][] => [
   [spot(f, 17, -16.7), spot(f, 6.5, -16.7)],
   [spot(f, 6.5, -16.7), spot(f, 6.5, -6.7)],
 ]
+/** Top of the low extension south of the wing. */
+const ROOF16 = 3.6
+/** That extension, as the survey has it: as long as the wing, 2.9 m deep, with a flat roof. Its bay comes to a point in the garden and
+ *  carries a balcony. `c` is the wall it stands on, `q` the same wall seen from within. */
+function annex16(out: Part, c: Face, q: Face, fine: boolean) {
+  const m = out.m,
+    Z = c.o[2],
+    deep = 2.9,
+    [l, tip, r]: V2[] = [
+      [4.25, deep],
+      [5.45, 4.05],
+      [6.3, deep],
+    ],
+    at = ([u, d]: V2): V2 => [c.at(u, 0, d)[0], c.at(u, 0, d)[1]]
+  kasten(out, q, Z, { u0: 0, u1: 10, near: 0, far: deep, low: -0.6, top: ROOF16, sill: 1.5, h: 2.15, w: 1.7, at: [1.5, 3.2, 8.2], wall: BRICK }, fine) // prettier-ignore
+  for (const [a, b, seed] of [
+    [l, tip, 92],
+    [tip, r, 93],
+  ] as [V2, V2, number][]) {
+    const { f, L } = line(at(a), at(b), Z)
+    slanted(out, f, 0, -0.6, L, ROOF16, BRICK, [win(out, f, fine, L / 2 - 0.45, 1.6, L / 2 + 0.45, 3.05, { seed })], fine, 0)
+    bump(out, f, 0, -0.6, L, ROOF16)
+    rail(m, f, 0.02, L - 0.02, -0.08, ROOF16 + 0.16, ROOF16 + 1.15, fine)
+  }
+  prism(m, [[4.25, 0], l, [5.45, 4.11], r, [6.3, 0]].map(p => at(p as V2)), Z + ROOF16 - 0.14, Z + ROOF16 + 0.16, PALE, DECK) // prettier-ignore
+  for (const u of [l[0], r[0]]) {
+    const { f, L } = line(at([u, 0]), at([u, deep]), Z)
+    rail(m, f, 0.05, L, 0, ROOF16 + 0.16, ROOF16 + 1.15, fine)
+  }
+}
 export function rear16(out: Part, f: Face, L: number, fine: boolean) {
   const Z = f.o[2],
     E = 10.35,
@@ -291,11 +336,12 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
     [[0, -0.6], [c.L + 0.05, -0.6], [c.L + 0.05, 15.4], [4.85, E], [0, E]], // prettier-ignore
     BRICK,
     [
-      ...F.slice(0, 3).flatMap((v, k) => [fenster(out, c.f, fine, 1.1, 2.4, v, k + 80), fenster(out, c.f, fine, 3.9, 5.2, v, k + 83)]),
+      ...F.slice(1, 3).map((v, k) => fenster(out, c.f, fine, 1.1, 2.4, v, k + 81)),
+      door(out, c.f, fine, 4.6, 6.0, ROOF16 + 0.1, 84),
+      fenster(out, c.f, fine, 3.9, 5.2, F[2], 85),
       door(out, c.f, fine, 6.9, 8.0, F[2], 86),
       door(out, c.f, fine, 8.7, 9.7, F[3], 87),
       fenster(out, c.f, fine, 7.0, 8.1, F[1], 88),
-      fenster(out, c.f, fine, 7.0, 8.1, F[0], 89),
     ],
     fine,
     0,
@@ -308,6 +354,7 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
   const q = line(spot(f, 6.5, -6.7), spot(f, 6.5, -16.7), Z).f
   stack(out, q, Z, 0.05, 1.75, 0, 2.3, [F[3]], fine)
   stack(out, q, Z, 1.8, 3.6, 0, 2.4, [F[2]], fine)
+  annex16(out, c.f, q, fine)
   // the two dormers of the wing
   giebel(out, f, { u: 15.45, back: 11.6, s: 1, ridge: [-10.9, 16.0], near: [-9.6, 14.7], far: [-15.6, 13.9] }, u => 16.1 - (u - 11.5) * 1.045, [2.3, 4.2], fine) // prettier-ignore
   giebel(out, f, { u: 8.15, back: 10.9, s: -1, ridge: [-12, 15.4], near: [-10.7, 14.2], far: [-13.3, 14.2] }, u => 16.1 - (11.5 - u) * 1.15, [1.3], fine) // prettier-ignore

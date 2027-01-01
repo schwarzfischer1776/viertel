@@ -3,7 +3,7 @@
 //
 // MEASURED: outline from the survey; tops of towers, bay and dormers from the surface model (69.4 m); the front to Scharnhorststraße from
 // frame n26b/36, the cut corner from n26b/31 to 35, the front to Körnerstraße from s17a/3 to 5, each laid flat: 10 to 20 cm. GUESSED: the
-// ground floor behind the café's hedge, and the yard.
+// ground floor behind the café's hedge. The garden side is in kreuz-rear10.ts.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face, prism } from '../../../../../kit/shapes.ts'
@@ -26,6 +26,7 @@ import {
   type Grid,
 } from './fronts.ts'
 import { ivy } from './ivy.ts'
+import { rear10, roofed, TRIM, YARD } from './kreuz-rear10.ts'
 import {
   BRICK,
   closed,
@@ -340,7 +341,7 @@ export function ecke(fine: boolean) {
       [[176.8, 75.9], A],
     ], // prettier-ignore
     out = closed(
-      PLAN.b0562,
+      roofed(PLAN.b0562),
       {
         ...BARE,
         style: 'house-plaster',
@@ -352,12 +353,14 @@ export function ecke(fine: boolean) {
         storey: 2.7,
         win: { frame: FRAME, w: 1.25, h: 1.35, sashes: 2, transom: 0, bars: [1, 2] },
       },
-      lines,
+      [...lines, ...YARD],
       fine,
+      [...lines, ...TRIM],
     )
   west(out, fine)
   corner(out, fine)
   east(out, fine)
+  rear10(out, fine)
   chimney(out, 168.6, 69.4, Z + 13.2, Z + 16.1, 0.95, 0.7, 0.28, clinker('#6b3f34'), 0)
   // ivy: the pier on the corner, both faces of the tower, and a few long arms on the walls beside them
   const f = line(B, A, Z).f,

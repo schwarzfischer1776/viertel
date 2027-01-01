@@ -450,7 +450,7 @@ export function no21(fine: boolean) {
       sheet: Paint = { mat: 'paint', tint: '#b4b4ad' }
     g.panel(m, 0, 0, b - a, 1.83, 0.02, sheet)
     if (!fine) continue
-    for (const v of [0.02, 0.62, 1.22, 1.75]) g.block(m, 0.02, v, b - a - 0.02, v + 0.05, 0.02, 0.035, sheet)
+    for (const v of [0.02, 0.62, 1.22, 1.75]) g.panel(m, 0.02, v, b - a - 0.02, v + 0.03, 0.025, { mat: 'paint', tint: '#96968f' })
     g.block(m, (b - a) / 2 - 0.06, 0.95, (b - a) / 2 + 0.06, 0.98, 0.02, 0.06, IRON)
     f.block(m, (a + b) / 2 - 0.5, 2.08, (a + b) / 2 - 0.24, 2.22, 0, 0.09, { mat: 'paint', tint: '#a88d4d' })
   }
@@ -467,9 +467,9 @@ export function no21(fine: boolean) {
   const [r, top] = RIDGE
   plate(m, f, [[0, HANG, EAVE], [L, HANG, EAVE], [L, r, top], [0, r, top]], TILE, GUTTER, fine) // prettier-ignore
   plate(m, f, [[L, BACK - 0.35, 13.1], [0, BACK - 0.35, 13.1], [0, r, top], [L, r, top]], TILE, GUTTER, fine) // prettier-ignore
-  // ---- the south gable, dark as the front where it looks over the roof of no. 19
+  // ---- the south gable, hung with dark slates where it looks over the roof of no. 23
   const s = flank(f, L, BACK, 0, 'right')
-  skin(out, s.f, [[0, -0.8], [-BACK, -0.8], [-BACK, 13.3], [r - BACK, top + 0.02], [0, 13.2]], DARK, [], fine, 0, 0) // prettier-ignore
+  skin(out, s.f, [[0, -0.8], [-BACK, -0.8], [-BACK, 13.25], [-r, top + 0.02], [0, 13.25]], { mat: 'roof-tile', tint: '#3b3836' }, [], fine, 0, 0) // prettier-ignore
   // ---- the yard: plain plaster, and a bay with a flat roof
   const yard = line([217.27, 22.18], [217.05, 30.5], Z),
     sleep = [78, 79].map(k => windows(sash(1.3, 1.4, REAR, { deep: 0.18, seed: k }), fine)),

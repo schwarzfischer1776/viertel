@@ -15,7 +15,7 @@ type Spot = readonly [number, number, number]
 /** On the house side of Bismarckallee. The one at 162 was measured in two photos. */
 const ALLEE: readonly Spot[] = [[40.7, 138.78, 332], [97.05, 169.19, 332], [162.1, 212.3, 319]], // prettier-ignore
   /** Scharnhorststraße, three between Richard-Schirrmann-Weg and number 32 measured in photos; the rest from the register of the city. */
-  SCHARNHORST: readonly Spot[] = [[35.2, 8.35, 325], [42.6, 24.9, 148], [66.4, 41.9, 148], [94.4, 60.2, 148], [145.58, 68.63, 341], [172.91, 87.43, 161], [209.01, 91.07, 333], [233.42, 113.42, 153]], // prettier-ignore
+  SCHARNHORST: readonly Spot[] = [[35.2, 8.35, 325], [42.6, 24.9, 148], [66.4, 41.9, 148], [94.4, 60.2, 148], [153.7, 81.1, 161], [172.91, 87.43, 161], [209.01, 91.07, 333], [233.42, 113.42, 153]], // prettier-ignore
   /** Körnerstraße: three measured in photos; the rest from the register. */
   KOERNER: readonly Spot[] = [[143.31, 173.53, 60], [160.55, 143.81, 60], [177.39, 109.92, 60], [191.35, 79.82, 90], [194.74, 15.88, 90], [218.7, 42.75, 5], [30.31, 129.15, 90], [36.87, 97.24, 270], [28.78, 65.5, 90]] // prettier-ignore
 

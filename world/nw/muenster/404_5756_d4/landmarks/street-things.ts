@@ -3,7 +3,7 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
 import { ground, road } from './plans.ts'
-import { crownAt } from './street-crown.ts'
+import { crownAt, crownTop } from './street-crown.ts'
 import { BEFORE, KERBS } from './street-data.ts'
 
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
@@ -141,6 +141,8 @@ export function covers(out: Part, places: readonly V2[]) {
     }
   }
 }
+/** How strong one of the stains over an old dash is. */
+const COVER = 0.93
 type Ribbons = readonly (readonly number[])[]
 const corner = (p: readonly number[], i: number, up: number): V3 => [p[i * 3] / 100, p[i * 3 + 1] / 100, 57 + p[i * 3 + 2] / 1000 + up]
 /** White lines on the road, worn unevenly by tyres. */
@@ -153,18 +155,32 @@ export function ribbons(out: Part, list: Ribbons) {
         { mat: 'plain', tint: ['#cbc9c1', '#c4c2ba', '#b9b7af'][Math.floor(r() * 3)] },
       )
 }
-/** Dashes of the survey that are not there any more. The kit draws them in front of everything that lies on the road, only stains lie over them.
- *  Near the eye the crown of the road (street-crown.ts) hides them. Far away they would come through it, a few pixels wide, and there these stains
- *  darken them. They lie a little deeper than the dashes, so that they come through at the same distance and not before. */
+/** Dashes of the survey that are not there any more. Near the eye the crown of the road (street-crown.ts) hides them. Farther away the kit's
+ *  depth bias, which is twice the slope of the depth, pulls them through it, a few pixels wide. Stains have a bias of three times that slope, so
+ *  one that lies deeper than the dash by half of what covers the dash comes through at the same distance, and in front of it. Four of them
+ *  always overlap and take just as much light as turns the white of a marking into the grey of this asphalt. */
 export function blacked(out: Part, list: Ribbons) {
+  const REACH = 4,
+    WIDE = 1.35
   for (const p of list) {
-    const at = (i: number, side: 0 | 1) => corner(p, i * 2 + side, -0.018)
-    // every stain is darkest in its middle; five of them always overlap, so the sum stays even along the dash
-    const n = p.length / 6 - 1
-    for (let i = -4; i < n; i++) {
-      const [a, b] = [Math.max(0, i), Math.min(n, i + 5)]
-      out.stains.push({ kind: 'seam', p: [at(a, 0), at(a, 1), at(b, 1), at(b, 0)], w: 0.2, h: 0.5, strength: 0.85 })
-    }
+    const n = p.length / 6 - 1,
+      at = (i: number, side: 0 | 1): V3 => {
+        // before the first and after the last place the line goes straight on
+        const k = Math.max(0, Math.min(n - 1, Math.floor(i))),
+          [a, b, c, d] = [
+            corner(p, k * 2 + side, 0),
+            corner(p, k * 2 + 2 + side, 0),
+            corner(p, k * 2 + 1 - side, 0),
+            corner(p, k * 2 + 3 - side, 0),
+          ],
+          on = (q: V3, r: V3, j: 0 | 1 | 2) => q[j] + (r[j] - q[j]) * (i - k),
+          [x, y, z] = [on(a, b, 0), on(a, b, 1), on(a, b, 2)],
+          [u, v] = [(x + on(c, d, 0)) / 2, (y + on(c, d, 1)) / 2],
+          top = crownTop(u, v)
+        return [u + (x - u) * WIDE, v + (y - v) * WIDE, z - Math.max(0.004, top === null ? 0 : (top - z) * 0.48)]
+      }
+    for (let i = -2; i < n - 1; i++)
+      out.stains.push({ kind: 'seam', p: [at(i, 0), at(i, 1), at(i + REACH, 1), at(i + REACH, 0)], w: 0.2, h: 0.5, strength: COVER }) // prettier-ignore
   }
 }
 /** The stairs from Bismarckallee down to the path at the lake: seven treads, a landing, five treads, as the aerial picture shows them. Their
