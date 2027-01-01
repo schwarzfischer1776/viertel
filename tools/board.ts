@@ -36,6 +36,7 @@ export type Board = {
   tasks: Omit<Task, 'city' | 'far'>[]
   kinds: typeof KINDS
 } & Districts
+const STREETS = new Set(['residential', 'living_street', 'tertiary', 'secondary', 'unclassified'])
 const ringArea = (p: number[]) => {
   let a = 0
   for (let i = 0; i < p.length; i += 2) {
@@ -67,6 +68,27 @@ function streetView(r: Recipe | undefined, s: Survey): [number, number, number] 
     if (!s.buildings.some(h => h.foot.filter(inside).length % 2)) return [x, y, a]
   }
 }
+/** The street corner nearest to the middle of freshly surveyed blocks: the exact middle is often inside a house. */
+function streetAmid(city: string, ids: string[]): [number, number] | undefined {
+  const origins = ids.map(blockOrigin),
+    mid = [0, 1].map(i => origins.reduce((a, o) => a + o[i], 0) / ids.length + BLOCK / 2)
+  let best: [number, number] | undefined,
+    least = Infinity
+  ids.forEach((id, i) => {
+    for (const { c, p } of surveyOf(city, id).roads) {
+      if (!STREETS.has(c)) continue
+      for (let j = 0; j < p.length; j += 2) {
+        const x = p[j] / 100,
+          y = p[j + 1] / 100
+        if (x < 0 || x >= BLOCK || y < 0 || y >= BLOCK) continue
+        const at: [number, number] = [origins[i][0] + x, origins[i][1] + y],
+          d = Math.hypot(at[0] - mid[0], at[1] - mid[1])
+        if (d < least) [best, least] = [at, d]
+      }
+    }
+  })
+  return best
+}
 export function boardOf(c: City): Board {
   const { blocks } = indexOf(c),
     earlier = earlierOf(c.path),
@@ -78,7 +100,9 @@ export function boardOf(c: City): Board {
     land: c.state,
     seed: c.seed,
     surveyed: c.tiles,
-    recent: recentOf(c.path, new Set(Object.keys(blocks).filter(id => blocks[id].level > 1))),
+    recent: recentOf(c.path, new Set(Object.keys(blocks).filter(id => blocks[id].level > 1)), new Set(Object.keys(blocks))).map(t =>
+      t.survey ? { ...t, survey: { ...t.survey, at: streetAmid(c.path, t.survey.blocks) } } : t,
+    ),
     blocks: Object.fromEntries(
       Object.entries(blocks).map(([id, b]) => {
         const r = recipeOf(c.path, id),
