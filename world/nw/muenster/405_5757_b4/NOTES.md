@@ -60,7 +60,7 @@ No free ground photo of the library stairs or of the Spiegelturm stairs turned u
 For b3: the brown lane and the racks stop at y 0, where b3 goes on with a narrower path of pale slabs. In the photo the lane continues to Jesuitengang. The mapped paths meet the foot of the library stairs there too.
 
 ## Detail check
-- Level: Ultra
+- Level: Polished
 - Buildings: Checked the aerial and plan against all large street fronts, including the collegiate court, riverside backs and both libraries. Hand-built ULB hall and wings, corrected the church doors, sills and tracery, and adjusted façades along Frauenstraße and Spiegelturm. ULB roof breaks and church pinnacles checked from (258,96) and (−114,177) respectively.
 - Ground: Two-tone raised deck, three stair approaches, paving rows and channels at the square and lane, dark bands at the Philosophikum, and crossings over and under the Aa bridge. Checked the seams to a4 and b3 and the Spiegelturm approach from c4. Three stairs between river, library and Spiegelturm with landings, quay and terrace; clinker lane to the garden gate.
 - Green: Nine registered limes between (94.48,174.01) and (149.95,159.44) have crown radii of 5–6.3 m. Kept the summer foliage and openings to the church despite leafless winter sources. The clipped Marianum hedges are 0.65–0.70 m wide with a gap of about 4.7 m. Fine planting under the canopy and hedge heights are estimated. Ivy and shrubs on the river bank, a planted slope beside the Spiegelturm stairs and four hedges along the library garden and river path; one maple moved out of the stairs.
