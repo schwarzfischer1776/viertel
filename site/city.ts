@@ -982,8 +982,9 @@ export function livingMap(b: Board, de: Germany, base: string, on: On) {
     updateCredits,
     highlight,
     creditsFor: (id: string) => credits.get(id),
-    select(id?: string) {
-      for (const [k, c] of cells) c.classList.toggle('sel', k === id)
+    select(...ids: string[]) {
+      for (const [k, c] of cells) c.classList.toggle('sel', ids.includes(k))
+      map.classList.toggle('several', ids.length > 1)
       drawLines()
     },
     mark(k: string | null) {

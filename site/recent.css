@@ -130,6 +130,23 @@
   height: 100%;
   position: absolute;
 }
+/* A survey has no postcard: its square kilometre, freshly divided into blocks. */
+.build-list .opened {
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, #fffefa 2px, transparent 2px) -1px 0 / 25% 100%,
+    linear-gradient(#fffefa 2px, transparent 2px) 0 -1px / 100% 25%,
+    #e6cfc3;
+}
+.build-name .about {
+  display: block;
+}
+.build-name .about span {
+  display: block;
+}
+.build-name .about span::before {
+  content: none;
+}
 .build-name strong {
   margin-right: 50px;
   font-size: 16px;
@@ -208,8 +225,8 @@
 .browsing .cell em {
   display: none;
 }
-/* Let the selected build retain its contrast on busy streets. */
-#map.browsing .cell.sel::after {
+/* Let the selected build retain its contrast on busy streets. Every square casts this veil over the whole map, so a survey's 16 go without. */
+#map.browsing:not(.several) .cell.sel::after {
   background: transparent;
   box-shadow: 0 0 0 100vmax rgb(255 255 255 / 0.32);
 }

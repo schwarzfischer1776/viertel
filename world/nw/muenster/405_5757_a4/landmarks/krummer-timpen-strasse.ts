@@ -69,13 +69,20 @@ const NW: readonly V2[] = [
     [174, 44.2],
     [171.9, 40.2],
   ],
-  /** Garden wall, its outside on the right. */
-  WALL: readonly V2[] = [
-    [207.2, 68.2],
-    [201.6, 64.1],
-    [196.2, 59.7],
-    [190.8, 55],
-    [188.1, 52.7],
+  /** Garden wall, its outside on the right. A gap of 1.6 m leads to the bicycle stands and the metal stairs up to the deck of the library:
+   *  in the aerial picture the wall ends there, and OpenStreetMap has a path through it. */
+  WALL: readonly (readonly V2[])[] = [
+    [
+      [207.2, 68.2],
+      [201.6, 64.1],
+      [199.43, 62.33],
+    ],
+    [
+      [198.19, 61.32],
+      [196.2, 59.7],
+      [190.8, 55],
+      [188.1, 52.7],
+    ],
   ]
 
 /** A joint in the road filled with mastic: it wavers, is never equally wide and gets darker where wheels cross it. */
@@ -121,11 +128,12 @@ function build({ fine }: Context): Part {
     q = random('timpen')
   // ---- the garden wall of the university, dark brick like the house behind it
   const BRICK = clinker('#5f3d38')
-  for (let i = 0; i + 1 < WALL.length; i++) {
-    const [a, b] = [WALL[i], WALL[i + 1]],
-      top = (p: V2) => walk(...p) + 1.5
-    wall(all, a, b, 0.3, [56.5, 56.5], [top(a), top(b)], BRICK, { mat: 'concrete', tint: '#77716b' }, 0.5)
-  }
+  for (const piece of WALL)
+    for (let i = 0; i + 1 < piece.length; i++) {
+      const [a, b] = [piece[i], piece[i + 1]],
+        top = (p: V2) => walk(...p) + 1.5
+      wall(all, a, b, 0.3, [56.5, 56.5], [top(a), top(b)], BRICK, { mat: 'concrete', tint: '#77716b' }, 0.5)
+    }
   for (const [x, y] of [
     [192.15, 59.2],
     [215.95, 78.75],
@@ -173,16 +181,17 @@ function build({ fine }: Context): Part {
       cycle(kinds[i % 5], tints[i], i % 4 === 1, (i % 2 ? 1 : -1) * (0.05 + (i % 3) * 0.03), fine),
     ),
     list = [
-      ...row(SE, 183.4, 201.6, 1.05, [0.56, 0.86], 180, [
-        [184.6, 185.5],
+      // nobody parks in front of the two ways to the library: the slot beside the pier and the gap in the wall
+      ...row(SE, 185.5, 201.6, 1.05, [0.56, 0.86], 180, [
         [191.5, 192.7],
+        [195.9, 198.4],
       ]),
       ...row(SE, 203.5, 219.6, 1.05, [0.62, 1.25], 180, [
         [205.8, 207.4],
         [211, 213.2],
         [215.2, 216.4],
       ]),
-      ...row(SE, 176.2, 181.6, 1.05, [0.6, 0.95], 180, [[178, 179.2]]),
+      ...row(SE, 176.2, 180.2, 1.05, [0.6, 0.95], 180, [[178, 179.2]]),
       ...row(NW, 173.9, 180.3, -1.02, [0.55, 0.78], 166, []),
       ...row(NW, 205.6, 207.9, 2.3, [0.7, 1], 80, []),
     ]
@@ -330,7 +339,8 @@ function build({ fine }: Context): Part {
   weeds(m, [168.7, 50.6], [180.7, 61.3], 60, 'timpen 61')
   weeds(m, [195.9, 75.4], [203, 81.5], 22, 'timpen 64')
   weeds(m, [203.5, 81.8], [211, 87.4], 12, 'timpen 65')
-  weeds(m, [188, 53.1], [207, 68.6], 46, 'timpen wall')
+  weeds(m, [188, 53.1], [197.9, 61.5], 24, 'timpen wall')
+  weeds(m, [199.8, 63], [207, 68.6], 20, 'timpen wall north')
   leaves(m, SE.slice(2, 7), 260, 'timpen south')
   leaves(m, NW.slice(3, 9), 170, 'timpen north')
   return shift(bond(all))
