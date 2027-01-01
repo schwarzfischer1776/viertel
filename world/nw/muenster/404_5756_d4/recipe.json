@@ -1,6 +1,6 @@
 {
  "title": "Bismarckallee am Aasee",
- "stage": "draft",
+ "stage": "finished",
  "by": [
   "schwarzfischer1776"
  ],
@@ -6698,7 +6698,7 @@
      99.0
     ],
     [
-     184.7,
+     185.1,
      96.9
     ],
     [
@@ -7634,32 +7634,56 @@
      105.95
     ],
     [
-     184.9,
+     184.3,
      103.6
     ],
     [
-     185.7,
+     185.1,
      101.2
     ],
     [
-     185.9,
+     185.8,
      99.0
     ],
     [
-     185.3,
+     185.6,
      96.9
     ],
     [
-     183.9,
-     95.2
+     185.1,
+     94.6
     ],
     [
-     182.0,
-     93.4
+     184.3,
+     91.6
     ],
     [
-     180.5,
-     91.4
+     183.4,
+     89.6
+    ],
+    [
+     182.1,
+     88.1
+    ],
+    [
+     180.7,
+     87.1
+    ],
+    [
+     179.1,
+     86.1
+    ],
+    [
+     178.1,
+     86.0
+    ],
+    [
+     177.3,
+     86.9
+    ],
+    [
+     175.4,
+     88.2
     ],
     [
      177.0,
@@ -8173,28 +8197,44 @@
      99.0
     ],
     [
-     184.7,
+     185.1,
      96.9
     ],
     [
-     183.3,
-     95.2
+     184.6,
+     94.6
     ],
     [
-     181.4,
-     93.4
+     183.8,
+     92.0
     ],
     [
-     179.9,
-     91.4
+     182.9,
+     90.0
     ],
     [
-     178.97,
-     88.3
+     181.6,
+     88.5
     ],
     [
-     176.28,
-     86.92
+     180.2,
+     87.5
+    ],
+    [
+     178.6,
+     86.5
+    ],
+    [
+     177.6,
+     86.4
+    ],
+    [
+     176.8,
+     87.3
+    ],
+    [
+     175.31,
+     86.65
     ],
     [
      172.42,
@@ -17779,6 +17819,27 @@
   ],
   [
    "bikes",
+   179.0,
+   88.0,
+   62,
+   1
+  ],
+  [
+   "bikes",
+   188.4,
+   82.4,
+   150,
+   4
+  ],
+  [
+   "bikes",
+   193.2,
+   82.0,
+   150,
+   3
+  ],
+  [
+   "bikes",
    14.63,
    15.23,
    59,
@@ -19125,5 +19186,112 @@
    "r": 1.2,
    "h": 0
   }
+ ],
+ "about": "The red cycle street under the planes beside the Aasee, the Mensa with its roof terrace and glass boxes, the villas of Bismarckallee and the brick and plaster rows of Scharnhorststraße and Körnerstraße.",
+ "view": [
+  181,
+  240,
+  226,
+  7,
+  58,
+  2.3
+ ],
+ "compared": [
+  {
+   "view": [
+    173.11,
+    233.16,
+    229.67,
+    14.66,
+    68.7,
+    1.11
+   ],
+   "photo": "https://www.mapillary.com/app/?pKey=961022749893362",
+   "by": "Morina, CC BY-SA 4.0",
+   "differs": "21 May 2026, against a low sun under thin cloud, here it is a clear day with the sun in the south. The crowns of the kit are denser and brighter, its plane trunks plainer. The photo leans by 4.6 degrees. Bicycles and a scooter stand elsewhere."
+  },
+  {
+   "view": [
+    146.02,
+    168.63,
+    145.06,
+    15.23,
+    68.63,
+    0.95
+   ],
+   "photo": "https://www.mapillary.com/app/?pKey=1503705727879946",
+   "by": "Morina, CC BY-SA 4.0",
+   "differs": "The dark spruce at the corner of no. 2 stands a little further back here and the kit draws it looser. The advertising banner on the fence is left out. Cars stand elsewhere. The photo leans by three degrees."
+  },
+  {
+   "view": [
+    184.68,
+    90.38,
+    208.56,
+    10.15,
+    68.7,
+    1.27
+   ],
+   "photo": "https://www.mapillary.com/app/?pKey=4410895315822121",
+   "by": "Morina, CC BY-SA 4.0",
+   "differs": "The posters before the café carry invented pictures and the names on the shops are neutral words. The palm is the one of the kit, with fewer and larger leaves. The kerb of the near corner runs a few decimetres off. The photo leans by 5.7 degrees."
+  },
+  {
+   "view": [
+    93.42,
+    55.06,
+    241.4,
+    16.34,
+    68.68,
+    1.11
+   ],
+   "photo": "https://www.mapillary.com/app/?pKey=1699449204389464",
+   "by": "Morina, CC BY-SA 4.0",
+   "differs": "The photo looks into the sun and its walls are darker and bluer. Bins stand elsewhere, no window is tilted open here. The photo leans by 5.4 degrees."
+  }
+ ],
+ "problems": [
+  [
+   215,
+   248,
+   "ground",
+   "The paved forecourt of the Mensa, its bicycle rails and setts lie in the block to the north, which still has lawn and a path there. Positions are in NOTES.md."
+  ],
+  [
+   230,
+   215,
+   "outline",
+   "Kitchen, offices, tower and Agora of the Mensa: roofs from the air, walls and windows inferred. No free photo shows the back."
+  ],
+  [
+   48,
+   85,
+   "outline",
+   "The saw-tooth block in Richard-Schirrmann-Weg: roof and bays from the air, all its walls inferred."
+  ],
+  [
+   130,
+   120,
+   "near",
+   "Yards behind Scharnhorststraße and Körnerstraße: backs of the houses, doors and balconies inferred, ground from the air."
+  ],
+  [
+   100,
+   190,
+   "green",
+   "The planes of the kit are denser and brighter than the old ones by the lake, and their bark hardly peels."
+  ],
+  [
+   57,
+   139,
+   "light",
+   "The glass front of no. 25 and the big panes of the Mensa are dark by paint. The trees across the street do not show in them."
+  ],
+  [
+   185,
+   98,
+   "near",
+   "Hedge and ground cover round the lime at the corner are looser than in the photos."
+  ]
  ]
 }

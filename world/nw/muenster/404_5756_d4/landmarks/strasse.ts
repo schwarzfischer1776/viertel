@@ -55,7 +55,7 @@ export default inPlace(
     set(sunshade(4.2), [187.4, 75.3, 30])
     set(sunshade(3), [182, 75.9, 35])
     set(noStopping(0), [183.5, 82.1, 250])
-    set(noStopping(0), [179.7, 87.4, 150])
+    set(noStopping(0), [178.9, 87.3, 150])
     // in the yard behind Scharnhorststraße 31, which the survey leaves empty
     set(carport(12.4, 5.2, 2.45), [139.3, 45.4, 184])
     set(carport(14.6, 5.4, 2.45), [136, 32.3, 180])

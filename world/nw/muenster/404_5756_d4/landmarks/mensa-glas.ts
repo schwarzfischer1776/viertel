@@ -133,6 +133,14 @@ const DEEP = 0.36, // glass behind the line of the roof's edge
   FREE = 0.05 // the tubes' middle behind it
 /** Panes that mirror a shady avenue: dark, a little green, no two alike. They meet behind every second tube, `d` behind the front. */
 export function mirror(m: Mesh, f: Face, l: number, v: number, r: number, top: number, tubes: readonly number[], d = -DEEP) {
+  // from within it is a dark wall: nobody looks through the corner and out into the sky
+  if (d === -DEEP)
+    m.face(
+      rect(l, v, r, top)
+        .map(q => f.at(q[0], q[1], d - 0.02))
+        .reverse(),
+      { mat: 'plain', tint: '#1b211b' },
+    )
   const at = [v, ...tubes.filter((h, i) => i % 2 === 1 && h > v + 0.4 && h < top - 0.3), top],
     dice = random(`${f.o[0]} ${l} ${v}`)
   for (let i = 0; i + 1 < at.length; i++) {
@@ -152,14 +160,24 @@ export function dim<T extends { part?: Part }>(o: T): T {
   return o
 }
 /** What one sees through the glass: a dim hall three metres deep with slim columns, and the edge of an upper floor if it has one. */
-function inside(out: Part, path: readonly V2[], o: { z: number; sill: number; top: number; slab: number; deep: number }) {
+type Hall = {
+  z: number
+  sill: number
+  top: number
+  slab: number
+  deep: number
+  /** Tables along a side of the hall, by number of the side: how far from its left end. */ tables?: Readonly<
+    Record<number, readonly number[]>
+  >
+}
+function inside(out: Part, path: readonly V2[], o: Hall) {
   const m = out.m,
     off = mitres(path, false),
     at = (i: number, d: number): V2 => [path[i][0] - off[i][0] * d, path[i][1] - off[i][1] * d],
     row = (d: number) => path.map((_, i) => at(i, d)),
     [near, far, back] = [row(DEEP + 0.03), row(o.deep), row(o.deep + 0.5)],
     low = o.z + o.sill,
-    high = o.z + o.top - 0.42, // the ceiling stays below the felt of the roof
+    high = o.z + o.top - 0.62, // the ceiling stays below the felt of the roof
     level = (a: readonly V2[], b: readonly V2[], z: number, up: boolean, p: Paint) => {
       const ring = [...a, ...[...b].reverse()].map((q): V3 => [q[0], q[1], z])
       m.face(up ? ring : ring.reverse(), p)
@@ -168,6 +186,8 @@ function inside(out: Part, path: readonly V2[], o: { z: number; sill: number; to
     EDGE: Paint = { mat: 'plain', tint: '#2b312b' }
   level(near, far, low - 0.02, true, { mat: 'plain', tint: '#171815' })
   level(near, back, high - 0.02, false, { mat: 'plain', tint: '#1b1f1b' })
+  // a second sheet above it, or the sun finds the joint between ceiling and wall
+  level(near, back, high + 0.18, false, WALL)
   // the strip between ceiling and roof edge
   for (let i = 0; i + 1 < path.length; i++)
     m.face(
@@ -231,17 +251,62 @@ function inside(out: Part, path: readonly V2[], o: { z: number; sill: number; to
           [0.11, high - low],
         ],
         10,
-        { mat: 'plain', tint: '#2c3a30' },
+        { mat: 'plain', tint: '#4a5a4e' },
       )
     }
+    const { f } = line(a, b, low)
+    for (const u of o.tables?.[i] ?? []) table(m, f, u)
   }
+}
+/** A table for four behind the glass, chairs on both sides, a lamp above it. A guess: the panes mirror too much to see what stands there. */
+function table(m: Mesh, f: Face, u: number) {
+  const WOOD: Paint = { mat: 'plain', tint: '#a58a63' },
+    LEG: Paint = { mat: 'plain', tint: '#6f7476' },
+    CHAIR: Paint = { mat: 'plain', tint: '#8c4a34' }
+  f.block(m, u - 0.6, 0.71, u + 0.6, 0.745, -0.35, 0.35, WOOD)
+  for (const x of [-0.5, 0.5]) f.block(m, u + x - 0.03, 0, u + x + 0.03, 0.71, -0.03, 0.03, LEG)
+  for (const x of [-0.3, 0.3])
+    for (const k of [-1, 1]) {
+      const [d0, d1] = k > 0 ? [0.22, 0.6] : [-0.6, -0.22],
+        back = k > 0 ? [0.57, 0.6] : [-0.6, -0.57]
+      f.block(m, u + x - 0.2, 0.43, u + x + 0.2, 0.46, d0, d1, CHAIR)
+      f.block(m, u + x - 0.19, 0.58, u + x + 0.19, 0.84, back[0], back[1], CHAIR)
+      for (const e of [-0.18, 0.18]) f.block(m, u + x + e - 0.012, 0, u + x + e + 0.012, 0.84, back[0], back[1], LEG)
+      for (const e of [-0.18, 0.18])
+        f.block(m, u + x + e - 0.012, 0, u + x + e + 0.012, 0.43, k > 0 ? d0 : d1 - 0.024, k > 0 ? d0 + 0.024 : d1, LEG)
+    }
+  f.block(m, u - 0.006, 2.2, u + 0.006, 3.4, -0.006, 0.006, LEG)
+  lathe(
+    m,
+    f.at(u, 1.98, 0),
+    [
+      [0.19, 0],
+      [0.16, 0.12],
+      [0.03, 0.22],
+      [0, 0.22],
+    ],
+    12,
+    { mat: 'plain', tint: '#c9c6ba' },
+  )
+  lathe(
+    m,
+    f.at(u, 1.9, 0),
+    [
+      [0, 0],
+      [0.07, 0.03],
+      [0.09, 0.08],
+      [0.07, 0.13],
+    ],
+    10,
+    { mat: 'glow', tint: '#ffe2ae' },
+  )
 }
 /** The glass front along the edge of its roof, `path` from left to right as one sees it from outside. */
 export function curtain(
   out: Part,
   path: readonly V2[],
   facets: readonly Facet[],
-  o: { z: number; sill: number; top: number; tubes: readonly number[]; slab: number; deep: number; hall: readonly V2[] },
+  o: Hall & { tubes: readonly number[]; hall: readonly V2[] },
   fine: boolean,
 ) {
   const m = out.m,
@@ -472,7 +537,7 @@ export function foyer(out: Part, fine: boolean) {
       // above the terrace the same front turns the corner once more
       { posts: [0.34, 2.1, 3.9, 5.7, 6.6], from: Array(6).fill(5.45), cut: [[0, 9, 5.45]] },
     ],
-    { z: ZERO, sill: 0.93, top, tubes: TUBES, slab: 4.5, deep: 3.4, hall: [...path, E] },
+    { z: ZERO, sill: 0.93, top, tubes: TUBES, slab: 4.5, deep: 3.4, hall: [...path, E], tables: { 0: [1.1, 3] } },
     fine,
   )
   const de = line(D, E, ZERO)
@@ -499,6 +564,7 @@ export function foyer(out: Part, fine: boolean) {
   ] as const) {
     gates(out, f, u0, u1, floor, 3.12, -0.3, fine)
     f.block(m, u0, 3.1, r1, 3.2, -0.38, -0.18, POST)
+    f.block(m, u1 - 0.01, -0.3, r0 + 0.01, 3.1, -0.42, -0.28, POST)
     canopy(out, f, c0, c1, 3.52, f === ab.f ? [1.58, 4] : [1.38, 3.79], fine)
     // the doorstep: a slab before the leaves, a finger's breadth above the ground at its highest corner
     const lies = [0, 0.25, 0.5, 0.75, 1].flatMap(k =>
@@ -508,8 +574,11 @@ export function foyer(out: Part, fine: boolean) {
         }),
       ),
       up = Math.max(floor, ...lies.map(h => h + 0.05))
-    f.block(m, u0 - 0.35, Math.min(...lies) - 0.2, r1 + 0.1, up, -0.5, 0.75, { mat: 'paving', tint: '#a19d94' })
-    out.hit.face([f.at(u0 - 0.35, up, 0.75), f.at(r1 + 0.1, up, 0.75), f.at(r1 + 0.1, up, -0.4), f.at(u0 - 0.35, up, -0.4)], 'plain')
+    // the north-eastern door is level with the forecourt
+    if (f === bc.f) {
+      f.block(m, u0 - 0.35, Math.min(...lies) - 0.2, r1 + 0.1, up, -0.5, 0.75, { mat: 'paving', tint: '#a19d94' })
+      out.hit.face([f.at(u0 - 0.35, up, 0.75), f.at(r1 + 0.1, up, 0.75), f.at(r1 + 0.1, up, -0.4), f.at(u0 - 0.35, up, -0.4)], 'plain')
+    }
     if (f === ab.f) {
       // beside this door a steel panel of full height
       f.block(m, r0, floor, r1, 3.1, -0.34, -0.27, { mat: 'paint', tint: '#4b4a4a' })
@@ -626,7 +695,7 @@ export function western(out: Part, fine: boolean) {
     top = 8.14,
     { ne, nw, sw, se } = BOX,
     [a, b, c, d] = [ne, nw, sw, se].map(q => P(q[0], q[1])),
-    o = { z: ZERO, sill: 0.42, top, tubes: BOXTUBES, slab: 4.2, deep: 1.9, hall: [d, a, b, c] }
+    o = { z: ZERO, sill: 0.42, top, tubes: BOXTUBES, slab: 4.2, deep: 1.9, hall: [d, a, b, c], tables: { 2: [0.95, 2.45, 5.6] } }
   curtain(
     out,
     [P(35.72, 1.15), a, b, c],
@@ -647,6 +716,13 @@ export function western(out: Part, fine: boolean) {
   // the free-standing corner of the glass, where the white wing ends
   const k = wall([35.75, 0.4], ne, ZERO)
   k.f.block(m, 0, -0.6, k.L - 0.36, 5.5, -0.42, -0.36, SHADE)
+  if (fine) {
+    const w = wall(se, ne, ZERO)
+    m.face([w.f.at(w.L, 0.2, -DEEP - 0.08), w.f.at(0, 0.2, -DEEP - 0.08), w.f.at(0, 5.4, -DEEP - 0.08), w.f.at(w.L, 5.4, -DEEP - 0.08)], {
+      mat: 'plain',
+      tint: '#1b211b',
+    })
+  }
   for (const u of [0.15, 0.62]) k.f.block(m, u - 0.05, 0.3, u + 0.05, 5.5, -0.36, -0.22, { mat: 'paint', tint: '#5d6265' })
 
   // the door to the lane, with steps, a landing of grating and a steel railing

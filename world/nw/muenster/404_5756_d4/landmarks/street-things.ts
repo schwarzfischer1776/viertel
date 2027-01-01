@@ -235,9 +235,9 @@ export function boards(): Part {
   return p
 }
 /** The large square parasol of a café, beige, a little faded. */
-export function sunshade(w: number): Part {
+export function sunshade(w: number, cloth = '#7d6c5b'): Part {
   const p = new Part(),
-    CLOTH = paint('#7d6c5b'),
+    CLOTH = paint(cloth),
     UNDER = paint('#4f453b'),
     h = w / 2,
     rim: V3[] = [[-h, -h, 2.25], [h, -h, 2.25], [h, h, 2.25], [-h, h, 2.25]], // prettier-ignore
@@ -253,6 +253,32 @@ export function sunshade(w: number): Part {
   tube(p.m, [[0, 0, 0], [0, 0, 3.1]], 0.035, 8, paint('#4a3c31'), true) // prettier-ignore
   box(p.m, [0, 0, 0], 0.8, 0.8, 0.12, 0, paint('#56544f'), true)
   box(p.hit, [0, 0, 0], 0.5, 0.5, 2.2)
+  return p
+}
+/** A round table and its light chairs, each pushed away a little differently. */
+export function seats(n: number, seed: number): Part {
+  const p = new Part(),
+    WHITE = paint('#c9c9c4'),
+    LEG: Paint = { mat: 'metal', tint: '#9a9da0' },
+    r = random(`seats ${seed}`)
+  lathe(p.m, [0, 0, 0], [[0, 0.73], [0.38, 0.73], [0.38, 0.75], [0, 0.75]], 14, WHITE) // prettier-ignore
+  box(p.m, [0, 0, 0.02], 0.06, 0.06, 0.71, 0, LEG)
+  box(p.m, [0, 0, 0], 0.5, 0.5, 0.025, 0.4, LEG)
+  box(p.hit, [0, 0, 0], 0.5, 0.5, 0.75)
+  for (let i = 0; i < n; i++) {
+    const w = (i / n) * Math.PI * 2 + r() * 0.5,
+      far = 0.62 + r() * 0.2,
+      c = [Math.cos(w), Math.sin(w)],
+      turn = w + (r() - 0.5) * 0.5,
+      at = (x: number, y: number, z: number): V3 => [
+        c[0] * far + x * Math.cos(turn) - y * Math.sin(turn),
+        c[1] * far + x * Math.sin(turn) + y * Math.cos(turn),
+        z,
+      ]
+    box(p.m, at(0, 0, 0.44), 0.42, 0.42, 0.025, turn, WHITE)
+    box(p.m, at(0.2, 0, 0.6), 0.02, 0.42, 0.24, turn, WHITE)
+    for (const [x, y] of [[-0.18, -0.18], [-0.18, 0.18], [0.2, -0.19], [0.2, 0.19]]) box(p.m, at(x, y, 0), 0.025, 0.025, x > 0 ? 0.84 : 0.44, turn, LEG) // prettier-ignore
+  }
   return p
 }
 /** A carport in a yard: a folded roof with a slight fall on thin posts. */
