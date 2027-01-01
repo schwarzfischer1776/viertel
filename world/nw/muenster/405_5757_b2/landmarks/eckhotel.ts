@@ -2,14 +2,21 @@
 //
 // Footprint: survey. Heights: official surface model, read every metre (main wing 15.3 m with a tiled roof up to 20.4 m on
 // it, wing at the back 6.9 m, vaulted hall 8.8 m, dark house in the east 9.6 rising to 13.9 m). Roofs: aerial picture 2026.
-// Fronts: street pictures of 5 August 2016 (Mapillary, mpw) from Grüne Gasse. ASSUMED: everything in the courtyard.
+// Fronts: street pictures of 5 August 2016 (Mapillary, mpw) from Grüne Gasse, of 10 August and 19 September 2025 (Mapillary, Morina) from
+// Aegidiistraße; that front was straightened onto a metre grid, good to about 0.3 m. ASSUMED: everything in the courtyard, the attic windows.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, lathe, prism } from '../../../../../kit/shapes.ts'
-import { ccw, evenly, local, pane, rim, saddle, volume } from './teile.ts'
+import { fenster } from './fassade.ts'
+import { ccw, evenly, letter, local, pane, rail, rim, saddle, volume } from './teile.ts'
 
 const WHITE: Paint = { mat: 'plaster', tint: '#dcdbd6' },
-  CLAD: Paint = { mat: 'brick-fine', tint: '#a89f92' },
+  /** Blocks of pale, sandy concrete stone. */
+  CLAD: Paint = { mat: 'dressed', tint: '#958b78' },
+  BAND: Paint = { mat: 'concrete', tint: '#b5ae9f' },
+  TAUPE: Paint = { mat: 'plaster', tint: '#8d857c' },
+  BOX: Paint = { mat: 'plaster', tint: '#cfd0cf' },
+  BLACK: Paint = { mat: 'metal', tint: '#26282b' },
   GREY: Paint = { mat: 'metal', tint: '#7b8186' },
   RED: Paint = { mat: 'paint', tint: '#8e2a22' },
   DARK: Paint = { mat: 'concrete', tint: '#4a4b50' },
@@ -19,6 +26,9 @@ const WHITE: Paint = { mat: 'plaster', tint: '#dcdbd6' },
   SILVER: Paint = { mat: 'metal', tint: '#aeb4b6' },
   PALE: Paint = { mat: 'metal', tint: '#d3d6d6' }
 
+/** Axes of the corner's front to Grüne Gasse; the first four metres stay closed. */
+const CORNER_AXES = [5.6, 8.5, 11.4, 14.4]
+const PILLAR: Paint = { mat: 'concrete', tint: '#c9c8c3' }
 const AT = [120, 100] as const,
   A: V2 = [82.7 - AT[0], 123.1 - AT[1]],
   T: V2 = [0.815, -0.579],
@@ -29,12 +39,12 @@ const P = (s: number, o: number): V2 => [A[0] + T[0] * s + N[0] * o, A[1] + T[1]
 const quad = (s0: number, s1: number, o0: number, o1: number): V2[] => [P(s0, o0), P(s1, o0), P(s1, o1), P(s0, o1)]
 
 /** Ground floor behind round columns: dark glass between posts, set back under the floor above. */
-function open(out: Part, s0: number, s1: number, back: number, h: number, step: number, fine: boolean, post: Paint) {
+function open(out: Part, s0: number, s1: number, back: number, h: number, step: number, fine: boolean, post: Paint, from = 0) {
   const m = out.m,
     L = s1 - s0,
     a = P(s0, back),
     f = new Face([a[0], a[1], 0], [-N[0], -N[1], 0])
-  m.face([f.at(0, LOW), f.at(L, LOW), f.at(L, h), f.at(0, h)], GLASS)
+  m.face([f.at(from, LOW), f.at(L, LOW), f.at(L, h), f.at(from, h)], GLASS)
   m.face(
     [P(s0, back), P(s1, back), P(s1, 0), P(s0, 0)].map(q => [q[0], q[1], h] as V3),
     WHITE,
@@ -42,7 +52,7 @@ function open(out: Part, s0: number, s1: number, back: number, h: number, step: 
   if (!fine) return
   out.panes.add(
     f,
-    0.05,
+    from + 0.05,
     0.75,
     L - 0.05,
     h - 0.1,
@@ -99,23 +109,10 @@ export default landmark({
 
     // ---- corner, clad in pale brick, with two white storeys let into it
     const corner = (L: number, inner = 0) =>
-      evenly(L - inner, 3.1, 1.75).flatMap(u => [4.75, 7.65, 10.4, 13.05].map(v => (v > 7 && v < 11 ? pair(u, v) : tallWin(u, v - 0.1))))
-    const c = volume(
-      out,
-      quad(0, 16.7, 0, DEEP),
-      3.7,
-      TOP,
-      CLAD,
-      null,
-      fine,
-      (i, L) =>
-        i === 0
-          ? corner(L)
-          : i === 3
-            ? [tallWin(1.8, 4.65), tallWin(1.8, 7.5), tallWin(1.8, 10.3), tallWin(1.8, 12.95)].map(o => ({ ...o, u: L - 1.9 }))
-            : [],
-      [1, 2],
-    )
+      CORNER_AXES.filter(u => u < L - inner).flatMap(u =>
+        [4.75, 7.65, 10.4, 13.05].map(v => (v > 7 && v < 11 ? pair(u, v) : tallWin(u, v - 0.1))),
+      )
+    const c = volume(out, quad(0, 16.7, 0, DEEP), 3.7, TOP, CLAD, null, fine, (i, L) => (i === 0 ? corner(L) : []), [1, 2, 3])
     if (fine) {
       // white field: a thin sheet round the openings of the two storeys
       for (const [z0, z1] of [
@@ -123,9 +120,11 @@ export default landmark({
         [9.33, 10.37],
         [12.08, 12.5],
       ])
-        c[0].block(m, 0.5, z0, 16.4, z1, 0, 0.05, WHITE)
-      const us = evenly(16.7, 3.1, 1.75)
-      ;[0.5, ...us.map(u => u + 0.97)].forEach((u, i) => {
+        c[0].block(m, 4, z0, 16.4, z1, 0, 0.05, WHITE)
+      for (const z of [6.72, 9.75]) c[0].block(m, 0, z, 4, z + 0.32, 0, 0.03, BAND)
+      for (const z of [3.7, 12.5]) c[0].block(m, 0, z, 16.7, z + 0.3, 0, 0.03, BAND)
+      const us = CORNER_AXES
+      ;[4, ...us.map(u => u + 0.97)].forEach((u, i) => {
         const e = i < us.length ? us[i] - 0.97 : 16.4
         for (const [z0, z1] of [
           [7.62, 9.33],
@@ -134,65 +133,195 @@ export default landmark({
           c[0].block(m, u, z0, e, z1, 0, 0.05, WHITE)
       })
     }
-    open(out, 0, 16.7, 1.5, 3.7, 4, fine, { mat: 'concrete', tint: '#c9c8c3' })
+    open(out, 0, 16.7, 1.5, 3.7, 4, fine, PILLAR, 0.84)
     box(out.hit, mid(quad(0, 16.7, 1.5, DEEP), LOW), 16.7, DEEP - 1.5, 16, turn)
 
-    // front to Aegidiistraße: the end of the corner and the wing behind it
-    const wing = ccw(
-        local(
-          [
-            [82.72, 123.12],
-            [84.3, 126.4],
-            [95.5, 139.9],
-            [101.16, 135.29],
-            [97.52, 130.9],
-            [101.5, 127.3],
-            [93, 121],
-          ],
-          AT,
-        ),
-      ),
-      yard = ccw(
-        local(
-          [
-            [101.16, 135.29],
-            [97.52, 130.9],
-            [101.5, 127.3],
-            [104.2, 131.2],
-          ],
-          AT,
-        ),
-      ),
-      street = (i: number, L: number) => {
-        const a = wing[i],
-          b = wing[(i + 1) % wing.length]
-        return b[0] - a[0] < -3 && b[1] - a[1] < -3
-          ? evenly(L, 3, 1.7).flatMap(u => [4.65, 7.5, 10.3, 12.95].map(v => tallWin(u, v)))
-          : L > 5
-            ? evenly(L, 3, 1.7).flatMap(u => [7.5, 10.3, 12.95].map(v => tallWin(u, v)))
-            : []
-      }
-    volume(out, wing, LOW, TOP, CLAD, GRAVEL, fine, street)
-    if (fine) {
-      const g0: V2 = [95.5 - AT[0], 139.9 - AT[1]],
-        g1: V2 = [84.3 - AT[0], 126.4 - AT[1]],
-        L = Math.hypot(g1[0] - g0[0], g1[1] - g0[1]),
-        n: V3 = [(g1[1] - g0[1]) / L, (g0[0] - g1[0]) / L, 0],
-        f = new Face([g0[0], g0[1], 0], n)
-      f.block(m, 0.4, LOW, L, 3.55, 0, 0.06, GLASS)
+    // ---- front to Aegidiistraße. u runs from the neighbour to the corner, d out of the wall
+    const loc = (x: number, y: number): V2 => [x - AT[0], y - AT[1]],
+      g0 = loc(95.5, 139.9),
+      g1 = loc(84.5, 126.5),
+      LS = Math.hypot(g1[0] - g0[0], g1[1] - g0[1]),
+      nS: V3 = [(g1[1] - g0[1]) / LS, (g0[0] - g1[0]) / LS, 0],
+      fS = new Face([g0[0], g0[1], 0], nS),
+      U = (u: number, d: number): V2 => {
+        const q = fS.at(u, 0, d)
+        return [q[0], q[1]]
+      },
+      k0 = loc(82.7, 123.1),
+      yardRing = [loc(101.16, 135.29), loc(97.52, 130.9), loc(101.5, 127.3)],
+      /** Inner corner of the glass behind the columns. */ G = loc(84.25, 123.83),
+      BU = 14.9,
+      BZ0 = 7,
+      BZ1 = 13.5,
+      SET = -0.9,
+      tower = fenster(fine, { w: 0.9, h: 1.6, deep: 0.25, reveal: CLAD, frame: '#6a6d6f' })
+    // ground floor, closed up to the columns; the storeys of pale stone stand on them
+    const lower = [U(0, 0), U(8.6, 0), U(15.4, 0), U(15.4, -1.5), G, P(9.6, 1.5), loc(93, 121), yardRing[2], yardRing[1], yardRing[0]],
+      upper = [U(0, SET), U(BU, SET), U(BU, 0), g1, k0, P(9.6, 0.4), loc(93, 121), yardRing[2], yardRing[1], yardRing[0]]
+    volume(out, lower, LOW, 3.7, TAUPE, null, fine, () => [], [0, 1, 3, 4, 5])
+    const stone = volume(
+      out,
+      upper,
+      3.7,
+      TOP,
+      CLAD,
+      GRAVEL,
+      fine,
+      (i, L) =>
+        i === 8
+          ? evenly(L, 3, 1.7).flatMap(u => [7.5, 10.3, 12.95].map(v => tallWin(u, v)))
+          : i === 2
+            ? [7.6, 10.35, 12.9].map(v => tower(L / 2, v))
+            : [],
+      [0, 1, 4, 5],
+    )
+    prism(out.hit, ccw(lower), LOW, TOP)
+    m.face(
+      [k0, P(0.84, 0.2), G, U(15.4, -1.5), U(15.4, 0), g1].reverse().map(q => [q[0], q[1], 3.7] as V3),
+      WHITE,
+    )
+    // glass behind the columns
+    const gl = U(15.4, -1.5),
+      lG = Math.hypot(G[0] - gl[0], G[1] - gl[1]),
+      fG = new Face([gl[0], gl[1], 0], nS)
+    fG.panel(m, 0, LOW, lG, 3.7, 0, GLASS)
+    if (fine)
       out.panes.add(
-        f,
-        0.5,
-        0.2,
-        L - 0.1,
-        3.3,
-        0.075,
-        { w: 3, h: 2.6, sill: 0, sashes: 7, transom: 0.8, bars: [1, 1], frame: '#3c4145', fw: 0.08, deep: 0, arch: 0, room: 'shop' },
+        fG,
+        0.05,
+        0.75,
+        lG - 0.02,
+        3.6,
+        0.02,
+        { w: 2, h: 2.6, sill: 0, sashes: 2, transom: 0.78, bars: [1, 1], frame: '#3c4145', fw: 0.07, deep: 0, arch: 0, room: 'shop' },
+        0.3,
+      )
+    for (const q of [P(0.35, 0.42), U(LS - 0.1, -0.38), U(15.75, -0.35)]) {
+      lathe(
+        m,
+        [q[0], q[1], LOW],
+        [
+          [0.24, 0],
+          [0.24, 3.7 - LOW],
+        ],
+        fine ? 14 : 6,
+        PILLAR,
+      )
+      box(out.hit, [q[0], q[1], LOW], 0.45, 0.45, 3.7 - LOW)
+    }
+    // plaster base: glass over two storeys beside the neighbour, then two axes of tall windows
+    const tall = fenster(fine, { w: 1.1, h: 2.55, deep: 0.3, reveal: TAUPE, frame: '#55595c' }),
+      high = fenster(fine, { w: 1.1, h: 1.9, deep: 0.3, reveal: TAUPE, frame: '#55595c' }),
+      baseWin = [tall(11, 0.95), tall(14, 0.95), high(11, 5), high(14, 5)]
+    m.face(
+      [fS.at(8.6, LOW), fS.at(15.4, LOW), fS.at(15.4, BZ0), fS.at(8.6, BZ0)],
+      TAUPE,
+      fine ? baseWin.map(o => o.ring(fS, o.u, o.v)) : [],
+    )
+    for (const o of baseWin) out.on(fS, o.part, o.u, o.v)
+    m.face([fS.at(15.4, 3.7), fS.at(LS, 3.7), fS.at(LS, BZ0), fS.at(15.4, BZ0)], CLAD)
+    fS.panel(m, 0, LOW, 0.35, BZ0, 0, TAUPE)
+    m.face([fS.at(8.6, LOW, 0), fS.at(8.6, BZ0, 0), fS.at(8.6, BZ0, -0.35), fS.at(8.6, LOW, -0.35)], TAUPE)
+    const fI = new Face(fS.at(0, 0, -0.35), nS)
+    fI.panel(m, 0.35, LOW, 8.6, BZ0, 0, GLASS)
+    for (const [v0, v1, room] of [
+      [0.15, 4.15, 'shop'],
+      [5.05, 6.9, 'office'],
+    ] as const)
+      out.panes.add(
+        fI,
+        0.4,
+        v0,
+        8.55,
+        v1,
+        0.03,
+        {
+          w: 1.35,
+          h: v1 - v0,
+          sill: 0,
+          sashes: 6,
+          transom: v1 > 5 ? 0 : 0.68,
+          bars: [1, 1],
+          frame: '#33373a',
+          fw: 0.06,
+          deep: 0,
+          arch: 0,
+          room,
+        },
         0.4,
       )
-      for (let i = 0; i <= 4; i++) f.block(m, 0.1 + (i * (L - 0.5)) / 4, LOW, 0.5 + (i * (L - 0.5)) / 4, 3.7, 0, 0.12, CLAD)
+    fI.block(m, 0.35, 4.2, 8.6, 5, 0, 0.1, { mat: 'metal', tint: '#3a3d40' })
+    // the white box that hangs over the pavement
+    const fB = new Face(fS.at(0, 0, 0.7), nS),
+      small = fenster(fine, { w: 0.85, h: 1.65, deep: 0.25, reveal: BOX, frame: '#6a6d6f', sill: GREY }),
+      tiny = fenster(fine, { w: 0.55, h: 0.75, deep: 0.25, reveal: BOX, frame: '#6a6d6f' }),
+      door = fenster(fine, { w: 0.95, h: 2.35, deep: 0.25, reveal: BOX, frame: '#6a6d6f' }),
+      boxWin = [8.35, 11.2].flatMap((z, i) => [
+        ...[2.55, 4.65, 8.55, 10.65].map(u => small(u, z)),
+        door(12.95, z - 0.3),
+        ...(i ? [tiny(14.3, z + 0.8)] : [tiny(14.3, z + 0.8)]),
+      ])
+    m.face([fB.at(0, BZ0), fB.at(BU, BZ0), fB.at(BU, BZ1), fB.at(0, BZ1)], BOX, fine ? boxWin.map(o => o.ring(fB, o.u, o.v)) : [])
+    for (const o of boxWin) out.on(fB, o.part, o.u, o.v)
+    m.face([fS.at(BU, BZ0, 0.7), fS.at(BU, BZ0, 0), fS.at(BU, BZ1, 0), fS.at(BU, BZ1, 0.7)], BOX)
+    m.face([fS.at(0, BZ0, SET), fS.at(0, BZ0, 0.7), fS.at(0, BZ1, 0.7), fS.at(0, BZ1, SET)], BOX)
+    m.face([fS.at(0, BZ0, -0.35), fS.at(BU, BZ0, -0.35), fS.at(BU, BZ0, 0.7), fS.at(0, BZ0, 0.7)], WHITE)
+    m.face([fS.at(0, BZ1, 0.7), fS.at(BU, BZ1, 0.7), fS.at(BU, BZ1, SET), fS.at(0, BZ1, SET)], GRAVEL)
+    fB.block(m, 0, BZ1, BU, BZ1 + 0.09, -0.25, 0.05, GREY)
+    // attic behind it
+    const fA = new Face(fS.at(0, 0, SET), nS)
+    fA.panel(m, 0, BZ1, BU, TOP, 0, { mat: 'metal', tint: '#b9bbba' })
+    for (const [u0, u1] of [
+      [1, 4.3],
+      [6.2, 9.5],
+      [11.4, 14],
+    ]) {
+      fA.block(m, u0, BZ1, u1, TOP + 0.35, 0, 0.35, { mat: 'metal', tint: '#5b5f63' })
+      out.panes.add(
+        fA,
+        u0 + 0.1,
+        BZ1 + 0.2,
+        u1 - 0.1,
+        TOP + 0.1,
+        0.37,
+        { w: 1.5, h: 1.8, sill: 0, sashes: 3, transom: 0, bars: [1, 1], frame: '#3c4043', fw: 0.06, deep: 0, arch: 0, room: 'home' },
+        (u0 * 0.37) % 1,
+      )
     }
-    prism(out.hit, wing, LOW, TOP)
+    // glass roof on steel arms, all along the front
+    const CAN: Paint = { mat: 'metal', tint: '#7e878a' }
+    m.face([fS.at(0.2, 4.72, 0), fS.at(15.9, 4.72, 0), fS.at(15.9, 4.5, 1.35), fS.at(0.2, 4.5, 1.35)].reverse(), CAN)
+    m.face([fS.at(0.2, 4.7, 0), fS.at(15.9, 4.7, 0), fS.at(15.9, 4.48, 1.35), fS.at(0.2, 4.48, 1.35)], CAN)
+    fS.block(m, 0.2, 4.42, 15.9, 4.52, 1.3, 1.36, BLACK)
+    if (fine) {
+      for (let u = 0.5; u < 16; u += 1.9) {
+        m.face([fS.at(u, 4.42, 0), fS.at(u, 4.38, 1.3), fS.at(u, 4.47, 1.3), fS.at(u, 4.68, 0)], BLACK)
+        m.face([fS.at(u + 0.05, 4.42, 0), fS.at(u + 0.05, 4.68, 0), fS.at(u + 0.05, 4.47, 1.3), fS.at(u + 0.05, 4.38, 1.3)], BLACK)
+        fS.block(m, u, 4.36, u + 0.05, 4.42, 0, 1.3, BLACK)
+      }
+      // small steel balconies
+      for (const z of [8.05, 10.9]) {
+        fB.block(m, 12.3, z - 0.08, 13.6, z, 0, 0.42, BLACK)
+        rail(out, fB, 12.3, 13.6, z + 0.05, z + 1, 0.42, BLACK, 0.1)
+      }
+      // pale bands on the stone of the corner
+      for (const f of [stone[2], stone[3]])
+        for (const z of [3.7, 6.72, 9.75, 12.5]) f.block(m, 0, z, f === stone[2] ? LS - BU : 3.72, z + 0.3, 0, 0.03, BAND)
+      // a case for the menu, the house's name
+      fS.block(m, 14.75, 1.9, 15.25, 2.4, 0, 0.06, BLACK)
+      letter(out, fS, 'Hotel am Kirchplatz', 16.9, 4.05, 2.9, 0.34, '#7d2530', 0.06)
+    }
+    const yard = ccw(
+      local(
+        [
+          [101.16, 135.29],
+          [97.52, 130.9],
+          [101.5, 127.3],
+          [104.2, 131.2],
+        ],
+        AT,
+      ),
+    )
     // low roof in the corner of the yard, 4 m above the street
     volume(out, yard, LOW, 4, WHITE, GRAVEL, fine)
     prism(out.hit, yard, LOW, 4)
@@ -201,6 +330,8 @@ export default landmark({
     // the open ground floor of the corner ends at a wall towards the yard, and a solid part joins the two wings
     const yardWall = new Face([...P(16.7, DEEP), 0], [N[0], N[1], 0])
     yardWall.panel(m, 0, LOW, 16.7, 3.72, 0, WHITE)
+    // above it the corner shows a strip of wall between that part and the pale stone
+    yardWall.panel(m, 0, 3.72, 3.9, TOP, 0, WHITE)
     volume(out, quad(16.6, 20.1, 4, DEEP), LOW, TOP, WHITE, GRAVEL, fine, (i, L) =>
       i === 2 ? [4.6, 7.5, 10.25].map(v => tallWin(L / 2, v)) : [],
     )
@@ -261,7 +392,7 @@ export default landmark({
     m.face([att(S0, 0.1, 12.5), att(END, 0.1, 12.5), att(END, 0.75, TOP), att(S0, 0.75, TOP)], GREY)
     m.face([att(END, 0.1, 12.5), att(END, DEEP, 12.5), att(END, DEEP, TOP), att(END, 0.75, TOP)], GREY)
     m.face([att(END, DEEP, 12.5), att(S0 - 3.3, DEEP, 12.5), att(S0 - 3.3, DEEP, TOP), att(END, DEEP, TOP)], WHITE)
-    m.face([att(0, 0, TOP), att(16.7, 0, TOP), att(16.7, DEEP, TOP), att(0, DEEP, TOP)], GRAVEL)
+    m.face([att(0, 0, TOP), att(16.7, 0, TOP), att(16.7, DEEP, TOP), att(1.3, DEEP, TOP)], GRAVEL)
     m.face([att(16.7, 0.75, TOP), att(END, 0.75, TOP), att(END, DEEP, TOP), att(16.7, DEEP, TOP)], GRAVEL)
     if (fine) {
       const slope = Math.hypot(0.65, TOP - 12.5),
@@ -283,7 +414,7 @@ export default landmark({
         )
       for (let u = 0.4; u < len; u += 0.6) if (!us.some(v => Math.abs(v - u) < 0.6)) g.block(m, u, 0, u + 0.04, slope - 0.05, 0, 0.05, GREY)
       f0.block(m, 0, 12.4, len, 12.58, 0, 0.12, GREY)
-      rim(out, quad(0, 16.7, 0, DEEP), TOP, 0.35, PALE)
+      rim(out, [...upper.slice(0, 5), P(16.7, 0), P(16.7, DEEP), ...yardRing.toReversed()], TOP, 0.35, PALE)
     }
     saddle(out, P(2.6, 3), P(END, 3), P(END, 12.3), P(2.6, 12.3), P(2.6, 7.7), P(END, 7.7), TOP + 0.05, 20.4, TILE, WHITE)
     if (fine) {
