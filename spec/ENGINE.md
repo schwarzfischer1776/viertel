@@ -10,11 +10,17 @@ contributors ──────────▶ recipe.json ┘
 ```
 
 - **`pipeline/`** turns official data into `survey.json`. Runs on a contributor's machine, rarely.
-- **`kit/`** is pure: survey and recipe in, arrays out. No browser, no three.js, no randomness except `random(seed)`. The same code runs in the game's workers, in the checks and in the tests. `kit/block.ts` `assemble()` is the way in; `ground.ts`, `rows.ts` (which way cobbles lie), `roads.ts`, `building.ts`, `furnish.ts` do the work; `mesh.ts` and `shapes.ts` are the tools.
+- **`kit/`** is pure: survey and recipe in, arrays out. No browser, no three.js, no randomness except `random(seed)`. The same code runs in the game's workers, in the checks and in the tests. `kit/block.ts` `assemble()` is the way in; `ground.ts`, `rows.ts` (which way cobbles lie), `roads.ts`, `building.ts`, `furnish.ts` and `joints.ts` (railings where bridges meet) do the work; `mesh.ts` and `shapes.ts` are the tools.
 - **`engine/`** draws and plays. `stage.ts` sets up light and materials, `world.ts` streams blocks (simple beyond 200 m, full detail near), `game.ts` ties walker, car, bicycle, camera, sound and map together. All opaque things share one material (`surface.ts`) with texture layers, so a block is a handful of draw calls.
 - **`tools/`** are for contributors and the site build. `vite.config.ts` lists every data file the site consists of.
 
 The kit works in metres with x east, y north, z up. `Mesh.pack()` turns that into the renderer's axes (x, z, −y). The engine keeps positions relative to `world.origin`; `world.pos(e, n, h)` and `world.map(v)` convert.
+
+## Bridges
+
+A survey has a bridge as a middle line with heights, and footbridges come in pieces that end wherever somebody split the line on the map. `kit/joints.ts` puts them together: where two decks of about the same height meet, cross or overlap, the railings between them go, and those that stay meet in closed corners. A piece that ends up to 60 cm higher or lower on another one goes up or down to it. Where two pieces turn off from each other the outer corner is filled, and an end that hangs over nothing beside a joint gets a railing across. A bridge that meets no other keeps its railings from end to end.
+
+A block sees only its own pieces, those that begin in it. A neighbour's piece that goes straight on needs nothing, because ends are open. One that joins from the side meets a closed railing, and where it turns off the corner stays open: for that the survey would have to name the decks next door. `tests/joints.test.ts` walks over all kinds of joints and tries to fall off.
 
 ## Light
 
