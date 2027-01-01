@@ -84,7 +84,7 @@ function no42(fine: boolean) {
       {
         ...plain,
         wall: BRICK,
-        roof: { mat: 'roof-tile', tint: '#a65f42' },
+        roof: { mat: 'roof-tile', tint: '#70392a' },
         floors: 4,
         bay: 2.7,
         win: { frame: '#e6e5df', w: 1.2, h: 1.45, sashes: 1, transom: 0, bars: [1, 1], deep: 0.12 },

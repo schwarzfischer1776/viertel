@@ -9,6 +9,7 @@ import { box, Face, facing, lathe, mitres, random, tube } from '../../../../../k
 import { frond } from './fronts.ts'
 import { sapling } from './gruen.ts'
 import { land } from './plans.ts'
+import { floor } from './schlossplatz-strasse.ts'
 import { cycle } from './raeder.ts'
 import {
   bin,
@@ -714,8 +715,8 @@ function build({ fine }: Context): Part {
   lamp(all, 68.05, 74.42, walk(68.05, 74.42), 25, fine, 'lamp west')
   lamp(all, 120.6, 53.15, walk(120.6, 53.15), 20, fine, 'lamp far')
   led(all, 47.4, 83.6, 10.4, 268, fine)
-  all.put(container('#26292b'), [46.75, 78.2, walk(46.75, 78.2)], facing(280))
-  all.put(container('#c4a21f'), [46.45, 76.4, walk(46.45, 76.4)], facing(280))
+  all.put(container('#26292b'), [46.75, 78.2, floor(46.75, 78.2)], facing(280))
+  all.put(container('#c4a21f'), [46.45, 76.4, floor(46.45, 76.4)], facing(280))
   if (!fine) return shift(all)
 
   // the wall's plate, dark with two lines of small print nobody can read from the lane
@@ -730,7 +731,7 @@ function build({ fine }: Context): Part {
   const notice = new Face([99.45, 55.6, 0], [0.9858, -0.1681, 0])
   notice.block(m, -0.3, 58.62, 0.3, 58.98, 0, 0.03, { mat: 'paint', tint: '#7d3a34' })
   notice.panel(m, -0.27, 58.65, 0.27, 58.95, 0.034, { mat: 'paint', tint: '#dcdad2' })
-  zone(all, 48.75, 83.35, walk(48.75, 83.35), 2.6, 258)
+  zone(all, 47.95, 82.7, walk(47.95, 82.7), 2.6, 258)
   // back of the sign that warns whoever comes the other way
   {
     const [x, y] = [77.7, 70.05],
@@ -881,7 +882,7 @@ function build({ fine }: Context): Part {
     [72.45, '#3a3d3f'],
     [80.1, '#3a3d3f'],
   ] as [number, string][])
-    all.put(bin(lid, SOOT), [46.9 - (80 - y) * 0.17, y, walk(46.5, y)], facing(280 + q.range(-6, 6)))
+    all.put(bin(lid, SOOT), [46.9 - (80 - y) * 0.17, y, floor(46.9 - (80 - y) * 0.17, y)], facing(280 + q.range(-6, 6)))
 
   // ---- what lies on the ground
   for (const [x, y, rings] of [
