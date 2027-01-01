@@ -148,11 +148,11 @@ export function ribbons(out: Part, list: Ribbons) {
 export function blacked(out: Part, list: Ribbons) {
   for (const p of list) {
     const at = (i: number, side: 0 | 1) => corner(p, i * 2 + side, 0.004)
-    // every stain is darkest in its middle; three of them always overlap, so the sum stays even along the dash
+    // every stain is darkest in its middle; five of them always overlap, so the sum stays even along the dash
     const n = p.length / 6 - 1
-    for (let i = -2; i < n; i++) {
-      const [a, b] = [Math.max(0, i), Math.min(n, i + 3)]
-      out.stains.push({ kind: 'seam', p: [at(a, 0), at(a, 1), at(b, 1), at(b, 0)], w: 0.2, h: 0.5, strength: 1 })
+    for (let i = -4; i < n; i++) {
+      const [a, b] = [Math.max(0, i), Math.min(n, i + 5)]
+      out.stains.push({ kind: 'seam', p: [at(a, 0), at(a, 1), at(b, 1), at(b, 0)], w: 0.2, h: 0.5, strength: 0.85 })
     }
   }
 }

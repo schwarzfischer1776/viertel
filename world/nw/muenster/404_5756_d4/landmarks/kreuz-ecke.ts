@@ -44,6 +44,7 @@ import {
   PIPE,
   ROOF,
   room,
+  slanted,
   snow,
   TAN,
   tee,
@@ -214,14 +215,16 @@ function corner(out: Part, fine: boolean) {
       windows({ w: 2.1, h, sashes: [0.34, 0.33, 0.33], bars: [1, 2], frame: FRAME, e: 0.06, deep: 0.11, side: BAY, sill: { mat: 'paint', tint: '#cfd0cc' }, ledge: [0.05, 0.05, 0.04], seed }, fine), // prettier-ignore
     small = windows({ w: 0.42, h: 1.15, bars: [1, 2], frame: FRAME, e: 0.05, deep: 0.09, side: BAY, sill: null }, fine),
     rows = [4.75, 7.32, 10.0]
-  skin(
+  slanted(
     out,
     b.f,
-    rect(0, low, b.L, TOP),
+    0,
+    low,
+    b.L,
+    TOP,
     BAY,
     rows.flatMap((v, i) => [three(i < 2 ? 1.2 : 1.1, i)(1.37, v), three(i < 2 ? 1.2 : 1.1, i + 5)(3.95, v)]),
     fine,
-    0,
     0.5,
   )
   bump(out, b.f, 0, low, b.L, TOP)
@@ -230,7 +233,7 @@ function corner(out: Part, fine: boolean) {
     [F, D],
   ]) {
     const s = line(x, y, Z)
-    skin(out, s.f, rect(0, low, s.L, TOP), BAY, rows.map(v => small(s.L / 2, v)), fine, 0, 0.3) // prettier-ignore
+    slanted(out, s.f, 0, low, s.L, TOP, BAY, rows.map(v => small(s.L / 2, v)), fine, 0.3) // prettier-ignore
   }
   const at = (p: V2, v: number): V3 => [p[0], p[1], Z + v],
     H2: V2 = [186.2, 69.2]

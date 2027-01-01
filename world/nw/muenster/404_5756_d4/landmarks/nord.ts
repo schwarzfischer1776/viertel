@@ -95,8 +95,8 @@ export function no38a(fine: boolean) {
 }
 
 export function no38(fine: boolean) {
-  const wall = clinker('#6d4b43'),
-    side = clinker('#563a33'),
+  const wall = clinker('#653b2e'),
+    side = clinker('#50301f'),
     o = { sill: clinker('#4a332d', true), ledge: [0.05, 0.08, 0.05] as [number, number, number], deep: 0.24 },
     rows: Row[] = [{ o: sash(0.98, 1.35, side, { ...o, seed: 5 }), at: [1.48, 3.2, 7.6, 9.35], v: [1.5, 4.25, 7.0] }]
   return raise(
@@ -141,7 +141,7 @@ export function no38(fine: boolean) {
 }
 
 export function no36(fine: boolean) {
-  const wall = clinker('#6b4441'),
+  const wall = clinker('#63372d'),
     side = { mat: 'plaster', tint: '#4b2a28' } as Paint,
     rows: Row[] = [
       { o: sash(0.95, 1.3, side, { sill: null, deep: 0.24, seed: 7 }), at: [1.2, 2.93, 6.85, 9.15, 10.8], v: [1.85, 4.45, 7.0] },
@@ -231,7 +231,7 @@ export function no34(fine: boolean) {
 }
 
 export function no32(fine: boolean) {
-  const wall = { mat: 'plaster', tint: '#7b4540' } as Paint,
+  const wall = { mat: 'plaster', tint: '#7a3f33' } as Paint,
     rows: Row[] = [
       { o: sash(2.12, 1.2, STONE, { sashes: [0.34, 0.33, 0.33], deep: 0.17, e: 0.07, sill: clinker('#55403a', true), ledge: [0.05, 0.06, 0.1], seed: 13 }), at: [3.0, 9.68], v: [2.2, 4.8, 7.35] },
       { o: sash(0.9, 1.22, STONE, { deep: 0.17, room: 'hall', sill: clinker('#55403a', true) }), at: [6.42], v: [3.35, 5.98] },

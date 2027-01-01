@@ -42,6 +42,29 @@ export function closed(plan: SurveyBuilding, edit: BuildingEdit, fronts: readonl
   return out
 }
 
+/** `skin` for a front whose corners are not square. On the shady side `skin` puts a dark sheet 42 cm behind the wall, as wide as the wall,
+ *  and its end would stick out of a neighbouring wall that runs back at a slant. So the last 8 cm at both ends are plain wall. */
+export function slanted(
+  out: Part,
+  f: Face,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  p: Paint,
+  list: readonly Opening[],
+  fine: boolean,
+  streaks = 0.5,
+) {
+  const e = fine ? 0.08 : 0
+  if (fine)
+    for (const u of [u0, u1 - e])
+      out.m.face(
+        rect(u, v0, u + e, v1).map(q => f.at(q[0], q[1])),
+        p,
+      )
+  return skin(out, f, rect(u0 + e, v0, u1 - e, v1), p, list, fine, 0, streaks)
+}
 /** A window in the brick, from corner to corner: upright bricks above it, a ledge of bricks below. */
 export function win(
   out: Part,
@@ -275,6 +298,32 @@ export function lip(out: Part, f: Face, from: number, to: number, eave: number, 
     [u0, u1] = [from - 0.05, to + 0.05]
   plate(out.m, f, [[u0, r, eave - r * TAN], [u1, r, eave - r * TAN], [u1, -0.06, eave + 0.06 * TAN], [u0, -0.06, eave + 0.06 * TAN]], ROOF, SHADE, fine, 0.05) // prettier-ignore
   overhang(out, [spot(f, u0, 0), spot(f, u1, 0)], f.o[2] + eave, r, TAN, SHADE, fine, SHADE, LEAD)
+  if (fine) eaveEnds(out, f, u0, u1, eave, r, TAN, SHADE)
+}
+/** Boards that close both ends of an `overhang` and of its gutter. It leaves them open, and where the next house has another height one
+ *  sees the sky through the box. Takes the same `eave`, `reach` and `tan`. */
+export function eaveEnds(out: Part, f: Face, u0: number, u1: number, eave: number, reach: number, tan: number, p: Paint) {
+  const low = eave - tan * reach,
+    r = reach + 0.015
+  for (const ring of [
+    [
+      [0, low - 0.07],
+      [r, low - 0.07],
+      [r, low + 0.07],
+      [0, eave + 0.07],
+    ],
+    [
+      [r, low - 0.045],
+      [r + 0.09, low - 0.045],
+      [r + 0.125, low],
+      [r + 0.125, low + 0.085],
+      [r, low + 0.085],
+    ],
+  ]) {
+    // prettier-ignore
+    out.m.face(ring.map(([d, v]) => f.at(u0, v, d)), p)
+    out.m.face(ring.map(([d, v]) => f.at(u1, v, d)).reverse(), p)
+  }
 }
 /** Lead along the left end of a roof where a higher house begins. Without it the sun gets in between the tiles and that wall. `line`: depth
  *  and height from the eaves over the ridge to the back. */

@@ -31,7 +31,7 @@ import {
   type Win,
 } from './fronts.ts'
 import { GUTTER, plaster, ridged, sash, TAR, vent, WHITE } from './haus.ts'
-import { closed } from './kreuz-ziegel.ts'
+import { closed, eaveEnds, slanted } from './kreuz-ziegel.ts'
 import { PLAN } from './plan-kreuzung.ts'
 import { spot } from './plain.ts'
 
@@ -83,7 +83,7 @@ export function no15(fine: boolean) {
         2.86,
       ),
     ]
-  skin(out, f, rect(0, -0.6, L, E), wall, holes, fine, 0, 0.3)
+  slanted(out, f, 0, -0.6, L, E, wall, holes, fine, 0.3)
   bump(out, f, 0, -0.6, L, E)
   for (const v of [4.6, 7.42]) for (const u of axes) frame(u - 0.54, v, u + 0.54, v + 1.52)
   for (const u of ground) frame(u - 0.54, 1.68, u + 0.54, 3.3)
@@ -238,6 +238,7 @@ export function no24(fine: boolean) {
   plate(m, s.f, [[-0.34, 0.36, H], [s.L, 0.36, H], [s.L, -0.3, H + 0.62], [0.1, -0.3, H + 0.62]], tile, DIM, fine, 0.06) // prettier-ignore
   plate(m, f, [[0, 0.36, E + 0.02], [L + 0.34, 0.36, E - 0.24], [L - 0.1, -0.3, E + 0.5], [0, -0.3, E + 0.5]], tile, DIM, fine, 0.06) // prettier-ignore
   overhang(out, [a, spot(f, 6.72, 0)], Z + E + 0.05, 0.34, 0.1, DIM, fine, DIM, DIM)
+  eaveEnds(out, f, 0, 6.72, E + 0.05, 0.34, 0.1, DIM)
   if (fine) gutter(m, s.f, [[-0.36, 0.38, H + 0.02], [s.L, 0.38, H + 0.02]], DIM) // prettier-ignore
   // dormers: four windows to the west, three to the south
   const pane = windows({ w: 0.98, h: 0.92, frame: WHITE, e: 0.07, deep: 0.05, side: dark, sill: null }, fine),
@@ -290,10 +291,13 @@ export function no23(fine: boolean) {
     rows = [2.95, 6.0, 9.05, 12.1],
     door = gridAt({ w: 1.9, h: 2.2, cols: [[0.75, [[0, 'glass']]], [0, [[0, 'leaf']]]], frame: LIGHT, side, deep: 0.3, e: 0.08, room: 'hall' }, fine) // prettier-ignore
   out.put(closed({ ...PLAN.b9345 }, edit, [[a, b], [b, c]], fine), [0, 0, 0]) // prettier-ignore
-  skin(
+  slanted(
     out,
     f,
-    rect(0, -0.6, L, T),
+    0,
+    -0.6,
+    L,
+    T,
     wall,
     [
       ...rows.flatMap((v, k) => [
@@ -306,7 +310,6 @@ export function no23(fine: boolean) {
       door(10.0, 0.35),
     ],
     fine,
-    0,
     0.25,
   )
   bump(out, f, 0, -0.6, L, T)
@@ -324,7 +327,7 @@ export function no23(fine: boolean) {
   const pair = windows({ ...o, w: 1.5, sashes: [1], e: 0.09, side: LIGHT, sill: ledge }, fine),
     wide = gridAt({ w: 3.1, h: 2.2, cols: [[2.0, [[0, 'glass']]], [0, [[0, 'leaf']]]], frame: LIGHT, side, deep: 0.13, e: 0.085, room: 'home' }, fine), // prettier-ignore
     floors = [5.1, 8.15, 11.2]
-  skin(out, w.f, rect(0, -0.6, w.L, T), wall, [pair(3.25, 2.85), pair(5.3, 2.85), ...floors.map(v => wide(2.7, v + 0.15))], fine, 0, 0.2)
+  slanted(out, w.f, 0, -0.6, w.L, T, wall, [pair(3.25, 2.85), pair(5.3, 2.85), ...floors.map(v => wide(2.7, v + 0.15))], fine, 0.2)
   bump(out, w.f, 0, -0.6, w.L, T)
   for (const [u0, v0, u1, v1] of [
     [0.02, -0.4, 0.95, 5.05],
@@ -400,11 +403,12 @@ export function no21(fine: boolean) {
       },
       fine,
     )
-  skin(out, f, rect(0, -0.6, L, E), wall, [...[1.85, 4.85, 7.75].flatMap(v => [2.23, 8.85, 11.85].map(u => w(u, v))), strip(4.65, 2.45), door(4.65, 0.2)], fine, 0, 0.2) // prettier-ignore
+  slanted(out, f, 0, -0.6, L, E, wall, [...[1.85, 4.85, 7.75].flatMap(v => [2.23, 8.85, 11.85].map(u => w(u, v))), strip(4.65, 2.45), door(4.65, 0.2)], fine, 0.2) // prettier-ignore
   bump(out, f, 0, -0.6, L, E)
   const tile: Paint = { mat: 'roof-tile', tint: '#5d463d' }
   plate(m, f, [[0, 0.34, E - 0.26], [L, 0.34, E - 0.26], [L, -0.15, E + 0.12], [0, -0.15, E + 0.12]], tile, DIM, fine, 0.06) // prettier-ignore
   overhang(out, [a, b], Z + E, 0.34, 0.75, DIM, fine, DIM, DIM)
+  eaveEnds(out, f, 0, L, E, 0.34, 0.75, DIM)
   for (const [u0, u1] of [
     [1.2, 3.2],
     [9.2, 11.1],
