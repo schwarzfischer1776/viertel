@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
+  "polished": [
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 181, "what": "The brown lane runs through to Jesuitengang: its bridge, the cycle park and the foot of the library stairs" }
+  ],
   "about": "Twin copper spires rise above the Aa and the university courtyards. Follow Johannisstraße past the old observatory towards the red paving of Aegidiimarkt.",
   "view": [89, 224, 190, 14, 54],
   "compared": [
@@ -15,7 +18,11 @@
     [173, 157, "outline", "The two axes of each Geomuseum wing nearest the gate are hidden in the photo and follow the rhythm of the visible ones."],
     [140, 20, "outline", "The yard sides of the southern market wings are seen in no free photo. They follow survey outline and mapped passages, with the same window bands."],
     [104, 24, "outline", "The market passages are open where OpenStreetMap maps them. Their widths and side walls are inferred; the mapped steps are slopes here."],
-    [66, 88, "outline", "The bridge over the Aa follows aerial picture, terrain and one photo without a solved camera. Arch height and span may be off by half a metre."]
+    [66, 88, "outline", "The bridge over the Aa follows aerial picture, terrain and one photo without a solved camera. Arch height and span may be off by half a metre."],
+    [14.8, 217.1, "green", "The tree by Jesuitengang is a weeping beech. The kit has none, so an upright beech of the same height and width stands here."],
+    [27.5, 233.3, "life", "This lamp has a globe in the photo of June 2026. The kit only has the park lamp."],
+    [10, 236, "life", "OpenStreetMap counts 528 cycle places in the park of the library, 122 stand here."],
+    [41, 211, "outline", "Abutments of the bridge and the ivy slope beside its eastern end are seen in no free photo and are inferred."]
   ],
   "landmarks": [
     { "src": "petrikirche", "replaces": ["UUID_c68eec57-5d7a-41f3-a13f-e7856c0454f2", "UUID_c111d577-9a9f-45ef-8c19-8e544cda2a91", "UUID_22ce1edb-f8e5-49fe-bf83-3bdfc84bc673", "UUID_44d9e654-a101-4ece-bf44-999bf61fe4a9", "UUID_2a82e942-cc9d-4c61-8f8b-7e0d4b38626f", "UUID_1fa7cd53-f3cb-486e-9f16-b633d0dc09e2", "UUID_0d3e2319-e9d0-451b-9747-079bb74c2cd4", "UUID_270568f0-8a74-4ecb-a482-8776d990093e", "UUID_b2023c2f-9edb-42a7-8a4a-0e1ce6f03eba", "UUID_4b4dc42a-d506-4abe-b261-7be90fc1307e", "UUID_7ca10294-5060-49ae-ad57-39242add7e2a", "UUID_6230eb30-2ac8-4786-952c-cc575369e9e9", "UUID_195c6fe1-c589-4953-a7c3-d7c32e21caf9", "UUID_66332d0e-5005-45a0-9b95-ac079cabc634", "UUID_eb9f5e1a-5c08-4d7d-97bd-156fadaeb123", "UUID_84ed5391-aa38-4399-990f-687db797842f", "UUID_66e57399-ccda-49d6-9b2d-c69153c2f6cf", "UUID_15b19dd8-3a4d-489c-b773-2ebfac9a38c4", "UUID_a83446e0-d659-4fc0-8159-6a772170d010", "UUID_28934330-c2a5-4c7c-88c1-209c4970334d", "UUID_419847f3-88f9-40f3-9e4a-0af24967ec9d", "UUID_41297ef3-c326-48a1-9389-29506b98bdf5", "UUID_03168ff3-b93d-42b9-aeda-873b72d01bb8", "UUID_d5f28885-cdd3-4b16-a455-65fdd794ab65", "UUID_b884fcca-576b-4dab-83fc-ffdf753c13d0", "UUID_41bcaaf3-0adb-467b-80a6-a3562301bd3b", "UUID_d219f2b6-bf2e-4c09-b186-381e1b34c727", "UUID_5f57eed6-8aec-489f-83c6-001b84ff708d", "UUID_1287b771-da1e-46cf-9f48-eddc27f3985b", "UUID_5fceea8b-49ce-4bb0-af91-1aa718c4d6ca", "UUID_f45d1fa9-4d26-4601-81d1-0aa4d751d02e", "UUID_a1323a20-94f0-45ac-b704-abaf9c94bdb6", "UUID_41493f52-1757-4979-a21a-dbee51f2b86e", "UUID_73767dd7-9360-415c-b261-f96be37daa80"] },
@@ -25,7 +32,7 @@
     { "src": "aegidiihof", "replaces": ["UUID_1895b14a-d488-44f8-a3b3-cbb7a244fb76", "DENW49AL00009OJo", "UUID_2c999294-a053-4722-827a-3f3d6cbf9ec1", "UUID_9ec0628f-232b-4292-805d-1d63e2b434be", "UUID_6614e3b6-3e6f-4048-b07a-5f1eafd09281", "UUID_e01e99bb-f336-4bb1-8e5e-63c2af31ef5f", "UUID_5353ecf6-5d6a-4eb0-97b9-713b012b0573", "UUID_98f16e4f-f41c-4310-a00a-c53b6de439e3", "UUID_be4f23da-ad63-4798-8888-7b7dd6241137", "UUID_1ae0c201-211b-4815-8fce-190e8d4cbf2c", "UUID_5be817b3-764b-4901-8b2b-1889eed88ef2", "UUID_018696c0-91a6-4864-ae16-8c6ca015ec13", "UUID_8348ffdd-5f9b-468b-8f18-c67b5261f6f2", "UUID_4dfb4ab5-4096-4339-9814-1b8b11f90ec0", "UUID_5de4ef83-8074-483d-80be-4a82fd19d405", "UUID_c47fc9d7-4963-4815-8940-4c4454ec0d0d", "UUID_b7d18ce5-06b0-48b8-af9d-6c726274a19a", "UUID_69da99ac-26cd-430e-8b4a-1504be59a206", "UUID_33f54ca4-b6df-4466-9a66-f0b8830a8a46", "UUID_2eadaa3e-d1bd-4e61-b749-08b3115a5f78", "UUID_5d3b40e1-cf52-46c1-ba88-fd19d4d9d7d5", "UUID_dc076305-4c4d-4c37-8cc0-9c8731588a61", "UUID_18cf271d-40d8-4244-81b2-3d0351a67976"] },
     { "src": "johannis21", "replaces": ["UUID_82e5ec02-a209-4994-a202-49f1822424d8", "DENW49AL00009OKH"] },
     { "src": "kurie", "replaces": ["UUID_31638d71-e884-414e-8244-72606633887a", "UUID_7750f086-7eb9-4f26-99a2-b36e46727bc1", "UUID_591199c9-133d-43b2-ae7c-3b0202d04e4d"] },
-    { "src": "street", "replaces": ["DENWAT01D0001HV6"] }
+    { "src": "street", "replaces": ["DENWAT01D0001HV6", "DENWAT01D000A9bs"] }
   ],
   "buildings": {
     "UUID_2fb6f6c4-c853-4879-bd86-275164842f74": { "style": "town-plaster", "wall": { "mat": "plaster", "tint": "#d5c8bc" }, "roof": { "mat": "roof-tile", "tint": "#9a4935" }, "floors": 1, "bay": 2.52, "win": { "w": 1.26, "h": 1.66, "frame": "#f7f3e8" }, "dormers": "none", "surround": "frame", "chimneys": 0 },
@@ -148,7 +155,13 @@
     { "s": "paving", "r": "walk", "p": [[152.4, 7], [154.2, 10], [166.5, 6.4], [166, 0], [158, 0]], "under": true },
     { "s": "paving", "r": "walk", "p": [[74, 97], [77.5, 92], [98, 96], [98, 105.2], [88, 103], [80, 101.4], [74, 102]], "under": true },
     { "s": "paving", "r": "walk", "p": [[75, 86], [98, 87], [98, 96], [75, 92]], "under": true },
-    { "s": "paving", "r": "walk", "p": [[101.5, 139], [104.2, 139], [107.6, 170], [104.8, 170]], "under": true }
+    { "s": "paving", "r": "walk", "p": [[101.5, 139], [104.2, 139], [107.6, 170], [104.8, 170]], "under": true },
+    { "s": "paving-red", "r": "walk", "tint": "#b3aba3", "rows": 112.6, "p": [[0.3, 227.5], [8.4, 246.4], [10.4, 247.1], [17.3, 244.5], [17.3, 246.3], [21.5, 246.2], [23.2, 246.1], [24.1, 248.1], [27.3, 249.1], [31.1, 247.9], [26, 240], [22.2, 227.5], [21.6, 222.3], [18.6, 222.5], [9.2, 226]] },
+    { "s": "asphalt", "r": "walk", "p": [[22.6, 220.5], [23.3, 221.1], [18.8, 222.9], [9.2, 226.1], [0.3, 228.2], [0, 227.4], [0, 223.5], [6.2, 221.4], [12, 220], [15, 219], [16.4, 217.2], [16.6, 214.6], [16.3, 211], [18.6, 210.7], [19.4, 213], [22.6, 213.9], [23.3, 214.9]] },
+    { "s": "paving-red", "r": "walk", "tint": "#9c8b7b", "rows": 107, "p": [[32.2, 250], [36.4, 250], [35.6, 247.5], [34.2, 245.2], [32.7, 243.3], [31.3, 241.3], [30.5, 239.6], [29.7, 237], [28.7, 234], [27.6, 231.5], [26.1, 229.6], [25.2, 227.5], [24.4, 225.4], [23.8, 223.6], [23.5, 222], [23.3, 221.1], [18.8, 222.9], [19.6, 225.2], [20.45, 227.3], [24.6, 237.3], [24.9, 238.2], [25.5, 240.2], [26.3, 242.6], [26.9, 244.6], [25.6, 245.2], [23.6, 246], [24.4, 248], [27.3, 249.1], [31.1, 247.9]] },
+    { "s": "paving", "r": "walk", "tint": "#8d8a84", "rows": 106.39, "p": [[27.8, 250], [32.2, 250], [31.1, 247.9], [27.3, 249.1]] },
+    { "s": "asphalt", "r": "walk", "p": [[42, 207.4], [49.5, 204.6], [51.3, 209.2], [43.9, 212]] },
+    { "s": "forest", "r": "green", "p": [[9.9, 250], [17.4, 250], [17.3, 244.5], [10.4, 247.1], [8.6, 246.8]] }
   ],
   "beds": [
     { "of": "cover", "h": 0.42, "p": [[136.5, 147.2], [138, 146.9], [140.5, 165.4], [138.1, 166.5]] },
@@ -165,7 +178,8 @@
     { "of": "grasses", "h": 0.7, "p": [[142.6, 141.4], [143.9, 141.8], [145.6, 158.5], [144.2, 160.8]] },
     { "of": "flowers", "h": 0.5, "p": [[163.3, 95.4], [166.6, 94.7], [168.2, 97.4], [166.4, 99.3], [163.6, 98.9]], "tint": "#c8455a" },
     { "of": "leaves", "h": 0.95, "p": [[103.45, 134.4], [102.75, 134.6], [102.8, 138], [103.65, 138]] },
-    { "of": "mixed", "h": 0.6, "p": [[106, 131.45], [105.9, 130.3], [108.2, 130.1], [108.35, 131.35]] }
+    { "of": "mixed", "h": 0.6, "p": [[106, 131.45], [105.9, 130.3], [108.2, 130.1], [108.35, 131.35]] },
+    { "of": "shrubs", "h": 1.25, "p": [[25, 221.4], [25.4, 225.9], [28.4, 226.6], [29.8, 222.8], [28.4, 219.7]] }
   ],
   "marks": [
     { "k": "dash", "w": 0.12, "p": [[77.2, 91.95], [94.4, 95.45], [111.3, 96.2], [122.58, 95.97], [129.99, 94.8], [135.27, 93.41], [145.07, 90.23], [157.15, 86.06], [165.45, 82.25]] },
@@ -251,7 +265,16 @@
     ["bikes", 142.6, 100.3, 97, 14],
     ["bollard", 103, 132.7, 52],
     ["bollard", 101.4, 134.9, 52],
-    ["bollard", 105, 130, 52]
+    ["bollard", 105, 130, 52],
+    ["bikes", 27.2, 246.6, 110, 14],
+    ["bikes", 23.2, 232.2, 22.7, 24],
+    ["bikes", 20.6, 242, 112.6, 8],
+    ["bikes", 18.6, 235, 22.7, 20],
+    ["bikes", 14.7, 243.9, 112.6, 8],
+    ["bikes", 13.5, 240.2, 112.6, 8],
+    ["bikes", 4.2, 231.8, 22.7, 20],
+    ["bikes", 9.6, 233.3, 22.7, 20],
+    ["lamp-park", 27.5, 233.3, 0]
   ],
   "removeProps": [
     [131.46, 179.48, 0.5],
@@ -275,7 +298,8 @@
   "removeBridges": [
     [68, 89, 1.5],
     [67, 94, 1],
-    [70.6, 83.4, 1]
+    [70.6, 83.4, 1],
+    [32, 213.5, 1]
   ],
   "trees": {
     "remove": [
@@ -390,11 +414,16 @@
       [73.5, 83.5, 1],
       [107.5, 8.5, 0.18],
       [110.5, 5.5, 0.18],
-      [115.5, 2.5, 0.18]
+      [115.5, 2.5, 0.18],
+      [14.79, 217.09, 0.3],
+      [14.5, 212.5, 0.4],
+      [9.5, 213.5, 0.4],
+      [23.5, 248.5, 0.4]
     ],
     "add": [
       [68, 208, 13, 6.3, "Tilia"],
-      [173.3, 172.8, 25, 9.8, "Quercus"]
+      [173.3, 172.8, 25, 9.8, "Quercus"],
+      [14.79, 217.09, 15.8, 9, "Fagus"]
     ]
   },
   "signs": [

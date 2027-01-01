@@ -306,7 +306,7 @@ export function deck(p: Part, fine: boolean) {
   flight(p, [2.45, 55.125, -1.71], [-1.42, 55.125, 0], 1.92, 11, fine, true)
   rail(p, [-7.01, 56.08, 0], [-1.43, 56.08, 0], fine)
   rail(p, [-1.49, 54.03, 0], [-0.06, 54.03, 0], fine)
-  rail(p, [-7, 49.05, 0], [-7, 51.76, 0], fine)
+  // No rail on the edge at x -7, y 49 to 51.8: the passage from Krummer Timpen (405_5757_a4) comes up there.
 
   terrace(p, fine)
 }
