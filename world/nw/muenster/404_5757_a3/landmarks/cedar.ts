@@ -1,7 +1,7 @@
 // The blue cedar before no. 8. The kit grows spruces but no cedar, and this one reaches over the pavement: limbs that run out level, one shelf above the
 // other, with flat cushions of needles on them. Height and spread are from the surface model and the aerial picture, the habit from the drive of 2026.
 import { Part } from '../../../../../kit/landmark.ts'
-import type { Paint, V3 } from '../../../../../kit/mesh.ts'
+import { normalOf, type Paint, type V3 } from '../../../../../kit/mesh.ts'
 import { box, random, tube, type Random } from '../../../../../kit/shapes.ts'
 
 const BARK: Paint = { mat: 'bark', tint: '#5a5248' },
@@ -13,6 +13,18 @@ const unit = ([x, y, z]: V3): V3 => {
   return [x / l, y / l, z / l]
 }
 
+/** The direction `o` from which a tuft takes its light, tilted towards its own face as far as needed: a face lit from right behind would go black. */
+const lit = (ring: readonly V3[], o: V3): V3 => {
+  const n = normalOf(ring),
+    d = o[0] * n[0] + o[1] * n[1] + o[2] * n[2]
+  if (d > -0.2) return o
+  const side: V3 = [o[0] - n[0] * d, o[1] - n[1] * d, o[2] - n[2] * d],
+    l = Math.hypot(...side)
+  if (l < 0.05) return n
+  const at = (i: 0 | 1 | 2) => (side[i] / l) * 0.98 - n[i] * 0.2
+  return [at(0), at(1), at(2)]
+}
+
 /** A cushion of needles on the end of a twig that runs along x: tufts that stick out on all sides of a small core. Light falls through needles, so both
  *  sides take it as if they faced outwards and up, as the kit does with its leaves. */
 function cushion(q: Random, r: number, tint: string, fine: boolean): Part {
@@ -21,8 +33,8 @@ function cushion(q: Random, r: number, tint: string, fine: boolean): Part {
     at = (a: number, w: number, up: number): V3 => [Math.cos(a) * w, Math.sin(a) * w, up * r - Math.cos(a) * w * 0.16],
     two = (a: V3, b: V3, c: V3, k: number) => {
       const o = unit([a[0] + b[0] + c[0] + 0.8 * r, a[1] + b[1] + c[1], 2.2 * r])
-      p.m.face([a, b, c], { mat: 'foliage', tint, k }, [], undefined, o)
-      p.m.face([c, b, a], { mat: 'foliage', tint, k: k * 0.72 }, [], undefined, unit([o[0], o[1], o[2] * 0.4]))
+      p.m.face([a, b, c], { mat: 'foliage', tint, k }, [], undefined, lit([a, b, c], o))
+      p.m.face([c, b, a], { mat: 'foliage', tint, k: k * 0.72 }, [], undefined, lit([c, b, a], unit([o[0], o[1], o[2] * 0.4])))
     },
     core = Array.from({ length: n }, (_, i) => at((i * 6.283) / n, r * (fine ? 0.34 + q() * 0.2 : 0.75 + q() * 0.3), -0.04))
   for (let i = 0; i < n; i++) two(at(0, 0, 0.13), core[i], core[(i + 1) % n], 0.95)
