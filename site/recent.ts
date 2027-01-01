@@ -1,5 +1,6 @@
-import { BLOCK, blockOrigin } from '../pipeline/geo.ts'
+import { BLOCK, blockOrigin, tileOf } from '../pipeline/geo.ts'
 import type { Board } from '../tools/board.ts'
+import type { RecentBuild } from '../tools/recent.ts'
 import type { livingMap } from './city.ts'
 import { recentCredit } from './attribution.ts'
 import { $, base, el } from './common.ts'
@@ -10,6 +11,9 @@ const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Eur
 const shortDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' })
 const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'Europe/Berlin' })
 const first = 6
+// A survey and a later build of its first block can both be on the list, so a survey goes by its square kilometre.
+const keyOf = (t: RecentBuild) => (t.survey ? tileOf(t.id) : t.id)
+const blocksOf = (t?: RecentBuild) => t?.survey?.blocks ?? (t ? [t.id] : [])
 
 export function recentBuilds(b: Board, map: ReturnType<typeof livingMap>, closePlace: () => void) {
   const panel = $('#builds'),
@@ -35,15 +39,16 @@ export function recentBuilds(b: Board, map: ReturnType<typeof livingMap>, closeP
     const right = mobile ? bounds.width : drawer.left - bounds.left
     const bottom = mobile ? drawer.top - bounds.top : bounds.height - (bounds.width <= 1080 || bounds.height < 590 ? 20 : 92)
     const margin = Math.min(48, right * 0.065)
-    if (reveal && map.visible(reveal, 4, top - 5, right - 4, bottom + 5)) return
-    const ids = [...entries().map(t => t.id), ...map.working()]
+    const shown = blocksOf(entries().find(t => keyOf(t) === reveal))
+    if (shown.length && shown.every(id => map.visible(id, 4, top - 5, right - 4, bottom + 5))) return
+    const ids = [...entries().flatMap(blocksOf), ...map.working()]
     if (ids.length) map.frame(ids, margin, top + 6, right - margin, bottom - 6)
   }
   function choose(id?: string) {
     selected = id
     rows.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === id)))
     if (id) frame(id)
-    map.select(id)
+    map.select(...blocksOf(entries().find(t => keyOf(t) === id)))
   }
   function render() {
     const items = entries()
@@ -58,26 +63,38 @@ export function recentBuilds(b: Board, map: ReturnType<typeof livingMap>, closeP
     more.hidden = extra <= 0
     more.textContent = expanded ? 'Show latest 6 ↑' : 'Show ' + extra + ' older ' + (extra === 1 ? 'build' : 'builds') + ' ↓'
     rows.replaceChildren(
-      ...items.map(({ id, date, pr, revision, author }) => {
+      ...items.map(t => {
+        const { id, date, pr, revision, author, survey } = t,
+          key = keyOf(t)
         const k = b.blocks[id],
-          name = k.title || id,
+          count = survey && survey.blocks.length + ' new block' + (survey.blocks.length === 1 ? '' : 's'),
+          name = survey ? [count, survey.about].filter(Boolean).join(' ') : k.title || id,
           when = new Date(date)
         const credit = recentCredit(k, pr, author)
-        const grade = el('span', { className: 'grade' }, levelName(k.level, k.polished?.length))
-        grade.style.setProperty('--color', COLOUR[LEVELS[k.level].key])
+        // A survey opens its blocks at Low, whatever has been built there since.
+        const level = survey ? 1 : k.level
+        const grade = el('span', { className: 'grade' }, levelName(level, survey ? 0 : k.polished?.length))
+        grade.style.setProperty('--color', COLOUR[LEVELS[level].key])
         const pick = el(
           'button',
-          { type: 'button', data: { id }, title: name, onclick: () => choose(id === selected ? undefined : id) },
+          { type: 'button', data: { id: key }, title: name, onclick: () => choose(key === selected ? undefined : key) },
           el(
             'span',
-            { className: 'miniature' },
-            k.card && el('img', { src: base + 'data/' + b.city + '/' + id + '/postcard.webp?v=' + revision, alt: '' }),
+            { className: survey ? 'miniature opened' : 'miniature' },
+            !survey && k.card && el('img', { src: base + 'data/' + b.city + '/' + id + '/postcard.webp?v=' + revision, alt: '' }),
           ),
           el(
             'span',
             { className: 'build-name' },
-            el('strong', {}, name.length > 22 ? name.split(/, | und | and /)[0] : name),
-            el('small', {}, el('span', {}, credit.name), el('span', {}, credit.model)),
+            el('strong', {}, count ?? (name.length > 22 ? name.split(/, | und | and /)[0] : name)),
+            survey
+              ? el(
+                  'small',
+                  { className: 'about' },
+                  survey.about && el('span', {}, survey.about),
+                  el('span', {}, author ? '@' + author : 'Community survey'),
+                )
+              : el('small', {}, el('span', {}, credit.name), el('span', {}, credit.model)),
           ),
           grade,
         )
@@ -95,8 +112,10 @@ export function recentBuilds(b: Board, map: ReturnType<typeof livingMap>, closeP
         )
         // Use the ordinary block link as a fallback when no street view is available.
         const [e, n] = blockOrigin(id),
-          v = k.view
-        const at = v && v[0] >= 0 && v[0] < BLOCK && v[1] >= 0 && v[1] < BLOCK ? [e + v[0], n + v[1], v[2]] : [e + BLOCK / 2, n + BLOCK / 2]
+          v = survey ? undefined : k.view
+        const at =
+          survey?.at ??
+          (v && v[0] >= 0 && v[0] < BLOCK && v[1] >= 0 && v[1] < BLOCK ? [e + v[0], n + v[1], v[2]] : [e + BLOCK / 2, n + BLOCK / 2])
         const jump = el(
           'a',
           { className: 'teleport', target: '_blank', rel: 'noopener', href: base + 'play/?at=' + at.join(',') },
@@ -106,7 +125,7 @@ export function recentBuilds(b: Board, map: ReturnType<typeof livingMap>, closeP
         return el('li', {}, pick, source, jump)
       }),
     )
-    choose(items.some(t => t.id === selected) ? selected : undefined)
+    choose(items.some(t => keyOf(t) === selected) ? selected : undefined)
   }
   more.onclick = () => {
     expanded = !expanded
