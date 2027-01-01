@@ -25,7 +25,6 @@
     [55, 240, "near", "The long bus shelter with a glass roof beside Schlossplatz is missing."],
     [198, 203, "green", "The big plane glows in a green that no plane has. The kit has no way to tint a tree."],
     [231, 140, "green", "The hornbeam has leaves about twice as long as real ones, to keep the triangles within bounds."],
-    [201, 43.8, "near", "The library's passage ends at a railing of the deck in 405_5757_b4. Really one walks on there. Until it goes, the wall gap and metal stairs lead up."],
     [194, 43.5, "near", "Library: looks of passage, lift door, way out and yard windows are assumed. OpenStreetMap has the way, nine steps and the lift, no free photo does."],
     [176.4, 40.3, "green", "The crowns of the street trees in front of the library hang to head height. In the photo of 2009 the trunks are bare up to 4 m. The kit cannot set that."]
   ],
