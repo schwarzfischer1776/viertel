@@ -24,13 +24,16 @@ export type Kasten = {
   h?: number
   /** One can stand on it. */ rail?: boolean
 }
+/** What most flat dormers here are hung with, as at the front of no. 36. */
+const SLATE: Paint = { mat: 'roof-slate', tint: '#575b5e' }
 const STEEL: Paint = { mat: 'metal', tint: '#8d9194' }
 
 /** `z`: zero of the front `f`. */
 export function kasten(out: Part, f: Face, z: number, o: Kasten, fine: boolean) {
   const at = (u: number, d: number): V2 => [f.at(u, 0, -d)[0], f.at(u, 0, -d)[1]],
     ring = [at(o.u0, o.near), at(o.u0, o.far), at(o.u1, o.far), at(o.u1, o.near)],
-    wall = o.wall ?? plaster('#a3a19b')
+    wall = o.wall ?? (o.low < 1 ? plaster('#a3a19b') : SLATE),
+    reveal = o.wall || o.low < 1 ? wall : plaster('#b9b7b0')
   walls(
     out,
     ring,
@@ -40,7 +43,7 @@ export function kasten(out: Part, f: Face, z: number, o: Kasten, fine: boolean) 
     wall,
     fine,
     // the side towards the yard is the one from corner 1 to corner 2
-    { 1: { list: () => (o.at ?? []).flatMap(u => windows(sash(o.w ?? 1.1, o.h ?? 1.25, wall, { deep: 0.1, seed: Math.round(u * 7) }), fine)(u, o.low + (o.sill ?? 0.9))) }, 3: { off: true } }, // prettier-ignore
+    { 1: { list: () => (o.at ?? []).flatMap(u => windows(sash(o.w ?? 1.1, o.h ?? 1.25, reveal, { deep: 0.1, seed: Math.round(u * 7) }), fine)(u, o.low + (o.sill ?? 0.9))) }, 3: { off: true } }, // prettier-ignore
   )
   flat(out, ring, z + o.top, { deck: o.rail ? { mat: 'paving', tint: '#9c988e' } : TAR, rim: o.rail ? plaster('#c9c8c2') : ZINC, h: o.rail ? 0.3 : 0.12, w: 0.25, over: 0.06, drop: 0.08 }, fine) // prettier-ignore
   if (o.rail) {

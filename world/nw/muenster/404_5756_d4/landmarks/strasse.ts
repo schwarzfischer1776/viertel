@@ -7,6 +7,7 @@ import { NAMES } from './street-data.ts'
 import { GONE, HATCH } from './street-paint.ts'
 import { blacked, boards, bollard, carport, covers, cycleStreet, giveWay, grate, hoop, kerbs, lakeStairs, lantern, nameOf, noStopping, post, ribbons, stone, stop, sunshade, tall, wheelie, zoneEnd } from './street-things.ts' // prettier-ignore
 import { planes } from './street-trees.ts'
+import { rampWall } from './street-yard.ts'
 
 /** [x, y, bearing it reaches to] */
 type Spot = readonly [number, number, number]
@@ -26,6 +27,7 @@ export default inPlace(
       /** Puts a thing on the pavement or the verge, its front to a bearing. */
       set = (p: Part, [x, y, b]: Spot, sink = 0) => out.put(p, [x, y, ground(x, y) - sink], facing(b))
     planes(out, fine)
+    rampWall(out, fine)
     const [high, near, cup] = [tall(fine), tall(fine, 1.1), lantern(fine)]
     for (const s of ALLEE) set(high, s)
     for (const s of SCHARNHORST) set(near, s)

@@ -4,6 +4,7 @@
 // drive of 21 May 2026: about 10 cm along the street, 20 cm in height.
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { tube } from '../../../../../kit/shapes.ts'
+import { raised } from './sued-mitte.ts'
 import { body, clinker, dormerBox, dormerLean, gap, gridAt, line, number, recess, rect, skin, windows, ZINC, type P3 } from './fronts.ts'
 import {
   band,
@@ -16,7 +17,6 @@ import {
   plaster,
   porch,
   rails,
-  raise,
   RED,
   sash,
   STONE,
@@ -53,7 +53,7 @@ export function no38a(fine: boolean) {
     rows: Row[] = [
       { o: sash(0.9, 1.33, pale, { shutter: '#c0bfb9', seed: 3 }), at: [1.98, 3.56, 5.7, 7.33, 9.5, 11.2], v: [1.8, 4.42, 7.3], shut: (i, k) => (i === 5 && k === 1 ? 0.97 : i === 2 && k === 2 ? 0.2 : 0) },
     ] // prettier-ignore
-  return raise(
+  return raised(
     {
       id: 'b346c',
       c: CORNER,
@@ -99,7 +99,7 @@ export function no38(fine: boolean) {
     side = clinker('#50301f'),
     o = { sill: clinker('#4a332d', true), ledge: [0.05, 0.08, 0.05] as [number, number, number], deep: 0.24 },
     rows: Row[] = [{ o: sash(0.98, 1.35, side, { ...o, seed: 5 }), at: [1.48, 3.2, 7.6, 9.35], v: [1.5, 4.25, 7.0] }]
-  return raise(
+  return raised(
     {
       id: 'batab',
       c: [
@@ -146,7 +146,7 @@ export function no36(fine: boolean) {
     rows: Row[] = [
       { o: sash(0.95, 1.3, side, { sill: null, deep: 0.24, seed: 7 }), at: [1.2, 2.93, 6.85, 9.15, 10.8], v: [1.85, 4.45, 7.0] },
     ]
-  return raise(
+  return raised(
     {
       id: 'bataf',
       c: [
@@ -165,14 +165,49 @@ export function no36(fine: boolean) {
       gutter: GUTTER,
       rows,
       pipes: [0.12],
-      edit: { floors: 3, storey: 2.6, win: { frame: WHITE, w: 0.95, h: 1.3, sashes: 1, transom: 0, bars: [1, 1] } },
+      edit: {
+        floors: 3,
+        storey: 2.6,
+        win: { frame: WHITE, w: 0.95, h: 1.3, sashes: 1, transom: 0, bars: [1, 1] },
+        sides: {
+          NW: {
+            rows: [1.0, 3.62, 6.24].flatMap(z => [
+              { z, at: [1.3, 9.6], w: 1.35, h: 1.3 },
+              { z: z + 0.1, at: [3.6, 7.6], w: 0.95, h: 1.15 },
+              { z: z + 0.5, at: [5.6], w: 0.6, h: 0.7 },
+            ]),
+          },
+          N: {
+            rows: [1.0, 3.62, 6.24].flatMap(z => [
+              { z, at: [1.3, 9.6], w: 1.35, h: 1.3 },
+              { z: z + 0.1, at: [3.6, 7.6], w: 0.95, h: 1.15 },
+              { z: z + 0.5, at: [5.6], w: 0.6, h: 0.7 },
+            ]),
+          },
+        },
+      },
       holes(out, f, fine) {
         const tall = gridAt({ w: 0.9, h: 2.5, cols: [[0, [[1.65, 'glass'], [0, 'glass']]]], frame: { mat: 'paint', tint: WHITE }, side, deep: 0.24 }, fine), // prettier-ignore
           low = windows(sash(0.9, 1.3, side, { sill: null, deep: 0.24, room: 'hall' }), fine)
         return [tall(4.3, 5.75), low(4.75, 3.33), porch(out, f, fine, { u0: 3.95, u1: 5.45, v1: 2.35, side: plaster('#d4d3cd'), door: { mat: 'paint', tint: '#3b3937' } })] // prettier-ignore
       },
       more(out, f, _L, s) {
-        kasten(out, f, Z, { u0: 0.3, u1: 11.2, near: 7.6, far: 10.7, low: 9.4, top: 12.55, at: [1.3, 3.5, 5.6, 7.7, 9.7] }, fine)
+        kasten(
+          out,
+          f,
+          Z,
+          {
+            u0: 0.3,
+            u1: 11.2,
+            near: 7.6,
+            far: 10.7,
+            low: 9.4,
+            top: 12.55,
+            wall: { mat: 'roof-tile', tint: '#6b4136' },
+            at: [1.3, 3.5, 5.6, 7.7, 9.7],
+          },
+          fine,
+        )
         border(out.m, f, 3.95, 0.12, 5.45, 2.35, 0.07, plaster('#d4d3cd'), 0.015, 0)
         band(out, f, s, { u0: 3.1, u1: 9.9, top: 11.45, front: { mat: 'roof-slate', tint: '#54585c' }, tile: TAR, rise: 0.4, list: [[3.9, 0.75], [4.9, 0.75], [7.0, 0.75], [8.1, 0.75], [9.2, 0.75]], h: 0.5 }, fine) // prettier-ignore
         if (fine) number(out, f, 5.75, 2.1, '36')
@@ -189,7 +224,7 @@ export function no34(fine: boolean) {
       { o: sash(0.95, 1.38, STONE, { deep: 0.24, room: 'hall' }), at: [6.93], v: [3.15, 5.75] },
       { o: sash(0.95, 0.42, STONE, { deep: 0.24, room: 'hall' }), at: [6.95], v: [8.0] },
     ]
-  return raise(
+  return raised(
     {
       id: 'batag',
       c: [
@@ -237,7 +272,7 @@ export function no32(fine: boolean) {
       { o: sash(0.9, 1.22, STONE, { deep: 0.17, room: 'hall', sill: clinker('#55403a', true) }), at: [6.42], v: [3.35, 5.98] },
       { o: sash(0.92, 0.38, STONE, { deep: 0.17, room: 'hall', sill: clinker('#55403a', true) }), at: [6.45], v: [7.97] },
     ] // prettier-ignore
-  return raise(
+  return raised(
     {
       id: 'batai',
       c: [
@@ -283,7 +318,7 @@ export function no30(fine: boolean) {
     ], // prettier-ignore
     FLOORS = [1.72, 4.5, 7.2],
     [b0, b1] = [10.15, 13.1]
-  return raise(
+  return raised(
     {
       id: 'batao',
       c: [
@@ -367,7 +402,7 @@ export function no28(fine: boolean) {
       { o: sash(1.13, 0.68, light, { deep: 0.34 }), at: [8.76], v: [2.72] },
     ], // prettier-ignore
     frame: Paint = { mat: 'paint', tint: '#dcdcd8' }
-  return raise(
+  return raised(
     {
       id: 'batax',
       c: [
