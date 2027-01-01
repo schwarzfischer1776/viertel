@@ -7,6 +7,7 @@ import { Cyclist, type Cycling } from './cyclist.ts'
 import { backOf, Driver, type Ride } from './driver.ts'
 import { Feet, solesOf } from './feet.ts'
 import { CALM, DARK, HAIR, PACKED, patched, SOFT } from './looks.ts'
+import { complexion, styleLena } from './lena.ts'
 import type { Who } from './pace.ts'
 import { Tail } from './tail.ts'
 import { Rig, trackOf, type Hand, handsOf, type Track } from './rig.ts'
@@ -61,8 +62,8 @@ function source(base: string, who: Who): Promise<Model> {
           SOFT(DYE[who]),
           CALM(0.25),
         ),
-        head: patched(new THREE.MeshStandardMaterial({ map: head, normalMap: headN, roughness: 0.62, shadowSide: THREE.DoubleSide }), ...relief, SOFT(), HAIR(DARK, GROWS[who], blonde?.head), CALM(0.25)), // prettier-ignore
-        opacity: patched(new THREE.MeshStandardMaterial({ map: hair, roughness: 0.7, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), HAIR('1.0', GROWS[who], blonde?.strands), CALM()), // prettier-ignore
+        head: patched(new THREE.MeshStandardMaterial({ map: head, normalMap: headN, roughness: 0.62, shadowSide: THREE.DoubleSide }), ...relief, SOFT(), ...(blonde ? [complexion] : []), HAIR(DARK, GROWS[who], blonde?.head), CALM(0.25)), // prettier-ignore
+        opacity: patched(new THREE.MeshStandardMaterial({ map: hair, roughness: 0.7, alphaTest: blonde ? 0.49 : 0.35, alphaToCoverage: !blonde, side: THREE.DoubleSide }), HAIR('1.0', GROWS[who], blonde?.strands), CALM()), // prettier-ignore
       }
     g.scene.traverse(o => {
       const m = o as THREE.SkinnedMesh
@@ -72,6 +73,7 @@ function source(base: string, who: Who): Promise<Model> {
       m.castShadow = m.receiveShadow = true
       m.frustumCulled = false
     })
+    if (who === 'woman') styleLena(g.scene, hair)
     return g
   })()
   cache.set(key, p)
@@ -348,11 +350,12 @@ export class Avatar {
     this.blink -= dt
     if (this.blink < -0.17) this.blink = 1.5 + Math.random() * 4
     const k = this.blink < 0 ? Math.sin((-this.blink / 0.17) * Math.PI) : 0,
+      travel = this.who === 'woman' ? 1.47 : 0.85,
       rig = this.rig
     for (const s of ['L', 'R']) {
       const j = rig.id(`${s}EyeBlinkTop`)
       // the lid slides down over the eye; its joint hangs on the head
-      if (j >= 0) this.bones[j].position.copy(rig.bones[j].t).add(v1.set(0, -0.85 * k, 0.1 * k).applyQuaternion(q1.copy(rig.rw[rig.bones[j].parent]).invert())) // prettier-ignore
+      if (j >= 0) this.bones[j].position.copy(rig.bones[j].t).add(v1.set(0, -travel * k, 0.1 * k).applyQuaternion(q1.copy(rig.rw[rig.bones[j].parent]).invert())) // prettier-ignore
     }
   }
   /** True when a foot touched down since `before`. */

@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import { Avatar } from '../engine/avatar.ts'
+import { styleLena } from '../engine/lena.ts'
 import { PACE, type Who } from '../engine/pace.ts'
 import { Physics } from '../engine/physics.ts'
 import { Walker } from '../engine/walker.ts'
@@ -30,6 +31,7 @@ const WHO: Who[] = ['man', 'woman'],
       const m = o as THREE.Mesh
       if (m.isMesh) m.name = (m.material as THREE.Material).name
     })
+    if (who === 'woman') styleLena(g.scene, new THREE.Texture())
     return g
   },
   person = async (who: Who) => {
@@ -59,6 +61,20 @@ const WHO: Who[] = ['man', 'woman'],
     return y * up
   },
   deg = (r: number) => (r * 180) / Math.PI
+
+test("Lena's layers follow the head and all four ponytail joints", async () => {
+  const a = await person('woman'),
+    hair = a.root.getObjectByName('strands') as THREE.SkinnedMesh,
+    { position, skinIndex, skinWeight } = hair.geometry.attributes,
+    used = new Set<string>()
+  for (let i = 0; i < position.count; i++) {
+    assert.ok(Number.isFinite(V().fromBufferAttribute(position, i).lengthSq()))
+    const weights = new THREE.Vector4().fromBufferAttribute(skinWeight, i)
+    assert.ok(Math.abs(weights.manhattanLength() - 1) < 1e-6)
+    for (let j = 0; j < 4; j++) if (weights.getComponent(j)) used.add(hair.skeleton.bones[skinIndex.getComponent(i, j)].name)
+  }
+  assert.deepEqual(used, new Set(['Bip01_Head', 'Bip01_Tail0', 'Bip01_Tail1', 'Bip01_Tail2', 'Bip01_Tail3']))
+})
 
 test('both files have every clip the game asks for', async () => {
   for (const who of WHO)
@@ -150,7 +166,7 @@ for (const who of WHO)
         // breathing in is what brings a head closest to the roof
         for (let k = 0; k < 4; k++) {
           for (let i = 0; i < 11; i++) a.update(0.1, 0, false, { seat, turn, v: 5 })
-          const free = seat.roof - reach(a, 1, ['head', 'opacity'])
+          const free = seat.roof - reach(a, 1, ['head', 'opacity', 'strands'])
           assert.ok(free > 0.025, `${at}: head ${(free * 100).toFixed(1)} cm below the headlining`)
         }
       }
@@ -158,7 +174,7 @@ for (const who of WHO)
     a.update(DT, 0)
     for (let i = 0; i < 60; i++) a.update(DT, 0)
     assert.ok(Math.abs(reach(a, -1, ['body'])) < 0.012, 'stands on the ground')
-    const h = reach(a, 1, ['head', 'opacity'])
+    const h = reach(a, 1, ['head', 'opacity', 'strands'])
     assert.ok(h > 1.62 && h < 1.92, `stands ${h.toFixed(2)} m tall`)
     assert.ok(joint(a, 'L_Hand').y < 1 && joint(a, 'R_Hand').y < 1, 'lets the arms hang')
   })
