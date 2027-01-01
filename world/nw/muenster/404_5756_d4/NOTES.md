@@ -74,7 +74,9 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 ## What the kit could not do
 
 - Markings of the survey cannot be taken away in a recipe. Ten pictures of May 2026 show no dashes down the middle of Scharnhorststraße west of the crossing. So the road has got what it has in reality, a crown: 11 cm of asphalt in the middle, 3.6 m wide, one walks and drives on it (`street-crown.ts`). It buries the 22 dashes. From about 45 m away the kit's depth bias draws them through it, a few pixels wide, and there stains (`blacked()` in `street-things.ts`) turn them as grey as the road. What is left: one or two dashes at 35 to 50 m look like a mended joint. A word in the recipe that takes markings away would make all this needless.
-- The road is drawn with large triangles and lies up to 5 cm off the terrain, so what lies on it (`street-paint.ts`) has its height from the running game. **Whoever moves the edge of a road or a plane tree has to read `street-data.ts`, `street-paint.ts` and the heights in `street-crown.ts` anew**, or the pale kerbs, trunks and markings of the kit come out.
+- The road is drawn with large triangles and lies up to 5 cm off the terrain, so what lies on it (`street-paint.ts`) has its height from the running game. **Whoever moves the edge of a road or a plane tree has to read `street-data.ts`, `street-paint.ts`, the heights in `street-crown.ts` and `street-seams.ts` anew**, or the pale kerbs, trunks and markings of the kit come out.
+- Every block draws its ground by itself, and at the edges the two sheets differ by up to 13 cm in height with nothing between them, so the sky showed through as a white line across the roads. Strips along all four edges close that here (`street-seams.ts`, heights read from the running game with the neighbour in full detail). Whoever changes the ground at an edge, on either side, has to read them anew. The same gaps are between blocks nobody has touched. If the kit hung a skirt under the edge of every block, no block would need this.
+- From about 150 m up the old centre dashes of Scharnhorststraße show again, because the kit fades stains out at that distance.
 - Steps of the kit are a picture on a slope. The stairs to the lake are a landmark.
 - Name boards of streets stand where the kit puts them.
 - Trees across the street do not show in glass. The glass front of no. 25 and the big panes of the Mensa are dark by paint.
@@ -82,6 +84,8 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 - Eight landmarks is the most a block may have, and all eight are used.
 
 ## For the block to the north, 404_5757_d1
+
+The cycle street is brownish red here, measured in photos of May 2026 (track 76 59 63 under thin cloud), and orange red there.
 
 The paved forecourt of the Mensa goes on there, where the game still has lawn and a path. In metres of this block (y over 250 is yours):
 
