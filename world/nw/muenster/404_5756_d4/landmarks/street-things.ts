@@ -142,7 +142,7 @@ export function covers(out: Part, places: readonly V2[]) {
   }
 }
 /** How strong one of the stains over an old dash is. */
-const COVER = 0.93
+const COVER = 0.9
 type Ribbons = readonly (readonly number[])[]
 const corner = (p: readonly number[], i: number, up: number): V3 => [p[i * 3] / 100, p[i * 3 + 1] / 100, 57 + p[i * 3 + 2] / 1000 + up]
 /** White lines on the road, worn unevenly by tyres. */
@@ -155,32 +155,34 @@ export function ribbons(out: Part, list: Ribbons) {
         { mat: 'plain', tint: ['#cbc9c1', '#c4c2ba', '#b9b7af'][Math.floor(r() * 3)] },
       )
 }
-/** Dashes of the survey that are not there any more. Near the eye the crown of the road (street-crown.ts) hides them. Farther away the kit's
- *  depth bias, which is twice the slope of the depth, pulls them through it, a few pixels wide. Stains have a bias of three times that slope, so
- *  one that lies deeper than the dash by half of what covers the dash comes through at the same distance, and in front of it. Four of them
- *  always overlap and take just as much light as turns the white of a marking into the grey of this asphalt. */
+/** Dashes of the survey that are not there any more. Near the eye the crown of the road (street-crown.ts) hides them. From about 45 m on the
+ *  kit's depth bias pulls them through it, a few pixels wide. So stains lie on them, exactly as high and a little longer, because anything deeper
+ *  seems shifted along the road when seen flat. Four of them always overlap and turn the white of a marking into the grey of this asphalt. They
+ *  have the stronger bias and come through a little earlier, so at 35 to 50 m one or two dashes look like a mended joint. */
 export function blacked(out: Part, list: Ribbons) {
-  const REACH = 4,
-    WIDE = 1.35
+  const LONG = 4,
+    PAST = 2,
+    WIDE = 1.5
   for (const p of list) {
     const n = p.length / 6 - 1,
-      at = (i: number, side: 0 | 1): V3 => {
-        // before the first and after the last place the line goes straight on
-        const k = Math.max(0, Math.min(n - 1, Math.floor(i))),
-          [a, b, c, d] = [
-            corner(p, k * 2 + side, 0),
-            corner(p, k * 2 + 2 + side, 0),
-            corner(p, k * 2 + 1 - side, 0),
-            corner(p, k * 2 + 3 - side, 0),
-          ],
-          on = (q: V3, r: V3, j: 0 | 1 | 2) => q[j] + (r[j] - q[j]) * (i - k),
-          [x, y, z] = [on(a, b, 0), on(a, b, 1), on(a, b, 2)],
-          [u, v] = [(x + on(c, d, 0)) / 2, (y + on(c, d, 1)) / 2],
-          top = crownTop(u, v)
-        return [u + (x - u) * WIDE, v + (y - v) * WIDE, z - Math.max(0.004, top === null ? 0 : (top - z) * 0.48)]
+      mid = (i: number): V3 => {
+        const [a, b] = [corner(p, i * 2, 0), corner(p, i * 2 + 1, 0)]
+        return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]]
+      },
+      at = (i: number, side: 1 | -1): V3 => {
+        // before the first and after the last place the line goes straight on, as deep below the crown as there
+        const k = Math.max(0, Math.min(n, i)),
+          s = Math.max(0, Math.min(n - 2, i - 1)),
+          [q, a, b] = [mid(k), mid(s), mid(s + 2)],
+          [dx, dy] = [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2],
+          [x, y] = [q[0] + dx * (i - k), q[1] + dy * (i - k)],
+          l = Math.hypot(dx, dy) || 1,
+          over = (crownTop(q[0], q[1]) ?? q[2]) - q[2],
+          w = (side * 0.075 * WIDE) / l
+        return [x - dy * w, y + dx * w, (crownTop(x, y) ?? q[2] + over) - over - 0.002]
       }
-    for (let i = -2; i < n - 1; i++)
-      out.stains.push({ kind: 'seam', p: [at(i, 0), at(i, 1), at(i + REACH, 1), at(i + REACH, 0)], w: 0.2, h: 0.5, strength: COVER }) // prettier-ignore
+    for (let i = -2 - PAST; i < n - 1 + PAST; i++)
+      out.stains.push({ kind: 'seam', p: [at(i, 1), at(i, -1), at(i + LONG, -1), at(i + LONG, 1)], w: 0.24, h: 0.56, strength: COVER })
   }
 }
 /** The stairs from Bismarckallee down to the path at the lake: seven treads, a landing, five treads, as the aerial picture shows them. Their

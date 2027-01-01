@@ -33,10 +33,10 @@ export default inPlace(
     for (const s of ALLEE) set(high, s)
     for (const s of SCHARNHORST) set(near, s)
     for (const s of KOERNER) set(cup, s)
+    crown(out)
     if (!fine) return out
     kerbs(out)
     lakeStairs(out)
-    crown(out)
     blacked(out, GONE)
     ribbons(out, HATCH)
     covers(out, [[151.6, 211.1], [135.4, 201.1], [148.6, 210.2], [176, 125.3], [161.9, 148.3], [186.4, 102.3], [43.2, 17.4], [43.2, 21.2], [26.6, 8.1], [88.6, 50.1], [128.5, 64.4], [101.3, 177.4], [56.4, 154.2]]) // prettier-ignore
