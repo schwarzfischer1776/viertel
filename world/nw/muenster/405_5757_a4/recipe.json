@@ -5,7 +5,8 @@
   "agents": ["Claude Opus 5.6"],
   "polished": [
     { "date": "2026-12-26", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 135, "what": "Every house, the road and the things on it rebuilt from street photos" },
-    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 176, "what": "Passage, nine steps and a gap in the wall lead from Krummer Timpen up to the library" }
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 176, "what": "Passage, nine steps and a gap in the wall lead from Krummer Timpen up to the library" },
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 198, "what": "Schlossplatz from kerb to house: lecture halls, road, median with its plane, brick wall and bus stop" }
   ],
   "about": "The blue bay window of Frauenstraße 24 looks out over the bicycle racks. Behind the shopfronts, Bäckergasse curves past the lecture halls to Krummer Timpen, where a slot in a tall brick wall leads up nine steps to the university library.",
   "view": [76, 127.5, 104, 8, 66],
