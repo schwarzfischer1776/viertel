@@ -42,6 +42,8 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 - Stairs to the lake: 2.95 m wide, twelve steps with a landing after the seventh, 1.46 m up (orthophoto and terrain). Stone and side kerbs are a guess.
 - Carriageway of Blumenstraße: 5.6 to 5.8 m, read as profiles across the street from the brightened orthophoto, because the street lies in the shade of its houses. Pavements of 1.0 to 1.4 m, front gardens behind them, a hedge before the corner house (also in a photo of 2017).
 - Lamps on Scharnhorststraße west of the bend: three, triangulated from two to four pictures each: 42.6, 24.9; 66.4, 41.9; 94.4, 60.2.
+- Scharnhorststraße east of the crossing: 7.5 m between the kerbs, a row of cars at each, with the white ticks of their bays (orthophoto, pictures of 2017 and 2023).
+- Ramp to the garages behind the north row: a curved wall with a pale top and a thin railing, whose shadow shows on the orthophoto. 1.4 to 2.1 m high (surface model).
 - Hatching before the red track at Körnerstraße, kerbs and gutters there: from five pictures and the orthophoto.
 - Colours, sRGB. In sun (20 August 2023, a white wall in the same picture 226 223 219): brick of no. 36 161 86 61, so red to green to blue is 1 to 0.53 to 0.38. Under thin cloud (21 May 2026): track 76 59 63, asphalt 94 94 92 and 76 76 78, brick of the south row 42 33 35, plaster of no. 32 69 41 42, no. 4 Körnerstraße 119 110 101. The game gives in its own light, in the same places: track 150 115 108 (red to green 1.30, photo 1.29), no. 4 103 97 81.
 
@@ -52,6 +54,8 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 - Bismarckallee: ground floor of 15/17 behind its gate, garden side of no. 19, gables of no. 23, garden windows of the new house.
 - The saw-tooth block on Richard-Schirrmann-Weg, the houses behind it, the yard walls of the youth hostel, its glass link and tower, the yard side of no. 40.
 - Mensa: everything but the front, the first five metres of the western hall and the roofs: tower, offices, kitchen, Agora, no. 11b, and the rooms behind the glass.
+- The wall at the ramp behind the north row stands up to a metre nearer to the garages than in reality, because the land of the game has a slope two metres wide there. Its concrete and rails are a guess, as are the doors towards the garage court.
+- The gardens behind Körnerstraße 21 to 25: bushes and trees stand where the winter orthophoto shows some, their kinds are a guess.
 - The ramp beside the new house falls from 57.7 to 55.4 m in reality. Here it is level.
 - A green screen from 180, 220 to 195, 203 and a pale wall from 155.5, 172.5 to 163, 176.5 show in the air and in one photo, too unclear to build.
 
@@ -63,8 +67,8 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 
 ## What the kit could not do
 
-- Markings of the survey cannot be taken away in a recipe. Ten pictures of May 2026 show no dashes down the middle of Scharnhorststraße west of the crossing. `blacked()` in `street-things.ts` lays dark stains over the 22 of them. What is left looks like a joint sealed with tar.
-- The road is drawn with large triangles and lies up to 5 cm off the terrain, so what lies on it (`street-paint.ts`) has its height from the running game. **Whoever moves the edge of a road or a plane tree has to read `street-data.ts` and `street-paint.ts` anew**, or the pale kerbs, trunks and markings of the kit come out.
+- Markings of the survey cannot be taken away in a recipe. Ten pictures of May 2026 show no dashes down the middle of Scharnhorststraße west of the crossing. So the road has got what it has in reality, a crown: 7 cm of asphalt in the middle, 3.6 m wide, one walks and drives on it (`street-crown.ts`). It buries the 22 dashes. From about 25 m away the kit still draws them through it, a few pixels wide, and there dark stains (`blacked()` in `street-things.ts`) take the white off them.
+- The road is drawn with large triangles and lies up to 5 cm off the terrain, so what lies on it (`street-paint.ts`) has its height from the running game. **Whoever moves the edge of a road or a plane tree has to read `street-data.ts`, `street-paint.ts` and the heights in `street-crown.ts` anew**, or the pale kerbs, trunks and markings of the kit come out.
 - Steps of the kit are a picture on a slope. The stairs to the lake are a landmark.
 - Name boards of streets stand where the kit puts them.
 - Trees across the street do not show in glass. The glass front of no. 25 and the big panes of the Mensa are dark by paint.
