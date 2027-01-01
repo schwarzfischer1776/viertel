@@ -11,6 +11,7 @@ import { courtFloor, floorAt } from './courtfloor.ts'
 import { courtWall } from './courtwall.ts'
 import { dormers } from './dormers.ts'
 import { gables } from './gables.ts'
+import { jesuitengang } from './jesuitengang.ts'
 import { wingFronts } from './wingfronts.ts'
 
 const steel: Paint = { mat: 'paint', tint: '#6d7376' },
@@ -426,6 +427,9 @@ export default landmark({
     'https://commons.wikimedia.org/wiki/File:Muenster_Fuerstenberghaus_08.jpg',
     'https://commons.wikimedia.org/wiki/File:Blick_auf_das_Geomuseum_Münster.jpg',
     'https://commons.wikimedia.org/wiki/File:Münster,_St.-Petri-Kirche_--_2014_--_6904.jpg',
+    'https://commons.wikimedia.org/wiki/File:Münster-Altstadt-Jesuitengang-Petrikirche_DSC4071.jpg',
+    'https://commons.wikimedia.org/wiki/File:Münster_62_Hängebuche.jpg',
+    'OpenStreetMap way 840217068',
   ],
   at: [0, 0],
   bearing: 180,
@@ -545,6 +549,7 @@ export default landmark({
     out.put(courtWall(fine, Z), [0, 0, 0])
     out.put(gables(fine, Z), [0, 0, 0])
     out.put(bridge(fine, Z), [0, 0, 0])
+    out.put(jesuitengang(fine), [0, 0, 0])
     // The stop by the poster drums is only a flat steel post with its round sign, the shelter stands across the road.
     box(m, [153.05, 79.7, 56 - Z], 0.36, 0.09, 3.2, 0.33, steel)
     box(m, [153.05, 79.7, 57.3 - Z], 0.3, 0.1, 0.7, 0.33, white)
