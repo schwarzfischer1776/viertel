@@ -96,6 +96,7 @@
     "UUID_099b5a85-8a78-473a-adcb-0108a653b4e5": { "style": "altbau-plaster", "wall": { "mat": "ashlar", "tint": "#d5bb95" }, "roof": { "mat": "roof-tile", "tint": "#a04d33" }, "base": { "mat": "rustic", "tint": "#967b60" }, "baseH": 1.7, "trim": { "mat": "stone", "tint": "#c4ab86" }, "floors": 4, "bay": 2.75, "win": { "w": 1.38, "h": 2.34, "bars": [2, 3], "frame": "#f7f3e7", "transom": 0.72 }, "surround": "frame", "quoins": true, "course": "ground", "dormers": "shed" },
     "UUID_bff0854d-70c7-4863-9960-57512cef5ebb": { "style": "altbau-plaster", "wall": { "mat": "ashlar", "tint": "#d5bb95" }, "roof": { "mat": "roof-tile", "tint": "#a04d33" }, "base": { "mat": "rustic", "tint": "#967b60" }, "baseH": 1.7, "trim": { "mat": "stone", "tint": "#c4ab86" }, "floors": 4, "bay": 2.75, "win": { "w": 1.38, "h": 2.34, "bars": [2, 3], "frame": "#f7f3e7", "transom": 0.72 }, "surround": "frame", "quoins": true, "course": "ground", "dormers": "none" }
   },
+  "hide": ["DENW49AL0000aCbr"],
   "paint": [
     { "s": "sett", "r": "yard", "under": true, "p": [[100, 0], [182, 0], [190, 24], [100, 24]] },
     { "s": "paving", "r": "walk", "under": true, "p": [[203, 24], [250, 24], [250, 64], [203, 64]] },

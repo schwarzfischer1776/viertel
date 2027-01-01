@@ -4,14 +4,17 @@
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
   "polished": [
-    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 185, "what": "Houses of Aegidiistraße rebuilt one by one after photos of 2025, with balconies, shutters and stone verges" }
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 185, "what": "Houses of Aegidiistraße rebuilt one by one after photos of 2025, with balconies, shutters and stone verges" },
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 200, "what": "Corner and lane south of the Aegidiimarkt: one grey paving, racks, bicycles, motorcycles, barrier, signs, notice pillar" }
   ],
   "about": "The Capuchins' church of St. Aegidii with its quiet square of basins and globe maples, the rebuilt brick gables of Aegidiistraße, and the lanes Grüne Gasse and Breite Gasse behind it.",
   "view": [276, 177, 259, 9, 58, 2],
   "compared": [
     { "view": [277.8, 176.1, 258.5, 12, 54, 2], "photo": "https://commons.wikimedia.org/wiki/File:Münster,_Aegidiikirche_--_2016_--_2387.jpg", "by": "Dietmar Rabich, CC BY-SA 4.0", "differs": "Setts browner than in the photo. The two nearest basins, in the next block, are flat discs. Maples start their crowns lower and are balls, not umbrellas. The turret is plainer. On the right stands the new building of 2026, in the photo a hedge. The house on the left, in the next block, has a paler roof and higher eaves. No net sculpture, no people, no car, and the front lamp is missing." },
     { "view": [83, 112.5, 302, 9, 58], "photo": "https://www.mapillary.com/app/?pKey=3940701522691354", "by": "mpw, CC BY-SA 4.0", "differs": "Shop signs carry invented names. The lamp in Grüne Gasse stands further left. Curtains, shutters, awnings and the goods outside the shops are missing or simpler, the roof tiles are more even, and the pavement at the corner is a little too warm." },
-    { "view": [102.4, 158.5, 43.9, 8, 65], "photo": "https://www.mapillary.com/app/?pKey=1273778417624434", "by": "Morina, CC BY-SA 4.0", "differs": "The photo of 10 August 2025 has a building site, a cyclist, a bus, scooters and signs. The asphalt is darker and has fewer patches in the game, the plaster of 60 is whiter and the awning of 19 plainer. Shop signs carry invented names." }
+    { "view": [102.4, 158.5, 43.9, 8, 65], "photo": "https://www.mapillary.com/app/?pKey=1273778417624434", "by": "Morina, CC BY-SA 4.0", "differs": "The photo of 10 August 2025 has a building site, a cyclist, a bus, scooters and signs. The asphalt is darker and has fewer patches in the game, the plaster of 60 is whiter and the awning of 19 plainer. Shop signs carry invented names." },
+    { "view": [152.62, 215.86, 356.1, 12.2, 53.1, 2.4], "photo": "https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_01.JPG", "by": "Aarp65, CC BY-SA 3.0", "differs": "The photo is from October 2011: thin yellow crowns, fallen leaves on the pavement and in the gutter, two people, real shop names. Bicycles are one kit model in thirteen looks, without locks and bags. Motorcycles are general shapes without a make. The sun stands elsewhere, so the front lies in the shade." },
+    { "view": [138.28, 226.43, 331.1, 11.9, 52.9, 1.9], "photo": "https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_03.jpg", "by": "Marsupium, CC0", "differs": "The photo of 2020 has a man, a camper van and a site fence, here parked cars as in the aerial picture of 2026. The posters are invented. The paving has fewer stains and repairs, and the lane lies in the sun instead of under a cloud." }
   ],
   "problems": [
     [240, 180, "ground", "The setts of the square are browner than in the photo. Both blocks share them, so a new tint would leave a seam at x 250."],
@@ -27,11 +30,16 @@
     [163, 216, "near", "Aegidiistraße 11 and 12: gables and rows follow photos at a sharp angle. Shop windows and doors are a guess."],
     [44, 64, "near", "Aegidiistraße 30 to 36: plain brick houses without the shops of 30. No free photo shows their fronts."],
     [60, 112, "ground", "The asphalt is about a fifth darker in the sun than in photos of 2025. The next blocks share it."],
-    [98, 156, "life", "Aegidiistraße has no traffic signs, rows of parked bicycles or goods outside its shops."],
+    [98, 156, "life", "Aegidiistraße south of y 215 has no traffic signs, rows of parked bicycles or goods outside its shops."],
     [175, 76, "outline", "Grüne Gasse 7: height and roof are measured, the front has no photo."],
     [29, 37, "outline", "Aegidiistraße 33: height and roof are measured, the front has no photo."],
     [30, 120, "near", "Aegidiistraße 51 to 55: the backs are nearly blank. No photo shows them."],
-    [205, 165, "near", "Aegidiikirche: the plinth is rough stone here and smooth blocks in reality."]
+    [205, 165, "near", "Aegidiikirche: the plinth is rough stone here and smooth blocks in reality."],
+    [145, 229, "near", "The barrier follows a photo of 2011. Pictures of September 2025 show no arm here. The aerial picture of 2026 has a shadow that would fit its housing."],
+    [156, 234, "near", "The sign on the yellow foot: photos show only its back. Its face, general danger, is a guess."],
+    [165, 249, "life", "The motorcycles by the second lime are counted in one photo of 2011. Places are good to about a metre."],
+    [140, 215, "near", "The brick house at the mouth of the lane ends towards the street in a bay of dark blue relief stone. Here it is plain brick."],
+    [147, 220, "ground", "The kerb runs at full height across the mouth of the lane. In reality it is lowered there."]
   ],
   "landmarks": [
     { "src": "aegidiikirche", "replaces": ["UUID_157225c5-7d38-46d0-aeda-6a00796818c6", "UUID_74af20b5-dff9-4d25-85c2-d3e3367d05ed", "UUID_b5d0f9ca-3c87-4f12-b5c1-6161aa1ef11d", "UUID_27fcc395-21f0-43ee-a064-e6a7af18f902", "UUID_314837e5-c3ee-4820-9272-3f92728a74be", "UUID_662f6bca-6959-466c-9762-2a439cfd01ec", "UUID_1c7809c2-f863-4a79-92a4-32b1004b7840", "UUID_7f3e7d48-aa4d-41fd-a5b4-10543e802372", "UUID_30179cc7-98ff-484c-801e-a18ad914c42e", "UUID_d5bbf717-346a-40e5-a2a7-54b8d0430876", "UUID_002e5714-f87f-4f37-b8a0-47b92fa9159c", "UUID_4bd00db4-7171-45c9-9aa6-f8e270b45d4f", "UUID_b69ac4e2-864d-4dfd-80bf-706a2c1bca8a", "UUID_a66fb29e-3d2f-4b97-9d1e-c65b36f89867", "UUID_a9f1ebe7-1148-4d56-b45e-bf0e4304eff7"] },
@@ -114,6 +122,14 @@
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[157.09, 232.4], [162.4, 238.21], [160.51, 239.4], [155.56, 233.99], [148.29, 225.55], [150.18, 224.37]] },
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[212.38, 31], [210.11, 32.6], [157.54, 65.35], [157.03, 66.12], [156.09, 66.96], [154.97, 67.54], [153.94, 67.78], [114.14, 96.84], [113.84, 97.45], [112.6, 98.72], [76.45, 124.55], [116.68, 170.67], [166.92, 137.1], [250, 84.08], [250, 94.53], [171.66, 144.52], [122.49, 177.37], [141.03, 198.82], [142.42, 199.08], [143.79, 199.66], [145, 200.52], [145.67, 201.2], [162.93, 221.25], [164.98, 219.71], [166.48, 221.46], [165.07, 222.52], [164.41, 222.9], [163.44, 223.15], [162.43, 223.08], [161.5, 222.7], [160.72, 222.05], [144, 202.63], [142.99, 201.75], [141.88, 201.21], [140.96, 201.04], [139.9, 200.64], [139.13, 199.99], [121.57, 179.66], [120.92, 178.47], [120.79, 177.47], [120.98, 176.48], [121.47, 175.59], [122.21, 174.91], [170.51, 142.64], [250, 91.91], [250, 86.7], [168.07, 138.98], [118.13, 172.28], [117.16, 172.54], [116.15, 172.47], [115.21, 172.1], [114.44, 171.45], [75.51, 126.82], [74.88, 125.71], [74.72, 124.72], [74.88, 123.72], [75.34, 122.82], [76.04, 122.14], [111.2, 97.02], [112.12, 96.03], [112.34, 95.44], [152.5, 66.13], [153.51, 65.65], [154.42, 65.39], [155.2, 64.86], [155.72, 64.17], [156.6, 63.35], [179.63, 49], [179.95, 49.03], [180.85, 48.8], [181.61, 48.27], [182.19, 47.4], [209.05, 30.67], [211.19, 29.16]] },
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[134.9, 203.65], [135.45, 204.55], [135.67, 205.53], [135.74, 206.63], [136.12, 207.8], [136.8, 208.83], [148.07, 221.92], [146.18, 223.1], [135.13, 210.26], [134.29, 209.04], [133.72, 207.66], [133.47, 206.19], [133.5, 205.39], [125.68, 196.35], [127.68, 195.3]] },
+    { "s": "paving-red", "r": "walk", "tint": "#5e5b58", "rows": 31, "p": [[144.55, 217.8], [148.07, 221.92], [149.3, 223.35], [147.6, 225.3], [148.3, 228.3], [147.2, 229], [144.1, 229.45], [119.35, 243.55], [108, 250], [84, 250], [84, 234], [91.7, 235], [100, 249.2], [121.5, 236.5], [121, 235.7], [127.4, 231.9], [128, 232.6], [143.4, 219.9], [142.9, 219.2]] },
+    { "s": "paving-red", "r": "walk", "tint": "#65635b", "rows": 31, "p": [[108, 250], [119.35, 243.55], [144.1, 229.45], [147.2, 229], [148.3, 228.3], [152.4, 231.75], [144.1, 237], [129.9, 245.65], [122.9, 250]] },
+    { "s": "paving-red", "r": "walk", "tint": "#625f5a", "rows": 121, "p": [[143.95, 229.19], [107.39, 250], [108.61, 250], [144.25, 229.71]] },
+    { "s": "paving-red", "r": "walk", "tint": "#6c544d", "rows": 121, "p": [[152.4, 231.75], [156.9, 236.9], [156.4, 240.6], [152, 243], [146, 242.5], [133, 250], [122.9, 250], [129.9, 245.65], [144.1, 237]] },
+    { "s": "asphalt", "r": "walk", "tint": "#6c6862", "p": [[149.3, 223.35], [150.18, 224.37], [157.09, 232.4], [157.9, 233.3], [156.9, 236.9], [152.4, 231.75], [148.3, 228.3], [147.6, 225.3]] },
+    { "s": "paving-red", "r": "walk", "tint": "#5f5c57", "rows": 41, "p": [[157.9, 233.3], [162.4, 238.21], [166.28, 242.13], [164.6, 244], [160.3, 244.6], [161.2, 250], [152, 250], [152, 243], [156.4, 240.6], [156.9, 236.9]] },
+    { "s": "paving-red", "r": "walk", "tint": "#6c544d", "rows": 41, "p": [[164.6, 244], [165.1, 244.3], [170.4, 250], [159.9, 250], [159.6, 247.4], [160.3, 244.6]] },
+    { "s": "paving", "r": "walk", "p": [[165.1, 244.3], [166.6, 242.5], [168.7, 244.8], [173.15, 250], [170.4, 250]] },
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[99.92, 163.32], [125.53, 192.81], [123.53, 193.86], [98.09, 164.58]] },
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[97.8, 160.89], [95.98, 162.15], [67.69, 129.73], [69.47, 128.41]] },
     { "s": "paving", "r": "walk", "tint": "#827d76", "p": [[52.44, 107.88], [67.36, 125.99], [65.59, 127.31], [50.83, 109.39], [43.96, 100.14], [45.78, 98.93]] },
@@ -221,6 +237,8 @@
     ["bikes", 183.3, 38.8, 34, 5]
   ],
   "removeProps": [
+    [139.91, 228.88, 0.6],
+    [144.55, 218.77, 0.6],
     [36.2, 86.91, 0.6],
     [61.1, 108.49, 0.6],
     [76.42, 137.45, 0.6],
@@ -269,6 +287,7 @@
       [87, 116.6, 5.2, 1.5]
     ],
     "remove": [
+      [122.5, 248.5, 0.6],
       [249.31, 172.89, 0.4],
       [232.81, 180.25, 0.4],
       [231.91, 175.84, 0.4],
@@ -286,6 +305,8 @@
     ]
   },
   "cars": [
+    [126, 244.5, 32],
+    [128.3, 242.5, 32],
     [196.6, 122.2, 122.5],
     [201.7, 119, 122.5],
     [206.7, 115.8, 122.5],
