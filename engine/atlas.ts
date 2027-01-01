@@ -1,6 +1,10 @@
 // The paper side of the game: minimap in the corner, full map on M, both drawn from the same sheets.
+import { blockIdAt, tileOf } from '../pipeline/geo.ts'
+import { blockLabels, gridLabel } from '../site/grid.ts'
+import { modelLabel } from '../site/attribution.ts'
 import { ALL, COLOUR, LEVELS, levelName, type Level } from '../site/levels.ts'
 import { distance, type Directions, type Point, type RequestRoute, type RouteResult } from './route.ts'
+import { locationOf, locationText } from './location.ts'
 import type { World } from './world.ts'
 type Label = { t: string; e: number; n: number; a?: number; k: number; kind?: string }
 export type Mark = { e: number; n: number; t: string }
@@ -40,6 +44,9 @@ export class Atlas {
   }
   open = false
   private world: World
+  private here = $('#here')
+  private statusTimer = 0
+  bearing = 0
   private mini = $<HTMLCanvasElement>('#mini canvas')
   private big = $<HTMLCanvasElement>('#atlas canvas')
   private cx = 0
@@ -209,8 +216,43 @@ export class Atlas {
     g.stroke()
     g.restore()
   }
+  private coordinates(button: HTMLElement, point: Point) {
+    const { block, x, y } = locationOf(point)
+    const fields = button.querySelectorAll('samp')
+    if (fields[0].textContent !== x) fields[0].textContent = x
+    if (fields[1].textContent !== y) fields[1].textContent = y
+    const label = button === this.here ? $('#block') : button.id === 'player-coords' ? $('#my-place span') : null
+    if (label && label.textContent !== block) label.textContent = block
+    button.setAttribute(
+      'aria-label',
+      `Copy ${button.id === 'pin-coords' ? 'map pin' : 'your position'}, block ${block}, X ${x}, Y ${y} metres`,
+    )
+  }
+  private async copyLocation(pin?: Mark) {
+    const p = pin ?? { ...this.me }
+    if (pin && !this.world.blockAt(p.e, p.n)) return
+    const text = locationText(p, this.world.index.id, location.href, pin ? undefined : this.bearing)
+    const status = $('#location-status')
+    clearTimeout(this.statusTimer)
+    status.hidden = true
+    try {
+      await navigator.clipboard.writeText(text)
+      status.textContent = (pin ? 'Pin copied' : 'Location copied') + ' · ' + locationOf(p).block
+      status.hidden = false
+      this.statusTimer = window.setTimeout(() => (status.hidden = true), 1900)
+    } catch {
+      const dialog = $<HTMLDialogElement>('#manual-copy'),
+        field = $<HTMLTextAreaElement>('#manual-copy textarea')
+      field.value = text
+      if (document.pointerLockElement) document.exitPointerLock()
+      dialog.showModal()
+      field.focus()
+      field.select()
+    }
+  }
   /** Heading-up minimap. */
   drawMini(speed: number) {
+    this.coordinates(this.here, this.me)
     const c = this.mini,
       g = c.getContext('2d')!,
       W = c.width,
@@ -260,6 +302,7 @@ export class Atlas {
     this.open = on
     $('#atlas').hidden = !on
     if (on) {
+      this.coordinates($('#player-coords'), this.me)
       this.cx = this.me.e
       this.cy = this.me.n
       this.s = this.overview()
@@ -272,6 +315,42 @@ export class Atlas {
       this.picked = null
       this.preview = null
     }
+  }
+  private surveyAt(m?: Mark) {
+    if (!m) return
+    const id = tileOf(blockIdAt(m.e, m.n))
+    const name = this.world.index.surveys?.[id]
+    if (name) return { id, name }
+  }
+  private drawSurveys(g: CanvasRenderingContext2D, X: (e: number) => number, Y: (n: number) => number, selected?: string) {
+    const size = 1000 * this.s
+    g.save()
+    g.textAlign = 'center'
+    g.font = '600 13px Archivo, sans-serif'
+    for (const [id, name] of Object.entries(this.world.index.surveys ?? {})) {
+      const [e, n] = id.split('_').map(Number)
+      const x = X(e * 1000),
+        y = Y(n * 1000 + 1000)
+      if (x + size < 0 || y + size < 0 || x > innerWidth || y > innerHeight) continue
+      const active = selected === id
+      g.fillStyle = active ? '#dce8ed' : '#e5e7e5'
+      g.fillRect(x, y, size, size)
+      g.strokeStyle = active ? COLOUR.survey : '#9eb6c1'
+      g.lineWidth = active ? 3 : 1
+      g.setLineDash(active ? [] : [5, 4])
+      g.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3)
+      const left = Math.max(x, 0),
+        right = Math.min(innerWidth, x + size)
+      const top = Math.max(y, 0),
+        bottom = Math.min(innerHeight, y + size)
+      if (right - left < 72 || bottom - top < 52) continue
+      const cx = (left + right) / 2,
+        cy = (top + bottom) / 2
+      g.fillStyle = active ? COLOUR.survey : '#737c7c'
+      g.fillText(name, cx, cy - 4, right - left - 12)
+      gridLabel(g, id, cx, cy + 12, 11, 'center')
+    }
+    g.restore()
   }
   draw() {
     const c = this.big,
@@ -295,6 +374,7 @@ export class Atlas {
     g.restore()
     const boxes: number[][] = [[X(this.me.e) - 14, Y(this.me.n) - 16, 28, 30]]
     const m = this.picked ?? this.mark
+    const survey = this.surveyAt(m)
     const free = (x: number, y: number, w: number, h: number) => {
       if (x + w < 0 || y + h < 0 || x > W || y > H) return false
       for (const q of boxes) if (x < q[0] + q[2] && x + w > q[0] && y < q[1] + q[3] && y + h > q[1]) return false
@@ -316,6 +396,7 @@ export class Atlas {
       }
     }
     if (this.grid) {
+      this.drawSurveys(g, X, Y, survey?.id)
       const w = 250 * s
       g.save()
       g.lineWidth = 1
@@ -349,6 +430,7 @@ export class Atlas {
         for (let i = 0; i < level; i++) g.fillRect(left + i * step, top, step - 2, step + 1)
       }
       g.restore()
+      blockLabels(g, this.world.index.tiles, s, X, Y, free)
     }
     g.save()
     g.translate(W / 2, H / 2)
@@ -406,7 +488,7 @@ export class Atlas {
         g.strokeText(l.t, x, y - 4)
         g.fillText(l.t, x, y - 4)
       }
-    if (m) this.flag(g, X(m.e), Y(m.n), 11)
+    if (m && !(survey && this.grid)) this.flag(g, X(m.e), Y(m.n), 11)
     g.save()
     g.translate(X(this.me.e), Y(this.me.n))
     g.rotate(Math.PI - this.me.yaw)
@@ -449,20 +531,30 @@ export class Atlas {
     if (!m) return
     const b = this.world.blockAt(m.e, m.n),
       button = $('#pick .destination')
-    $('#pick h2').textContent = m.t || b?.meta.title || 'Map pin'
+    $('#pin-coords').hidden = !b
+    if (b) this.coordinates($('#pin-coords'), m)
+    const survey = this.surveyAt(m)
+    const task = $<HTMLAnchorElement>('#pick .survey')
+    task.hidden = !survey
+    if (survey) task.href = '../#tasks/survey:' + survey.id
+    $('#pick h2').textContent = survey?.name || m.t || b?.meta.title || 'Map pin'
     const route = plan?.route
-    $('#pick p').textContent = !b
-      ? 'Outside the playable area'
-      : route === undefined
-        ? 'Finding a route…'
-        : route === null
-          ? 'No route found · Pin only'
-          : format(route.metres) + ' · ' + (plan?.car ? 'Driving' : this.me.bike ? 'By bicycle' : 'On foot')
+    $('#pick p').textContent = survey
+      ? 'Unbuilt · 1 km² · ' + survey.id
+      : !b
+        ? 'Outside the playable area'
+        : route === undefined
+          ? 'Finding a route…'
+          : route === null
+            ? 'No route found · Pin only'
+            : format(route.metres) + ' · ' + (plan?.car ? 'Driving' : this.me.bike ? 'By bicycle' : 'On foot')
     const info = $('#pick small')
-    info.hidden = !b || !this.grid
+    info.hidden = !b
+    if (b && !this.grid) info.textContent = locationOf(m).block
     if (b) {
-      info.replaceChildren(detailLabel(b.meta.level ?? 1), ' detail · ' + b.id)
-      if (b.meta.by?.length) info.append(document.createElement('br'), 'By ' + b.meta.by.join(', '))
+      if (this.grid) info.replaceChildren(detailLabel(b.meta.level ?? 1), ' detail · ' + b.id)
+      if (this.grid && b.meta.by?.length)
+        info.append(document.createElement('br'), 'By ' + b.meta.by.join(', ') + ' · ' + modelLabel(b.meta.agents))
     }
     button.hidden = !plan
     button.textContent = this.picked ? 'Set destination' : 'Clear route'
@@ -479,6 +571,15 @@ export class Atlas {
     }
   }
   private wire() {
+    this.here.onclick = $('#player-coords').onclick = () => void this.copyLocation()
+    $('#pin-coords').onclick = () => void this.copyLocation(this.picked ?? this.mark)
+    window.addEventListener('keydown', e => {
+      if (e.code !== 'KeyL' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
+      if (!$('#menu').hidden || (e.target as HTMLElement)?.closest?.('input,textarea,select,dialog,[contenteditable]')) return
+      if (!this.open && $('#hud').hidden) return
+      e.preventDefault()
+      void this.copyLocation(this.open && !$('#pick').hidden ? (this.picked ?? this.mark) : undefined)
+    })
     $('#detail-key').replaceChildren($('#detail-key strong'), ...ALL.map(detailLabel))
     const c = this.big,
       at = (x: number, y: number): [number, number] => [this.cx + (x - innerWidth / 2) / this.s, this.cy - (y - innerHeight / 2) / this.s],
