@@ -3,10 +3,12 @@
 //
 // Basins: place and size from the aerial picture, shape from the photo of the square (all six are dry or nearly so).
 // Lamps: shape from street pictures; places from the survey's lamps along Aegidiistraße and from the photo of the square.
+// The lane behind the Aegidiimarkt is in `gasse.ts` and is put in here, because a recipe may name eight landmarks and this one has them.
 // Ground heights: official terrain model. The white net round a planted bed is a work of art and is left out.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { box, facing, lathe, tube } from '../../../../../kit/shapes.ts'
+import { gasse, LANE_LAMPS } from './gasse.ts'
 
 /** x, y, bearing of the arm, ground above sea level */
 const LAMPS: [number, number, number, number][] = [
@@ -193,13 +195,16 @@ function basin(r: number, fine: boolean) {
   return p
 }
 export default landmark({
-  title: 'Aegidiikirchplatz, basins, lamps and posts',
+  title: 'Aegidiikirchplatz and the lane behind the Aegidiimarkt: basins, lamps, posts, signs and bicycles',
   sources: [
     'Geobasis NRW: DOP and DGM, dl-de/zero-2-0',
     'https://commons.wikimedia.org/wiki/File:Münster,_Aegidiikirche_--_2016_--_2387.jpg',
     'https://www.mapillary.com/app/?pKey=3940701522691354, mpw, 5 August 2016, CC BY-SA 4.0',
     'https://commons.wikimedia.org/wiki/File:Münster_(15770479173).jpg',
     'https://commons.wikimedia.org/wiki/File:Aegidiistraße,_1,_Mitte,_Münster.jpg',
+    'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_01.JPG, Aarp65, 2011, CC BY-SA 3.0',
+    'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_03.jpg, Marsupium, 2020, CC0',
+    'https://www.mapillary.com/app/?lat=51.96006&lng=7.62340&z=19, Morina, August and September 2025, CC BY-SA 4.0',
   ],
   at: [AT[0], AT[1]],
   bearing: 180,
@@ -207,7 +212,7 @@ export default landmark({
   build({ fine }) {
     const out = new Part(),
       l = lamp(fine)
-    for (const [x, y, b, z] of LAMPS) out.put(l, [x - AT[0], y - AT[1], z - Z], facing(b + 90))
+    for (const [x, y, b, z] of [...LAMPS, ...LANE_LAMPS]) out.put(l, [x - AT[0], y - AT[1], z - Z], facing(b + 90))
     const post = new Part()
     lathe(
       post.m,
@@ -223,6 +228,7 @@ export default landmark({
     box(post.hit, [0, 0, -0.2], 0.1, 0.1, 1.15)
     if (fine) for (const [x, y, z] of POSTS) out.put(post, [x - AT[0], y - AT[1], z - Z])
     for (const [x, y, r, z] of BASINS) out.put(basin(r, fine), [x - AT[0], y - AT[1], z - Z + 0.02])
+    out.put(gasse(fine, AT, Z), [0, 0, 0])
     return out
   },
 })
