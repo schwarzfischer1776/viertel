@@ -39,7 +39,7 @@
     "DENW49AL0000atak": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#55524c" }, "wall": { "mat": "concrete", "tint": "#8d8a83" }, "parapet": 0.08, "wear": 1.2 },
     "DENW49AL0000ata8": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#4b423b" }, "wall": { "mat": "brick", "tint": "#5f4341" }, "parapet": 0.08, "wear": 1.2 },
     "DENW49AL0000ataJ": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#62605a" }, "wall": { "mat": "concrete", "tint": "#8d8a83" }, "parapet": 0.08, "wear": 1.2 },
-    "DENW49AL0000atav": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#55564f" }, "wall": { "mat": "concrete", "tint": "#8d8a83" }, "parapet": 0.08, "wear": 1.2, "sides": { "128.5,136.9": { "rows": [] }, "127.4,132.7": { "doors": [{ "at": 1.62, "kind": "garage", "w": 2.3, "h": 1.8 }, { "at": 4.4, "kind": "garage", "w": 2.3, "h": 1.8 }] } } },
+    "DENW49AL0000atav": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#55564f" }, "wall": { "mat": "concrete", "tint": "#8d8a83" }, "parapet": 0.08, "wear": 1.2, "sides": { "128.5,136.9": { "rows": [] }, "127.4,132.7": { "doors": [{ "at": 4.4, "kind": "garage", "w": 2.3, "h": 1.8 }] } } },
     "DENW49AL0000atau": { "style": "garage", "roof": { "mat": "roof-flat", "tint": "#55564f" }, "wall": { "mat": "concrete", "tint": "#8d8a83" }, "parapet": 0.08, "wear": 1.2 },
     "UUID_8222f50c-d543-4018-8f39-6f6654ee4b8b": { "roof": { "mat": "metal", "tint": "#b9bab6" }, "wall": { "mat": "concrete", "tint": "#9a978f" }, "wear": 0.6 },
     "UUID_6b5b9e6d-a6b3-4fae-a64d-b4d58d381312": { "roof": { "mat": "metal", "tint": "#b9bab6" }, "wall": { "mat": "concrete", "tint": "#9a978f" }, "wear": 0.6 },
