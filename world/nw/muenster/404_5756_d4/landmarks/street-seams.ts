@@ -32,7 +32,7 @@ const IN = 0.004,
     e: { at: (t: number) => [250 - IN, t], into: [-1, 0] },
   } as const
 
-/** From afar one sheet on each side does. */
+/** From afar one sheet does, and only where the gap is wider than 2.5 cm. */
 export function seams(out: Part, fine: boolean) {
   for (const [s, row] of EDGES) {
     const { at, into } = SIDE[s]
@@ -46,7 +46,7 @@ export function seams(out: Part, fine: boolean) {
         /** From the lower sheet of one side up to the upper one of the other, with a front and a back. */
         strip = (low0: number, high0: number, low1: number, high1: number, inward: boolean) => {
           const gap = Math.max(high0 - low0, high1 - low1)
-          if (gap < -4) return
+          if (gap < (fine ? -4 : 25)) return
           const q: V3[] = [
             [x0, y0, z(low0 - 30)],
             [x1, y1, z(low1 - 30)],
