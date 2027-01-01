@@ -40,6 +40,10 @@ export class Raster {
       r = n - this.n0
     return c < 0 || r < 0 || c >= this.w || r >= this.h ? NaN : this.d[r * this.w + c]
   }
+  /** Puts another value into that cell. */
+  set(e: number, n: number, v: number) {
+    this.d[(n - this.n0) * this.w + e - this.e0] = v
+  }
   at(E: number, N: number): number {
     const x = E - 0.5,
       y = N - 0.5,

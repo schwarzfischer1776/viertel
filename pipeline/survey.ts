@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { BLOCK, blockIdAt, blockOrigin, blocksOfTile, tileOf, utm32 } from './geo.ts'
-import { readCityGml, type GmlBuilding } from './citygml.ts'
+import { readCityGml, type GmlBuilding, type P3 } from './citygml.ts'
 import { readOsm, type Feature, type Tags, type XY } from './osm.ts'
 import { Raster } from './raster.ts'
 import { cities, type City } from '../tools/world.ts'
@@ -214,7 +214,54 @@ type B = GmlBuilding & {
 }
 const osmB = osm.filter(f => f.type === 'area' && (f.tags.building || f.tags['building:part'])) as Extract<Feature, { type: 'area' }>[]
 const osmBox = osmB.map(f => bounds(f.rings))
-const blds: B[] = gml.map(b => {
+/** Now and then a roof in the official model dives deep into the ground, because some of its corners never got a height. No roof starts three
+ *  metres under the land: such a corner takes the height that the laser scan sees on the roof around it, and the walls follow. */
+const unsunk = (b: GmlBuilding): GmlBuilding => {
+  const sunk = (p: P3) => p[2] < dgm.at(p[0], p[1]) - 3,
+    key = (p: P3) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`,
+    up = new Map<string, { from: number; to: number }>()
+  for (const f of b.faces)
+    // the corners between a good and a sunken one are wrong as well
+    if (f.kind === 'roof' && f.rings.flat().some(sunk))
+      for (const p of f.rings.flat()) {
+        if (up.has(key(p))) continue
+        const seen: number[] = []
+        for (let i = -3; i <= 3; i++)
+          for (let j = -3; j <= 3; j++) {
+            const [x, y] = [p[0] + i, p[1] + j]
+            if (inside(x, y, f.rings as unknown as Rings) && dom.at(x, y) > dgm.at(x, y) + 2) seen.push(dom.at(x, y))
+          }
+        seen.sort((a, c) => a - c)
+        const to = seen[seen.length >> 1] ?? dgm.at(p[0], p[1]) + 3
+        if (p[2] < to - 2) up.set(key(p), { from: p[2], to })
+      }
+  if (!up.size) return b
+  const floor = Math.min(...b.faces.filter(f => f.kind === 'ground').flatMap(f => f.rings.flat().map(p => p[2]))),
+    lift = (p: P3): P3 => {
+      const u = up.get(key(p))
+      if (u && Math.abs(u.from - p[2]) < 0.05) return [p[0], p[1], u.to]
+      return sunk(p) ? [p[0], p[1], Number.isFinite(floor) ? floor : dgm.at(p[0], p[1])] : p
+    },
+    /** Where the roof went through the ground, a wall tapers off to nothing. With the roof up there it needs its lower corner again. */
+    whole = (was: P3[]): P3[] => {
+      const r = was.map(lift),
+        low = (p: P3) => p[2] < floor + 0.05
+      if (!r.some(low) || was.every((p, i) => p[2] === r[i][2])) return r
+      const far = r.reduce((m, p) => (Math.hypot(p[0] - r[0][0], p[1] - r[0][1]) > Math.hypot(m[0] - r[0][0], m[1] - r[0][1]) ? p : m)),
+        other = r.reduce((m, p) => (Math.hypot(p[0] - far[0], p[1] - far[1]) > Math.hypot(m[0] - far[0], m[1] - far[1]) ? p : m))
+      for (const c of [far, other]) {
+        const here = (p: P3) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 0.05
+        if (r.some(p => here(p) && low(p))) continue
+        const i = r.findIndex((p, k) => here(p) !== here(r[(k + 1) % r.length]) && (low(p) || low(r[(k + 1) % r.length])))
+        if (i >= 0) r.splice(i + 1, 0, [c[0], c[1], floor])
+      }
+      return r
+    },
+    faces = b.faces.map(f => ({ ...f, rings: f.rings.map(r => (f.kind === 'wall' ? whole(r) : r.map(lift))) })),
+    tall = (r: P3[]) => Math.max(...r.map(p => p[2])) - Math.min(...r.map(p => p[2])) > 0.05
+  return { ...b, faces: faces.filter(f => f.kind !== 'wall' || tall(f.rings[0])) }
+}
+const blds: B[] = gml.map(unsunk).map(b => {
   const g = b.faces.filter(f => f.kind === 'ground'),
     src = g.length ? g : b.faces.filter(f => f.kind === 'roof')
   const foot = src.flatMap(f => f.rings.map(r => r.map(p => [p[0], p[1]] as XY))),
@@ -313,6 +360,103 @@ const besideTop = (p: XY) => {
       if (z !== undefined) return z
     }
 }
+/** A line that goes straight on for `d` metres at both ends. */
+const offEnds = (l: XY[], d: number): XY[] => {
+  const on = (a: XY, b: XY): XY => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    return [b[0] + ((b[0] - a[0]) * d) / L, b[1] + ((b[1] - a[1]) * d) / L]
+  }
+  return [on(l[1], l[0]), ...l, on(l[l.length - 2], l[l.length - 1])]
+}
+/** Maps draw a bridge as long as its span, but the terrain model leaves out everything between the banks, abutments too. The ends of the deck
+ *  would hang down there, and the road would dive after them. The laser scan shows how high the road lies. Where it sees such a level
+ *  surface, the deck goes on along the road until the ground has come up to it. */
+const onward = (bridge: (typeof bridges)[number], line: XY[]): XY[] => {
+  const end = line[line.length - 1],
+    same = (p: XY) => Math.hypot(p[0] - end[0], p[1] - end[1]) < 0.05
+  if (bridges.some(b => b !== bridge && (same(b.line[0]) || same(b.line[b.line.length - 1])))) return []
+  const back = [...line].reverse(),
+    deck = walk(back, 0.5, 0).filter(s => s.s < 8),
+    seen = deck.map(s => dom.at(...s.p)).sort((a, b) => a - b),
+    h = seen[seen.length >> 2],
+    t = deck[0]?.t
+  if (!t || !(h - dgm.at(...end) > 1)) return []
+  const next = [...roads, ...ways]
+      .filter(r => !r.tags.bridge || r.tags.bridge === 'no')
+      .flatMap(r => [r.line, [...r.line].reverse()])
+      .filter(l => same(l[0]))
+      .map(l => ({ l, turn: walk(l, 1, 0)[0]?.t ?? t }))
+      .sort((a, b) => a.turn[0] * t[0] + a.turn[1] * t[1] - (b.turn[0] * t[0] + b.turn[1] * t[1]))[0],
+    // at a crossing the next piece may be short: then from its end straight on
+    onto = next && next.turn[0] * t[0] + next.turn[1] * t[1] < -0.8,
+    along: XY[] = onto ? offEnds(next.l, 25).slice(1) : [end, [end[0] - t[0] * 25, end[1] - t[1] * 25]],
+    way = walk(along, 1, 0).filter(s => s.s <= 25),
+    /** The ground has come up and goes on level, here or this far to the side. */
+    firm = (s: (typeof way)[number], side: number) => {
+      const [x, y] = [s.p[0] - s.t[1] * side, s.p[1] + s.t[0] * side],
+        z = dgm.at(x, y)
+      return z > h - 0.4 && Math.abs(dgm.at(x + s.t[0] * 2, y + s.t[1] * 2) - z) < 0.15
+    },
+    wide = way.findIndex(s => [-0.5, 0, 0.5].every(k => firm(s, k * bridge.w))),
+    first = wide < 0 ? way.findIndex(s => firm(s, 0)) : wide,
+    // a block keeps its terrain in steps of two metres, which draws the edge of the cut out by that much: the deck rests beyond it
+    n = first < 1 ? first : Math.min(first + 2, way.length - 1)
+  if (n < 1 || dgm.at(...way[n].p) > h + 1) return []
+  // below trees the scan shows their crowns, and nothing is known about the deck
+  const all = [...deck.map(s => s.p), ...way.slice(0, n).map(s => s.p)].map(p => dom.at(...p))
+  if (all.filter(z => Math.abs(z - h) < 0.6).length < all.length / 2) return []
+  return simplify(
+    way.slice(0, n + 1).map(s => s.p),
+    0.05,
+  ).slice(1)
+}
+/** Whether a way crosses below a deck. One that leads onto it does not. */
+const passes = (r: { line: XY[]; tags: Tags }, deck: XY[]) => {
+  const [a, b] = [bounds([r.line]), bounds([deck])]
+  if ((r.tags.bridge && r.tags.bridge !== 'no') || a[0] > b[2] + 1 || a[2] < b[0] - 1 || a[1] > b[3] + 1 || a[3] < b[1] - 1) return false
+  const L = lengthOf(r.line)
+  return walk(r.line, 0.5, 1.5).some(s => {
+    const n = nearestOn(s.p, deck)
+    return s.s < L - 1.5 && n.d < 0.6 && Math.abs(n.t[0] * s.t[1] - n.t[1] * s.t[0]) > 0.5
+  })
+}
+{
+  const more = bridges.map(b => [onward(b, [...b.line].reverse()).reverse(), onward(b, b.line)]),
+    /** Short, and over nothing but a ditch or a stream: a pipe under the road. Nobody sees a bridge there, and parapets would bar the lanes. */
+    pipe = bridges.map(
+      b =>
+        lengthOf(b.line) < 12 &&
+        ![...roads, ...ways].some(r => passes(r, b.line)) &&
+        !areas.some(a => a.s === 'water' && walk(b.line, 1, 0).some(s => inside(s.p[0], s.p[1], a.rings))),
+    )
+  bridges.forEach((b, i) => {
+    b.line = [...more[i][0], ...b.line, ...more[i][1]]
+  })
+  const road = bridges.filter((b, i) => pipe[i] && isRoad(b.tags) && more[i][0].length && more[i][1].length),
+    // paths beside the carriageway lie on the same ground
+    path = bridges.filter((b, i) => pipe[i] && !isRoad(b.tags) && road.some(r => b.line.some(p => nearestOn(p, r.line).d < r.w / 2 + 9))),
+    bed = [...road.map(b => ({ line: b.line, r: b.w / 2 + 6 })), ...path.map(b => ({ line: offEnds(b.line, 8), r: b.w / 2 + 1.5 }))],
+    level = (p: XY) => {
+      const b = road.reduce((a, c) => (nearestOn(p, c.line).d < nearestOn(p, a.line).d ? c : a)),
+        [y, z] = [b.line[0], b.line[b.line.length - 1]],
+        to = nearestOn(p, [y, z]).q,
+        f = Math.hypot(to[0] - y[0], to[1] - y[1]) / Math.hypot(z[0] - y[0], z[1] - y[1])
+      return dgm.at(...y) + (dgm.at(...z) - dgm.at(...y)) * f
+    },
+    fill: [number, number, number][] = []
+  for (const { line, r } of bed) {
+    const [x0, y0, x1, y1] = bounds([line])
+    for (let e = Math.floor(x0 - r); e < x1 + r; e++)
+      for (let n = Math.floor(y0 - r); n < y1 + r; n++) {
+        const p: XY = [e + 0.5, n + 0.5]
+        if (nearestOn(p, line).d < r && dgm.cell(e, n) < level(p) - 0.3) fill.push([e, n, level(p)])
+      }
+  }
+  for (const [e, n, z] of fill) dgm.set(e, n, z)
+  const gone = new Set([...road, ...path].map(b => b.tags))
+  for (const r of [...roads, ...ways]) if (gone.has(r.tags)) r.tags = { ...r.tags, bridge: 'no' }
+  for (let i = bridges.length; i--;) if (gone.has(bridges[i].tags)) bridges.splice(i, 1)
+}
 /** Height of every deck. Under a bridge the terrain model shows the river bed, so only the outer ends rest on it. In between counts the
  *  surveyed bridge, or else the straight line, as for a path that passes below it. A bridge mapped in several pieces is one: where they
  *  meet, nothing touches the ground. */
@@ -388,6 +532,8 @@ const hanging = decks
     }
     return [...runs, run].filter(l => l.length > 1).map(line => ({ line, w: b.w, box: bounds([line]) }))
   })
+/** Roads that go through below such a bridge. They keep their carriageway. */
+const below = new Set(roads.filter(r => hanging.some(b => passes(r, b.line))))
 const lakes = areas.filter(a => a.s === 'water').map(a => ({ rings: a.rings, box: bounds(a.rings) }))
 /** Under or right beside a bridge, on the water: whatever the maps show here belongs onto the deck, not into the river. */
 const afloat = (p: XY) =>
@@ -548,7 +694,10 @@ for (const id of wanted) {
     put(a.s, a.r, wound(a.rings), extra)
   }
   /** The deck carries the road. Painting it on the ground below as well would dam a river and lay kerbs across the paths there. */
-  const under = c.union(hanging.filter(b => hit(b.box)).flatMap(b => c.ribbon(b.line, b.w + 6, false))),
+  const under = c.diff(
+      c.union(hanging.filter(b => hit(b.box)).flatMap(b => c.ribbon(b.line, b.w + 6, false))),
+      c.union(R.filter(r => below.has(r)).flatMap(r => c.ribbon(r.line, r.w + 4.4, false))),
+    ),
     clear = (rs: Rings) => (under.length ? c.diff(rs, under) : rs)
   // pavements beside carriageways
   const roadU = (() => {
@@ -607,13 +756,14 @@ for (const id of wanted) {
     })
   // lane markings
   const marks: { k: string; w: number; p: number[] }[] = [],
-    markCut = (k: string, w: number, l: XY[]) => {
+    markCut = (k: string, w: number, l: XY[], through: boolean) => {
       let run: XY[] = []
       const flush = () => {
         if (run.length > 1) marks.push({ k, w: q(w), p: run.flatMap(p => [q(p[0] - E), q(p[1] - N)]) })
         run = []
       }
-      for (const s of walk(l, 1, 0)) within(s.p) && !hanging.some(b => nearestOn(s.p, b.line).d < b.w / 2) ? run.push(s.p) : flush()
+      for (const s of walk(l, 1, 0))
+        within(s.p) && (through || !hanging.some(b => nearestOn(s.p, b.line).d < b.w / 2)) ? run.push(s.p) : flush()
       flush()
     }
   for (const r of R) {
@@ -628,7 +778,7 @@ for (const id of wanted) {
     for (let i = 1; i < lanes; i++) {
       const off = -r.w / 2 + (r.w * i) / lanes,
         mid = !oneWay(t) && i === Math.round(lanes / 2)
-      markCut(mid && lanes > 2 ? 'solid' : 'dash', 0.12, offsetLine(l, off))
+      markCut(mid && lanes > 2 ? 'solid' : 'dash', 0.12, offsetLine(l, off), below.has(r))
     }
   }
   const art: [number, number, string][] = [],
@@ -769,7 +919,10 @@ for (const id of wanted) {
             })()
           : [p],
       )
-      for (const p of dense) within(p) ? run.push(p) : flush()
+      // a railing between the carriageways of a bridge does not stand on the road below
+      const barred = (p: XY) =>
+        hanging.some(b => nearestOn(p, b.line).d < b.w / 2 + 6) && R.some(r => below.has(r) && nearestOn(p, r.line).d < r.w / 2 + 2.2)
+      for (const p of dense) within(p) && !barred(p) ? run.push(p) : flush()
       flush()
     }
   // street lamps where nobody mapped any
