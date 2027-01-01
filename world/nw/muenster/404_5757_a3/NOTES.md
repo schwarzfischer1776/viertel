@@ -1,6 +1,6 @@
 # Hittorfstraße south, Hüfferstraße, Möserweg and Paul-Wulf-Weg
 
-The southern end of Hittorfstraße with its eleven houses, built one by one, the north side of Hüfferstraße from there to the ring, and the quiet streets behind it. The state shown is February 2026, in summer leaf.
+The southern end of Hittorfstraße with its twelve houses, built one by one, the north side of Hüfferstraße from there to the ring, and the quiet streets behind it. The state shown is February 2026, in summer leaf.
 
 ## Sources
 
@@ -92,7 +92,7 @@ Position, bearing, pitch and opening were worked out from upright corners and ri
 ## Detail check
 
 - Level: Ultra
-- Buildings: all 161 surveyed parts have been looked at. The eleven houses of Hittorfstraße were built one by one from their photos: openings, sashes, bays, doors, steps, dormers, roofs, gutters and chimneys. Nos. 40 to 56 and the balcony house on Hüfferstraße, the red brick front beside it, Hüfferstraße 72 and the campus building are landmarks as well. 110 more parts have a look of their own, with colours, storeys, windows and roofs after photos where there are any. The rest are sheds and garages in yards.
+- Buildings: all 161 surveyed parts have been looked at. The twelve houses of Hittorfstraße were built one by one from their photos: openings, sashes, bays, doors, steps, dormers, roofs, gutters and chimneys. Nos. 40 to 56 and the balcony house on Hüfferstraße, the red brick front beside it, Hüfferstraße 72 and the campus building are landmarks as well. 110 more parts have a look of their own, with colours, storeys, windows and roofs after photos where there are any. The rest are sheds and garages in yards.
 - Ground: red lane, parking strip, gutter, kerbs, slabs and small pavers of Hittorfstraße, cycle path, strip of dark pavers, parking and islands of Hüfferstraße, the bend of Möserweg and the crossings were drawn after the aerial picture and compared with the street pictures. Edges to the north, south and west go on without a step. In the east one seam is left, see Neighbours.
 - Green: 280 trees of the survey, with rows of small ones, two cedars, the plane trees and a few kinds corrected after photos. Forty hedges with heights from the street pictures, clipped yews, ivy, 41 beds. Summer leaf stands for the bare trees of February.
 - Street: lamps, signs, hoops, lids, boxes, the mast, the painted bicycles, arrows and dashes stand where the pictures have them. The garden walls, piers, gates and fences of every house on Hittorfstraße were built by their kind. 73 cars stand in the marked places, clear of drives and crossings.
