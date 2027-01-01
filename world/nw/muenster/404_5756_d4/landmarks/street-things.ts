@@ -18,6 +18,8 @@ const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   LID = paint('#b8862b')
 
 // ---- kerbs
+/** Drives, where wheels keep the gutter clean: x, y, radius. */
+const ENTRIES = [[30.7, 56.8, 6.3], [126.3, 72.3, 3.6], [123.6, 62.6, 2.2]] as const // prettier-ignore
 /** The kit lays pale kerbs and two rows of setts before them. Here the stones have gone dark, about a metre long each, and the asphalt runs up to them. So a
  *  stone one finger larger lies over each, and a strip of what the road is made of over the setts, with the dirt that gathers there. */
 export function kerbs(out: Part) {
@@ -93,7 +95,12 @@ export function kerbs(out: Part) {
       // earth and old leaves against the stone, in a ragged line
       for (let t = s; t < e - 0.02;) {
         const u = Math.min(e, t + 0.3 + q() * 0.4),
-          w = Math.max(0.015, Math.min(leafy ? 0.12 : 0.07, edge + q.range(-0.05, 0.05)))
+          w = Math.max(0.015, Math.min(leafy ? 0.12 : 0.07, edge + q.range(-0.05, 0.05))),
+          [x, y] = at(t, 0, 0)
+        if (ENTRIES.some(([a, b, d]) => Math.hypot(a - x, b - y) < d)) {
+          t = u
+          continue
+        }
         m.face([at(t, -0.03 - edge, 0.056, true), at(t, -0.022, 0.064, true), at(u, -0.022, 0.064, true), at(u, -0.03 - w, 0.056, true)], { mat: leafy ? 'forest' : 'soil', tint: leafy ? '#433a2e' : '#36322d', k: 0.85 + q() * 0.3 }) // prettier-ignore
         edge = w
         t = u

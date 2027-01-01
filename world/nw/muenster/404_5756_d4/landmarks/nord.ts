@@ -3,9 +3,25 @@
 // MEASURED: outlines and ridges from the survey, eaves and dormers from the surface model, the fronts laid flat from two frames each of the
 // drive of 21 May 2026: about 10 cm along the street, 20 cm in height.
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { tube } from '../../../../../kit/shapes.ts'
+import { Face, tube } from '../../../../../kit/shapes.ts'
 import { raised } from './sued-mitte.ts'
-import { body, clinker, dormerBox, dormerLean, gap, gridAt, line, number, recess, rect, skin, windows, ZINC, type P3 } from './fronts.ts'
+import {
+  body,
+  clinker,
+  dormerBox,
+  dormerLean,
+  gap,
+  gridAt,
+  letters,
+  line,
+  number,
+  recess,
+  rect,
+  skin,
+  windows,
+  ZINC,
+  type P3,
+} from './fronts.ts'
 import {
   band,
   border,
@@ -27,6 +43,7 @@ import {
 } from './haus.ts'
 import { kasten, stack } from './nord-rear.ts'
 import { ivy } from './ivy.ts'
+import { ecke, opened, SOFFIT } from './nord-ecke.ts'
 
 /** Lighter than on the other side of the street: the aerial picture shows this row as one pale terracotta slope. */
 const TILE: Paint = { mat: 'roof-tile', tint: '#75503f' },
@@ -48,8 +65,8 @@ function hipped() {
 }
 
 export function no38a(fine: boolean) {
-  const wall = plaster('#9b9c9a'),
-    pale = plaster('#c4c4bf'),
+  const wall = { mat: 'paint', tint: '#cfcec9' } as Paint,
+    pale = plaster('#dbdad5'),
     rows: Row[] = [
       { o: sash(0.9, 1.33, pale, { shutter: '#c0bfb9', seed: 3 }), at: [1.98, 3.56, 5.7, 7.33, 9.5, 11.2], v: [1.8, 4.42, 7.3], shut: (i, k) => (i === 5 && k === 1 ? 0.97 : i === 2 && k === 2 ? 0.2 : 0) },
     ] // prettier-ignore
@@ -57,20 +74,20 @@ export function no38a(fine: boolean) {
     {
       id: 'b346c',
       c: CORNER,
-      plan: hipped(),
+      plan: opened(hipped()),
       z: Z,
       roof: { eave: 9.85, ridge: 15.3, at: 0.417 },
       reach: 0.42,
       wall,
       tile: TILE,
-      soffit: DIM,
+      soffit: SOFFIT,
+      board: DIM,
       gutter: GUTTER,
-      plinth: { h: 0.92, p: plaster('#6c6d6f') },
+      plinth: { h: 0.92, p: plaster('#7c7b78') },
       rows,
-      pipes: [0.18],
       edit: { floors: 3, storey: 2.8, win: { frame: WHITE, w: 0.9, h: 1.33, sashes: 1, transom: 0, bars: [1, 1] } },
       more(out, f, _L, s) {
-        kasten(out, f, Z, { u0: 7.9, u1: 12, near: 8, far: 13.6, low: -0.5, top: 12.3, rail: true, at: [1.1, 3], sill: 10.6 }, fine)
+        kasten(out, f, Z, { u0: 7.9, u1: 12, near: 8, far: 13.6, low: -0.5, top: 12.3, rail: true, wall, at: [1.1, 3], sill: 10.6 }, fine)
         kasten(out, f, Z, { u0: 8.3, u1: 11, near: 5.9, far: 8.1, low: 12, top: 14.6, at: [1.35], sill: 0.35, w: 1.6, h: 1.9 }, fine)
         const m = out.m,
           steel: Paint = { mat: 'paint', tint: '#a9a7a5' }
@@ -78,16 +95,23 @@ export function no38a(fine: boolean) {
         ivy(out, f, [[3.1, 0.0], [5.15, 0.0], [5.0, 1.6], [5.05, 3.5], [4.6, 3.85], [3.7, 3.8], [3.35, 2.9], [3.15, 1.6], [2.75, 0.9]], fine, { seed: 'a' }) // prettier-ignore
         ivy(out, f, [[6.9, 0.0], [9.15, 0.0], [8.85, 0.9], [8.9, 3.2], [8.8, 5.3], [8.45, 5.8], [7.3, 5.75], [6.75, 5.1], [7.0, 4.2], [7.05, 2.2], [7.2, 1.0]], fine, { seed: 'b' }) // prettier-ignore
         if (fine) for (const u of [2.3, 10.9]) vent(m, f, u, 0.3, 0.6, 0.35, GUTTER)
-        // the terrace on the roof hangs over the gutter on four bent brackets
-        band(out, f, s, { u0: 1.9, u1: 11.9, top: 11.55, front: { mat: 'metal', tint: '#3c3e40' }, tile: TAR, rise: 0.35, list: [[2.9, 0.9], [4.3, 0.9], [7.2, 0.8], [9.4, 1.5], [11.1, 0.7]] }, fine) // prettier-ignore
+        // the dormer behind the terrace: white panels, dark round the windows; its tiles run up to the chimney
+        const white = wall,
+          dark: Paint = { mat: 'metal', tint: '#3c3e40' },
+          g = new Face(f.at(0, 0, -0.42 / s.tan), f.n, f.t)
+        band(out, f, s, { u0: 3.0, u1: 11.95, top: 11.6, front: dark, cheek: white, tile: TILE, rise: 0.62, over: 0.28, list: [[3.9, 0.85], [5.2, 1.5], [10.1, 1.6]] }, fine) // prettier-ignore
+        for (const [a, b] of [[6.6, 9.2], [11.05, 11.95]] as V2[]) g.block(m, a, s.eave + 0.42, b, 11.6, 0, 0.03, white) // prettier-ignore
+        // the terrace hangs over the gutter on four bent brackets
         const d = 0.62
-        f.block(m, 1.95, 9.72, 5.35, 9.84, -0.6, d, { mat: 'wood', tint: '#7d776b' })
-        rails(m, f, 1.95, 5.35, -0.55, d, 9.84, 1.02, steel, fine, 0.09)
+        f.block(m, 2.95, 9.72, 6.1, 9.84, -0.45, d, { mat: 'wood', tint: '#7d776b' })
+        rails(m, f, 2.95, 6.1, -0.4, d, 9.84, 1.02, steel, fine, 0.09)
         if (fine) {
-          for (const u of [1.98, 3.05, 4.15, 5.3])
-            tube(m, [f.at(u, 9.75, d - 0.02), f.at(u + 0.1, 9.35, d - 0.1), f.at(u + 0.45, 8.98, 0.25), f.at(u + 0.72, 8.86, 0.02)], 0.022, 5, steel) // prettier-ignore
-          for (const u of [2.7, 4.5]) f.block(m, u, 10.86, u + 0.75, 11.08, 0.4, 0.62, { mat: 'paint', tint: '#4c4a45' })
+          for (const u of [2.98, 4.02, 5.1, 6.08])
+            tube(m, [f.at(u, 9.75, d - 0.02), f.at(u, 9.42, d - 0.04), f.at(u, 9.18, 0.44), f.at(u, 9.06, 0.02)], 0.022, 5, steel) // prettier-ignore
+          for (const u of [3.5, 5.0]) f.block(m, u, 10.86, u + 0.75, 11.08, 0.4, 0.62, { mat: 'paint', tint: '#4c4a45' })
+          letters(out, f, 0.52, 3.05, 0.42, 0.2, '38a', '#8d8a84')
         }
+        ecke(out, wall, TILE, fine)
       },
     },
     fine,
