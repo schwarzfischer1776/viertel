@@ -6,14 +6,15 @@ import { lump } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
-import { DATUM, FLOOR, glass, gravel, inset, look, market, roofing, sideOf, steel, tile, TOP, up } from './market.ts'
+import { front } from './aegidiistrasse.ts'
+import { DATUM, felt, FLOOR, glass, gravel, inset, look, market, roofing, sideOf, steel, tile, TOP, up } from './market.ts'
 
 const COURT = 59.45,
   teal: Paint = { mat: 'metal', tint: '#24605f' },
   brick: Paint = { mat: 'brick', tint: '#8c4f40' },
   stone: Paint = { mat: 'concrete', tint: '#7f8482' },
   grey: Paint = { mat: 'metal', tint: '#696c6c' },
-  sedum: Paint = { mat: 'grass', tint: '#6a6a3c' },
+  sedum: Paint = { mat: 'grass', tint: '#75603f' },
   dark: Paint = { mat: 'metal', tint: '#2a2827' },
   sheet: Paint = { mat: 'paint', tint: '#dbe3e2' }
 /** Outlines run counter-clockwise, whichever way they were surveyed. */
@@ -21,11 +22,14 @@ const ccw = (r: V2[]) =>
   r.reduce((s, a, i) => s + a[0] * r[(i + 1) % r.length][1] - a[1] * r[(i + 1) % r.length][0], 0) > 0 ? r : [...r].reverse()
 
 export default landmark({
-  title: 'Aegidiimarkt, court and southern wings',
+  title: 'Aegidiimarkt, court, southern wings and the front on Aegidiistraße',
   sources: [
     'Geobasis NRW LoD2 and DOP NRW',
     'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_VHS_Eingang.jpg',
+    'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_01.JPG',
     'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_02.JPG',
+    'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_03.jpg',
+    'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_04.jpg',
     'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_05.jpg',
     'https://commons.wikimedia.org/wiki/File:Aegidiimarkt_Münster_08.jpg',
   ],
@@ -36,12 +40,11 @@ export default landmark({
     const out = new Part(),
       m = out.m,
       rnd = random('aegidiihof'),
-      { wing, tower, canopies, slot, terrace, loggia } = market(out, fine, 'aegidiihof'),
-      high = (u: number, w = 3.4) => ({ u, w, z0: 73.15, z1: 75.5, pit: 2.6 })
+      { wing, block, tower, awning, palm, tub, barrel, board, canopies, slot, terrace, loggia } = market(out, fine, 'aegidiihof')
 
-    // By Rothenburg. The storey on top stands back behind a terrace.
-    wing(
-      [
+    // By Rothenburg, over the café. The storey on top stands back behind a terrace.
+    wing({
+      ring: [
         [181.4, 22],
         [183.7, 20.6],
         [192.6, 35.6],
@@ -51,76 +54,140 @@ export default landmark({
         [172.1, 27.5],
         [178.9, 23.4],
       ],
-      TOP,
-      [
-        { ground: 0.4 },
-        { cuts: [slot(3), slot(6.8), terrace(13.6, 3.6)] },
-        { cuts: [slot(7.4)] },
-        { cuts: [slot(1.6)] },
-        { cuts: [{ ...terrace(4.42, 7.5), piers: true }] },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
+      floor: 57.9,
+      sides: [
+        { ground: 0.4, g: 59.1 },
+        {
+          g: 59,
+          cols: [1.3, 9.25],
+          cuts: [
+            { kind: 'slot', a: 4.7, b: 5.55, strips: [[4.75, 5.5]] },
+            { kind: 'slot', a: 7.2, b: 9.85, cols: [9.3], strips: [[8, 8.85]] },
+            terrace(12.7, 17.4, { deep: 4.2, next: 0.85 }),
+          ],
+        },
+        { g: 59, cols: [], cuts: [{ kind: 'slot', a: 7.35, b: 8.88, cols: [8.46], strips: [[7.4, 8.05]] }] },
+        { g: 59.3, cuts: [{ kind: 'slot', a: 10.4, b: 11.94, cols: [11.5] }] },
+        { g: 59.5, cuts: [terrace(0.35, 7.85, { deep: 3.9, cols: [0.78], piers: [4.18], boxes: true })] },
+        { hide: true, post: false },
+        { hide: true },
+        { hide: true },
       ],
-      gravel,
-      2,
-      57.9,
-    )
-    tower(
-      [
-        [180.9, 23.9],
-        [188.2, 34.3],
-        [181.6, 38],
-        [174.9, 36.1],
-        [171.4, 29.9],
+    })
+    block({
+      ring: [
+        [172.1, 27.5],
+        [180.6, 22.5],
+        [185.6, 30.9],
+        [177, 35.9],
       ],
-      76.36,
-      72.7,
-    )
+      low: 72.7,
+      top: 76.36,
+      cover: felt,
+      sides: [
+        {},
+        { cuts: [slot(5, 73.4, 75.5)] },
+        {},
+        {
+          cuts: [
+            { kind: 'window', a: 1.6, b: 2.7, z0: 73.4, z1: 74.8 },
+            { kind: 'window', a: 5.4, b: 6.5, z0: 73.4, z1: 74.8 },
+          ],
+        },
+      ],
+    })
     // The higher part in the corner of the court, next to the entrance.
-    wing(
-      [
+    wing({
+      ring: [
         [172.1, 27.5],
         [168.8, 29.5],
         [165.1, 23.3],
         [169.8, 20.5],
       ],
-      76.1,
-      [{ ground: 0.4 }, { cuts: [slot(1.3, 69.6, 2.4), slot(1.3, 73.1, 2.3), high(5, 2.6)] }, { ground: 0.4 }, { ground: 0.4 }],
-      gravel,
-      2,
-      58.4,
-    )
-    // The adult education centre: one storey more than its neighbours.
-    wing(
-      [
+      top: 76.1,
+      floor: 58.4,
+      cover: felt,
+      sides: [
+        { hide: true },
+        {
+          g: 59.6,
+          cuts: [
+            { kind: 'slot', a: 0.3, b: 1.85, z0: 69.9, z1: 72.35, cols: [0.72], strips: [[1.12, 1.8]] },
+            { kind: 'slot', a: 0.3, b: 1.85, z0: 73.1, z1: 75.45, cols: [0.72], strips: [[1.12, 1.8]] },
+            { kind: 'slot', a: 6.35, b: 7.15, z0: 69.6, z1: 72, strips: [[6.4, 7.1]] },
+            terrace(4.3, 7.15, { z0: 73.4, z1: 75.3, deep: 3 }),
+          ],
+        },
+        { hide: true, post: false },
+        { hide: true },
+      ],
+    })
+    // The adult education centre: one long house from the court to Aegidiistraße, one storey more than its neighbours.
+    wing({
+      ring: [
         [158.5, 27],
         [149.2, 12.5],
-        [153.9, 9.6],
-        [158, 7.4],
-        [161.7, 5.3],
-        [164.9, 6.1],
-        [171.7, 19.3],
-        [165.1, 23.3],
+        [141, -1.3],
+        [155.9, -10.2],
+        [173, 18.2],
       ],
-      76.1,
-      [
-        { cuts: [slot(1.3, 73.15), loggia(5.4, 73.15, 3.5, 2.3), high(10, 3.6), slot(14.2, 73.15)] },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { cuts: [slot(3.4, 73.15), slot(10.6, 73.15)] },
-        {},
-        { cuts: [] },
+      ribbons: 3,
+      top: 76.2,
+      floor: 57.6,
+      cover: felt,
+      sides: [
+        {
+          g: 59.5,
+          cols: [9.3],
+          cuts: [
+            { kind: 'window', a: 5.4, b: 8.8, z0: 73.25, z1: 75.6 },
+            terrace(8.95, 13.6, { z0: 73.25, z1: 75.5, deep: 3.6, cols: [9.35], rails: [[9.75, 13.55]] }),
+            { kind: 'slot', a: 15.2, b: 16.9, z0: 73.25, z1: 75.5, cols: [16.45], strips: [[15.25, 16]] },
+          ],
+        },
+        { hide: true },
+        {
+          ground: 0.4,
+          cols: [6, 12],
+          cuts: [slot(6, 73.25, 75.5), slot(11, 73.25, 75.5), { kind: 'slot', a: 16, b: 17.3, z0: 73.25, z1: 75.5, next: 1.6 }],
+        },
+        {
+          g: 59.2,
+          cols: [7.5, 15.4, 23.6],
+          cuts: [
+            { kind: 'slot', a: 6.75, b: 9.1, z0: 73.25, z1: 75.5, cols: [7.5], strips: [[8, 9.05]] },
+            terrace(12.65, 21.1, {
+              z0: 73.25,
+              z1: 75.5,
+              deep: 4,
+              cols: [15.4],
+              rails: [
+                [12.7, 15],
+                [15.8, 21.05],
+              ],
+            }),
+            slot(25.2, 73.25, 75.5),
+            terrace(28.6, 32.6, { z0: 73.25, z1: 75.5, deep: 4 }),
+          ],
+        },
+        { g: 59.6, cols: [9.4], cuts: [{ kind: 'slot', a: 15.5, b: 16.9, z0: 73.25, z1: 75.5, next: 1.9 }] },
       ],
-      roofing,
-      3,
-      58.4,
-    )
+      ways: [{ a: [163.6, 2.5], b: [149.6, 11], half: 1.3 }],
+    })
+    block({
+      ring: [
+        [158.6, 20.2],
+        [147.4, 1.3],
+        [154.6, -3.1],
+        [166.2, 15.8],
+      ],
+      low: 75.9,
+      top: 76.95,
+      cover: felt,
+    })
     // Lower towards Aegidiistraße, with a gravelled roof behind the last band.
-    wing(
-      [
+    wing({
+      ring: [
         [164.2, 3.9],
         [175.5, 6.8],
         [180, 14.4],
@@ -128,15 +195,13 @@ export default landmark({
         [171.5, 18.9],
         [164.9, 6.1],
       ],
-      70,
-      [{}, {}, {}, { ground: 0.4 }, { ground: 0.4 }, { ground: 0.4 }],
-      gravel,
-      2,
-      57.9,
-    )
-    // South-western wing and the low piece that joins it to the west.
-    wing(
-      [
+      top: 70.05,
+      floor: 57.9,
+      sides: [{ g: 59.2 }, { g: 59.1 }, { g: 59.1 }, { hide: true }, { hide: true }, { hide: true }],
+    })
+    // South-western wing: along the lane its top storey is a frame of beams in front of roof terraces.
+    wing({
+      ring: [
         [123.4, -0.8],
         [132.2, 14.2],
         [124, 19.1],
@@ -147,38 +212,50 @@ export default landmark({
         [105.8, 19.1],
         [108.7, 7.9],
       ],
-      73.2,
-      [
-        { ground: 0.4 },
-        { cuts: [terrace(4.4)] },
-        { ground: 0.6 },
-        { cuts: [slot(3)] },
-        { ground: 0.6 },
-        { cuts: [slot(1.6), terrace(5.8, 3)] },
-        { ground: 0.4 },
-        { cuts: [slot(3), slot(8.4)] },
-        { cuts: [terrace(4.4), slot(9), terrace(13.4, 3)] },
+      top: 73.2,
+      floor: 57.6,
+      sides: [
+        { g: 59.2, cuts: [slot(9.5)] },
+        { g: 59.4, cuts: [slot(3)] },
+        { ground: 0.6, g: 59.3 },
+        { g: 59.3, cuts: [slot(3)] },
+        { ground: 0.6, g: 59 },
+        { g: 58.6, cuts: [terrace(0.9, 4.7), slot(7)] },
+        { ground: 0.4, hide: true },
+        { g: 58.5, cuts: [slot(3), slot(8.4)] },
+        {
+          g: 58.6,
+          cols: [0.95, 8.4],
+          cuts: [
+            terrace(0.5, 17, {
+              deep: 6,
+              next: 1.3,
+              cols: [0.95, 8.4],
+              rails: [
+                [1.35, 8],
+                [8.8, 16.2],
+              ],
+            }),
+          ],
+        },
       ],
-      gravel,
-      2,
-      57.6,
-    )
-    wing(
-      [
+    })
+    wing({
+      ring: [
         [105.8, 19.1],
         [110.6, 27],
         [104, 30.9],
         [99.4, 23],
       ],
-      66.6,
-      [{ ground: 0.4 }, {}, { ground: 0.4 }, {}],
-      gravel,
-      1,
-      57,
-      [{ a: [108.3, 28.4], b: [103.6, 20.5], half: 2 }],
-    )
-    wing(
-      [
+      top: 66.6,
+      floor: 57,
+      ribbons: 1,
+      sides: [{ hide: true }, { g: 58.4 }, { hide: true }, { g: 58.4 }],
+      ways: [{ a: [108.3, 28.4], b: [103.6, 20.5], half: 2 }],
+    })
+    // The south-western corner. Its side to the court belongs to the balcony house in aegidiimarkt.ts; here are only the shops under it.
+    wing({
+      ring: [
         [97.5, 19.9],
         [104, 30.9],
         [107.8, 37.1],
@@ -191,27 +268,61 @@ export default landmark({
         [82.4, 23.9],
         [93.4, 17.3],
       ],
-      TOP,
-      [
-        { ground: 0.4 },
-        { cuts: [slot(3.6)] },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { ground: 0.4 },
-        { mid: true, cuts: [slot(3), terrace(9)] },
-        { ground: 0.4 },
-        { mid: true, cuts: [terrace(4.4), slot(10)] },
-        { ground: 0.4 },
+      sides: [
+        { g: 58.4, open: 0 },
+        { g: 58.4, open: 0 },
+        { ground: 0.4, hide: true, post: false },
+        { ground: 0.4, hide: true },
+        { ground: 0.4, hide: true },
+        { ground: 0.4, hide: true },
+        { ground: 0.4, g: 57.7 },
+        { g: 56.3, mid: true },
+        { ground: 0.4, g: 56.2 },
+        { g: 56.8, mid: true, hide: true },
+        { ground: 0.4, g: 57.7, open: 0 },
       ],
-      gravel,
-      2,
-      FLOOR,
-      [{ a: [94.65, 38.15], b: [105, 32.4], half: 1 }],
-    )
-    const OVER = 62.3 // the underside of a tower that stands over a way
-    const towers: [V2[], number, number?][] = [
+      ways: [{ a: [94.65, 38.15], b: [105, 32.4], half: 1 }],
+      attic: [
+        {
+          ring: [
+            [93.2, 22.5],
+            [103.5, 39.7],
+            [101.6, 40.7],
+            [99.4, 37],
+            [95.4, 39.4],
+            [93.9, 36.9],
+            [89.1, 39.7],
+            [81.7, 27.2],
+            [82.4, 23.9],
+            [93.4, 17.3],
+            [97.5, 19.9],
+          ],
+          top: TOP,
+          cover: gravel,
+          sides: [
+            { hide: true },
+            { hide: true },
+            { hide: true },
+            { hide: true },
+            { hide: true },
+            { cuts: [slot(2.8)] },
+            { cuts: [slot(2), terrace(4.4, 8.6, { deep: 4.4 }), slot(11.6)] },
+            {},
+            { cuts: [loggia(1.2, 4.6, 69.9, 72.35), slot(9)] },
+            {
+              open: 0,
+              cuts: [
+                { kind: 'slot', a: 2.3, b: 3.2, z0: 69.9, z1: 72, strips: [[2.35, 3.15]] },
+                loggia(0.6, 4.5, 66.9, 69.15, { cols: [1.9], rails: [[2.3, 4.45]] }),
+                loggia(0.6, 4.5, 63.35, 65.5, { cols: [1.9], rails: [[2.3, 4.45]], boxes: true }),
+              ],
+            },
+            { hide: true },
+          ],
+        },
+      ],
+    })
+    const towers: [V2[], number][] = [
       [
         [
           [173.7, 18.2],
@@ -243,38 +354,12 @@ export default landmark({
       ],
       [
         [
-          [160.4, -2.5],
-          [164.2, 3.9],
-          [161.7, 5.3],
-          [158, 7.4],
-          [153.9, 9.6],
-          [152.6, 7.2],
-          [156.5, 4.8],
-          [154.3, 1.1],
-        ],
-        79.5,
-        OVER,
-      ],
-      [
-        [
           [177.5, 20.9],
           [178.9, 23.4],
           [172.1, 27.5],
           [170.7, 25],
         ],
         76.4,
-      ],
-      [
-        [
-          [128.7, 2.4],
-          [131, 6.4],
-          [134.2, 11.8],
-          [134.8, 12.7],
-          [132.2, 14.2],
-          [126.2, 3.9],
-        ],
-        76.4,
-        OVER,
       ],
       [
         [
@@ -312,18 +397,9 @@ export default landmark({
         73.4,
       ],
     ]
-    for (const [ring, top, floor] of towers) tower(ccw(ring), top, floor)
-    // Under the tower by Aegidiistraße a covered way leads from the street into the court.
-    const side: V2[] = [
-      [160.4, -2.5],
-      [162.7, 1.4],
-      [156.5, 4.8],
-      [154.3, 1.1],
-    ]
-    prism(m, side, up(FLOOR), up(OVER), tile)
-    prism(out.hit, side, up(FLOOR), up(OVER))
+    for (const [ring, top] of towers) tower(ccw(ring), top)
     for (const [x, y, w, h] of [
-      [163, 14.6, 1.6, 2.4],
+      [162.2, 13.4, 1.6, 2.2],
       [118, 9.6, 1.5, 1.4],
       [92, 29.4, 1.5, 1.3],
     ] as const)
@@ -342,6 +418,25 @@ export default landmark({
       up(62.95),
       dark,
     )
+    board(
+      sideOf(
+        [
+          [165.6, 30.05],
+          [163.3, 26.1],
+        ],
+        0,
+      ).f,
+      2.3,
+      62.58,
+      2.9,
+      0.5,
+      'Volkshochschule',
+      '#2a2827',
+      '#f2f2ee',
+      0.04,
+    )
+    front(out, fine)
+    cafe()
     bridge()
     hall()
     pavilion()
@@ -366,6 +461,73 @@ export default landmark({
       (a, b) => !(a[0] === 125 && b[0] === 128) && !(a[0] === 128 && b[0] === 125),
     )
     return out
+
+    /** The café by Rothenburg: awnings to the court and to the street, palms, olive trees and barrels as in the photo of 2025. */
+    function cafe() {
+      const court = sideOf(
+          [
+            [173.3, 37.1],
+            [168.8, 29.5],
+          ],
+          0,
+        ).f,
+        street = sideOf(
+          [
+            [183.7, 20.6],
+            [192.6, 35.6],
+          ],
+          0,
+        ).f,
+        z = up(COURT) - 0.03
+      awning(court, 0.35, 8.5, 62.12)
+      awning(street, 9.7, 16.9, 62.12, 1.9)
+      for (const [x, y] of [
+        [163.8, 40.3],
+        [161.3, 39.3],
+      ])
+        palm([x, y, z])
+      for (const [x, y] of [
+        [159.4, 36.2],
+        [169.8, 42],
+      ])
+        tub([x, y, z])
+      for (const [x, y] of [
+        [168, 41.7],
+        [166.7, 32.4],
+      ])
+        barrel([x, y, z])
+      tub([191.6, 33.2, up(58.97)])
+      palm([194.9, 38.6, up(58.95)], 0.95)
+      box(m, [164.9, 41.9, z], 0.62, 0.62, 0.5, 0.5, { mat: 'paint', tint: '#5a3a2c' })
+      box(out.hit, [164.9, 41.9, z], 0.62, 0.62, 0.9, 0.5)
+      if (!fine) return
+      for (let i = 0; i < 9; i++)
+        lump(
+          m,
+          [164.9 + (rnd() - 0.5) * 0.5, 41.9 + (rnd() - 0.5) * 0.5, z + 0.62 + rnd() * 0.4],
+          0.2 + rnd() * 0.1,
+          { mat: 'foliage', tint: i % 2 ? '#536a35' : '#647a42' },
+          0.9,
+          i,
+          6,
+        )
+      board(court, 4.4, 62.86, 3.4, 0.62, 'Café Bogengang', '#8c5848', '#f3ead9', 0.06)
+      // the board with today's dishes
+      for (const s of [0, 1]) {
+        const f = sideOf(
+          [
+            [160.2, 40.2],
+            [159.55, 39.75],
+          ],
+          0,
+        ).f
+        const q = (u: number, h: number, d: number): V3 => f.at(u, z + h, s ? -d : d)
+        const leaf = [q(0, 0, 0.28), q(0.62, 0, 0.28), q(0.62, 1.05, 0.02), q(0, 1.05, 0.02)]
+        m.face(s ? leaf.reverse() : leaf, { mat: 'paint', tint: '#a32a2e' })
+        const text = [q(0.05, 0.12, 0.262), q(0.57, 0.12, 0.262), q(0.57, 0.98, 0.05), q(0.05, 0.98, 0.05)]
+        m.face(s ? text.reverse() : text, { mat: 'paint', tint: '#e9e4d8' })
+      }
+    }
 
     /** A glazed room over the way into the court, bent like a greenhouse. */
     function bridge() {
@@ -469,21 +631,19 @@ export default landmark({
         const n = Math.max(2, Math.round(l / 1.75))
         f.block(m, 0, up(58.4), l, up(COURT) + 0.38, -0.12, 0, grey)
         if (!fine) return void out.panes.add(f, 0, up(COURT) + 0.38, l, up(eave) - 0.34, -0.05, look(l, 2.5, 'shop', n, 0.68), rnd())
-        for (let k = 0; k < n; k++) {
-          const a = (k * l) / n,
-            b = ((k + 1) * l) / n
-          out.panes.add(
-            f,
-            a + 0.04,
-            up(COURT) + 0.38,
-            b - 0.04,
-            up(eave) - 0.34,
-            -0.05,
-            { ...look(b - a - 0.08, 2.52, 'shop', 1, 0.68), frame: '#696c6c' },
-            rnd(),
-          )
-          f.block(m, a - 0.04, up(COURT) + 0.38, a + 0.04, up(eave) - 0.34, -0.08, 0.03, grey)
-        }
+        // one room behind the whole side, thin posts in front
+        out.panes.add(
+          f,
+          0.02,
+          up(COURT) + 0.38,
+          l - 0.02,
+          up(eave) - 0.34,
+          -0.05,
+          { ...look(l - 0.04, 2.52, 'dark', n, 0.68), frame: '#5c5f5f' },
+          rnd(),
+        )
+        for (let k = 0; k <= n; k++)
+          f.block(m, (k * l) / n - 0.035, up(COURT) + 0.38, (k * l) / n + 0.035, up(eave) - 0.34, -0.08, 0.03, grey)
       })
       sweep(
         m,
@@ -640,7 +800,7 @@ export default landmark({
         z = (i: number) => up(58.86 + (i * (59.44 - 58.86)) / (n - 1))
       for (let i = 0; i < n; i++) {
         const ring = ccw([mix(low[0], top[0], i / n), mix(low[1], top[1], i / n), top[1], top[0]])
-        prism(m, ring, up(58.3), z(i), brick, { mat: 'paving-red', tint: '#9a5a48' })
+        prism(m, ring, up(58.3), z(i), brick, { mat: 'paving-red', tint: '#74564d' })
         prism(out.hit, ring, up(58.3), z(i))
       }
       const rail = [0, 0.5, 1].map((s): V3 => {
