@@ -160,6 +160,19 @@ export function rail(out: Part, f: Face, u0: number, u1: number, z0: number, z1:
     f.block(out.m, u0 + ((u1 - u0) * i) / n - 0.009, z0, u0 + ((u1 - u0) * i) / n + 0.009, z1, d - 0.024, d - 0.006, p)
   for (const u of [u0, u1]) f.block(out.m, u - 0.015, z1 - 0.02, u + 0.015, z1 + 0.02, 0, d, p)
 }
+/** Flat letters on a front, their middle at (u, v). */
+export function letter(out: Part, f: Face, text: string, u: number, v: number, w: number, h: number, fg: string, d = 0.08) {
+  const c = f.at(u, v, d)
+  out.signs.push({
+    text,
+    at: [c[0], c[1], c[2]],
+    bearing: ((Math.atan2(f.n[0], f.n[1]) * 180) / Math.PI + 360) % 360,
+    w,
+    h,
+    kind: 'letters',
+    fg,
+  })
+}
 /** Several houses of one street as one landmark. Each has its own file, its own origin and the bearing 180. */
 export function row(title: string, houses: Landmark[]): Landmark {
   const [x, y] = houses[0].at,

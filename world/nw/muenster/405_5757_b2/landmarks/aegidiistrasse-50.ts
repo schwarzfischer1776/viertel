@@ -7,6 +7,7 @@ import { type Opening, wall } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face, prism, tube } from '../../../../../kit/shapes.ts'
+import { fenster, keller, sturz } from './fassade.ts'
 import { gaube } from './haus.ts'
 import { ccw, evenly, facing, local, pane, portal, rail, set, slope } from './teile.ts'
 
@@ -16,8 +17,7 @@ const AT = [35, 94] as const,
   EAVE = 9.5,
   RIDGE = 16.2,
   PH = 2.8
-const BRICK: Paint = { mat: 'brick', tint: '#583e39' },
-  SOLDIER: Paint = { mat: 'brick', tint: '#4a322d' },
+const BRICK: Paint = { mat: 'brick', tint: '#5c3f3a' },
   SAND: Paint = { mat: 'stone', tint: '#b7aa8a' },
   TILE: Paint = { mat: 'roof-tile', tint: '#664035' },
   RED: Paint = { mat: 'roof-tile', tint: '#8c4633' },
@@ -58,11 +58,15 @@ export default landmark({
     const out = new Part(),
       m = out.m,
       look = { frame: '#eeeee9', deep: 0.13 },
-      one = pane(fine, 1.02, 1.5, look),
-      french = pane(fine, 2.45, 2.2, { ...look, sashes: 3, room: 'home' }),
-      wide = pane(fine, 2.4, 1.6, { ...look, sashes: 2 }),
-      ground = pane(fine, 1.02, 1.5, { ...look, surround: 0.15, proud: 0.03, trim: SAND }),
-      arch = pane(fine, 1.02, 0.75, { ...look, arch: 0.3, bars: [2, 1], surround: 0.15, proud: 0.03, trim: SAND })
+      brick = { reveal: BRICK, sill: { mat: 'paint', tint: '#4b3733' } as Paint, lintel: true, frame: '#eeeee9', blade: '#aaa69a' },
+      plain = pane(fine, 1.02, 1.5, look),
+      one = (u: number, v: number) =>
+        fenster(fine, { ...brick, w: 1.02, h: 1.5, shut: [0, 0.3, 0.55, 0, 1, 0.2][Math.round(u * 3 + v * 2) % 6] })(u, v),
+      french = fenster(fine, { ...brick, w: 2.45, h: 2.2, sashes: 3, sill: SAND }),
+      wide = fenster(fine, { ...brick, w: 2.4, h: 1.6, sashes: 2 }),
+      framed = { ...brick, reveal: SAND, around: [SAND, 0.15, 0.03] as [Paint, number, number] },
+      ground = fenster(fine, { ...framed, w: 1.02, h: 1.5, sill: null }),
+      arch = fenster(fine, { ...framed, w: 1.02, h: 0.75, arch: 0.3, bars: [3, 1], lintel: false })
     const [p, q] = [0, 1].map(i => {
         const [a, b, c, d] = [K[i], K[i + 1], BACK[i + 1], BACK[i]],
           L = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -96,25 +100,19 @@ export default landmark({
         [p.f, [5.3, 7.1, 8.85]],
         [F, [10.8, 13, 15.05, 16.9].map(u => u - R)],
       ] as const)
-        for (const u of us)
-          for (const v of [4.4, 7.2]) {
-            f.block(m, u - 0.6, v + 1.5, u + 0.6, v + 1.76, 0, 0.012, SOLDIER)
-            f.block(m, u - 0.57, v - 0.07, u + 0.57, v, 0, 0.06, SOLDIER)
-          }
+        for (const u of us) if (Math.abs(u - 10.8 + R) > 0.1) keller(m, f, u, 0.1, 0.8, 0.38, IRON)
       for (const [f, u] of [
         [p.f, 1.85],
         [F, 19.6 - R],
       ] as const)
         for (const v of [4, 6.95]) {
-          f.block(m, u - 1.32, v + 2.2, u + 1.32, v + 2.46, 0, 0.012, SOLDIER)
-          f.block(m, u - 1.28, v - 0.08, u + 1.28, v, 0, 0.07, SAND)
+          // stone posts between the three parts
+          for (const s of [-1, 1]) f.block(m, u + s * 0.41 - 0.07, v, u + s * 0.41 + 0.07, v + 2.2, -0.13, 0.01, SAND)
           rail(out, f, u - 1.26, u + 1.26, v + 0.08, v + 0.88, 0.14, IRON)
         }
-      p.f.block(m, 0.6, 2.7, 3.1, 2.96, 0, 0.012, SOLDIER)
-      p.f.block(m, 0.6, 1.03, 3.1, 1.1, 0, 0.06, SOLDIER)
       F.block(m, 10.8 - R - 0.7, -0.2, 10.8 - R - 0.53, 2.35, 0, 0.03, SAND)
       F.block(m, 10.8 - R + 0.53, -0.2, 10.8 - R + 0.7, 2.35, 0, 0.03, SAND)
-      F.block(m, U0 - 0.05, PH, U1 + 0.05, PH + 0.26, 0, 0.012, SOLDIER)
+      sturz(m, F, U0 - 0.05, U1 + 0.05, PH, 0.26)
       const c = F.at((U0 + U1) / 2, PH + 0.13, 0.05)
       out.signs.push({
         text: '50 a–d',
@@ -140,7 +138,7 @@ export default landmark({
     facing(m, [z(line(U0, 0), PH), z(line(U0, 1), PH), z(line(U1, 1), PH), z(line(U1, 0), PH)], [0, 0, -1], PASS)
     // yard side
     const n: V3 = [-F.n[0], -F.n[1], 0],
-      yard = evenly(R, 2.6, 1.5).flatMap(u => [1.4, 4.4, 7.2].map(v => one(u, v)))
+      yard = evenly(R, 2.6, 1.5).flatMap(u => [1.4, 4.4, 7.2].map(v => plain(u, v)))
     facing(m, [z(line(U1, 1), LOW), z(q.c, LOW), z(q.c, PH), z(line(U1, 1), PH)], n, BRICK)
     wall(
       out,
@@ -149,7 +147,7 @@ export default landmark({
       LOW,
       PH,
       BRICK,
-      evenly(U0 - 0.6, 2.7, 1.2).map(u => one(u, 1.2)),
+      evenly(U0 - 0.6, 2.7, 1.2).map(u => plain(u, 1.2)),
       fine,
     )
     wall(
@@ -159,7 +157,7 @@ export default landmark({
       PH,
       EAVE,
       BRICK,
-      evenly(Math.hypot(q.c[0] - q.d[0], q.c[1] - q.d[1]), 2.6, 1.5).flatMap(u => [4.4, 7.2].map(v => one(u, v))),
+      evenly(Math.hypot(q.c[0] - q.d[0], q.c[1] - q.d[1]), 2.6, 1.5).flatMap(u => [4.4, 7.2].map(v => plain(u, v))),
       fine,
     )
     wall(out, p.c, p.d, LOW, EAVE, BRICK, yard, fine)

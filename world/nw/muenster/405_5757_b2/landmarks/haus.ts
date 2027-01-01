@@ -7,6 +7,7 @@ import { type Landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { Face, prism, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
+import { fenster, giebelrand } from './fassade.ts'
 import { ccw, evenly, facing, local, pane, portal, slope } from './teile.ts'
 
 /** Openings side by side: `at` names their middles, or middle and width. */
@@ -17,7 +18,13 @@ export type Row = Partial<Pick<WindowLook, 'sashes' | 'bars' | 'transom' | 'fram
   at: (number | [number, number])[]
   /** Stone or plaster frame round the opening. */ around?: Paint
   sill?: Paint | null
-  /** Row of upright bricks above. */ lintel?: Paint
+  /** Row of upright bricks above. */ lintel?: boolean
+  deep?: number
+  /** Height of a fixed light under the sashes. */ low?: number
+  /** Roller shutters, taken in turn: how much of each opening they cover, 0 shows only the box. */ shut?: number[]
+  blade?: string
+  /** Boxes of the shutters in front of the wall. */ proudBox?: boolean
+  /** Like `around`, with its width, and how far it stands out. */ rim?: [Paint, number, number]
 }
 export type Door = {
   u: number
@@ -61,7 +68,7 @@ export type Haus = {
   wall: Paint
   roof: Paint
   /** Walls at both ends. */ ends?: Paint
-  base?: { paint: Paint; h: number; proud?: number }
+  base?: { paint: Paint; h: number; proud?: number; /** On the front alone. */ front?: boolean }
   rows: Row[]
   doors?: Door[]
   left?: Row[]
@@ -72,32 +79,57 @@ export type Haus = {
   /** Along the front, height above the ridge, width. */ chimneys?: [number, number, number][]
   pipes?: number[]
   metal?: Paint
-  /** A gable over the whole front, its roof running through to the back. */ gable?: { foot: number; peak: number; verge: Paint }
+  /** A gable over the whole front, its roof running through to the back. */ gable?: {
+    foot: number
+    peak: number
+    verge: Paint
+    kneel?: number
+  }
+  /** Stone verges on the gables at the ends, with a pillar of this height on the peak. */ verges?: {
+    paint: Paint
+    left?: number
+    right?: number
+  }
+  /** Stretches of the front in another material, outlined in metres along the front and up. */ skin?: { outline: V2[]; paint: Paint }[]
   over?: number
+  /** Stretches of the front that rise through the eaves as a small gable of their own, drawn by `more`: no overhang and no gutter there. */ risers?: [
+    number,
+    number,
+  ][]
   more?: (out: Part, f: Face, L: number, fine: boolean) => void
 }
 const LEAD: Paint = { mat: 'metal', tint: '#5a5d5f' }
 type Hole = { u: number; z: number; w: number; h: number }
 
-function openings(rows: Row[], reveal: Paint, fine: boolean): { list: Opening[]; holes: (Hole & { row: Row })[] } {
+function openings(rows: Row[], reveal: Paint, fine: boolean): { list: Opening[]; holes: Hole[] } {
   const list: Opening[] = [],
-    holes: (Hole & { row: Row })[] = []
-  for (const row of rows)
-    for (const q of row.at) {
-      const [u, w] = typeof q === 'number' ? [q, row.w] : q,
-        { z, h, at: _, around, sill: _s, lintel: _l, w: _w, ...look } = row
-      list.push(
-        pane(fine, w, h, { deep: 0.14, ...look, ...(around ? { surround: 0.13, proud: 0.025, trim: around } : { trim: reveal }) })(u, z),
-      )
-      holes.push({ u, z, w, h, row })
-    }
-  return { list, holes }
-}
-function trims(out: Part, f: Face, holes: (Hole & { row: Row })[]) {
-  for (const { u, z, w, h, row } of holes) {
-    if (row.sill) f.block(out.m, u - w / 2 - 0.07, z - 0.07, u + w / 2 + 0.07, z, 0, 0.09, row.sill)
-    if (row.lintel) f.block(out.m, u - w / 2 - 0.1, z + h, u + w / 2 + 0.1, z + h + 0.25, 0, 0.012, row.lintel)
+    holes: Hole[] = [],
+    made = new Map<string, ReturnType<typeof fenster>>()
+  for (const row of rows) {
+    const { z, h, at, around, rim, w: width, shut, ...look } = row,
+      ring = rim ?? (around ? ([around, 0.13, 0.03] as [Paint, number, number]) : null)
+    at.forEach((q, i) => {
+      const [u, w] = typeof q === 'number' ? [q, width] : q,
+        s = shut?.[i % shut.length],
+        key = [z, w, s].join()
+      // equal windows share one body
+      if (!made.has(key))
+        made.set(
+          key,
+          fenster(fine, {
+            ...look,
+            w,
+            h,
+            reveal: ring?.[0] ?? reveal,
+            ...(ring ? { around: ring } : {}),
+            ...(s === undefined ? {} : { shut: s }),
+          }),
+        )
+      list.push(made.get(key)!(u, z))
+      holes.push({ u, z, w, h })
+    })
   }
+  return { list, holes }
 }
 /** Covers a stretch of wall with thin slabs and leaves the openings free. */
 export function clad(out: Part, f: Face, u0: number, u1: number, z0: number, z1: number, d: number, p: Paint, holes: Hole[]) {
@@ -215,7 +247,7 @@ export function haus(o: Haus): Landmark {
         over = o.gable ? 0 : (o.over ?? 0.35),
         metal = o.metal ?? LEAD,
         /** Front, back and ends: a wall under a given outline with its openings. */
-        panel = (p: V2, q: V2, top: V2[], paint: Paint, rows: Row[], doors: Door[] = []) => {
+        panel = (p: V2, q: V2, top: V2[], paint: Paint, rows: Row[], doors: Door[] = [], skin: Haus['skin'] = []) => {
           const l = Math.hypot(q[0] - p[0], q[1] - p[1]),
             g = new Face([p[0], p[1], 0], [(q[1] - p[1]) / l, (p[0] - q[0]) / l, 0]),
             { list, holes } = openings(rows, paint, fine)
@@ -257,7 +289,6 @@ export function haus(o: Haus): Landmark {
             for (const o of list) out.on(g, o.part, o.u, o.v)
           } else wall(out, p, q, LOW, top[0][1], paint, list, fine)
           if (fine) {
-            trims(out, g, holes)
             for (const d of doors)
               if (d.around) {
                 const v = d.z ?? 0.05
@@ -266,7 +297,25 @@ export function haus(o: Haus): Landmark {
                 g.block(m, d.u - d.w / 2 - 0.18, v + d.h, d.u + d.w / 2 + 0.18, v + d.h + 0.18, 0, 0.04, d.around)
               }
           }
-          if (o.base) clad(out, g, 0, l, LOW, o.base.h, o.base.proud ?? 0.03, o.base.paint, all)
+          for (const k of skin) {
+            const us = k.outline.map(q => q[0]),
+              zs = k.outline.map(q => q[1]),
+              inside = list.filter(
+                w => w.u > Math.min(...us) && w.u < Math.max(...us) && w.v >= Math.min(...zs) && w.v < Math.max(...zs) - 1,
+              ),
+              h = new Face(g.at(0, 0, 0.035), g.n)
+            m.face(
+              k.outline.map(q => h.at(q[0], q[1])),
+              k.paint,
+              fine ? inside.map(w => w.ring(h, w.u, w.v)) : [],
+            )
+            if (fine)
+              k.outline.forEach((q, i) => {
+                const r = k.outline[(i + 1) % k.outline.length]
+                m.face([h.at(r[0], r[1]), h.at(q[0], q[1]), g.at(q[0], q[1]), g.at(r[0], r[1])], k.paint)
+              })
+          }
+          if (o.base && (p === A || !o.base.front)) clad(out, g, 0, l, LOW, o.base.h, o.base.proud ?? 0.03, o.base.paint, all)
           return { g, l }
         },
         even = (l: number, zs: number[]): Row[] => zs.map(v => ({ z: v, h: 1.45, w: 1.05, at: evenly(l, 2.8, 1.6) })),
@@ -288,6 +337,7 @@ export function haus(o: Haus): Landmark {
         o.wall,
         o.rows,
         o.doors,
+        o.skin,
       )
       const LL = Math.hypot(A[0] - D[0], A[1] - D[1]),
         LR = Math.hypot(C[0] - B[0], C[1] - B[1])
@@ -313,7 +363,7 @@ export function haus(o: Haus): Landmark {
                 [1.4, 4.3, 7.1].filter(v => v + 1.8 < rear),
               )),
       )
-      panel(
+      const end0 = panel(
         D,
         A,
         [
@@ -324,7 +374,7 @@ export function haus(o: Haus): Landmark {
         o.ends ?? o.wall,
         o.left ?? [],
       )
-      panel(
+      const end1 = panel(
         B,
         C,
         [
@@ -336,10 +386,46 @@ export function haus(o: Haus): Landmark {
         o.right ?? [],
       )
 
+      if (o.verges && fine) {
+        const { left, right, paint } = o.verges
+        if (left !== undefined) giebelrand(m, end0.g, [0, rear], [LL * (1 - k), o.ridge], [LL, o.eave], paint, left)
+        if (right !== undefined) giebelrand(m, end1.g, [0, o.eave], [LR * k, o.ridge], [LR, rear], paint, right)
+      }
+      if (G?.kneel && fine)
+        for (const [u, x] of [
+          [0, 1],
+          [L, -1],
+        ])
+          for (const [v, w, d] of [
+            [G.foot + G.kneel, 0.42, 0.12],
+            [G.foot + G.kneel + 0.08, 0.46, 0.16],
+          ])
+            f.block(m, Math.min(u, u + x * w), G.foot - 0.5, Math.max(u, u + x * w), v, -0.3, d, G.verge)
+
       // roof; behind a gable it starts inside the wall
       const out1 = (p: V2, d: number): V2 => [p[0] + n[0] * d, p[1] + n[1] * d],
         inn = G ? -0.15 : over
-      slope(m, [z(out1(A, inn), o.eave - s * inn), z(out1(B, inn), o.eave - s * inn), z(R1, o.ridge), z(R0, o.ridge)], o.roof)
+      const pieces: [number, number, number][] = []
+      let from = 0
+      for (const [u0, u1] of o.risers ?? []) {
+        if (u0 > from) pieces.push([from, u0, inn])
+        pieces.push([u0, u1, -0.02])
+        from = u1
+      }
+      if (from < L) pieces.push([from, L, inn])
+      for (const [u0, u1, k0] of pieces) {
+        const [p, q] = [mid(A, B, u0 / L), mid(A, B, u1 / L)]
+        slope(
+          m,
+          [
+            z(out1(p, k0), o.eave - s * k0),
+            z(out1(q, k0), o.eave - s * k0),
+            z(mid(R0, R1, u1 / L), o.ridge),
+            z(mid(R0, R1, u0 / L), o.ridge),
+          ],
+          o.roof,
+        )
+      }
       slope(m, [z(out1(D, -inn), rear - s2 * inn), z(out1(C, -inn), rear - s2 * inn), z(R1, o.ridge), z(R0, o.ridge)], o.roof)
       if (fine) tube(m, [z(R0, o.ridge + 0.02), z(R1, o.ridge + 0.02)], 0.1, 6, o.roof)
       if (G) {
@@ -388,15 +474,17 @@ export function haus(o: Haus): Landmark {
       const h = new Face([C[0], C[1], 0], [-n[0], -n[1], 0])
       // boxed eaves: seen from below, nothing but daylight would show between the wall and the gutter
       if (!G)
-        for (const [w, l, e, r] of [
-          [f, L, o.eave, s],
-          [h, LB, rear, s2],
-        ] as const)
-          w.block(m, 0, e - r * over - 0.12, l, e - r * over + 0.02, -0.02, over, { mat: 'paint', tint: '#8f8b83' })
+        for (const [w, l0, l, e, r] of [
+          ...pieces.filter(p => p[2] > 0).map(p => [f, p[0], p[1], o.eave, s] as const),
+          [h, 0, LB, rear, s2] as const,
+        ])
+          w.block(m, l0, e - r * over - 0.12, l, e - r * over + 0.02, -0.02, over, { mat: 'paint', tint: '#8f8b83' })
       for (const g of o.back ?? []) gaube(out, h, g, rear, s2, fine)
       if (fine) {
         if (!G) {
-          tube(m, [f.at(0, o.eave - s * over - 0.02, over + 0.07), f.at(L, o.eave - s * over - 0.02, over + 0.07)], 0.075, 6, metal)
+          for (const [u0, u1, k0] of pieces)
+            if (k0 > 0)
+              tube(m, [f.at(u0, o.eave - s * over - 0.02, over + 0.07), f.at(u1, o.eave - s * over - 0.02, over + 0.07)], 0.075, 6, metal)
           tube(m, [h.at(0, rear - s2 * over - 0.02, over + 0.07), h.at(LB, rear - s2 * over - 0.02, over + 0.07)], 0.075, 6, metal)
           for (const u of o.pipes ?? [0.12])
             tube(m, [f.at(u, o.eave - s * over - 0.05, over), f.at(u, o.eave - s * over - 0.45, 0.1), f.at(u, 0, 0.1)], 0.05, 6, metal)

@@ -4,7 +4,8 @@
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6", "GPT-6"],
   "polished": [
-    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 174, "what": "The way from the Aa to the library: stairs, terrace, railing, gates and the steps to Spiegelturm" }
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 174, "what": "The way from the Aa to the library: stairs, terrace, railing, gates and the steps to Spiegelturm" },
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 178, "what": "The library deck is open to the passage from Krummer Timpen" }
   ],
   "about": "From the glass entrance of the Universitäts- und Landesbibliothek through the garden by the Aa to the sandstone tower of Liebfrauen and the narrow lane beside the Diözesanbibliothek.",
   "view": [1.75, 15.23, 335, 9.1, 57.5, 5.63],

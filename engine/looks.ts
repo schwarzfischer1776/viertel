@@ -50,7 +50,7 @@ export const SOFT =
 /** Hair, as far as `where` says so (0 to 1). Between hairs most of the sky's mirror image gets lost; without this dark hair looks grey. What it
  *  has instead is a band of light across the strands. `way` tells which way they run, from the place of a corner in the rest pose. */
 export const HAIR =
-  (where: string, way: string): Look =>
+  (where: string, way: string, blonde?: string): Look =>
   s => {
     s.vertexShader = add(s.vertexShader, 'common', 'varying vec3 vStrand;').replace(
       '#include <skinnormal_vertex>',
@@ -61,6 +61,14 @@ export const HAIR =
     )
     let f = add(s.fragmentShader, 'common', 'varying vec3 vStrand;')
     f = add(f, 'color_fragment', `float hair = ${where};`)
+    // Keep the original variation between locks. Fade the tint where the texture blends into skin.
+    const tint = blonde
+      ? `
+      float strandLight = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );
+      vec3 gold = mix( vec3( 0.08, 0.043, 0.017 ), vec3( 0.68, 0.48, 0.235 ), smoothstep( 0.004, 0.04, strandLight ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, gold, hair * ${blonde} * ( 1.0 - smoothstep( 0.038, 0.083, strandLight ) ) );`
+      : ''
+    f = add(f, 'alphatest_fragment', `float lock = dot( diffuseColor.rgb, vec3( 1.2 ) ) - 0.08;${tint}`)
     f = add(
       f,
       'lights_physical_fragment',
@@ -73,8 +81,6 @@ export const HAIR =
       f,
       'lights_fragment_begin',
       `vec3 strand = normalize( vStrand - geometryNormal * dot( vStrand, geometryNormal ) );
-      // no two locks lie quite the same way
-      float lock = dot( diffuseColor.rgb, vec3( 1.2 ) ) - 0.08;
       vec3 upper = normalize( strand + geometryNormal * ( 0.06 + lock ) ), lower = normalize( strand + geometryNormal * ( lock * 1.6 - 0.14 ) ), glow = diffuseColor.rgb * 1.4 + 0.006,
         by = normalize( directLight.direction + geometryViewDir ), over = normalize( geometryViewDir + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
       vec2 inSun = 1.0 - vec2( pow2( dot( upper, by ) ), pow2( dot( lower, by ) ) ), inSky = 1.0 - vec2( pow2( dot( upper, over ) ), pow2( dot( lower, over ) ) );
@@ -103,7 +109,7 @@ export const CALM =
 export function patched(m: THREE.MeshStandardMaterial, ...by: Look[]) {
   m.onBeforeCompile = s => by.forEach(f => f(s))
   // three tells programs apart by the text of the function above, which is always the same
-  const all = { vertexShader: '#include <common>#include <skinnormal_vertex>', fragmentShader: '#include <common>#include <shadowmap_pars_fragment>#include <color_fragment>#include <roughnessmap_fragment>#include <lights_physical_fragment>#include <lights_fragment_begin>' } // prettier-ignore
+  const all = { vertexShader: '#include <common>#include <skinnormal_vertex>', fragmentShader: '#include <common>#include <shadowmap_pars_fragment>#include <color_fragment>#include <alphatest_fragment>#include <roughnessmap_fragment>#include <lights_physical_fragment>#include <lights_fragment_begin>' } // prettier-ignore
   by.forEach(f => f(all))
   const key = all.vertexShader + all.fragmentShader
   m.customProgramCacheKey = () => key
