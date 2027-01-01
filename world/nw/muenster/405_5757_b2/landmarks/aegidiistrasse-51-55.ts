@@ -9,6 +9,7 @@ import { front, holeOf, wall, type Opening } from '../../../../../kit/classical.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, prism, tube } from '../../../../../kit/shapes.ts'
+import { fenster, keller, ortgang } from './fassade.ts'
 import { evenly, pane, portal, set } from './teile.ts'
 
 const AT: V2 = [62, 125.6],
@@ -17,8 +18,9 @@ const AT: V2 = [62, 125.6],
   EAVE = 9.75,
   RIDGE = 16.65
 const SLIP: Paint = { mat: 'brick-fine', tint: '#453b38' },
-  BRICK: Paint = { mat: 'brick', tint: '#543e3a' },
-  LIGHT: Paint = { mat: 'plaster', tint: '#dbd7cd' },
+  BRICK: Paint = { mat: 'brick', tint: '#5c3f3a' },
+  /** Sills of brick laid on edge. */ EDGE: Paint = { mat: 'paint', tint: '#4b3733' },
+  LIGHT: Paint = { mat: 'plaster', tint: '#c6c2b7' },
   CREAM: Paint = { mat: 'paint', tint: '#dccf9f' },
   SAND: Paint = { mat: 'stone', tint: '#bfb397' },
   ROSE: Paint = { mat: 'stone', tint: '#cbbcb0' },
@@ -154,6 +156,8 @@ function steep(out: Part, h: House, neck: number, top: number, list: Opening[], 
   if (fine) {
     for (const u of [0.24, h.L - 0.24]) f.block(m, u - 0.3, EAVE - 0.25, u + 0.3, SH + 0.05, -0.3, 0.12, SAND)
     f.block(m, mid - neck - 0.03, N - 0.1, mid + neck + 0.03, top - 0.2, 0, 0.05, SAND)
+    if (neck < 0.6) f.block(m, mid - neck + 0.16, N - 0.1, mid + neck - 0.16, top - 0.5, 0.05, 0.056, BRICK)
+    for (const s of [-1, 1]) ortgang(m, f, [s < 0 ? 0.35 : h.L - 0.35, SH + 0.03], [mid + s * neck, N + 0.03], 0.12, 0.13, SAND)
   }
   // curved cap
   const n = fine ? 6 : 2
@@ -176,6 +180,7 @@ function wide(
   p: Paint,
   roof: Paint,
   windows: [number, number][],
+  /** Stretches between the windows hung with slate. */ slate: [number, number][] = [],
 ) {
   const m = out.m,
     kOf = (z: number) => ((z - (EAVE - 0.32)) / (RIDGE - EAVE + 0.32)) * 0.528 - 0.028,
@@ -203,6 +208,7 @@ function wide(
     p,
   )
   const g = new Face(F(0, 0), h.f.n)
+  for (const [a, b] of slate) g.block(m, a, z0 + 0.05, b, z1 - 0.16, 0, 0.05, { mat: 'roof-slate', tint: '#4b5058' })
   for (const [a, b] of windows)
     out.panes.add(
       g,
@@ -258,31 +264,37 @@ export default landmark({
     const g1 = house(0),
       g2 = house(1),
       DARK: Paint = { mat: 'roof-tile', tint: '#5d4037' },
-      plain = pane(fine, 1.12, 1.55, { frame: '#efeee8', deep: 0.13 }),
-      small = pane(fine, 0.98, 1.4, { frame: '#efeee8', deep: 0.13 }),
-      barred = pane(fine, 1, 1.5, { frame: '#efeee8', bars: [3, 4], deep: 0.13 }),
-      pair = pane(fine, 2.9, 1.6, { frame: '#efeee8', bars: [2, 3], sashes: 2, deep: 0.13 }),
-      over = pane(fine, 0.95, 0.62, { frame: '#efeee8', bars: [3, 2], deep: 0.13 }),
+      old = { reveal: BRICK, sill: EDGE, lintel: true, frame: '#e9e6dc', blade: '#938f82' },
+      plain = (u: number, v: number, shut?: number) =>
+        fenster(fine, { ...old, w: 1.12, h: 1.55, ...(shut === undefined ? {} : { shut }) })(u, v),
+      small = fenster(fine, { ...old, w: 0.98, h: 1.4 }),
+      barred = fenster(fine, { ...old, w: 1, h: 1.5, bars: [3, 3] }),
+      pair = fenster(fine, { ...old, w: 2.9, h: 1.6, bars: [2, 3], sashes: 2 }),
+      over = fenster(fine, { ...old, w: 0.95, h: 0.62, arch: 0.14, bars: [4, 1], frame: '#b9b4a4' }),
       leaf = portal(1, 2.15, 0.24, ROSE, { mat: 'wood', tint: '#3b3027' }),
-      gate = portal(2.7, 2.9, 0.12, ROSE, { mat: 'wood', tint: '#7a4322' })
+      gate = portal(2.7, 2.9, 0.12, ROSE, { mat: 'wood', tint: '#54362a' })
     if (fine) {
-      front().block(gate.m, -0.02, 0, 0.02, 2.9, -0.12, -0.1, { mat: 'wood', tint: '#4b2814' })
+      front().block(gate.m, -0.02, 0, 0.02, 2.9, -0.12, -0.1, { mat: 'wood', tint: '#33201a' })
       for (let i = 0; i < 6; i++)
         for (let j = 0; j < 5; j++)
           front().block(gate.m, -1.27 + i * 0.43, 0.16 + j * 0.54, -0.94 + i * 0.43, 0.6 + j * 0.54, -0.12, -0.09, {
             mat: 'wood',
-            tint: '#8a4f2a',
+            tint: '#5f3e30',
           })
     }
     const l1 = [
-      ...[1.35, 3.25, 5.2].map(u => plain(u, 1.2)),
-      ...[1.35, 3.2, 5.05, 6.9].flatMap(u => [plain(u, 4.4), plain(u, 7.2)]),
+      ...[1.35, 3.25, 5.2].map((u, i) => plain(u, 1.2, [0.28, 0.24, 0][i])),
+      ...[1.35, 3.2, 5.05, 6.9].flatMap((u, i) => [plain(u, 4.4, [1, 1, 0.34, 0.4][i]), plain(u, 7.2, [0, 0, 0.22, 0.62][i])]),
       ...[2.85, 4.03, 5.2].map(u => small(u, 9.95)),
       set(leaf, 1, 2.15, 7.05, 0.05),
       over(7.05, 2.45),
     ]
     const l2 = [
-      ...[3.35, 5.35].flatMap(u => [plain(u, 1.15), plain(u, 4.4), plain(u, 7.2)]),
+      ...[3.35, 5.35].flatMap((u, i) => [
+        plain(u, 1.15, [0.95, 0.3][i]),
+        i ? plain(u, 4.4, 0.5) : barred(u, 4.4),
+        plain(u, 7.2, [0, 0.35][i]),
+      ]),
       ...[4.4, 7.2].flatMap(v => [barred(1.2, v), pair(8.2, v)]),
       ...[3.3, 5.2, 7.1].map(u => small(u, 9.95)),
       set(leaf, 1, 2.15, 1.05, 0.05),
@@ -303,14 +315,19 @@ export default landmark({
       const E2 = new Face(g2.f.at(g2.L / 2, 13.2, 0), g2.f.n)
       E2.block(m, -0.28, -0.42, 0.28, 0.42, 0, 0.03, SAND)
       E2.block(m, -0.18, -0.32, 0.18, 0.32, 0.03, 0.04, GLASS)
-      for (const [h, list] of [
-        [g1, l1],
-        [g2, l2],
-      ] as const)
-        for (const o of list)
-          if (o.v > 1 && o.v < 9 && o.v !== 2.45)
-            h.f.block(m, o.u - 0.62, o.v - 0.07, o.u + 0.62, o.v, 0, 0.06, { mat: 'brick', tint: '#4b3733' })
-      for (const u of [3.44, 4.62]) g1.f.block(m, u - 0.1, 9.95, u + 0.1, 11.35, 0, 0.02, SAND)
+      for (const u of [3.44, 4.62]) g1.f.block(m, u - 0.11, 9.95, u + 0.11, 11.35, 0, 0.03, SAND)
+      for (const u of [1.35, 3.25, 5.2]) keller(m, g1.f, u, 0.08, 0.95, 0.42, LEAD)
+      for (const u of [3.35, 5.35]) keller(m, g2.f, u, 0.08, 0.9, 0.36, LEAD)
+      // glazed bars of the two doors
+      for (const [f, u] of [
+        [g1.f, 7.05],
+        [g2.f, 1.05],
+      ] as const) {
+        const d = new Face(f.at(0, 0, -0.24), f.n)
+        d.panel(m, u - 0.38, 0.75, u + 0.38, 2.1, 0.01, { mat: 'metal', tint: '#6e5a2a' })
+        for (const x of [-0.4, 0, 0.4]) d.block(m, u + x - 0.035, 0.05, u + x + 0.035, 2.2, 0, 0.04, { mat: 'wood', tint: '#4a2f22' })
+        for (const z of [0.72, 1.4]) d.block(m, u - 0.4, z, u + 0.4, z + 0.05, 0, 0.04, { mat: 'wood', tint: '#4a2f22' })
+      }
       for (const [h, u] of [
         [g1, 7.05],
         [g2, 1.05],
@@ -335,7 +352,8 @@ export default landmark({
     }
     // ---- 53: dark brick slips, two light bands that hold the windows, a cream shop front
     const a = house(2),
-      w53 = pane(fine, 1.1, 1.4, { frame: '#f0efea', deep: 0.14 }),
+      w53 = (u: number, v: number, shut: number) =>
+        fenster(fine, { w: 1.1, h: 1.4, frame: '#f0efea', deep: 0.16, reveal: LIGHT, sill: LIGHT, shut, blade: '#a09d94' })(u, v),
       us = [1.5, 3.3, 5.2, 7],
       shop53 = shopWindow(3.5, 2.35, 2, '#dccf9f', fine),
       entry = shopWindow(1.1, 2.45, 1, '#dccf9f', fine),
@@ -345,7 +363,7 @@ export default landmark({
       a,
       SLIP,
       [
-        ...us.flatMap(u => [w53(u, 4.75), w53(u, 7.5)]),
+        ...us.flatMap((u, i) => [w53(u, 4.75, [0.3, 0.62, 0.6, 0.68][i]), w53(u, 7.5, [0, 0.9, 1, 0.1][i])]),
         set(shop53, 3.5, 2.35, 4.5, 0.4),
         set(entry, 1.1, 2.45, 1.6, 0.12),
         set(blue, 1.1, 2.45, 7.75, 0.12),
@@ -387,9 +405,10 @@ export default landmark({
 
     // ---- 54: brick gable with small shoulders, barred windows, stone shop floor, passage to the yard on the right
     const b = house(3),
-      bars: { frame: string; bars: [number, number] } = { frame: '#f1f0ea', bars: [3, 4] },
-      one = pane(fine, 1.12, 1.42, bars),
-      two = pane(fine, 2.48, 1.42, { ...bars, sashes: 2 }),
+      bars = { frame: '#f1f0ea', bars: [3, 3] as [number, number], reveal: BRICK, sill: EDGE, lintel: true, blade: '#a19d92' },
+      one = (u: number, v: number, shut?: number) =>
+        fenster(fine, { ...bars, w: 1.12, h: 1.42, ...(shut === undefined ? {} : { shut }) })(u, v),
+      two = (u: number, v: number) => fenster(fine, { ...bars, w: 2.48, h: 1.42, sashes: 2 })(u, v),
       P0 = 8.45,
       /** The shoulders beside the gable: in the photo 0.7 m above the gutter of 53 and 0.3 m above the sills of the attic windows. */ SB = 10.32,
       P1 = 11,
@@ -399,7 +418,7 @@ export default landmark({
     const list54 = [
       one(1.53, 4.62),
       two(4.95, 4.62),
-      one(8.4, 4.62),
+      one(8.4, 4.62, 0.42),
       one(1.53, 7.45),
       two(4.95, 7.45),
       one(8.4, 7.45),
@@ -429,8 +448,8 @@ export default landmark({
         : [],
     )
     for (const o of list54) out.on(b.f, o.part, o.u, o.v)
-    const att = pane(fine, 1.12, 1.35, bars),
-      topWin = pane(fine, 1.05, 1.4, bars)
+    const att = fenster(fine, { ...bars, w: 1.12, h: 1.35 }),
+      topWin = fenster(fine, { ...bars, w: 1.05, h: 1.4 })
     for (const u of [2.5, 4.8, 7.1]) out.on(b.f, att(0, 0).part, u, 10)
     out.on(b.f, topWin(0, 0).part, 4.8, 13.15)
     m.face([b.at(b.L, 1, PH), b.at(0, 1, PH), b.at(0, 1, EAVE), b.at(b.L, 1, EAVE)], BRICK)
@@ -453,21 +472,6 @@ export default landmark({
       ])
         tube(m, [b.f.at(u0, z0 + 0.05, -0.1), b.f.at(u1, z1 + 0.05, -0.1)], 0.13, 5, LEAD)
       for (const u of [0.28, b.L - 0.28]) b.f.block(m, u - 0.32, SB - 0.03, u + 0.32, SB + 0.07, -0.32, 0.05, LEAD)
-      for (const [u, v, w] of [
-        [1.53, 4.62, 1.12],
-        [4.95, 4.62, 2.48],
-        [8.4, 4.62, 1.12],
-        [1.53, 7.45, 1.12],
-        [4.95, 7.45, 2.48],
-        [8.4, 7.45, 1.12],
-        [2.5, 10, 1.12],
-        [4.8, 10, 1.12],
-        [7.1, 10, 1.12],
-        [4.8, 13.15, 1.05],
-      ]) {
-        b.f.block(m, u - w / 2 - 0.05, v - 0.08, u + w / 2 + 0.05, v, 0, 0.07, SAND)
-        b.f.block(m, u - w / 2 - 0.12, v + 1.42, u + w / 2 + 0.12, v + 1.68, 0, 0.012, { mat: 'brick', tint: '#6d453d' })
-      }
       for (const [u0, u1, z0, z1] of [
         [0, 1.12, LOW, 3.4],
         [2.88, 3.14, LOW, 3.4],
@@ -485,14 +489,17 @@ export default landmark({
 
     // ---- 55: smooth brick front, wide shed dormer, two chimneys, rose stone round the shop
     const c = house(4),
-      s = pane(fine, 1.12, 1.45, { frame: '#efeee9' }),
-      d = pane(fine, 2.48, 1.45, { frame: '#efeee9', sashes: 2 }),
+      smooth = { frame: '#efeee9', reveal: BRICK, sill: EDGE, lintel: true, blade: '#a3a098' },
+      s = (u: number, v: number, shut?: number) =>
+        fenster(fine, { ...smooth, w: 1.12, h: 1.45, ...(shut === undefined ? {} : { shut }) })(u, v),
+      d = (u: number, v: number, shut?: number) =>
+        fenster(fine, { ...smooth, w: 2.48, h: 1.45, sashes: 2, ...(shut === undefined ? {} : { shut }) })(u, v),
       shop55 = shopWindow(5.1, 1.95, 3, '#d9d5cd', fine),
       door55 = shopWindow(1, 2.5, 1, '#8d8b88', fine),
       list55 = [
         s(1.4, 4.6),
-        d(4.72, 4.6),
-        s(8.05, 4.6),
+        d(4.72, 4.6, 0.8),
+        s(8.05, 4.6, 1),
         s(1.4, 7.45),
         d(4.72, 7.45),
         s(8.05, 7.45),
@@ -519,27 +526,33 @@ export default landmark({
       fine,
     )
     roofs(out, c, BROWN, fine)
-    wide(out, c, 1.1, 8.95, 10.3, 11.5, 13.6, { mat: 'metal', tint: '#6d6f70' }, BROWN, [
-      [1.25, 2.15],
-      [2.3, 3.3],
-      [4, 4.93],
-      [5.1, 6],
-      [6.75, 7.6],
-      [7.8, 8.7],
-    ])
+    wide(
+      out,
+      c,
+      1.1,
+      8.95,
+      10.3,
+      11.5,
+      13.6,
+      { mat: 'metal', tint: '#6d6f70' },
+      BROWN,
+      [
+        [1.25, 2.15],
+        [2.3, 3.3],
+        [4, 4.93],
+        [5.1, 6],
+        [6.75, 7.6],
+        [7.8, 8.7],
+      ],
+      [
+        [3.38, 3.94],
+        [6.06, 6.7],
+      ],
+    )
     chimney(out, c, 3.6, 0.46, RIDGE + 1.35)
     chimney(out, c, 6.6, 0.46, RIDGE + 1.35)
     if (fine) {
       for (const u of [2.2, 5.2, 7.4]) skylight(m, c, u, 0.4, 0.7)
-      for (const [u, v, w] of [
-        [1.4, 4.6, 1.12],
-        [4.72, 4.6, 2.48],
-        [8.05, 4.6, 1.12],
-        [1.4, 7.45, 1.12],
-        [4.72, 7.45, 2.48],
-        [8.05, 7.45, 1.12],
-      ])
-        c.f.block(m, u - w / 2 - 0.05, v - 0.08, u + w / 2 + 0.05, v, 0, 0.07, SAND)
       for (const [u0, u1, z0, z1] of [
         [E, 2.55, LOW, 3.35],
         [7.75, 7.85, LOW, 3.35],
@@ -568,9 +581,10 @@ export default landmark({
       [G0, G1] = [0.95, 6.95],
       PALE: Paint = { mat: 'stone', tint: '#c9bd9c' },
       ZINC: Paint = { mat: 'metal', tint: '#b9bebe' },
-      four = pane(fine, 1.12, 1.33, { frame: '#f1f0ea', bars: [2, 2] }),
-      loft = pane(fine, 0.95, 1.3, { frame: '#f1f0ea', bars: [2, 2] }),
-      dark = pane(fine, 1.2, 1.85, { frame: '#2c2a28', bars: [3, 3], room: 'dark' }),
+      framed = { reveal: PALE, around: [PALE, 0.16, 0.04] as [Paint, number, number], sill: null, lintel: true },
+      four = fenster(fine, { ...framed, w: 1.12, h: 1.33, frame: '#f1f0ea', bars: [2, 2] }),
+      loft = fenster(fine, { w: 0.95, h: 1.3, frame: '#f1f0ea', bars: [2, 2], reveal: BRICK, sill: EDGE, lintel: true }),
+      dark = fenster(fine, { ...framed, w: 1.2, h: 1.85, frame: '#2c2a28', bars: [3, 3], room: 'dark' }),
       cafe = shopWindow(1.25, 2.9, 2, '#2c2a28', fine),
       axes = [1, 3, 4.95, 6.9],
       full = axes.flatMap(u => [four(u, 4.93), four(u, 7.7)]),
@@ -629,15 +643,6 @@ export default landmark({
         g.f.block(m, u - w / 2 - 0.16, v + h, u + w / 2 + 0.16, v + h + 0.16, 0, 0.035, PALE)
         if (bottom) g.f.block(m, u - w / 2 - 0.16, v - 0.16, u + w / 2 + 0.16, v, 0, 0.05, PALE)
       }
-      for (const o of full) {
-        ring(o.u, o.v, 1.12, 1.33)
-        g.f.block(m, o.u - 0.72, o.v + 1.49, o.u + 0.72, o.v + 1.74, 0, 0.012, { mat: 'brick', tint: '#6d453d' })
-      }
-      for (const o of attic) {
-        g.f.block(m, o.u - 0.55, o.v - 0.07, o.u + 0.55, o.v, 0, 0.06, { mat: 'brick', tint: '#4b3733' })
-        g.f.block(m, o.u - 0.6, o.v + 1.3, o.u + 0.6, o.v + 1.55, 0, 0.012, { mat: 'brick', tint: '#6d453d' })
-      }
-      for (const u of [1.2, 5, 6.8]) ring(u, 1.37, 1.2, 1.85)
       ring(3.2, 0.3, 1.25, 2.9, false)
       const w = g.f.at(3.9, 3.95, 0.1)
       out.signs.push({
@@ -650,10 +655,9 @@ export default landmark({
         fg: '#f1efe8',
       })
       tube(m, [g.f.at(g.L - 0.1, EAVE, 0.12), g.f.at(g.L - 0.1, 0, 0.12)], 0.05, 6, LEAD)
-      // 52 and 54: a stone post stands between the two halves of the wide windows; 51: gratings over the basement windows
+      // 52 and 54: a stone post stands between the two halves of the wide windows
       for (const v of [4.4, 7.2]) g2.f.block(m, 8.13, v, 8.27, v + 1.6, -0.12, 0.02, SAND)
       for (const v of [4.62, 7.45]) b.f.block(m, 4.88, v, 5.02, v + 1.42, -0.12, 0.02, SAND)
-      for (const u of [2.3, 4.2]) g1.f.block(m, u - 0.42, 0.12, u + 0.42, 0.5, 0, 0.02, LEAD)
     }
 
     // ---- the passage itself, from the street to the yard, between 54 and 55
