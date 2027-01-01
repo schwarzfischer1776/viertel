@@ -407,9 +407,9 @@ export function no21(fine: boolean) {
   bump(out, f, 0, -0.6, L, E)
   const tile: Paint = { mat: 'roof-tile', tint: '#5d463d' }
   // as high as the tiles of the kit, so that its pale board at the eaves is covered
-  plate(m, f, [[0, 0.34, E - 0.12], [L + 0.05, 0.34, E - 0.12], [L + 0.05, -0.15, E + 0.385], [0, -0.15, E + 0.385]], tile, DIM, fine, 0.06) // prettier-ignore
+  plate(m, f, [[0, 0.34, E - 0.09], [L + 0.05, 0.34, E - 0.09], [L + 0.05, -0.15, E + 0.415], [0, -0.15, E + 0.415]], tile, DIM, fine, 0.06) // prettier-ignore
   overhang(out, [a, b], Z + E + 0.05, 0.34, 0.75, DIM, fine, DIM, DIM)
-  eaveEnds(out, f, 0, L, E + 0.05, 0.34, 0.75, 0.085, DIM)
+  eaveEnds(out, f, 0, L, E + 0.05, 0.34, 0.75, 0.14, DIM)
   for (const [u0, u1] of [
     [1.2, 3.2],
     [9.2, 11.1],

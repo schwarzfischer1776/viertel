@@ -48,11 +48,18 @@ export function kerbs(out: Part) {
         [a, b, o, n] = [p[k], p[k + 1], off[k], off[k + 1]]
       return [mix(a.x, b.x) + mix(o[0], n[0]) * d, mix(a.y, b.y) + mix(o[1], n[1]) * d, mix(a.z, b.z) + up - (low ? mix(a.h, b.h) : 0)]
     }
+    // a stone ends wherever the line turns, or the corner of the kit's kerb would look out from under it
+    const turns = far.filter((_, i) => {
+      if (!i || i === p.length - 1) return false
+      const [a, b, c] = [p[i - 1], p[i], p[i + 1]]
+      return Math.abs(Math.sin(Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x))) > 0.035
+    })
+    const until = (s: number, e: number) => turns.find(t => t > s + 0.02 && t < e + 0.12) ?? Math.min(L, e)
     type E = readonly [number, number, boolean?]
     const strip = (s0: number, s1: number, a: E, b: E) => m.face([at(s0, ...a), at(s0, ...b), at(s1, ...b), at(s1, ...a)])
     // dark joints under the stones, or the pale ones of the kit would shine through
     for (let s = 0; s < L - 0.02;) {
-      const e = Math.min(L, s + 1.5)
+      const e = until(s, s + 1.5)
       m.paint({ mat: 'soil', tint: '#2b2825' })
       strip(s, e, [-0.022, 0, true], [-0.02, -0.013])
       strip(s, e, [-0.02, -0.013], [-0.007, 0.005])
@@ -60,7 +67,7 @@ export function kerbs(out: Part) {
       s = e
     }
     for (let s = 0; s < L - 0.02;) {
-      const e = Math.min(L, s + 0.94 + q() * 0.12),
+      const e = until(s, s + 0.94 + q() * 0.12),
         [a, b] = [s + 0.003, e - 0.003],
         g = 0.84 + q() * 0.3
       m.paint({ mat: 'concrete', tint: '#45423e', k: g })
