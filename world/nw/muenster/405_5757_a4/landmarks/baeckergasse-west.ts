@@ -68,7 +68,7 @@ function inn(fine: boolean) {
     [A, B] = [J[0], J[2]],
     BRICK = clinker('#845f56'),
     UP = upright('#80574d'),
-    TILE = tiles('#a9553b'),
+    TILE = tiles('#743728'),
     OVER = 0.45,
     low = 66.9, // the edge of the tiles all round, the ridges 5.1 m above it: 4 m behind the lane, 3.5 m behind Schlossplatz
     RIDGE = 72,
@@ -283,7 +283,7 @@ function inn(fine: boolean) {
 function no3(fine: boolean) {
   const BRICK = clinker('#885b54'),
     UP = upright('#845249'),
-    TILE = tiles('#bd6f4c'),
+    TILE = tiles('#8e4c36'),
     TIMBER: Paint = { mat: 'wood', tint: '#4a3029' },
     TOP = 67.45,
     OVER = 0.45,
@@ -482,7 +482,7 @@ function no3(fine: boolean) {
 function no4(fine: boolean) {
   const BRICK = clinker('#805a54'),
     UP = upright('#7c5149'),
-    TILE = tiles('#bb6c49'),
+    TILE = tiles('#8e4b35'),
     TOP = 64.8,
     OVER = 0.3,
     win = casements(1.08, 1.35, BRICK, fine, { seed: 41 }),
