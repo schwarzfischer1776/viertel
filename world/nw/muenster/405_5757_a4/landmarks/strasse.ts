@@ -913,7 +913,7 @@ function build({ fine }: Context): Part {
   mast(all, [34.3, 133.9], [38.8, 134.15], 6.05, 4.3, fine)
   head(m, looks(38.2, 134.12, walk(34.3, 133.9), 8), 0, 5.98, RED3, true)
   // tall lamps along Schlossplatz, thinner ones along the street
-  lamp(all, 50.4, 116.2, 11.6, 272, fine, 0.095, 1.05, PALE)
+  led(all, 50.2, 118, 10.9, 268, fine)
   for (const [x, y] of [
     [50.75, 147.05],
     [50.2, 176.6],
@@ -953,17 +953,38 @@ function build({ fine }: Context): Part {
   south.block(m, 0.04, 2.78, 0.27, 2.81, -0.02, 0.02, HOUSING)
   south.block(m, 0.04, 2.43, 0.27, 2.46, -0.02, 0.02, HOUSING)
   stickers(m, at(49.4, 114.5), 0.076, 0.6, 2.1, 12, 'mast south')
-  lathe(
-    m,
-    [50.4, 116.2, walk(50.4, 116.2) - 0.05],
-    [
-      [0.135, 0],
-      [0.135, 0.45],
-      [0.13, 0.47],
-    ],
-    12,
-    { mat: 'metal', tint: '#53585a' },
-  )
+  // above the signals for those who walk: straight on only, not for bicycles. And on the lamp beside it: this road goes first
+  {
+    const f = looks(49.4, 114.5, walk(49.4, 114.5), 182)
+    plate(m, f, 0, 4.68, 0.42, 0.24, WHITE, 0.1)
+    disc(m, f, 0, 4.06, 0.3, 0.1, WHITE, 28)
+    disc(m, f, 0, 4.06, 0.28, 0.104, BLUE, 28)
+    flat(m, f, oblong(0, 3.99, 0.075, 0.27), 0.108, WHITE)
+    flat(
+      m,
+      f,
+      [
+        [-0.15, 4.09],
+        [0.15, 4.09],
+        [0, 4.27],
+      ],
+      0.108,
+      WHITE,
+    )
+    plate(m, f, 0, 3.48, 0.42, 0.3, WHITE, 0.1)
+    velo(m, f, 0, 3.49, 0.3, 0.106, { mat: 'plain', tint: '#1d1d1c' })
+    const g = looks(50.2, 118, walk(50.2, 118), 184),
+      square = (r: number): V2[] => [
+        [0, 2.78 - r],
+        [r, 2.78],
+        [0, 2.78 + r],
+        [-r, 2.78],
+      ]
+    plate(m, g, 0, 2.78, 0.1, 0.1, WHITE, 0.1, square(0.31))
+    flat(m, g, square(0.31), 0.102, WHITE)
+    flat(m, g, square(0.215), 0.106, { mat: 'paint', tint: '#e3a91c' })
+    stickers(m, at(50.2, 118), 0.084, 0.8, 2.2, 15, 'lamp at the corner')
+  }
 
   // the south side of the mouth: no entry again, and what kind of street this is
   post(all, 52.3, 119.2, walk(52.3, 119.2), 0.038, 3.62, STEEL)
@@ -1343,7 +1364,8 @@ function build({ fine }: Context): Part {
 
   // edges, last because they are many
   const r = random('kerbs')
-  for (const l of KERBS) kerb(m, l, r)
+  // the last one is that of Schlossplatz (schlossplatz-strasse.ts)
+  for (const l of KERBS.slice(0, -1)) kerb(m, l, r)
   skin(m)
   leaves(m, KERBS[0].slice(1, -9), 260, 'south', 0.027)
   leaves(
