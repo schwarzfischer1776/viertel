@@ -58,14 +58,11 @@ function railing(p: Part, s0: number, s1: number, n: number, fine: boolean) {
     long = (s1 - s0) / bays
   p.hit.face([P(s0, n, up(s0)), P(s1, n, up(s1)), P(s1, n, up(s1) + 1.14), P(s0, n, up(s0) + 1.14)])
   if (!fine) {
-    // From afar: two columns, one handrail, and every third bar three times as wide, without a body of its own.
+    // From afar: two columns, a handrail, and three strips that cover as much as the bars, which are thinner than a pixel there.
     for (const s of [s0, s1]) box(p.m, P(s, n, up(s)), 0.18, 0.18, 1.28, turn, iron)
-    const mid = (s0 + s1) / 2,
-      many = bays * 3
-    box(p.m, P(mid, n, (up(s0) + up(s1)) / 2 + 1.085), s1 - s0, 0.075, 0.035, turn, iron, true)
-    for (let i = 0; i < many; i++) {
-      const s = s0 + ((i + 0.5) * (s1 - s0)) / many,
-        q = [P(s - 0.085, n, up(s) + 0.2), P(s + 0.085, n, up(s) + 0.2), P(s + 0.085, n, up(s) + 1.085), P(s - 0.085, n, up(s) + 1.085)]
+    box(p.m, P((s0 + s1) / 2, n, (up(s0) + up(s1)) / 2 + 1.085), s1 - s0, 0.075, 0.035, turn, iron, true)
+    for (const h of [0.2, 0.5, 0.8]) {
+      const q = [P(s0, n, up(s0) + h), P(s1, n, up(s1) + h), P(s1, n, up(s1) + h + 0.15), P(s0, n, up(s0) + h + 0.15)]
       p.m.face(q, bars)
       p.m.face(q.reverse(), bars)
     }
@@ -129,7 +126,7 @@ function footSign(p: Part, at: V3, look: number, fine: boolean) {
     Array.from({ length: 12 }, (_, i): V3 => [-0.3 * Math.cos((i * Math.PI) / 6), -0.036, 2.85 + 0.3 * Math.sin((i * Math.PI) / 6)]),
     zinc,
   )
-  box(q.m, [0, -0.035, 2.24], 0.42, 0.012, 0.23, 0, white, true)
+  if (fine) box(q.m, [0, -0.035, 2.24], 0.42, 0.012, 0.23, 0, white, true)
   if (fine) {
     const person = (x: number, z: number, k: number) => {
       const flat = (l: V2[]) =>
@@ -178,7 +175,7 @@ export function jesuitengang(fine: boolean): Part {
       const flip = (q: V3[]) => (e > 0 ? q : q.reverse()),
         k = 0.12
       quad(flip([P(a, e * IN, u + k), P(b, e * IN, v + k), P(b, e * HALF, v + k), P(a, e * HALF, u + k)]), kerb)
-      quad(flip([P(a, e * IN, u - 0.02), P(b, e * IN, v - 0.02), P(b, e * IN, v + k), P(a, e * IN, u + k)]), kerb, false)
+      if (fine) quad(flip([P(a, e * IN, u - 0.02), P(b, e * IN, v - 0.02), P(b, e * IN, v + k), P(a, e * IN, u + k)]), kerb, false)
       quad(flip([P(b, e * HALF, v - 0.62), P(a, e * HALF, u - 0.62), P(a, e * HALF, u + k), P(b, e * HALF, v + k)]), beam)
     }
   }
@@ -218,7 +215,7 @@ export function jesuitengang(fine: boolean): Part {
     }
 
   // The eastern bank is filled up to the path beside the deck, and falls to the river from there.
-  for (const [e, feet] of [
+  for (const [e, all] of [
     [
       1,
       [
@@ -243,7 +240,8 @@ export function jesuitengang(fine: boolean): Part {
     ],
   ] as [number, number[][]][]) {
     // Seen from the river: a short wing of masonry closes the front of the slope.
-    const [s, foot, low] = feet[0],
+    const feet = fine ? all : [all[0], all[3], all[5]],
+      [s, foot, low] = feet[0],
       up = deckZ(s) - 0.03,
       wing = [
         P(s, e * (HALF - 0.1), low - 0.4),
@@ -258,7 +256,7 @@ export function jesuitengang(fine: boolean): Part {
         flip = (q: V3[]) => (e > 0 ? q : q.reverse()),
         edge = 3.25,
         [u, v] = [deckZ(a[0]) - 0.03, deckZ(b[0]) - 0.03]
-      quad(flip([P(a[0], e * HALF, u), P(b[0], e * HALF, v), P(b[0], e * edge, v), P(a[0], e * edge, u)]), 'forest')
+      quad(flip([P(a[0], e * HALF, u), P(b[0], e * HALF, v), P(b[0], e * edge, v), P(a[0], e * edge, u)]), ivy)
       quad(flip([P(a[0], e * edge, u), P(b[0], e * edge, v), P(b[0], e * b[1], b[2]), P(a[0], e * a[1], a[2])]), ivy)
     }
   }
@@ -277,22 +275,25 @@ export function jesuitengang(fine: boolean): Part {
       h = 0.42,
       high = (q: V3): V3 => [q[0], q[1], q[2] + h]
     p.hit.face([a, b, high(b), high(a)])
-    tube(p.m, [high(a), high(b)], 0.026, fine ? 7 : 4, zinc, true)
-    for (let i = 0; i <= 3; i++) {
-      const q: V3 = [a[0] + ((b[0] - a[0]) * i) / 3, a[1] + ((b[1] - a[1]) * i) / 3, a[2] + ((b[2] - a[2]) * i) / 3]
-      box(p.m, [q[0], q[1], q[2] - 0.2], 0.05, 0.05, h + 0.2, turn, zinc)
+    if (fine) {
+      tube(p.m, [high(a), high(b)], 0.026, 7, zinc, true)
+      for (let i = 0; i <= 3; i++) {
+        const q: V3 = [a[0] + ((b[0] - a[0]) * i) / 3, a[1] + ((b[1] - a[1]) * i) / 3, a[2] + ((b[2] - a[2]) * i) / 3]
+        box(p.m, [q[0], q[1], q[2] - 0.2], 0.05, 0.05, h + 0.2, turn, zinc)
+      }
     }
   }
   footSign(p, [22.55, 214.5, 55.62 - Z], 302, fine)
 
   // Two posts keep cars off the lane.
   const post = new Part()
-  for (let i = 0; i < 5; i++)
+  if (!fine) box(post.m, [0, 0, -0.1], 0.07, 0.07, 1.1, 0, { mat: 'paint', tint: '#d08c86' })
+  for (let i = 0; fine && i < 5; i++)
     lathe(
       post.m,
       [0, 0, i * 0.2 - (i ? 0 : 0.1)],
       [[0.038, 0], [0.038, i ? 0.2 : 0.3], ...(i === 4 ? [[0, 0.22] as V2] : [])],
-      fine ? 9 : 4,
+      9,
       i % 2 ? white : red,
     )
   box(post.hit, [0, 0, 0], 0.1, 0.1, 1)

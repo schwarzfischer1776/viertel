@@ -26,7 +26,7 @@ const Z = 55
 function lantern(fine: boolean): Part {
   const part = new Part(),
     m = part.m,
-    n = fine ? 12 : 5
+    n = fine ? 12 : 4
   lathe(
     m,
     [0, 0, -0.3],
