@@ -35,7 +35,7 @@ export default inPlace(
     for (const s of SCHARNHORST) set(near, s)
     for (const s of KOERNER) set(cup, s)
     crown(out)
-    seams(out)
+    seams(out, fine)
     if (!fine) return out
     kerbs(out)
     lakeStairs(out)
