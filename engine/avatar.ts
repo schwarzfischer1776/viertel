@@ -23,6 +23,11 @@ const GROWS: Record<Who, string> = {
   man: 'position - vec3( 0.9, 187.0, -3.4 )',
   woman: 'position.z < -16.5 ? vec3( 0.0, -1.0, -0.1 ) : vec3( 0.0, 161.0, -15.5 ) - position',
 }
+// Lena's head texture includes dark facial features, and the loose strands share a map with her lashes.
+const BLONDE = {
+  head: 'max( step( 0.765, vMapUv.y ), step( 0.122, abs( vMapUv.x - 0.5 ) ) )',
+  strands: 'step( 0.25, vMapUv.x )',
+}
 /** Jan's shirt is painted for a dimmer sun than ours. */
 const DYE: Record<Who, string | undefined> = { man: 'vec3( 0.42, 0.47, 0.56 )', woman: undefined }
 function source(base: string, who: Who): Promise<Model> {
@@ -47,6 +52,7 @@ function source(base: string, who: Who): Promise<Model> {
       tex('opacity', true),
     ])
     const relief = packed ? [PACKED] : [],
+      blonde = who === 'woman' ? BLONDE : undefined,
       // both sides of a body throw its shadow. With the far side alone, as usual, the sun shines through a head into the crease beside the nose
       mats: Record<string, THREE.Material> = {
         body: patched(
@@ -55,8 +61,8 @@ function source(base: string, who: Who): Promise<Model> {
           SOFT(DYE[who]),
           CALM(0.25),
         ),
-        head: patched(new THREE.MeshStandardMaterial({ map: head, normalMap: headN, roughness: 0.62, shadowSide: THREE.DoubleSide }), ...relief, SOFT(), HAIR(DARK, GROWS[who]), CALM(0.25)), // prettier-ignore
-        opacity: patched(new THREE.MeshStandardMaterial({ map: hair, roughness: 0.7, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), HAIR('1.0', GROWS[who]), CALM()), // prettier-ignore
+        head: patched(new THREE.MeshStandardMaterial({ map: head, normalMap: headN, roughness: 0.62, shadowSide: THREE.DoubleSide }), ...relief, SOFT(), HAIR(DARK, GROWS[who], blonde?.head), CALM(0.25)), // prettier-ignore
+        opacity: patched(new THREE.MeshStandardMaterial({ map: hair, roughness: 0.7, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide }), HAIR('1.0', GROWS[who], blonde?.strands), CALM()), // prettier-ignore
       }
     g.scene.traverse(o => {
       const m = o as THREE.SkinnedMesh
