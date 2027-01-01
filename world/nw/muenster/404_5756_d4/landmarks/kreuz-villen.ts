@@ -17,7 +17,6 @@ import {
   DRIVE,
   foot,
   gridAt,
-  house,
   inPlace,
   line,
   number,
@@ -32,6 +31,7 @@ import {
   type Win,
 } from './fronts.ts'
 import { GUTTER, local, plaster, porch, sash, vent, WHITE } from './haus.ts'
+import { closed } from './kreuz-ziegel.ts'
 import { PLAN } from './plan-kreuzung.ts'
 import { spot } from './plain.ts'
 
@@ -61,7 +61,7 @@ export function no14(fine: boolean): Part {
     c: V2 = [235.8, 132.7],
     { f, L } = line(a, b, Z),
     s = line(c, a, Z),
-    out = house(
+    out = closed(
       { ...PLAN.bataS },
       {
         ...BARE,
@@ -186,7 +186,7 @@ export function no16(fine: boolean): Part {
     at = (p: V2, v: number): P3 => [...local(f, p), v],
     [A, B, C, D] = [at(a, E), at(b, E), at([229.4, 143.7], E), at([216.8, 136.6], E)],
     [P, Q] = [at([222.5, 132.4], 15.4), at([230.2, 136.8], 15.4)],
-    out = house(
+    out = closed(
       body('bataO', f, [[0, 0], [L, 0], [C[0], C[1]], [D[0], D[1]]], [[A, B, Q], [A, Q, P], [B, C, Q], [C, D, P], [C, P, Q], [D, A, P]]), // prettier-ignore
       {
         ...BARE,

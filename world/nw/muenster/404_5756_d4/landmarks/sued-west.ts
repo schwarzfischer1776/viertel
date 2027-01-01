@@ -8,9 +8,9 @@ import type { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import type { Face } from '../../../../../kit/shapes.ts'
 import { clinker, gap, grid, gridAt, line, odd, pipe, recess, roofWindow, windows } from './fronts.ts'
-import { border, DIM, GUTTER, plaster, raise, rails, sash, WHITE, type Haus, type Row } from './haus.ts'
+import { border, DIM, GUTTER, plaster, rails, sash, WHITE, type Haus, type Row } from './haus.ts'
 import { shift } from './plain.ts'
-import { dormer, garden, hatch, stackOf } from './sued-mitte.ts'
+import { dormer, garden, hatch, raised, stackOf } from './sued-mitte.ts'
 
 const Z = 57.3,
   wall = clinker('#714e46'),
@@ -61,7 +61,7 @@ export function no41(fine: boolean) {
     wide = three([2.47], 2.75, 1.52, [0.5, 0.5], 103, V.slice(1)),
     [p0, p1, pv] = [1.08, 3.83, 3.5],
     [e0, e1] = [11.1, 13.42]
-  const out = raise(
+  const out = raised(
     {
       ...common,
       id: 'b4d88',
@@ -185,7 +185,7 @@ export function no41(fine: boolean) {
 /** Number 43: three single windows and a wide one on every floor, two white dormers close behind the gutter. */
 export function no43(fine: boolean) {
   const V = [2.0, 5.0, 8.1]
-  const out = raise(
+  const out = raised(
     {
       ...common,
       id: 'batnd',
@@ -323,7 +323,7 @@ export function no45(fine: boolean) {
         dormer(out, f, s, { u0: 1.75, u1: 12.0, top: 12.45, front: plaster('#bfbeb9'), tile: house.tile, h: 0.7, list: [2.6, 4.15, 5.7, 7.3, 8.85, 10.4, 11.5].map((u, i) => [u, i === 6 ? 0.6 : 1.2] as const) }, fine) // prettier-ignore
       },
     },
-    out = raise(house, fine),
+    out = raised(house, fine),
     g = line([68.9, 14.7], [78.6, 22.1], Z)
   if (fine) for (const u of [2.5, 5.5, 8.5]) roofWindow(out, g.f, u, 1.6, 10.75, 0.9)
   return out

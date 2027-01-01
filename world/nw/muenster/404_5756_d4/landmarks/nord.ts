@@ -4,7 +4,7 @@
 // drive of 21 May 2026: about 10 cm along the street, 20 cm in height.
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { tube } from '../../../../../kit/shapes.ts'
-import { clinker, dormerBox, dormerLean, gap, gridAt, number, recess, rect, skin, windows, ZINC } from './fronts.ts'
+import { body, clinker, dormerBox, dormerLean, gap, gridAt, line, number, recess, rect, skin, windows, ZINC, type P3 } from './fronts.ts'
 import {
   band,
   border,
@@ -12,6 +12,7 @@ import {
   cage,
   DIM,
   GUTTER,
+  local,
   plaster,
   porch,
   rails,
@@ -24,12 +25,27 @@ import {
   WHITE,
   type Row,
 } from './haus.ts'
+import { kasten, stack } from './nord-rear.ts'
 import { ivy } from './ivy.ts'
 
 /** Lighter than on the other side of the street: the aerial picture shows this row as one pale terracotta slope. */
 const TILE: Paint = { mat: 'roof-tile', tint: '#75503f' },
   PALE: Paint = { mat: 'roof-tile', tint: '#805544' }
 const Z = 57.2
+
+/** The corner house reaches further back than the others. Its roof is hipped towards the side street, with a short second ridge along it. */
+const CORNER = [[46.4, 30.8], [56.5, 37.4], [49.7, 48.1], [39.41, 41.5]] as const satisfies readonly V2[] // prettier-ignore
+function hipped() {
+  const { f } = line(CORNER[0], CORNER[1], Z),
+    [A, B, C, D] = CORNER.map(p => local(f, p)),
+    e = 9.85,
+    r = 15.3,
+    p = ([u, d]: V2, v: number): P3 => [u, d, v],
+    P: P3 = [3.5, -5.3, r],
+    R: P3 = [3.55, -7.9, r],
+    Q: P3 = [B[0] + ((C[0] - B[0]) * 5.3) / 12.7, -5.3, r]
+  return body('b346c', f, [A, B, C, D], [[p(A, e), p(B, e), Q], [p(A, e), Q, P], [p(D, e), p(A, e), P], [p(D, e), P, R], [p(C, e), p(D, e), R], [p(C, e), R, Q], [Q, R, P]]) // prettier-ignore
+}
 
 export function no38a(fine: boolean) {
   const wall = plaster('#9b9c9a'),
@@ -40,14 +56,10 @@ export function no38a(fine: boolean) {
   return raise(
     {
       id: 'b346c',
-      c: [
-        [46.4, 30.8],
-        [56.5, 37.4],
-        [50.5, 46.8],
-        [40.3, 40.2],
-      ],
+      c: CORNER,
+      plan: hipped(),
       z: Z,
-      roof: { eave: 9.85, ridge: 15.1, at: 0.47 },
+      roof: { eave: 9.85, ridge: 15.3, at: 0.417 },
       reach: 0.42,
       wall,
       tile: TILE,
@@ -58,6 +70,8 @@ export function no38a(fine: boolean) {
       pipes: [0.18],
       edit: { floors: 3, storey: 2.8, win: { frame: WHITE, w: 0.9, h: 1.33, sashes: 1, transom: 0, bars: [1, 1] } },
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 7.9, u1: 12, near: 8, far: 13.6, low: -0.5, top: 12.3, rail: true, at: [1.1, 3], sill: 10.6 }, fine)
+        kasten(out, f, Z, { u0: 8.3, u1: 11, near: 5.9, far: 8.1, low: 12, top: 14.6, at: [1.35], sill: 0.35, w: 1.6, h: 1.9 }, fine)
         const m = out.m,
           steel: Paint = { mat: 'paint', tint: '#a9a7a5' }
         borders(m, f, rows, 0.07, pale, 0.03)
@@ -111,6 +125,8 @@ export function no38(fine: boolean) {
         return [tall(4.93, 5.6), low(5.4, 2.87), porch(out, f, fine, { u0: 4.55, u1: 5.95, v1: 2.25, side: { mat: 'plaster', tint: '#8f8a84' }, door: { mat: 'paint', tint: '#57504b' } })] // prettier-ignore
       },
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 2.9, u1: 8.1, near: 6.2, far: 11.05, low: 12.2, top: 14.5, at: [1.1, 2.6, 4.1], sill: 0.6 }, fine)
+        kasten(out, f, Z, { u0: 0.4, u1: 10.3, near: 7, far: 11.15, low: 9.4, top: 12.3, at: [1.4, 3.9, 6.2, 8.5] }, fine)
         const m = out.m
         f.block(m, 4.3, 2.28, 6.2, 2.4, 0, 0.72, { mat: 'concrete', tint: '#5c5a58' })
         band(out, f, s, { u0: 0.7, u1: 8.0, top: 11.5, front: plaster('#d9d9d6'), tile: TAR, rise: 0.3, list: [[3.6, 0.8], [4.7, 0.8]], over: 0.4 }, fine) // prettier-ignore
@@ -156,6 +172,7 @@ export function no36(fine: boolean) {
         return [tall(4.3, 5.75), low(4.75, 3.33), porch(out, f, fine, { u0: 3.95, u1: 5.45, v1: 2.35, side: plaster('#d4d3cd'), door: { mat: 'paint', tint: '#3b3937' } })] // prettier-ignore
       },
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 0.3, u1: 11.2, near: 7.6, far: 10.7, low: 9.4, top: 12.55, at: [1.3, 3.5, 5.6, 7.7, 9.7] }, fine)
         border(out.m, f, 3.95, 0.12, 5.45, 2.35, 0.07, plaster('#d4d3cd'), 0.015, 0)
         band(out, f, s, { u0: 3.1, u1: 9.9, top: 11.45, front: { mat: 'roof-slate', tint: '#54585c' }, tile: TAR, rise: 0.4, list: [[3.9, 0.75], [4.9, 0.75], [7.0, 0.75], [8.1, 0.75], [9.2, 0.75]], h: 0.5 }, fine) // prettier-ignore
         if (fine) number(out, f, 5.75, 2.1, '36')
@@ -195,6 +212,9 @@ export function no34(fine: boolean) {
       edit: { floors: 3, storey: 2.7, win: { frame: WHITE, w: 1, h: 1.33, sashes: 1, transom: 0, bars: [1, 1] } },
       holes: (out, f, fine) => [porch(out, f, fine, { u0: 6.0, u1: 7.38, v1: 2.35, side: STONE, door: { mat: 'paint', tint: '#56605f' } })],
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 3.6, u1: 8.7, near: 6.1, far: 9.6, low: 11.6, top: 14.9, at: [1.2, 3.8], sill: 1 }, fine)
+        kasten(out, f, Z, { u0: 0.3, u1: 11.7, near: 7.6, far: 11.3, low: 9.4, top: 12.3, at: [1.3, 3.6, 5.8, 8, 10.2] }, fine)
+        stack(out, f, Z, 3, 8.2, 11.4, 1.5, [3.5, 6.3], fine)
         borders(out.m, f, rows, 0.075, STONE, 0.02)
         border(out.m, f, 6.0, 0.12, 7.38, 2.35, 0.13, STONE, 0.03, 0)
         band(out, f, s, { u0: 2.9, u1: 11.3, top: 11.4, front: { mat: 'paint', tint: '#c3c5c4' }, tile: TAR, rise: 0.4, list: [[3.8, 0.9], [5.2, 0.9], [6.6, 0.9], [8.0, 0.9], [9.4, 0.9], [10.6, 0.8]], h: 0.55 }, fine) // prettier-ignore
@@ -241,6 +261,8 @@ export function no32(fine: boolean) {
         porch(out, f, fine, { u0: 5.75, u1: 6.85, v1: 2.28, side: STONE, door: { mat: 'paint', tint: '#6f746f' }, leaf: 1.08 }),
       ],
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 0.4, u1: 11.2, near: 7.8, far: 11.1, low: 9.4, top: 12.2, at: [1.4, 3.6, 5.8, 8, 9.9] }, fine)
+        stack(out, f, Z, 3, 9.2, 11.4, 1.6, [3.4, 6.1], fine)
         borders(out.m, f, rows, 0.085, STONE, 0.02)
         border(out.m, f, 5.75, 0.12, 6.85, 2.28, 0.13, STONE, 0.03, 0)
         band(out, f, s, { u0: 3.0, u1: 11.5, top: 11.3, front: { mat: 'wood', tint: '#8a5c41' }, cheek: RED, tile: TAR, rise: 0.45, list: [[3.9, 1.2], [6.9, 1.6], [9.9, 1.6]], h: 0.58 }, fine) // prettier-ignore
@@ -310,17 +332,18 @@ export function no30(fine: boolean) {
         return list
       },
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 0.4, u1: 13.2, near: 8.1, far: 10.4, low: 9.3, top: 11.85, at: [1.5, 4, 6.4, 8.8, 11.3] }, fine)
+        stack(out, f, Z, 3.8, 12.8, 10.6, 1.7, [3.6, 6.5], fine)
         const m = out.m
         // pale squares between the windows
         for (const v of [3.68, 6.62, 9.28]) for (const [a, b] of [[0.2, 0.68], [2.95, 3.78], [6.08, 6.55], [7.05, 7.5], [8.7, 9.95]]) f.block(m, a, v, b, v + 0.42, 0, 0.012, light) // prettier-ignore
-        // balconies: a slab, a low parapet of concrete, a rail on it
+        // loggias: a dark slab that stands out a hand's breadth, a low pale block on its edge, one thin rail (n26c/0 and 2)
         for (const v of FLOORS) {
-          f.block(m, b0 - 0.25, v - 0.16, b1 + 0.1, v, -0.1, 0.72, { mat: 'concrete', tint: '#9b9c9a' })
-          f.block(m, b0 - 0.25, v, b1 + 0.1, v + 0.34, 0.62, 0.72, { mat: 'concrete', tint: '#c3c4c2' })
+          f.block(m, b0 - 0.25, v - 0.24, b1 + 0.1, v, -0.1, 0.16, { mat: 'paint', tint: '#4b4d4e' })
+          f.block(m, b0 - 0.25, v, b1 + 0.1, v + 0.27, 0.02, 0.24, { mat: 'concrete', tint: '#bfc0be' })
           if (fine) {
-            f.block(m, b0 - 0.25, v - 0.24, b1 + 0.1, v - 0.16, 0.5, 0.7, { mat: 'paint', tint: '#3d3f41' })
-            for (const h of [0.62, 0.86]) tube(m, [f.at(b0 - 0.2, v + h, 0), f.at(b0 - 0.2, v + h, 0.67), f.at(b1 + 0.05, v + h, 0.67), f.at(b1 + 0.05, v + h, 0)], 0.018, 5, ZINC) // prettier-ignore
-            for (const u of [b0 - 0.2, 11.6, b1 + 0.05]) tube(m, [f.at(u, v + 0.3, 0.67), f.at(u, v + 0.86, 0.67)], 0.018, 5, ZINC)
+            tube(m, [f.at(b0 - 0.22, v + 0.84, 0), f.at(b0 - 0.22, v + 0.84, 0.16), f.at(b1 + 0.07, v + 0.84, 0.16), f.at(b1 + 0.07, v + 0.84, 0)], 0.016, 5, ZINC) // prettier-ignore
+            for (const u of [b0 + 0.9, b1 - 0.85]) tube(m, [f.at(u, v + 0.26, 0.16), f.at(u, v + 0.84, 0.16)], 0.013, 5, ZINC)
           }
         }
         const pane = windows({ w: 0.95, h: 0.6, frame: WHITE, e: 0.05, deep: 0.05, side: DIM, sill: null }, fine)
@@ -393,6 +416,8 @@ export function no28(fine: boolean) {
         ]
       },
       more(out, f, _L, s) {
+        kasten(out, f, Z, { u0: 0.5, u1: 13.4, near: 8.2, far: 10.6, low: 9.3, top: 11.85, at: [1.5, 4, 6.4, 8.8, 11.3] }, fine)
+        kasten(out, f, Z, { u0: 4, u1: 11.6, near: 10.5, far: 12.7, low: -0.5, top: 9.5, at: [1.4, 3.8, 6.2], sill: 7.2 }, fine)
         const m = out.m
         borders(m, f, rows, 0.06, light, 0.014)
         border(m, f, 11.1, 0.55, 15.65, 3.05, 0.1, light, 0.05)

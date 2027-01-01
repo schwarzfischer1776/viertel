@@ -18,7 +18,6 @@ import {
   gap,
   gridAt,
   gutter,
-  house,
   letters,
   line,
   number,
@@ -32,6 +31,7 @@ import {
   type Win,
 } from './fronts.ts'
 import { GUTTER, plaster, ridged, sash, TAR, vent, WHITE } from './haus.ts'
+import { closed } from './kreuz-ziegel.ts'
 import { PLAN } from './plan-kreuzung.ts'
 import { spot } from './plain.ts'
 
@@ -56,7 +56,7 @@ export function no15(fine: boolean) {
     low = windows({ ...o, h: 1.62 }, fine),
     axes = [2.28, 4.2, 6.9, 8.15, 10.95, 12.22, 14.75, 15.95],
     ground = [2.38, 4.3, 7.0, 12.35, 14.7, 15.9],
-    out = house(
+    out = closed(
       { ...PLAN.batp9 },
       {
         ...BARE,
@@ -157,7 +157,7 @@ export function no24(fine: boolean) {
       storey: 2.75,
       win: { frame: WHITE, w: 1.2, h: 1.3, sashes: 1, transom: 0, bars: [1, 1] as [number, number] },
     },
-    out = house({ ...PLAN.b9339 }, edit, [[a, b], [b, end]], fine), // prettier-ignore
+    out = closed({ ...PLAN.b9339 }, edit, [[a, b], [b, end]], fine), // prettier-ignore
     m = out.m,
     E = 9.7,
     sill: Paint = { mat: 'stone', tint: '#c6c5bf' },
@@ -168,7 +168,7 @@ export function no24(fine: boolean) {
   const c: [V2, V2, V2, V2] = [[216.8, 53.75], [219.3, 53.5], [219.8, 58.5], [217.3, 58.8]], // prettier-ignore
     t = line(c[0], c[1], 58.5),
     r = ridged(t.f, c, { eave: 9.0, ridge: 12.3, at: 0.5 })
-  out.put(house(body('b9339', t.f, r.outline, r.roofs), edit, [[c[0], c[1]]], fine), [0, 0, 0])
+  out.put(closed(body('b9339', t.f, r.outline, r.roofs), edit, [[c[0], c[1]]], fine), [0, 0, 0])
 
   // west front: the corner itself is open on the two upper floors
   const list = [4.6, 7.32].flatMap(v => [w(1.5, v), w(3.43, v)]).concat([1.55, 3.48, 5.42].map(u => shut(u, 2.0, 0.985)))
@@ -277,7 +277,7 @@ export function no23(fine: boolean) {
       ground: 4.2,
       win: { frame: WHITE, w: 1.9, h: 1.45, sashes: 2, transom: 0, bars: [1, 1] as [number, number] },
     },
-    out = house({ ...PLAN.b257a }, edit, [[a, b]], fine), // prettier-ignore
+    out = closed({ ...PLAN.b257a }, edit, [[a, b]], fine), // prettier-ignore
     m = out.m,
     { f, L } = line(a, b, Z),
     w = line(b, c, Z),
@@ -289,7 +289,7 @@ export function no23(fine: boolean) {
     stair = windows({ ...o, w: 1.6, h: 0.66, sashes: [1], room: 'hall' }, fine),
     rows = [2.95, 6.0, 9.05, 12.1],
     door = gridAt({ w: 1.9, h: 2.2, cols: [[0.75, [[0, 'glass']]], [0, [[0, 'leaf']]]], frame: LIGHT, side, deep: 0.3, e: 0.08, room: 'hall' }, fine) // prettier-ignore
-  out.put(house({ ...PLAN.b9345 }, edit, [[a, b], [b, c]], fine), [0, 0, 0]) // prettier-ignore
+  out.put(closed({ ...PLAN.b9345 }, edit, [[a, b], [b, c]], fine), [0, 0, 0]) // prettier-ignore
   skin(
     out,
     f,
@@ -363,7 +363,7 @@ export function no21(fine: boolean) {
     a: V2 = [241.3, 106.0],
     b: V2 = [228.7, 99.3],
     { f, L } = line(a, b, Z),
-    out = house(
+    out = closed(
       { ...PLAN.batpG },
       {
         ...BARE,

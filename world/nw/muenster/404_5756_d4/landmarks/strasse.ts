@@ -4,17 +4,18 @@ import { facing } from '../../../../../kit/shapes.ts'
 import { DRIVE, inPlace } from './fronts.ts'
 import { ground } from './plans.ts'
 import { NAMES } from './street-data.ts'
-import { boards, bollard, carport, covers, cycleStreet, giveWay, grate, hoop, kerbs, lantern, nameOf, noStopping, post, stone, stop, sunshade, tall, wheelie, zoneEnd } from './street-things.ts' // prettier-ignore
+import { GONE, HATCH } from './street-paint.ts'
+import { blacked, boards, bollard, carport, covers, cycleStreet, giveWay, grate, hoop, kerbs, lakeStairs, lantern, nameOf, noStopping, post, ribbons, stone, stop, sunshade, tall, wheelie, zoneEnd } from './street-things.ts' // prettier-ignore
 import { planes } from './street-trees.ts'
 
 /** [x, y, bearing it reaches to] */
 type Spot = readonly [number, number, number]
 /** On the house side of Bismarckallee. The one at 162 was measured in two photos. */
 const ALLEE: readonly Spot[] = [[40.7, 138.78, 332], [97.05, 169.19, 332], [162.1, 212.3, 319]], // prettier-ignore
-  /** Scharnhorststraße, from the register of the city, and the one at the corner of Richard-Schirrmann-Weg from a photo. */
-  SCHARNHORST: readonly Spot[] = [[35.2, 8.35, 325], [41.4, 25, 146], [56.91, 33.18, 146], [87.93, 44.49, 326], [112.56, 66.09, 160], [145.42, 69.14, 341], [172.91, 87.43, 161], [207.22, 94.28, 333], [233.66, 112.94, 153]], // prettier-ignore
+  /** Scharnhorststraße, three between Richard-Schirrmann-Weg and number 32 measured in photos; the rest from the register of the city. */
+  SCHARNHORST: readonly Spot[] = [[35.2, 8.35, 325], [42.6, 24.9, 148], [66.4, 41.9, 148], [94.4, 60.2, 148], [145.42, 69.14, 341], [172.91, 87.43, 161], [207.22, 94.28, 333], [233.66, 112.94, 153]], // prettier-ignore
   /** Körnerstraße: three measured in photos; the rest from the register. */
-  KOERNER: readonly Spot[] = [[143.6, 173.7, 60], [160.7, 143.9, 60], [179.5, 111.2, 60], [195.33, 80.15, 90], [195.18, 15.89, 90], [219.95, 41.96, 5], [30.31, 129.15, 90], [36.87, 97.24, 270], [28.78, 65.5, 90]] // prettier-ignore
+  KOERNER: readonly Spot[] = [[143.6, 173.7, 60], [160.7, 143.9, 60], [179.5, 111.2, 60], [195.33, 80.15, 90], [195.18, 15.89, 90], [218.7, 42.75, 5], [30.31, 129.15, 90], [36.87, 97.24, 270], [28.78, 65.5, 90]] // prettier-ignore
 
 export default inPlace(
   'Bismarckallee, Körnerstraße, Scharnhorststraße: kerbs, planes, lamps',
@@ -31,11 +32,14 @@ export default inPlace(
     for (const s of KOERNER) set(cup, s)
     if (!fine) return out
     kerbs(out)
+    lakeStairs(out)
+    blacked(out, GONE)
+    ribbons(out, HATCH)
     covers(out, [[151.6, 211.1], [135.4, 201.1], [148.6, 210.2], [176, 125.3], [161.9, 148.3], [186.4, 102.3], [43.2, 17.4], [43.2, 21.2], [26.6, 8.1], [88.6, 50.1], [128.5, 64.4], [101.3, 177.4], [56.4, 154.2]]) // prettier-ignore
     // posts in the verge before the square, and stones
     for (const [i, [x, y]] of ([[147.7, 215.6], [143.8, 212.1], [140.4, 209.4], [137, 206.9], [152.2, 221.1], [130.2, 201.5], [126.9, 199.4], [156.1, 224.2]] as const).entries()) set(post(0.72 + (i % 3) * 0.06, i), [x, y, 150 + i * 31]) // prettier-ignore
     for (const [i, [x, y, r]] of ([[142.2, 211.7, 0.2], [173.9, 238.3, 0.24], [174.6, 238.8, 0.19], [88.9, 177.4, 0.24], [104.6, 185.7, 0.2]] as const).entries()) set(stone(r, i), [x, y, i * 70]) // prettier-ignore
-    for (const [i, s] of ([[181.3, 226.7, 150], [180.6, 230.1, 150], [180.6, 232.8, 150], [184.6, 100.9, 60], [184.3, 101.9, 60], [183.95, 102.8, 60], [188.3, 104.4, 60]] as const).entries()) set(bollard(i === 1 ? 0.09 : 0), s) // prettier-ignore
+    for (const [i, s] of ([[181.3, 226.7, 150], [180.6, 230.1, 150], [180.6, 232.8, 150], [184.6, 100.9, 60], [184.3, 101.9, 60], [183.95, 102.8, 60]] as const).entries()) set(bollard(i === 1 ? 0.09 : 0), s) // prettier-ignore
     // signs
     set(cycleStreet(), [109.9, 190.6, 62])
     set(cycleStreet(), [141, 208.9, 232])
@@ -49,7 +53,7 @@ export default inPlace(
     set(zoneEnd(), [194.3, 101.8, 330])
     set(stop(), [150.3, 159.1, 330])
     set(stop(), [36.2, 4.1, 55])
-    for (const s of [[46, 11, 325], [46.7, 10.5, 322], [47.35, 10, 328], [44.4, 24.1, 150], [43.8, 24.6, 141], [149.2, 155.6, 60], [149.6, 154.9, 62], [158.6, 167.2, 50], [159.2, 166.5, 48]] as const) set(wheelie(), s) // prettier-ignore
+    for (const s of [[46, 11, 325], [46.7, 10.5, 322], [47.35, 10, 328], [43.5, 23.5, 150], [43.95, 24.0, 146], [43.75, 24.75, 139], [149.2, 155.6, 60], [149.6, 154.9, 62], [158.6, 167.2, 50], [159.2, 166.5, 48]] as const) set(wheelie(), s) // prettier-ignore
     // the café at the crossing behind its boards
     set(boards(), [184.3, 79.1, 354])
     set(sunshade(4.2), [187.4, 75.3, 30])
@@ -64,8 +68,6 @@ export default inPlace(
     for (const [x, y, b] of [[172.2, 127.1, 150], [151.3, 162.9, 150], [100.7, 53.2, 155], [62.6, 33.7, 145]] as const) set(grate(), [x, y, b], 0.12) // prettier-ignore
     // the names of the streets are black on white here, and the kit has hung up blue boards
     for (const [text, x, y, z, b, w] of NAMES) nameOf(out, text, [x, y, z], b, w + 0.04)
-    nameOf(out, 'Scharnhorststraße', [41.4, 25, ground(41.4, 25) + 3.55], 236, 1.5)
-    nameOf(out, 'Richard-Schirrmann-Weg', [41.4, 25, ground(41.4, 25) + 3.2], 146, 1.95)
     return out
   },
 )

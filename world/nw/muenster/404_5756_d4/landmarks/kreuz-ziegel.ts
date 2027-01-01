@@ -7,8 +7,10 @@ import type { Opening } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { Face, random } from '../../../../../kit/shapes.ts'
-import { clinker, dormerBox, flank, gap, gridAt, overhang, plate, recess, rect, skin, windows, type Win } from './fronts.ts'
+import type { BuildingEdit, SurveyBuilding } from '../../../../../kit/types.ts'
+import { clinker, dormerBox, flank, gap, gridAt, house, overhang, plate, recess, rect, skin, windows, type Win } from './fronts.ts'
 import { spot } from './plain.ts'
+import { seal } from './sued-mitte.ts'
 
 export const BRICK = clinker('#735a52'),
   UPRIGHT = clinker('#664641', true),
@@ -30,6 +32,14 @@ export const BRICK = clinker('#735a52'),
   PIPE: Paint = { mat: 'paint', tint: '#60686c' }
 /** Pitch of all their roofs. */
 export const TAN = 0.915
+
+/** `house`, with the edges of its roof closed where a neighbour touches: the kit draws no board there, and the sky shows under the tiles
+ *  wherever that neighbour is lower or ends sooner. */
+export function closed(plan: SurveyBuilding, edit: BuildingEdit, fronts: readonly (readonly [V2, V2])[], fine: boolean): Part {
+  const out = house(plan, edit, fronts, fine)
+  seal(out, plan, edit.roof ?? ROOF, edit.eave ?? 0)
+  return out
+}
 
 /** A window in the brick, from corner to corner: upright bricks above it, a ledge of bricks below. */
 export function win(

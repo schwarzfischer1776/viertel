@@ -5,8 +5,9 @@
 // drive of 21 May 2026 and one of a ride of 20 August 2023: about 10 cm along the street, 15 cm in height. Each long front is made of two
 // straight pieces; the real ones bend in two or three places by 3 to 4 degrees. Backs are guessed from the aerial picture.
 import { Part } from '../../../../../kit/landmark.ts'
-import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
+import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import type { Face } from '../../../../../kit/shapes.ts'
+import type { SurveyBuilding } from '../../../../../kit/types.ts'
 import {
   BARE,
   body,
@@ -27,7 +28,8 @@ import {
   type P3,
   type Slope,
 } from './fronts.ts'
-import { DIM, GUTTER, local, raise, rails, sash, vent, WHITE, type Haus, type Row } from './haus.ts'
+import { DIM, GUTTER, local, raise, rails, ridged, sash, vent, WHITE, type Haus, type Row } from './haus.ts'
+import { TOPS } from './plans.ts'
 
 const Z = 57.3,
   BRICK = '#775348',
@@ -64,6 +66,68 @@ const Z = 57.3,
       sides: { N: { rows: [] }, E: { rows: [] }, NE: { rows: [] } },
     },
   }
+/** A block with its back closed as well: `Face.block` leaves it out, and chimneys are seen from the yards too. */
+export function solid(m: Mesh, f: Face, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, p: Paint) {
+  f.block(m, u0, v0, u1, v1, d0, d1, p)
+  m.face([f.at(u1, v0, d0), f.at(u0, v0, d0), f.at(u0, v1, d0), f.at(u1, v1, d0)], p)
+}
+/** Does a neighbour stand here? The same rule by which the kit decides how the edge of a roof ends. */
+const taken = (x: number, y: number, z: number, self: string) =>
+  TOPS.some(([id, top, r]) => {
+    if (id === self || z >= top / 100 - 0.25) return false
+    let c = false
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2)
+      if (r[i + 1] > y * 100 !== r[j + 1] > y * 100 && x * 100 < ((r[j] - r[i]) * (y * 100 - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i])
+        c = !c
+    return c
+  })
+/** The kit lays the tiles 13 cm above the surveyed plane. Where a neighbour touches, it draws no board under their edge, and wherever that
+ *  neighbour is lower or stands further back the sky shows through the slit. This closes those edges, out to the end of the eaves. */
+export function seal(out: Part, plan: SurveyBuilding, tile: Paint, reach: number) {
+  const rings = plan.roofs.map(([q]) => {
+      const list = Array.from({ length: q.length / 3 }, (_, i): V3 => [q[i * 3] / 100, q[i * 3 + 1] / 100, q[i * 3 + 2] / 100]),
+        area = list.reduce((s, a, i) => s + a[0] * list[(i + 1) % list.length][1] - a[1] * list[(i + 1) % list.length][0], 0)
+      return area < 0 ? list.reverse() : list
+    }),
+    near = (p: V3, a: V3, b: V3) => {
+      const e = b.map((v, i) => v - a[i]),
+        t = Math.max(0, Math.min(1, e.reduce((s, v, i) => s + v * (p[i] - a[i]), 0) / (Math.hypot(...e) ** 2 || 1)))
+      return Math.hypot(...p.map((v, i) => v - a[i] - e[i] * t)) < 0.06
+    },
+    edge = typeof tile === 'object' ? { ...tile, k: 0.8 } : tile
+  rings.forEach((ring, i) =>
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length],
+        mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+        [x, y] = [(b[1] - a[1]) / l, (a[0] - b[0]) / l]
+      if (rings.some((q, j) => j !== i && q.some((e, h) => near(mid, e, q[(h + 1) % q.length])))) return
+      if (!taken(mid[0] + x * 0.3, mid[1] + y * 0.3, mid[2] - 0.1, plan.id)) return
+      // the lower end runs on with the eaves
+      const on = (p: V3, q: V3): V3 => {
+          const t = q[2] - p[2] > l * 0.06 ? reach / l : 0
+          return [p[0] - (q[0] - p[0]) * t, p[1] - (q[1] - p[1]) * t, p[2] - (q[2] - p[2]) * t]
+        },
+        [p, q] = [on(a, b), on(b, a)],
+        up = (c: V3, h: number): V3 => [c[0] + x * 0.004, c[1] + y * 0.004, c[2] + h]
+      out.m.face([up(p, -0.05), up(q, -0.05), up(q, 0.14), up(p, 0.14)], edge)
+    }),
+  )
+}
+/** `raise`, with every edge of the roof closed and both ends of the box under the eaves as well. */
+export function raised(h: Haus, fine: boolean): Part {
+  const out = raise(h, fine),
+    { f, L } = line(h.c[0], h.c[1], h.z),
+    { outline, roofs } = ridged(f, h.c, h.roof),
+    depth = Math.hypot(h.c[3][0] - h.c[0][0], h.c[3][1] - h.c[0][1]),
+    low = h.roof.eave - ((h.roof.ridge - h.roof.eave) / (depth * h.roof.at)) * h.reach,
+    r = h.reach + 0.015,
+    end = (u: number): V3[] => [f.at(u, low - 0.07, 0), f.at(u, low - 0.07, r), f.at(u, low + 0.14, r), f.at(u, h.roof.eave + 0.12, 0)]
+  seal(out, body(h.id, f, outline, roofs), h.tile, h.reach)
+  out.m.face(end(0), h.board ?? h.soffit)
+  out.m.face(end(L).reverse(), h.board ?? h.soffit)
+  return out
+}
 /** A small window of the cellar with two panes. */
 export function hatch(out: Part, f: Face, u: number, v: number, w: number, h: number, fine: boolean, frame = '#8f908c') {
   const m = out.m
@@ -117,8 +181,8 @@ export function stackOf(
   v1: number,
   p: Paint = clinker('#84503f'),
 ) {
-  f.block(m, u0, v0, u1, v1, d0, d1, p)
-  f.block(m, u0 - 0.06, v1, u1 + 0.06, v1 + 0.08, d0 - 0.06, d1 + 0.06, { mat: 'concrete', tint: '#8f8a80' })
+  solid(m, f, u0, v0, u1, v1, d0, d1, p)
+  solid(m, f, u0 - 0.06, v1, u1 + 0.06, v1 + 0.08, d0 - 0.06, d1 + 0.06, { mat: 'concrete', tint: '#8f8a80' })
 }
 /** The garden side from its left end to its right, as the aerial picture shows it: balconies one over the other (middle, width) and flat
  *  boxes on the roof (from, to, lower and upper edge). What the balconies are made of is a guess. */
@@ -164,15 +228,22 @@ export function no33(fine: boolean) {
     D: V2 = [126.3, 55.3],
     { f, L } = line(A, B, Z),
     plan = [A, B, C, D].map(p => local(f, p)),
+    top = body('bb1b9', f, plan, [plan.map(([u, d]): P3 => [u, d, 9.4])], 3.62),
     out = house(
-      body('bb1b9', f, plan, [plan.map(([u, d]): P3 => [u, d, 9.4])], 3.62),
+      top,
       { ...BARE, style: 'house-brick', wall, roof: { mat: 'roof-flat', tint: '#6a6965' }, floors: 2, storey: 2.9, win: { frame: WHITE, w: 1.2, h: 1.3, sashes: 2, transom: 0, bars: [1, 1] } }, // prettier-ignore
-      [[A, B]],
+      [
+        [A, B],
+        [C, D],
+      ],
       fine,
     ),
     m = out.m,
+    back = line(C, D, Z),
     w = windows(sash(1.32, 1.3, wall, { sashes: [0.5, 0.5], deep: 0.17, sill: white, ledge: [0.05, 0.05, 0.02], seed: 71 }), fine)
   skin(out, f, rect(0, 3.62, L, 9.4), wall, [w(1.38, 4.82), w(1.38, 7.7)], fine, 0, 0.1)
+  // the wall to the yard is drawn here: the kit would run it down to the ground, across the passage
+  skin(out, back.f, rect(0, 3.62, back.L, 9.42), wall, [w(back.L / 2, 4.82), w(back.L / 2, 7.7)], fine, 0, 0.1)
   // its ceiling, and the brick side of the passage that belongs to 31
   m.face([...plan].reverse().map(([u, d]) => f.at(u, 3.62, d)), { mat: 'plaster', tint: '#8d8a83' }) // prettier-ignore
   m.face([f.at(0.02, -0.6, 0), f.at(0.02, -0.6, -5), f.at(0.02, 3.64, -5), f.at(0.02, 3.64, 0)], wall)
@@ -181,8 +252,12 @@ export function no33(fine: boolean) {
   const dark: Paint = { mat: 'roof-tile', tint: '#4a4240' }
   m.face([f.at(-0.05, 9.4, 0.12), f.at(L, 9.4, 0.12), f.at(L, 10.45, -0.5), f.at(-0.05, 10.45, -0.5)], dark)
   f.block(m, -0.05, 9.33, L, 9.42, -0.02, 0.15, GUTTER)
-  f.block(m, -0.05, 9.4, L, 10.47, -0.62, -0.5, DIM)
-  if (fine) pipe(out, f, 0.02, 10.2, 0.05, 0.14, { mat: 'paint', tint: '#7b8083' })
+  solid(m, f, -0.05, 8.95, L, 10.47, -0.62, -0.5, DIM)
+  if (!fine) return out
+  solid(m, f, 0.1, 3.87, L - 0.1, 4.0, -4.3, -0.45, DIM)
+  // 31 begins five centimetres further on
+  solid(m, f, -0.08, -0.6, 0.02, 9.4, -0.5, -0.01, wall)
+  pipe(out, f, 0.02, 10.2, 0.05, 0.14, { mat: 'paint', tint: '#7b8083' })
   return out
 }
 
@@ -248,7 +323,7 @@ export function no35(fine: boolean) {
         for (const v of BANDS.slice(1)) across(m, f, v, 0, L)
         for (const v of [3.93, 6.86]) rails(m, f, u0 + 0.02, u1 - 0.02, -0.08, -0.03, v, 0.92, white, fine, 0.115)
         f.block(m, u0 - 0.1, -0.5, u1 + 0.1, 0.05, 0, 0.3, { mat: 'concrete', tint: '#8c8a84' })
-        stackOf(m, f, 0.35, 0.95, -6.7, -5.3, 13, 16.9)
+        stackOf(m, f, 1.05, 1.65, -6.7, -5.3, 13, 16.9)
         dormer(out, f, s, { u0: 2.75, u1: 7.9, top: 12.45, front, cheek: tile, tile, h: 0.55, list: [[3.4, 0.85], [4.6, 0.85], [5.8, 0.85], [7.05, 0.85]] }, fine) // prettier-ignore
         for (const u of [1.85, 5.2]) hatch(out, f, u, 0.24, 0.66, 0.4, fine)
         if (!fine) return
@@ -269,8 +344,8 @@ export function no35(fine: boolean) {
       },
     },
     out = new Part()
-  out.put(raise(left, fine), [0, 0, 0])
-  out.put(raise(right, fine), [0, 0, 0])
+  out.put(raised(left, fine), [0, 0, 0])
+  out.put(raised(right, fine), [0, 0, 0])
   garden(out, C, D, { balconies: [[3.7, 3.4], [9.8, 3.0]], boxes: [[2.1, 7.1, 12.65, 14.75], [8.8, 11.4, 12.65, 14.75]], eave: 10.8, tan: 0.78, skin: { mat: 'metal', tint: '#8a8a84' }, lid: { mat: 'metal', tint: '#8d918f' } }, fine) // prettier-ignore
   return out
 }
@@ -355,8 +430,8 @@ export function no39(fine: boolean) {
       },
     },
     out = new Part()
-  out.put(raise(left, fine), [0, 0, 0])
-  out.put(raise(right, fine), [0, 0, 0])
+  out.put(raised(left, fine), [0, 0, 0])
+  out.put(raised(right, fine), [0, 0, 0])
   // on the garden side a broad box of sheet metal takes up most of the roof
   garden(out, C, D, { balconies: [[4.0, 3.7], [9.7, 3.5]], boxes: [[1.1, 13.7, 12.45, 15.0]], eave: 10.8, tan: 0.78, skin: { mat: 'metal', tint: '#858a8a' }, lid: { mat: 'metal', tint: '#8d9393' } }, fine) // prettier-ignore
   return out

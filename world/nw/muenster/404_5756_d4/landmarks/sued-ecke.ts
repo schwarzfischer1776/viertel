@@ -26,10 +26,10 @@ import {
   wing,
   type Slope,
 } from './fronts.ts'
-import { border, DIM, plaster, raise, sash, TAR, vent, WHITE, type Haus, type Row } from './haus.ts'
+import { border, DIM, plaster, sash, TAR, vent, WHITE, type Haus, type Row } from './haus.ts'
 import { shift } from './plain.ts'
 import { arched } from './stuck.ts'
-import { stackOf } from './sued-mitte.ts'
+import { raised, solid, stackOf } from './sued-mitte.ts'
 import { night } from './sued-ost.ts'
 
 const Z = 57.3,
@@ -65,7 +65,7 @@ function balcony(m: Mesh, f: Face, u0: number, u1: number, d1: number, v: number
   const [lo, hi, top] = [v - 0.12, v + 1.02, v + 1.15],
     panel = (g: Face, a: number, b: number, k: number) => {
       // seen from outside and from the balcony itself
-      g.block(m, a, lo, b, hi, -0.012, 0, sheet)
+      solid(m, g, a, lo, b, hi, -0.012, 0, sheet)
       if (!fine) return
       g.block(m, a, top - 0.02, b, top + 0.02, -0.03, 0.02, steel)
       for (const y of [lo, lo + 0.2, hi]) g.block(m, a, y - 0.018, b, y + 0.018, 0, 0.022, steel)
@@ -205,7 +205,7 @@ export function no47(fine: boolean) {
         f.block(m, 9.22, 2.42, 9.34, 2.56, 0, 0.08, white)
       },
     }
-  const out = raise(house, fine),
+  const out = raised(house, fine),
     { f: g } = line([55.1, 3.2], [69.6, 13.9], Z),
     slate: Paint = { mat: 'roof-slate', tint: '#54484a' }
   // three flat boxes on the garden side
@@ -262,5 +262,5 @@ export function hoppendamm(fine: boolean) {
         for (const u of [0.1, 8.85]) pipe(out, f, u, 9.75, 0.05, 0.5, brown)
       },
     }
-  return raise(house, fine)
+  return raised(house, fine)
 }

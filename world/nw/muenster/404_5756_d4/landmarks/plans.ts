@@ -321,5 +321,12 @@ export function land(x: number, y: number) {
     [s, t] = [u - i, v - j]
   return (at(0, 0) * (1 - s) + at(1, 0) * s) * (1 - t) + (at(0, 1) * (1 - s) + at(1, 1) * s) * t
 }
+/** Where the survey lowers the kerb: middle and reach, in centimetres. */
+const DROPS: readonly (readonly [number, number, number])[] = [[1174, -332, 525], [3204, 5843, 630], [3253, 14126, 490], [3359, 13331, 470], [3359, 13331, 520], [3901, 2367, 470], [3901, 2367, 520], [4214, 14607, 540], [6239, 15688, 540], [6753, 15973, 540], [10170, 18014, 540], [12738, 19487, 490], [12738, 19487, 540], [13028, 6809, 575], [13617, 19300, 410], [13617, 19300, 460], [14309, 20841, 410], [17313, 23475, 460], [19262, 9580, 460], [19540, 9108, 540], [19776, 8592, 590]] // prettier-ignore
+/** The pavement lies 6 cm above the land and the carriageway 6 cm below it. At a lowered kerb both come together, by the kit's own rule. */
+const lift = (x: number, y: number) =>
+  0.06 * Math.min(...DROPS.map(([a, b, c]) => Math.max(0, Math.min(1, (Math.hypot(x * 100 - a, y * 100 - b) / c - 0.9) / 0.45))))
 /** Height of the pavement. */
-export const ground = (x: number, y: number) => land(x, y) + 0.06
+export const ground = (x: number, y: number) => land(x, y) + lift(x, y)
+/** Height of the carriageway. */
+export const road = (x: number, y: number) => land(x, y) - lift(x, y)

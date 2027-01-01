@@ -3,14 +3,15 @@
 //
 // MEASURED: outlines, ridge and roof heights from the survey and the surface model. No. 3 from three frames of the drive of 21 May 2026 (two
 // solved by hand, 7 px), no. 7 from three (one solved to 2 px), no. 18 from a frame of 2023 and one of 2017: about 15 cm along the street,
-// 20 cm in height. The yards, the lake end of no. 3 and the left third of no. 18, which a chestnut hides, are a guess.
+// 20 cm in height. The balconies to the yard stand where the aerial picture and the surface model show them. The windows of the yards, the
+// lake end of no. 3 and the left third of no. 18, which a chestnut hides, are a guess.
 import type { Opening } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { Face, tube } from '../../../../../kit/shapes.ts'
 import { bar, bump, flank, foot, gap, gridAt, letters, line, overhang, pipe, plate, recess, rect, skin, windows, ZINC, type P3, type Win } from './fronts.ts' // prettier-ignore
 import { border, plaster, sash, WHITE, type Row } from './haus.ts'
-import { GUTTER, hip, seams, side, steps, Z } from './koerner-reihe.ts'
+import { balconies, GUTTER, hip, seams, side, steps, Z } from './koerner-reihe.ts'
 import { box, shift } from './plain.ts'
 
 const at = (f: Face, u: number, d: number): V2 => [f.at(u, 0, d)[0], f.at(u, 0, d)[1]],
@@ -30,7 +31,7 @@ function banded(out: Part, f: Face, u0: number, u1: number, us: readonly number[
     wide = [0, 1, 2].map(k => windows(sash(2.25, 1.32, LIGHT, { sashes: [0.5, 0.5], deep: 0.27, e: 0.08, seed: seed + k, sill: { mat: 'metal', tint: '#b9bcbd' } }), fine)), // prettier-ignore
     holes: Opening[] = SILL.flatMap((v, k) => us.map((u, i) => wide[(i + k) % 3](u, v)))
   for (const [a, b] of ribbons) holes.push(gap(a, STRIP + 0.02, b, HIGH - 0.04))
-  skin(out, f, rect(u0, -0.9, u1, HIGH), LIGHT, holes, fine, 0, 0)
+  skin(out, f, rect(u0, -0.9, u1, HIGH + 0.1), LIGHT, holes, fine, 0, 0)
   bump(out, f, u0, -0.9, u1, HIGH)
   f.block(m, u0, -0.9, u1, 1.72, 0, 0.012, FOOT)
   for (const v of SILL) f.block(m, u0 - 0.012, v + 1.4, u1 + 0.012, v + 2.6, 0, 0.014, BAND)
@@ -333,6 +334,9 @@ const flat = (m: Mesh, f: Face, u0: number, u1: number, d0: number, d1: number) 
 const white = (out: Part, f: Face, rows: readonly Row[], fine: boolean) => {
   if (fine) for (const r of rows) for (const v of r.v) for (const u of r.at) border(out.m, f, u - r.o.w / 2, v, u + r.o.w / 2, v + r.o.h, 0.07, EDGE, 0.015, 0.03) // prettier-ignore
 }
+/** Floors of the balconies to the yard, and the doors that open on them. */
+const FLOORS = [1.6, 4.25, 6.9],
+  BALCONY = pane(1.7, 2.1, { sashes: [0.5, 0.5], sill: null, seed: 97 })
 export function no7(fine: boolean) {
   const out = new Part(),
     A: V2 = [183.5, 130.8],
@@ -343,11 +347,16 @@ export function no7(fine: boolean) {
       { o: pane(0.88, 1.35, { seed: 93 }), at: [5.05, 9.15, 18.35, 22.4], v: LEVELS },
     ],
     { f, L } = side(out, A, B, ATTIC, CREAM, rows, fine, [gap(5.85, -0.7, 8.5, ATTIC - 0.02), gap(19.05, -0.7, 21.8, ATTIC - 0.02)]), // the stairs are walls of their own
-    yard: Row[] = [{ o: pane(1.6, 1.35, { sashes: [0.5, 0.5], seed: 94 }), at: [2.5, 6, 10, 14, 17.5, 21.5, 25], v: LEVELS }],
+    yard: Row[] = [
+      { o: pane(1.6, 1.35, { sashes: [0.5, 0.5], seed: 94 }), at: [2.5, 6, 19], v: LEVELS },
+      { o: BALCONY, at: [12, 15.2, 23.5], v: FLOORS },
+    ],
     right: Row[] = [{ o: pane(0.9, 1.35, { seed: 95 }), at: [5.9], v: LEVELS }]
   white(out, f, rows, fine)
   side(out, at(f, 0, BACK), A, ATTIC, WEATHERED, [], fine)
-  side(out, at(f, L, BACK), at(f, 0, BACK), ATTIC, CREAM, yard, fine)
+  const rear = side(out, at(f, L, BACK), at(f, 0, BACK), ATTIC, CREAM, yard, fine)
+  balconies(out, rear.f, [10, 17.1, 1.8], FLOORS, fine)
+  balconies(out, rear.f, [21.2, 25.9, 1.5], FLOORS, fine)
   const south = side(out, B, at(f, L, BACK), ATTIC, CREAM, right, fine)
   white(out, south.f, right, fine)
   stair(out, f, 5.85, 8.5, 7.17, 0.75, fine)
@@ -396,7 +405,9 @@ export function no18(fine: boolean) {
     left = side(out, at(f, 0, BACK), A, ATTIC, SUNNY, [], fine)
   white(out, left.f, [], fine)
   side(out, B, at(f, L, BACK), ATTIC, SUNNY, west, fine)
-  side(out, at(f, L, BACK), at(f, 0, BACK), ATTIC, SUNNY, [{ o: pane(1.6, 1.35, { sashes: [0.5, 0.5], seed: 96 }), at: [2.5, 6, 9.5], v: LEVELS }], fine) // prettier-ignore
+  const rear = side(out, at(f, L, BACK), at(f, 0, BACK), ATTIC, SUNNY, [{ o: pane(1.6, 1.35, { sashes: [0.5, 0.5], seed: 96 }), at: [6, 9.3], v: LEVELS }, { o: BALCONY, at: [2.5, 12.5], v: FLOORS }], fine) // prettier-ignore
+  balconies(out, rear.f, [0.8, 4.3, 1.9], FLOORS, fine)
+  balconies(out, rear.f, [10.7, 14.4, 1.75], FLOORS, fine)
   stair(out, f, 7.95, 10.5, 9.3, 0.72, fine, SUNNY_STAIR)
   attic(out, f, 0, 7.85, [[3.5, 1.4], [6.85, 0.85]], fine) // prettier-ignore
   attic(out, f, 10.6, 16.5, [[12, 0.85], [14.6, 1.4]], fine) // prettier-ignore

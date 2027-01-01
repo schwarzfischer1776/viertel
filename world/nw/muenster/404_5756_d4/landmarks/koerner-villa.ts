@@ -3,7 +3,8 @@
 //
 // MEASURED: outline and ridge from the survey, eaves from the surface model, both street fronts from the drive of 21 May 2026 with three
 // cameras solved together (2 px): about 10 cm along the wall, 20 cm in height. The pillars stand where the aerial picture shows their pale
-// caps, checked from two photos. South side and yard are a guess: they repeat the windows of the front.
+// caps, checked from two photos. South side and yard are a guess: they repeat the windows
+// of the front; balconies and dormers at the back stand where the aerial picture and the surface model show them.
 import type { Opening } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
@@ -34,7 +35,7 @@ import {
   type Win,
 } from './fronts.ts'
 import { plaster, RED, vent, WHITE } from './haus.ts'
-import { GUTTER, hip, seams, steps, Z } from './koerner-reihe.ts'
+import { balconies, GUTTER, hip, seams, steps, Z } from './koerner-reihe.ts'
 import { ground } from './plans.ts'
 
 const WALL = plaster('#cccbc6'),
@@ -70,13 +71,13 @@ function louvred(w: number, h: number, fine: boolean): Part {
   return out
 }
 /** The axes of one wall with their shutters and the thin stones above. `french`: the axis whose upper windows go down to the floor. */
-function axes(out: Part, f: Face, us: readonly number[], fine: boolean, french = -1): Opening[] {
+function axes(out: Part, f: Face, us: readonly number[], fine: boolean, french: readonly number[] = []): Opening[] {
   const kinds = [41, 45, 52].map(seed => windows({ ...TALL, seed }, fine)),
     door = windows({ ...TALL, h: H + 0.55, bars: [2, 3], seed: 47 }, fine),
     [short, long] = [H, H + 0.55].map(h => louvred(0.58, h + 0.04, fine))
   return us.flatMap((u, i) =>
     V.map((v, k) => {
-      const low = i === french && k > 0
+      const low = french.includes(i) && k > 0
       shutters(out, f, u - W / 2, u + W / 2, low ? v - 0.57 : v - 0.02, low ? long : short, 0.58, 0, 0.03, 0.03)
       f.block(out.m, u - W / 2 - 0.13, v + H + 0.07, u + W / 2 + 0.13, v + H + 0.15, 0, 0.09, STONE)
       if (low && fine) {
@@ -124,9 +125,9 @@ export function no2(fine: boolean) {
     B: V2 = [129.4, 181.1],
     C: V2 = [119.4, 175.3],
     D: V2 = [133.9, 150.2],
-    TOP = 11.42,
+    TOP = 11.56,
     { f, L } = line(A, B, Z),
-    sheet = (a: V2, b: V2, us: readonly number[], french = -1) => {
+    sheet = (a: V2, b: V2, us: readonly number[], french: readonly number[] = []) => {
       const q = line(a, b, Z)
       skin(out, q.f, rect(0, -0.9, q.L, TOP), WALL, axes(out, q.f, us, fine, french), fine, 0, 0.25)
       bump(out, q.f, 0, -0.9, q.L, TOP)
@@ -162,8 +163,8 @@ export function no2(fine: boolean) {
   step(out, f, [p0, -0.9], [p1, -0.9], d, 0, WALL)
   bump(out, g, p0, -0.9, p1, TOP)
   // ---- the other sides
-  const lake = sheet(B, C, [2.8, 5.95, 9.1], 1),
-    yard = sheet(C, D, [3.1, 6.9, 10.6, 14.5, 18.5, 22.3, 26.0]),
+  const lake = sheet(B, C, [2.8, 5.95, 9.1], [1]),
+    yard = sheet(C, D, [3.1, 6.9, 10.6, 14.5, 18.5, 22.3, 26.0], [1, 4, 5]),
     south = sheet(D, A, [2.5, 5.75, 9.0])
   // ---- the roof: level white boards, a white edge, a dark gutter
   const LOW = 11.66,
@@ -180,7 +181,9 @@ export function no2(fine: boolean) {
   for (const [a, b, n] of [[3.7, 6.6, 3], [8.0, 10.05, 2], [13.2, 16.05, 3], [19.15, 21.2, 2], [22.5, 25.5, 3]] as const) dormer(out, f, s.front, a, b, n, fine) // prettier-ignore
   dormer(out, lake.f, s.right, 4.2, 7.4, 3, fine)
   dormer(out, south.f, s.left, 4.2, 7.3, 3, fine)
-  for (const u of [5, 13.2, 21.4]) dormer(out, yard.f, s.back, u, u + 3.1, 3, fine)
+  for (const [a, b, n] of [[3.27, 8.47, 5], [12.97, 16.47, 3], [20.47, 25.82, 5]] as const) dormer(out, yard.f, s.back, a, b, n, fine) // prettier-ignore
+  // two stacks of balconies, where the aerial picture shows their slabs
+  for (const [a, b] of [[3.1, 10.2], [16.6, 24.6]] as const) balconies(out, yard.f, [a, b, 2.5], [5.0, 8.33], fine) // prettier-ignore
   for (const u of [9.5, 20.3]) {
     const q = f.at(u, 0, -6.6)
     chimney(out, q[0], q[1], Z + 15.8, Z + 18, 0.9, 0.55, Math.atan2(f.t[1], f.t[0]), clinker('#7a463b'), fine ? 2 : 0)

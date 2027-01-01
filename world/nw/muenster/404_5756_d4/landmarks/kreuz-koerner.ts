@@ -15,7 +15,6 @@ import {
   flank,
   foot,
   gridAt,
-  house,
   inPlace,
   letters,
   line,
@@ -31,6 +30,7 @@ import {
 import { ridged } from './haus.ts'
 import {
   BRICK,
+  closed,
   entry,
   FRAME,
   french,
@@ -57,7 +57,7 @@ import { spot } from './plain.ts'
 function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, ridge: number, at: number, fine: boolean) {
   const { f, L } = line(c[0], c[1], z),
     r = ridged(f, c, { eave, ridge, at }),
-    out = house(
+    out = closed(
       body(id, f, r.outline, r.roofs),
       {
         ...BARE,
@@ -79,7 +79,7 @@ function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, 
 
 export function no12(fine: boolean): Part {
   const E = 9.25,
-    { out, f, L } = row('batou', [[192.1, 46.9], [191.6, 57.1], [179.8, 56.5], [180.1, 46.3]], 58, E, 14.7, 0.49, fine), // prettier-ignore
+    { out, f, L } = row('batou', [[192.08, 46.86], [191.62, 57.06], [179.67, 56.48], [180.13, 46.29]], 58, E, 14.7, 0.49, fine), // prettier-ignore
     cut = [1.08, 1.74, 2.42, 3.2] as const,
     small = { bars: [1, 2] as [number, number] },
     shop = gridAt({ w: 1.75, h: 2.4, cols: [[0.85, [[2.05, 'glass'], [0, 'glass']]], [0, [[2.05, 'leaf'], [0, 'glass']]]], frame: PAINT, side: INNER, deep: 0.16, e: 0.07, room: 'office' }, fine) // prettier-ignore
@@ -131,7 +131,7 @@ export function no12(fine: boolean): Part {
 
 export function no14(fine: boolean): Part {
   const E = 9.5,
-    { out, f, L } = row('bf9f4', [[192.8, 31.5], [192.1, 46.9], [180.1, 46.3], [180.8, 31.0]], 58.5, E, 14.8, 0.48, fine), // prettier-ignore
+    { out, f, L } = row('bf9f4', [[192.77, 31.5], [192.08, 46.86], [180.13, 46.29], [180.82, 30.96]], 58.5, E, 14.8, 0.48, fine), // prettier-ignore
     two = { bars: [2, 2] as [number, number] }
   skin(
     out,
@@ -306,9 +306,9 @@ export function no16(fine: boolean): Part {
     LEFT = { u0: 3.05, u1: 6.5, c: 4.72, w: 1.68 },
     RIGHT = { u0: 16.0, u1: 20.95, c: 18.5, w: 1.75 },
     [p, q, r, s] = [LEFT.c - LEFT.w, LEFT.c + LEFT.w, RIGHT.c - RIGHT.w, RIGHT.c + RIGHT.w],
-    out = house(
+    out = closed(
       body(
-        'b9e668',
+        'be668',
         f,
         [[0, 0], [L, 0], [L, -11.85], [17, -11.85], [17, -16.7], [6.5, -16.7], [6.5, -6.7], [0, -6.7]], // prettier-ignore
         [

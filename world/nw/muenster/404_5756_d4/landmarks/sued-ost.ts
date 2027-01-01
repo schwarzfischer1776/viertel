@@ -37,9 +37,9 @@ import {
   ZINC,
   type P3,
 } from './fronts.ts'
-import { border, DIM, GUTTER, local, plaster, raise, RED, sash, STONE, TAR, vent, WHITE, type Row } from './haus.ts'
+import { border, DIM, GUTTER, local, plaster, RED, sash, STONE, TAR, vent, WHITE, type Row } from './haus.ts'
 import { shift } from './plain.ts'
-import { stackOf } from './sued-mitte.ts'
+import { raised, seal, solid, stackOf } from './sued-mitte.ts'
 import { ground } from './plans.ts'
 import { facet } from './stuck.ts'
 
@@ -50,7 +50,7 @@ export function no27(fine: boolean) {
     base = plaster('#77716b'),
     white: Paint = { mat: 'paint', tint: '#dcdcd8' },
     rows: Row[] = [{ o: sash(1.38, 1.34, side, { sashes: [0.5, 0.5], deep: 0.24, sill: DIM, ledge: [0.04, 0.03, 0.03], seed: 41 }), at: [4.45, 6.98], v: [4.55, 7.22] }] // prettier-ignore
-  return raise(
+  return raised(
     {
       id: 'bato9',
       c: [
@@ -148,7 +148,8 @@ export function no27(fine: boolean) {
           low = s.eave - s.tan * 0.8
         overhang(out, [[154.7, 69.7], [x, y]], f.o[2] + s.eave, 0.8, s.tan, { mat: 'wood', tint: '#4a3f37' }, fine, DIM, GUTTER) // prettier-ignore
         m.face([f.at(L + 0.38, low - 0.08, 0.83), f.at(L + 0.38, low - 0.08, 0), f.at(L + 0.38, s.eave + 0.14, 0), f.at(L + 0.38, low + 0.14, 0.83)], DIM) // prettier-ignore
-        stackOf(m, f, 8.4, 9.1, -9.3, -8.5, 12, 15.3, clinker('#7d4a3b'))
+        m.face([f.at(L + 0.38, low - 0.08, 0), f.at(L, low - 0.08, 0), f.at(L, s.eave + 0.14, 0), f.at(L + 0.38, s.eave + 0.14, 0)], DIM) // prettier-ignore
+        stackOf(m, f, 8.4, 9.1, -9.3, -8.5, 10.9, 15.3, clinker('#7d4a3b'))
         f.block(m, 1.7, 0.2, 2.8, 0.35, 0, 0.16, { mat: 'concrete', tint: '#77746e' })
         f.block(m, 3.8, 0.2, 4.95, 0.45, -0.02, 0.22, { mat: 'concrete', tint: '#77746e' })
         if (!fine) return
@@ -238,11 +239,8 @@ export function no29(fine: boolean) {
   skin(out, f, ring, wall, spots.map(s => s[0]), fine, 0, 0) // prettier-ignore
   bump(out, f, 0, -0.6, L, 10.5)
   if (fine)
-    night(
-      out.m,
-      f,
-      ring.map(([u, v]) => [Math.max(u, 0.2), v]),
-    )
+    // it stays inside the roof
+    night(out.m, f, [[0.2, -0.6], [L - 0.2, -0.6], [L - 0.2, 10], [axis, 16.4], [0.2, 10]]) // prettier-ignore
   for (const [, u, v, w, h] of spots) border(m, f, u - w / 2, v, u + w / 2, v + h, 0.11, pale, 0.008)
   // the back of the gable where it stands above the roof
   m.face(ring.slice(3, 9).reverse().map(q => f.at(q[0], q[1], -T)), wall) // prettier-ignore
@@ -260,7 +258,7 @@ export function no29(fine: boolean) {
     [0.27, head + 0.19, head + 0.34],
     [0.33, head + 0.34, head + 0.43],
   ])
-    f.block(m, axis - tip - e, a, axis + tip + e, b, -T - e, e, b > head + 0.4 ? tin : pale)
+    solid(m, f, axis - tip - e, a, axis + tip + e, b, -T - e, e, b > head + 0.4 ? tin : pale)
   // consoles that carry the foot of the gable on both sides
   for (const s of [0, 1])
     for (const [a, b, e, d] of [
@@ -269,7 +267,7 @@ export function no29(fine: boolean) {
       [10.25, 10.42, 0.3, 0.09],
       [10.42, 10.5, 0.36, 0.13],
     ])
-      f.block(m, s ? L - 0.32 : -e, a, s ? L + e : 0.32, b, -T - d, d, b > 10.45 ? tin : pale)
+      solid(m, f, s ? L - 0.32 : -e, a, s ? L + e : 0.32, b, -T - d, d, b > 10.45 ? tin : pale)
   f.block(m, 0, 4.06, L, 4.17, 0, 0.05, dark)
   f.block(m, 0, -0.6, L, 0.85, 0, 0.015, base)
   for (const [p, q] of [
@@ -293,6 +291,13 @@ export function no29(fine: boolean) {
     g.f.block(m, 0, 9.42, g.L, 9.62, 0, 0.06, pale)
     overhang(out, [p, q], z + eave, 0.18, 1.55, pale, fine, pale, GUTTER)
   }
+  // where 31 touches, the kit ends the tiles at the wall: they run on to the gutter here
+  seal(out, plan, RED, 0)
+  const over = line(B1, C, z).f
+  m.face(
+    [over.at(0, eave - 0.172, 0.195), over.at(2.1, eave - 0.172, 0.195), over.at(2.1, eave + 0.131, 0), over.at(0, eave + 0.131, 0)],
+    RED,
+  )
   // a cross gable on either side, and windows in the slope to the east
   const east = line(D, A1, z),
     west = line(B1, C, z),
@@ -311,7 +316,7 @@ export function no29(fine: boolean) {
     )
   }
   if (fine) for (const u of [2.2, 9.6]) roofWindow(out, east.f, u, 1.4, eave, 1.55)
-  f.block(m, 7.1, 15.2, 8.0, 18.1, -9.2, -8.2, clinker('#8a5142'))
+  stackOf(m, f, 7.1, 8.0, -9.2, -8.2, 13.2, 18.1, clinker('#8a5142'))
   // what reaches back behind the house: one storey with a terrace on it
   const yard: V2[] = [C, [145.7, 51.9], [146.3, 48.2], [155.6, 49.8], D]
   const low1 = body('batoa', f, yard.map(p => local(f, p)).reverse(), [yard.map(p => at(p, 3.6)).reverse()]) // prettier-ignore
@@ -384,12 +389,21 @@ export function no31(fine: boolean) {
       [a, -depth],
     ],
     at = (u: number): V2 => [f.at(u, 0)[0], f.at(u, 0)[1]],
-    out = house(body('batnS', f, box(0, cut), roofs(0, cut)), edit, [[A, at(cut)]], fine),
-    m = out.m
+    main31 = body('batnS', f, box(0, cut), roofs(0, cut)),
+    over31 = body('batnS', f, box(cut, L), roofs(cut, L), 3.35),
+    deep = (u: number): V2 => [f.at(u, 0, -depth)[0], f.at(u, 0, -depth)[1]],
+    out = house(main31, edit, [[A, at(cut)], [at(cut), deep(cut)]], fine), // prettier-ignore
+    m = out.m,
+    rear = line(deep(L), deep(cut), z)
   // over the drive
-  out.put(house(body('batnS', f, box(cut, L), roofs(cut, L), 3.35), edit, [[at(cut), B], [at(cut), [f.at(cut, 0, -depth)[0], f.at(cut, 0, -depth)[1]]]], fine), [0, 0, 0]) // prettier-ignore
+  out.put(house(over31, edit, [[at(cut), B], [at(cut), deep(cut)], [deep(cut), deep(L)]], fine), [0, 0, 0]) // prettier-ignore
+  for (const q of [main31, over31]) seal(out, q, tile, 0)
   m.face([f.at(cut, 3.35, -depth), f.at(L, 3.35, -depth), f.at(L, 3.35, 0), f.at(cut, 3.35, 0)], { mat: 'concrete', tint: '#b5b1a8' })
-  f.block(m, L - 0.24, -0.6, L, 3.36, -depth, 0, { mat: 'plaster', tint: '#b9b5ac' })
+  // a slab well above that ceiling: a single sheet lets a line of sun through along its edge
+  if (fine) solid(m, f, cut, 3.6, L, 3.75, -depth + 0.05, -0.45, DIM)
+  // the brick side of the drive; above it the house goes on
+  m.face([f.at(cut, -0.6, 0), f.at(cut, -0.6, -depth), f.at(cut, 3.36, -depth), f.at(cut, 3.36, 0)], wall)
+  solid(m, f, L - 0.24, -0.6, L, 3.36, -depth, 0, { mat: 'plaster', tint: '#b9b5ac' })
   const o = {
       frame: GREEN,
       e: 0.1,
@@ -406,6 +420,8 @@ export function no31(fine: boolean) {
     F = [2.02, 4.82, 7.57],
     [c1, c2, c3] = [2.45, 10.97, 15.5],
     [t0, t1, out1] = [4.9, 7.84, 0.32]
+  // the wall to the yard over the drive is drawn here: the kit would run it down to the ground
+  skin(out, rear.f, rect(0, 3.35, rear.L, 9.82), wall, F.slice(1).map(v => small(rear.L / 2, v)), fine, 0, 0.1) // prettier-ignore
   const main = F.flatMap((v, k) => [left(c1, v), big(c2, v), ...(k ? [k === 1 ? half(c3, v, 0.42) : big(c3, v)] : [])]),
     right: V2[] = [
       [t1, -0.6],
@@ -457,7 +473,7 @@ export function no31(fine: boolean) {
     g.f.panel(m, 0, 11.75, g.L, 12.62, 0, { mat: 'concrete', tint: CON })
   }
   m.face([f.at(t1, 9.5, back), f.at(t0, 9.5, back), f.at(t0, 12.62, back), f.at(t1, 12.62, back)], wall)
-  f.block(m, t0 - 0.03, 12.6, t1 + 0.03, 12.68, back - 0.03, out1 + 0.03, ZINC)
+  solid(m, f, t0 - 0.03, 12.6, t1 + 0.03, 12.68, back - 0.03, out1 + 0.03, ZINC)
   // the way in: a slab of the same concrete on brick cheeks, the door deep in its shade
   const [e0, e1, mid1] = [t0 + 0.5, t1 - 0.42, 6.35],
     low1 = 0.12
@@ -534,7 +550,7 @@ function yard(out: Part, f: Face, fine: boolean) {
         const [x0, x1] = [(s.L * i) / n + 0.006, (s.L * (i + 1)) / n - 0.006],
           k = r.range(0.82, 1.12),
           front = i % 2 ? 0.022 : 0
-        s.f.block(m, x0, v + 0.04, x1, v + h, front - 0.022, front, { ...wood, k })
+        solid(m, s.f, x0, v + 0.04, x1, v + h, front - 0.022, front, { ...wood, k })
       }
       for (const y of [0.3, h - 0.3]) s.f.block(m, 0, v + y, s.L, v + y + 0.07, -0.06, -0.022, { ...wood, k: 0.7 })
     }
@@ -547,12 +563,12 @@ function yard(out: Part, f: Face, fine: boolean) {
     [2.02, '#a8742a'],
   ] as const) {
     const v = z(u, 1.4)
-    f.block(m, u - 0.28, v + 0.06, u + 0.28, v + 1.0, 0.95, 1.6, { mat: 'paint', tint: '#2d2f32' })
-    f.block(m, u - 0.3, v + 1.0, u + 0.3, v + 1.07, 0.9, 1.66, { mat: 'paint', tint: lid })
+    solid(m, f, u - 0.28, v + 0.06, u + 0.28, v + 1.0, 0.95, 1.6, { mat: 'paint', tint: '#2d2f32' })
+    solid(m, f, u - 0.3, v + 1.0, u + 0.3, v + 1.07, 0.9, 1.66, { mat: 'paint', tint: lid })
   }
   const g = flank(f, 3.95, 0.2, 1.68, 'right'),
     v = z(4, 1)
-  g.f.block(m, 0, v + 0.92, g.L, v + 1.86, 0, 0.36, steel)
+  solid(m, g.f, 0, v + 0.92, g.L, v + 1.86, 0, 0.36, steel)
   g.f.block(out.hit, 0, v, g.L, v + 1.9, 0, 0.36, 'plain')
   for (const x of [0.02, g.L - 0.08]) g.f.block(m, x, v, x + 0.06, v + 0.95, 0.02, 0.34, ZINC)
   m.face([g.f.at(-0.04, v + 1.84, 0.43), g.f.at(g.L + 0.04, v + 1.84, 0.43), g.f.at(g.L + 0.04, v + 1.98, -0.03), g.f.at(-0.04, v + 1.98, -0.03)], { mat: 'metal', tint: '#8b9297' }) // prettier-ignore

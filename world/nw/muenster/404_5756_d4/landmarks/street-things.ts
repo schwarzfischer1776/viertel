@@ -2,7 +2,7 @@
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
-import { ground } from './plans.ts'
+import { ground, road } from './plans.ts'
 import { BEFORE, KERBS } from './street-data.ts'
 
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
@@ -15,8 +15,6 @@ const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
   DARK = paint('#4c4f4e'),
   IRON: Paint = { mat: 'metal', tint: '#3f3c39' },
   LID = paint('#b8862b')
-/** Height of a road there. */
-const road = (x: number, y: number) => ground(x, y) - 0.12
 
 // ---- kerbs
 /** The kit lays pale kerbs and two rows of setts before them. Here the stones have gone dark, about a metre long each, and the asphalt runs up to them. So a
@@ -131,6 +129,77 @@ export function covers(out: Part, places: readonly V2[]) {
         }
       out.m.face([f(0.15, -0.022), f(0.285, -0.032), f(0.285, 0.032), f(0.15, 0.022)], IRON)
     }
+  }
+}
+type Ribbons = readonly (readonly number[])[]
+const corner = (p: readonly number[], i: number, up: number): V3 => [p[i * 3] / 100, p[i * 3 + 1] / 100, 57 + p[i * 3 + 2] / 1000 + up]
+/** White lines on the road, worn unevenly by tyres. */
+export function ribbons(out: Part, list: Ribbons) {
+  const r = random('ribbons')
+  for (const p of list)
+    for (let i = 0; i * 3 + 9 < p.length; i += 2)
+      out.m.face(
+        [1, 3, 2, 0].map(k => corner(p, i + k, 0.01)),
+        { mat: 'plain', tint: ['#cbc9c1', '#c4c2ba', '#b9b7af'][Math.floor(r() * 3)] },
+      )
+}
+/** Dashes of the survey that are not there any more. The kit draws them in front of everything that lies on the road, only stains lie over
+ *  them: so they disappear under tar, as where a road crew has blacked out a line. Each piece is strongest in its middle and overlaps the next. */
+export function blacked(out: Part, list: Ribbons) {
+  for (const p of list) {
+    const at = (i: number, side: 0 | 1) => corner(p, i * 2 + side, 0.004)
+    // every stain is darkest in its middle; three of them always overlap, so the sum stays even along the dash
+    const n = p.length / 6 - 1
+    for (let i = -2; i < n; i++) {
+      const [a, b] = [Math.max(0, i), Math.min(n, i + 3)]
+      out.stains.push({ kind: 'seam', p: [at(a, 0), at(a, 1), at(b, 1), at(b, 0)], w: 0.2, h: 0.5, strength: 1 })
+    }
+  }
+}
+/** The stairs from Bismarckallee down to the path at the lake: seven treads, a landing, five treads, as the aerial picture shows them. Their
+ *  material and the kerbs at their sides are a guess. One walks on a smooth slope over the edges of the treads. */
+export function lakeStairs(out: Part) {
+  const o: V2 = [29.35, 157.02],
+    up: V2 = [0.453, -0.891],
+    W = 2.95,
+    /** `u` to the right and `v` ahead for somebody who climbs them. */
+    at = (u: number, v: number, z: number): V3 => [o[0] + up[1] * u + up[0] * v, o[1] - up[0] * u + up[1] * v, z],
+    q = random('lake stairs'),
+    stone = (k = 1): Paint => ({ mat: 'concrete', tint: '#8f8b82', k: k * (0.93 + q() * 0.14) }),
+    /** Front edge and height of every tread. */
+    treads: V2[] = [],
+    foot = 56.2
+  for (let i = 0; i < 7; i++) treads.push([0.05 + i * 0.38, foot + 0.13 * (i + 1)])
+  for (let i = 0; i < 5; i++) treads.push([3.95 + i * 0.38, foot + 0.91 + 0.11 * (i + 1)])
+  const end = 6.75
+  for (const [i, [v, z]] of treads.entries()) {
+    const [next] = treads[i + 1] ?? [end],
+      low = i ? treads[i - 1][1] : foot - 0.15
+    // slabs of a metre and a half, the joint in the middle, and a darker riser with a rounded edge over it
+    for (const [a, b] of [
+      [0.02, W / 2 - 0.004],
+      [W / 2 + 0.004, W - 0.02],
+    ] as const) {
+      // prettier-ignore
+      out.m.face([at(a, v + 0.012, low), at(b, v + 0.012, low), at(b, v + 0.012, z - 0.03), at(a, v + 0.012, z - 0.03)], stone(0.72))
+      out.m.face([at(a, v - 0.012, z - 0.03), at(b, v - 0.012, z - 0.03), at(b, v, z), at(a, v, z)], stone(0.95))
+      out.m.face([at(a, v, z), at(b, v, z), at(b, next + 0.012, z), at(a, next + 0.012, z)], stone())
+    }
+    out.m.face([at(0.02, next - 0.03, z + 0.004), at(W - 0.02, next - 0.05, z + 0.004), at(W - 0.02, next + 0.012, z + 0.004), at(0.02, next + 0.012, z + 0.004)], { mat: 'forest', tint: '#4a4232' }) // prettier-ignore
+  }
+  // kerbs along both sides, and the slope to walk on
+  const line: V2[] = [[-0.1, foot - 0.02], [0.05, foot + 0.13], [2.33, foot + 0.91], [3.95, foot + 1.02], [5.47, foot + 1.46], [end, foot + 1.46]] // prettier-ignore
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [[a, y], [b, z]] = [line[i], line[i + 1]]
+    for (const s of [-0.16, W - 0.02]) {
+      const [l, r] = [s, s + 0.18],
+        k = stone(0.9)
+      out.m.face([at(l, a, y + 0.07), at(r, a, y + 0.07), at(r, b, z + 0.07), at(l, b, z + 0.07)], k)
+      out.m.face([at(l, b, z + 0.07), at(l, b, z - 0.55), at(l, a, y - 0.55), at(l, a, y + 0.07)], k)
+      out.m.face([at(r, a, y + 0.07), at(r, a, y - 0.55), at(r, b, z - 0.55), at(r, b, z + 0.07)], k)
+      if (!i) out.m.face([at(l, a, y - 0.3), at(r, a, y - 0.3), at(r, a, y + 0.07), at(l, a, y + 0.07)], k)
+    }
+    out.hit.face([at(-0.16, a, y), at(W + 0.16, a, y), at(W + 0.16, b, z), at(-0.16, b, z)])
   }
 }
 // ---- lamps

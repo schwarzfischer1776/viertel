@@ -2,17 +2,20 @@
 // storeys, a stair in every house with two windows in dark stone, red tiles and red dormers. And what the other houses of the street share.
 //
 // MEASURED: outlines and ridges from the survey, eaves and dormers from the surface model and the aerial picture, both fronts laid flat from
-// the drive of 21 May 2026, three frames each: about 10 cm along the street, 20 cm in height. The yard is a guess from the aerial picture.
+// the drive of 21 May 2026, three frames each: about 10 cm along the street, 20 cm in height. The bays,
+// balconies and dormers at the back stand where the aerial picture and the surface model (1 m) show them; their windows are a guess.
 import type { Opening } from '../../../../../kit/classical.ts'
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { Face, tube } from '../../../../../kit/shapes.ts'
 import {
+  bar,
   bump,
   chimney,
   clinker,
   cove,
   dormerLean,
+  flank,
   foot,
   gap,
   gridAt,
@@ -98,6 +101,59 @@ export const steps = (a: number, b: number, s: number) => {
   return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
 }
 
+/** A bay that stands `D` in front of a wall from the ground up to `top`. `cheek`: where its sides end at the back wall and at the front, if
+ *  something else goes on above. */
+export function bay(
+  out: Part,
+  f: Face,
+  [u0, u1, D]: readonly [number, number, number],
+  top: readonly V2[],
+  p: Paint,
+  list: readonly Opening[],
+  fine: boolean,
+  cheek: V2 = [top[0][1], top[0][1]],
+) {
+  // prettier-ignore
+  skin(out, f, [[u0, -0.9], [u1, -0.9], ...top], p, list, fine, D, 0.2) // prettier-ignore
+  const [l, r] = [flank(f, u0, 0, D, 'left').f, flank(f, u1, 0, D, 'right').f]
+  skin(out, l, [[0, -0.9], [D, -0.9], [D, cheek[1]], [0, cheek[0]]], p, [], false, 0, 0) // prettier-ignore
+  skin(out, r, [[0, -0.9], [D, -0.9], [D, cheek[0]], [0, cheek[1]]], p, [], false, 0, 0) // prettier-ignore
+  bump(out, new Face(f.at(0, 0, D), f.n, f.t), u0, -0.9, u1, 3)
+  bump(out, l, 0, -0.9, D, 3)
+  bump(out, r, 0, -0.9, D, 3)
+}
+/** Balconies one above the other: slabs, railings of upright bars, and posts below the outer corners unless they hang between walls. */
+export function balconies(
+  out: Part,
+  f: Face,
+  [u0, u1, D]: readonly [number, number, number],
+  floors: readonly number[],
+  fine: boolean,
+  between = false,
+) {
+  // prettier-ignore
+  const m = out.m,
+    slab: Paint = { mat: 'concrete', tint: '#a3a29c' },
+    iron: Paint = { mat: 'paint', tint: '#6d7376' }
+  for (const v of floors) {
+    // from afar only the edge of the slab and a shade for the railing
+    if (!fine) {
+      f.panel(m, u0, v - 0.18, u1, v + 0.5, D, slab)
+      continue
+    }
+    f.block(m, u0, v - 0.18, u1, v, 0, D, slab)
+    f.block(out.hit, u0, v - 0.18, u1, v + 1, D - 0.06, D, 'plain')
+    const sheets: [Face, number, number, number][] = [[f, u0, u1, D]]
+    if (!between) sheets.push([flank(f, u0, 0, D, 'left').f, 0, D, 0], [flank(f, u1, 0, D, 'right').f, 0, D, 0])
+    for (const [g, a, b, d] of sheets) {
+      for (const y of [0.09, 0.98]) bar(m, g, [a, v + y], [b, v + y], 0.04, d - 0.06, d - 0.02, iron)
+      for (const u of steps(a + 0.06, b - 0.06, 0.13)) bar(m, g, [u, v + 0.09], [u, v + 0.98], 0.016, d - 0.048, d - 0.032, iron)
+    }
+  }
+  const high = Math.max(...floors)
+  if (fine && !between && D > 1.3) for (const u of [u0, u1 - 0.1]) f.block(m, u, -0.9, u + 0.1, high, D - 0.1, D, iron)
+}
+
 // ---- the beige row
 const WALL = plaster('#978d80'),
   PALE = plaster('#c6c2b8'),
@@ -175,20 +231,35 @@ export function reihe(fine: boolean) {
   if (fine) foot(out, f, L, 0.5)
   // the ends and the yard
   const win = { o: sash(1.15, H, PALE, { deep: 0.24, seed: 5 }), v: SILLS }
-  const west = side(out, at(0, BACK), A, 11, WALL, [], fine)
-  side(out, E, at(L, BACK), 11, WALL, [], fine)
-  const yard = side(out, at(L, BACK), at(0, BACK), 11, WALL, [{ ...win, at: [7.5, 10.4, 14.6, 18.2, 21.2, 24.6, 28.4, 31.4, 34.6, 38.2] }], fine) // prettier-ignore
+  const west = side(out, at(0, BACK), A, 11.25, WALL, [], fine),
+    east = side(out, E, at(L, BACK), 11.2, WALL, [], fine)
+  // the yard front, seen from the yard: windows at the ends, a balcony door in each gap between the bays
+  const BAYS = [9.8, 16.9, 23.45, 30.4],
+    HALF = 2.4,
+    DEEP = 1.92,
+    way: Row = { o: sash(0.95, 2.15, PALE, { deep: 0.24, sill: null, seed: 7 }), at: [13.3, 20.2, 26.9, 35.2], v: [1.68, 4.68, 7.68] },
+    yard = side(out, at(L, BACK), at(0, BACK), 11, WALL, [{ ...win, at: [3.9, 6.3, 37.7] }, way], fine)
   const s = hip(out, f, [0, L, 0, BACK], { low: LOW, over: OVER, from: 2.9, to: 37, d: -4.9, top: 15.85, tile: RED, edge: GUTTER }, fine)
   cove(out, f, [[0, BACK], [0, 0], [L, 0], [L, -5.3]], 10.22, 10.46, OVER, WALL, fine, GUTTER) // prettier-ignore
   cove(out, yard.f, [[2.6, 0], [L, 0]], 10.22, 10.46, OVER, WALL, fine, GUTTER) // prettier-ignore
   for (const [u, k] of [[4.4, 'pw'], [8.9, 'wp'], [17.7, 'pw'], [22.2, 'wp'], [31.0, 'pw'], [35.5, 'wp']] as const) dormer(out, f, s.front, u, k, 2.1, fine) // prettier-ignore
   dormer(out, west.f, s.left, 4.9, 'pw', 2.1, fine)
-  // stairs to the attic stand across the back of the roof
-  for (const u of [6.1, 19.3, 26.1, 33.1]) {
-    const o = { u0: u - 1.5, u1: u + 1.5, d: -0.02, v: 12.2, top: 13.7, hip: 1.5, over: 0.25, wall: WALL, tile: RED, soffit: GUTTER }
-    wing(out, yard.f, s.back, o, fine)
-    skin(out, yard.f, rect(o.u0, 10.6, o.u1, 12.2), WALL, [windows(sash(1.15, 0.9, PALE), fine)(u, 11)], fine, -0.02, 0)
-  }
+  dormer(out, east.f, s.right, 6, 'w', 1.5, fine)
+  for (const u of [4.85, 35.6]) dormer(out, yard.f, s.back, u, 'pw', 2.0, fine)
+  // four bays with gables of their own climb from the yard into the roof
+  const [v, top] = [13.3, 14.6],
+    small = [2, 6].map(seed => windows(sash(0.95, 1.3, PALE, { deep: 0.2, seed }), fine)),
+    attic = windows(sash(0.95, 1.1, PALE, { deep: 0.2, seed: 12 }), fine)
+  BAYS.forEach((c, i) => {
+    const [a, b] = [c - HALF, c + HALF],
+      list = [-1.05, 1.05].flatMap((x, k) => [...SILLS.map((y, n) => small[(i + k + n) % 2](c + x, y + 0.1)), attic(c + x, 11.65)])
+    bay(out, yard.f, [a, b, DEEP], [[b, v], [c, top], [a, v]], WALL, list, fine, [s.back.eave, s.back.eave - DEEP * s.back.tan]) // prettier-ignore
+    wing(out, yard.f, s.back, { u0: a, u1: b, d: DEEP, v, top, over: 0.25, wall: WALL, tile: RED, soffit: GUTTER, gutter: GUTTER }, fine)
+  })
+  const FLOORS = [1.62, 4.62, 7.62]
+  for (let i = 0; i < 3; i++) balconies(out, yard.f, [BAYS[i] + HALF, BAYS[i + 1] - HALF, DEEP - 0.3], FLOORS, fine, true)
+  balconies(out, yard.f, [33.8, 39.3, DEEP], FLOORS, fine)
+  balconies(out, yard.f, [3, 6.9, 1.15], [3.55], fine)
   for (const [u, d] of [
     [3.2, -5.2],
     [17.0, -5.1],
@@ -202,6 +273,7 @@ export function reihe(fine: boolean) {
   for (const u of [13.3, 26.6]) pipe(out, f, u, 10.45, 0.35, OVER + 0.07)
   for (const [u, t] of [[5.75, '22a'], [18.8, '22'], [35.3, '20']] as const) letters(out, f, u, 2.72, 0.5, 0.26, t, '#e2e0da', 0.02) // prettier-ignore
   for (const u of [2.4, 6.6, 11.3, 15.4, 20, 24.7, 28.6, 33.3]) roofWindow(out, f, u, 1.15, s.front.eave, s.front.tan, 0.6, 0.85)
+  roofWindow(out, yard.f, 38, 1.15, s.back.eave, s.back.tan, 0.9, 0.9)
   return out
 }
 
@@ -218,19 +290,22 @@ export function no8(fine: boolean) {
   skin(out, f, rect(0, -0.8, L, 11), WALL, holes, fine, 0, 0.2)
   bump(out, f, 0, -0.8, L, 11)
   if (fine) foot(out, f, L, 0.5)
-  const north = side(out, B, at(L, BACK), 11, WALL, [small], fine)
-  side(out, at(0, BACK), A, 11, WALL, [], fine)
-  const yard = side(out, at(L, BACK), at(0, BACK), 11, WALL, [{ o: sash(1.15, H, PALE, { deep: 0.24, seed: 6 }), at: [2.2, 5.2, 8.4, 11], v: SILLS }], fine) // prettier-ignore
+  const north = side(out, B, at(L, BACK), 11.2, WALL, [small], fine),
+    south = side(out, at(0, BACK), A, 11.2, WALL, [], fine)
+  const yard = side(out, at(L, BACK), at(0, BACK), 11, WALL, [{ o: sash(1.15, H, PALE, { deep: 0.24, seed: 6 }), at: [1.8, 8.2, 11], v: SILLS }, { o: sash(1.9, 2.15, PALE, { deep: 0.24, sill: null, sashes: [0.5, 0.5], seed: 16 }), at: [4.3], v: [1.68, 4.68, 7.68] }], fine) // prettier-ignore
   const s = hip(out, f, [0, L, 0, BACK], { low: LOW, over: OVER, from: 3.3, to: 13.8, d: -5.33, top: 16.1, tile: RED, edge: GUTTER }, fine)
   cove(out, f, [[0, -8.4], [0, 0], [L, 0], [L, BACK], [4.4, BACK]], 10.22, 10.46, OVER, WALL, fine, GUTTER) // prettier-ignore
   for (const u of [5.0, 12.65]) dormer(out, f, s.front, u, 'ww', 2.65, fine)
   dormer(out, north.f, s.right, 5.3, 'w', 1.3, fine)
-  dormer(out, yard.f, s.back, 8.5, 'ww', 2.4, fine)
+  dormer(out, south.f, s.left, 5.1, 'w', 1.5, fine)
+  for (const u of [5.5, 11.2]) dormer(out, yard.f, s.back, u, 'pw', 1.95, fine)
+  balconies(out, yard.f, [1, 6, 1.35], [1.62, 4.62, 7.62], fine)
   const p = f.at(8.85, 0, -2.3)
   chimney(out, p[0], p[1], Z + 12, Z + 14.6, 1.0, 0.55, Math.atan2(f.t[1], f.t[0]), clinker('#7a4a3c'), fine ? 2 : 0)
   if (!fine) return out
   for (const u of [0.2, L - 0.2]) pipe(out, f, u, 10.45, 0.65, OVER + 0.07)
   letters(out, f, 6.95, 2.72, 0.22, 0.26, '8', '#e2e0da', 0.02)
   for (const u of [2.9, 7.3, 10.5, 14.9]) roofWindow(out, f, u, 1.15, s.front.eave, s.front.tan, 0.6, 0.85)
+  for (const u of [1.8, 7.2]) roofWindow(out, yard.f, u, 1.15, s.back.eave, s.back.tan, 0.9, 0.9)
   return out
 }

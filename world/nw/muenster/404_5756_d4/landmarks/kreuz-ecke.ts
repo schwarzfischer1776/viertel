@@ -15,7 +15,6 @@ import {
   flank,
   foot,
   gridAt,
-  house,
   letters,
   line,
   number,
@@ -29,6 +28,7 @@ import {
 import { ivy } from './ivy.ts'
 import {
   BRICK,
+  closed,
   creeper,
   entry,
   FRAME,
@@ -336,7 +336,7 @@ export function ecke(fine: boolean) {
       [C, [176.8, 75.9]],
       [[176.8, 75.9], A],
     ], // prettier-ignore
-    out = house(
+    out = closed(
       PLAN.b0562,
       {
         ...BARE,
