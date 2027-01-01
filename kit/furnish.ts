@@ -10,6 +10,7 @@ import type { Recipe, Survey } from './types.ts'
 import { SPECIES, speciesOf } from './species.ts'
 import { lilyPads, reedTuft } from './shore.ts'
 import { plantBed } from './beds.ts'
+import { eased, railings } from './joints.ts'
 
 type P2 = [number, number]
 const cmPath = (p: number[]): P2[] => {
@@ -320,12 +321,12 @@ export function furnish(s: Survey, r: Recipe | undefined, g: Ground, site: Site,
   }
 
   // ---- bridges
-  for (const b of s.bridges) {
-    // deck, rails and what carries people go together
-    if (r?.removeBridges?.some(([x, y, R]) => toBridge(b, x, y) < R)) continue
+  // deck, rails and what carries people go together
+  const bridges = s.bridges.flatMap(b => {
+    if (r?.removeBridges?.some(([x, y, R]) => toBridge(b, x, y) < R)) return []
     const p: V3[] = []
     for (let i = 0; i + 2 < b.p.length; i += 3) p.push([b.p[i] / 100, b.p[i + 1] / 100, b.p[i + 2] / 100 + 0.05])
-    if (p.length < 2) continue
+    if (p.length < 2) return []
     const w = b.w / 200,
       wood = b.s === 'wood',
       big = w > 2.2,
@@ -340,6 +341,11 @@ export function furnish(s: Survey, r: Recipe | undefined, g: Ground, site: Site,
               : 'paving',
       T = big ? 0.7 : 0.28,
       side: Paint = wood ? { mat: 'wood', tint: '#5f4730' } : big ? { mat: 'ashlar', tint: '#a99d86' } : { mat: 'metal', tint: '#5f676a' }
+    return [{ p, w, wood, big, deck, T, side }]
+  })
+  for (const [i, p] of eased(bridges).entries()) bridges[i].p = p
+  const { rails, corners } = railings(bridges, (x, y) => (x < 0 || y < 0 || x > 250 || y > 250 ? null : g.z(x, y)))
+  for (const [i, { p, w, wood, big, deck, T, side }] of bridges.entries()) {
     m.solid = true
     sweep(
       m,
@@ -351,6 +357,7 @@ export function furnish(s: Survey, r: Recipe | undefined, g: Ground, site: Site,
       0,
       deck,
     )
+    for (const c of corners) if (c.deck === i) m.face(c.at)
     m.solid = false
     sweep(
       m,
@@ -382,13 +389,16 @@ export function furnish(s: Survey, r: Recipe | undefined, g: Ground, site: Site,
       0,
       side,
     )
-    const off = mitres(
-      p.map(q => [q[0], q[1]] as V2),
-      false,
-    )
-    for (const e of [-1, 1]) {
-      const rail = p.map((q, i): P2 => [q[0] + off[i][0] * (w - 0.08) * e, q[1] + off[i][1] * (w - 0.08) * e]),
-        zz = p.map(q => q[2])
+    for (const c of corners)
+      if (c.deck === i) {
+        const [o, a, d] = c.at,
+          low = (q: V3): V3 => [q[0], q[1], q[2] - T]
+        m.face([low(a), low(d), d, a])
+        m.face([low(o), low(d), low(a)])
+      }
+    for (const run of rails[i]) {
+      const rail = run.map((q): P2 => [q[0], q[1]]),
+        zz = run.map(q => q[2])
       if (big && !wood) {
         const q3 = rail.map((q, i): V3 => [q[0], q[1], zz[i]])
         sweep(
@@ -436,16 +446,22 @@ export function furnish(s: Survey, r: Recipe | undefined, g: Ground, site: Site,
           })
         fence(m, f, z3, 1.1, wood ? 0.4 : 0.115, fine, wood)
       }
+      // the boxes that hold people back are level: on a slope short ones follow it, or the upper half would lie below the deck
       for (let i = 1; i < rail.length; i++) {
         const a = rail[i - 1],
-          c = rail[i]
-        solid(
-          [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (zz[i] + zz[i - 1]) / 2],
-          Math.hypot(c[0] - a[0], c[1] - a[1]),
-          0.15,
-          1.1,
-          Math.atan2(c[1] - a[1], c[0] - a[0]),
-        )
+          c = rail[i],
+          long = Math.hypot(c[0] - a[0], c[1] - a[1]),
+          n = Math.max(1, Math.ceil(Math.min(Math.abs(zz[i] - zz[i - 1]) / 0.3, long / 0.4)))
+        for (let k = 0; k < n; k++) {
+          const f = (k + 0.5) / n
+          solid(
+            [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, zz[i - 1] + (zz[i] - zz[i - 1]) * f],
+            long / n,
+            0.15,
+            1.1,
+            Math.atan2(c[1] - a[1], c[0] - a[0]),
+          )
+        }
       }
     }
   }
