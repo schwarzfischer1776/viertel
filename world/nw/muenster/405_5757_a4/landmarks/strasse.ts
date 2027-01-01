@@ -1343,7 +1343,8 @@ function build({ fine }: Context): Part {
 
   // edges, last because they are many
   const r = random('kerbs')
-  for (const l of KERBS) kerb(m, l, r)
+  // the last one is that of Schlossplatz (schlossplatz-strasse.ts)
+  for (const l of KERBS.slice(0, -1)) kerb(m, l, r)
   skin(m)
   leaves(m, KERBS[0].slice(1, -9), 260, 'south', 0.027)
   leaves(

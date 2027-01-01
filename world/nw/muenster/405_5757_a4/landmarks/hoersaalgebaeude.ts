@@ -10,6 +10,7 @@ import { box, Face, lathe, prism, tube } from '../../../../../kit/shapes.ts'
 import type { WindowLook } from '../../../../../kit/types.ts'
 import { line, rect } from './fronts.ts'
 import { flip } from './gasse.ts'
+import { forecourt } from './hoersaal-vorplatz.ts'
 
 const aggregate: Paint = { mat: 'roof-flat', tint: '#a29b8f', uv: 1.6 },
   /** The parapet has gone darker than the band under the roof. */
@@ -96,65 +97,25 @@ export default landmark({
       slab(x0, y0, x1, y1, -0.8, z + 0.8, p)
       box(out.hit, [(x0 + x1) / 2, (y0 + y1) / 2, -0.8], x1 - x0, y1 - y0, z + 0.8)
     }
-    // The white retaining wall follows the raised pavement. The windows are on the courtyard side.
     const W = 27.12,
       D = 27.6,
       E = 44.45,
-      S = -20.75,
-      /** Where the white wall ends, at the corner of the Bäckergasse. */ N = 46.24
+      S = -20.75
     box(out.hit, [W / 2, D / 2, -1], W, D, 6.09)
     box(out.hit, [(W + E) / 2, (S + D) / 2, -1], E - W, D - S, 10.44)
+    // aggregate down to a low white base, in panels as wide as a formwork, every one weathered its own way
     const street = wall(out, [0, D], [0, 0], -1, 5.08, aggregate, [], fine)
-    street.block(m, 0, -0.9, D, 4.14, -0.02, 0.16, white)
+    street.block(m, 0, -0.9, D, 2.86, -0.02, 0.05, white)
     if (fine) {
-      street.block(m, 0, 3.54, D, 3.565, 0.152, 0.168, aluminium)
+      street.panel(m, 0, 2.86, D, 2.885, 0.052, night)
       for (let i = 1; i < 12; i++) {
         const u = (i * D) / 12
-        street.block(m, u - 0.012, 4.14, u + 0.012, 4.99, -0.01, 0.012, aluminium)
-        street.block(m, u - 0.009, 0.3, u + 0.009, 4.135, 0.153, 0.17, { mat: 'concrete', tint: '#c5c6c1' })
+        street.block(m, u - 0.012, 2.89, u + 0.012, 4.99, -0.01, 0.008, i % 3 ? aluminium : { mat: 'concrete', tint: '#b5afa3' })
       }
-      for (const [y, z] of [
-        [4.38, 3.05],
-        [40.1, 3.12],
-      ])
-        out.signs.push({ text: '46', kind: 'letters', at: [-3.34, y, z], bearing: 270, w: 0.51, h: 0.31, fg: '#343739' })
+      for (let u = 0.3; u < D - 1.5; u += 1.55)
+        out.stain('ledge', street, u, 3.1 + ((u * 7) % 1.1), u + 1.2, 4.99, 0.35 + ((u * 3.7) % 0.5))
     }
-
-    // A flight from Schlossplatz reaches the high path beside the lower hall.
-    for (let i = 0; i < 11; i++) step(-3.13, -5.22 + i * 0.34, -0.03, -4.88 + i * 0.34, 1.15 + i * 0.17)
-    step(-3.13, -1.48, -0.035, D, 2.85, white)
-    step(-3.31, -1.5, -3.06, N, 3.54, render)
-    // behind it the old garden, a storey above the pavement; the survey lets it slope down to the wall
-    step(-3.13, D, -1.5, N - 1.6, 2.2, { mat: 'soil', tint: '#6d6152' })
-    for (let i = 0; i < 11; i++) step(-3.31, -5.22 + i * 0.34, -3.08, -4.88 + i * 0.34, 1.84 + i * 0.17, white)
-    if (fine) {
-      slab(-3.34, -1.5, -3.04, N, 3.51, 0.06, edge)
-      slab(-3.33, -1.5, -3.3, D, 2.48, 0.027, aluminium)
-      for (const i of [0, 5, 10])
-        tube(
-          m,
-          [
-            [-0.18, -5.05 + i * 0.34, 1.13 + i * 0.17],
-            [-0.18, -5.05 + i * 0.34, 2.1 + i * 0.17],
-          ],
-          0.034,
-          8,
-          aluminium,
-        )
-      tube(
-        m,
-        [
-          [-0.18, -5.34, 2.1],
-          [-0.18, -5.05, 2.1],
-          [-0.18, -1.65, 3.8],
-          [-0.18, -0.12, 3.8],
-        ],
-        0.046,
-        9,
-        aluminium,
-        true,
-      )
-    }
+    forecourt(out, W, D, fine)
     wall(out, [W, D], [0, D], -1, 5.07, aggregate, [], fine)
     roof(0, 0, 20.65, D, 5.09)
     roof(20.78, 0, 6.34, D, 4.74)
@@ -200,12 +161,8 @@ export default landmark({
         for (const x of [u - 0.106, u + 0.106]) f.block(m, x - 0.029, sill + 0.73, x + 0.029, sill + 1.38, -0.24, -0.078, edge)
       }
     }
-    elevation([0, 0], [W, 0], 4.74, 11, 0.12, [5, 6, 7], 2, 9)
+    wall(out, [0, 0], [W, 0], -1, 4.99, aggregate, [], fine)
 
-    step(5, -0.87, 22.3, 0.03, 0.105, white)
-    step(5, -1.3, 22.3, -0.87, -0.085)
-    step(5, -1.73, 15.2, -1.3, -0.27)
-    slab(0, 0, 20.65, 0.21, 4.64, 0.35, aggregate)
     elevation([W, 0], [W, S], 9.44, 9, 2.03, [], 1)
     elevation([W, S], [E, S], 9.44, 7, 1.25, [])
     roof(W, S, E - W, D - S, 9.47)
@@ -299,7 +256,7 @@ export default landmark({
     glazing(north.f, 0, 2.3, 2, FLOOR, 1)
     band(north.f, north.L, 4)
     north.f.panel(m, 2.3, FLOOR, north.L, CASE, 0, render)
-    glazing(west.f, 0, west.L, 12, 5)
+    glazing(west.f, 0, west.L, 16, 5)
     band(west.f, west.L, 6)
     if (fine) {
       for (let u = 3.38; u < north.L - 0.5; u += 1.08)
@@ -388,7 +345,6 @@ export default landmark({
     for (const y of [-21.43, -16.57, -11.71, -1.99]) out.put(pier, [24.63, y, 0])
     for (const x of [28.58, 34.03, 39.48, 44.93]) out.put(pier, [x, -21.43, 0])
     if (fine) {
-      out.signs.push({ text: 'Hörsäle', at: [16, -0.018, 3.99], bearing: 180, kind: 'letters', w: 2.45, h: 0.46, fg: '#313936' })
       for (let i = 0; i < 4; i++) slab(24.61, -18.95 + 5 * i, 26.67, -18.8 + 5 * i, 3.48, 0.08, edge)
     }
     return out

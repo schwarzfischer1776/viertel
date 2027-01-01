@@ -10,7 +10,10 @@ const LIFT = 0.024,
   SLAB = 0.018,
   GUTTER = 0.165
 /** Top of the asphalt. */
-export const lay = (x: number, y: number) => road(x, y) + LIFT
+/** Two stop lines of the survey lie a metre beside the real ones. On Schlossplatz the asphalt swells by three centimetres over them. */
+const swell = (x: number, y: number) =>
+  x > 50 ? 0 : 0.03 * [108.8, 135.5].reduce((k, c) => Math.max(k, Math.min(1, Math.max(0, 1.5 - Math.abs(y - c) / 2.2))), 0)
+export const lay = (x: number, y: number) => road(x, y) + LIFT + swell(x, y)
 
 // ---- where it lies
 const SOUTH = beside(KERBS[0], -GUTTER),
@@ -59,7 +62,7 @@ export const floor = (x: number, y: number) =>
 export const onRoad = (x: number, y: number) => (contains(ASPHALT, x, y) ? lay(x, y) : road(x, y))
 
 /** What of a ring lies between two parallels to an axis. Edges that run back and forth along the cut take nothing away. */
-function cut(ring: readonly V2[], axis: 0 | 1, from: number, to: number): V2[] {
+export function cut(ring: readonly V2[], axis: 0 | 1, from: number, to: number): V2[] {
   let p = ring as V2[]
   for (const [v, k] of [
     [from, 1],
@@ -240,7 +243,7 @@ function drain(m: Mesh, x: number) {
 // ---- paint on the road
 const PAINT: Paint = { mat: 'plain', tint: '#e9e8e2' }
 /** A line `w` wide through these points. */
-function ribbon(m: Mesh, line: readonly V2[], w: number, p: Paint = PAINT, h = 0.008) {
+export function ribbon(m: Mesh, line: readonly V2[], w: number, p: Paint = PAINT, h = 0.008) {
   const l = stones(line),
     [a, b] = [beside(l, w / 2), beside(l, -w / 2)]
   m.paint(p)
@@ -254,7 +257,7 @@ function ribbon(m: Mesh, line: readonly V2[], w: number, p: Paint = PAINT, h = 0
     )
 }
 /** `on` metres drawn, `off` left out. */
-function broken(m: Mesh, w: number, on: number, off: number, a: V2, b: V2) {
+export function broken(m: Mesh, w: number, on: number, off: number, a: V2, b: V2) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
     at = (d: number): V2 => [a[0] + ((b[0] - a[0]) * d) / L, a[1] + ((b[1] - a[1]) * d) / L]
   for (let d = 0; d + on * 0.6 < L; d += on + off) ribbon(m, [at(d), at(Math.min(L, d + on))], w)
@@ -354,7 +357,7 @@ function marks(m: Mesh) {
 }
 
 /** A crack: thin, dark, never straight. */
-function crack(m: Mesh, line: readonly V2[], w: number) {
+export function crack(m: Mesh, line: readonly V2[], w: number) {
   const q = random(`crack ${line[0]}`),
     l = line.flatMap((a, i) => {
       const b = line[i + 1]
@@ -435,7 +438,7 @@ function wounds(m: Mesh) {
 
 // ---- the pavements
 /** Stones of `a` × `b` metres in rows that run towards `bearing`, `a` being the width of a row and every other row half a stone further. */
-function rows(m: Mesh, field: readonly V2[], bearing: number, a: number, b: number, tint: string) {
+export function rows(m: Mesh, field: readonly V2[], bearing: number, a: number, b: number, tint: string) {
   const w = (bearing * Math.PI) / 180,
     [c, s] = [Math.cos(w), Math.sin(w)],
     // x across the rows, y along them
