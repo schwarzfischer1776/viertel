@@ -914,6 +914,14 @@ function floor(fine: boolean, Z: number, AT: V2): Part {
             [x, y + step],
           ])
           if (cell.length < 3) continue
+          // a piece may have a corner that points inwards: the fan starts where none of its triangles turns over
+          const up = (k: number) =>
+              cell.reduce((least, _, i) => {
+                const [q, r, s] = [cell[k], cell[(k + i) % cell.length], cell[(k + i + 1) % cell.length]]
+                return Math.min(least, (r[0] - q[0]) * (s[1] - q[1]) - (s[0] - q[0]) * (r[1] - q[1]))
+              }, 0),
+            from = cell.map((_, k) => k).reduce((best, k) => (up(k) > up(best) + 1e-9 ? k : best), 0)
+          cell.push(...cell.splice(0, from))
           const v = cell.map(q => {
             const [X, Y] = [q[0] + ox, q[1] + oy]
             return out.m.vert(q[0] - AT[0], q[1] - AT[1], top(q) + more, 0, 0, 1, X * c + Y * s - u0, -X * s + Y * c - v0)
