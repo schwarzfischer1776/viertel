@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
+  "polished": [
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 186, "what": "Hedges on the median with single leaves, stems, daylight at the foot and bare earth" }
+  ],
   "about": "Glass hall of the station, conical stones of the forecourt and the bicycle station on Berliner Platz. Opposite, Windthorststraße runs between its trees and hundreds of bicycles into the old town; behind it Achtermannstraße keeps its oriels of 1900.",
   "view": [143, 92, 62, 10, 66, 2.2],
   "compared": [
@@ -17,6 +20,7 @@
     [56, 104, "near", "Yards between Achtermannstraße and Berliner Platz are assumed from the aerial picture, no free photo shows them."],
     [85, 205, "near", "Two gables with murals are plain plaster: their painters are alive, so the paintings stay out."],
     [103.7, 95.4, "near", "Two works of art with neon letters are left out because the artist died only recently."],
+    [177, 106, "near", "Behind the glass of the hall stands a plain wall: shops, galleries and ceiling are missing, as the surveyed ground rises 3.5 m in there."],
     [150, 162, "green", "Lime and plane leaves are larger than real ones: the kit draws them, no block can change that."],
     [205, 60, "outline", "Roofs of the platforms end at the edge of the block, the next block east is still a draft."]
   ],
