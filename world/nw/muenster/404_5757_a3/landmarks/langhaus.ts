@@ -14,7 +14,7 @@ const A: [number, number] = [33.88, 19.19], // where the front leaves the corner
 /** u along the front from the tower, v into the house */
 const at = (u: number, v: number): V2 => [A[0] + T[0] * u + N[0] * v, A[1] + T[1] * u + N[1] * v]
 
-const BRICK: Paint = { mat: 'brick-fine', tint: '#663a30' },
+const BRICK: Paint = { mat: 'brick-fine', tint: '#5b3f37' },
   PANEL: Paint = { mat: 'metal', tint: '#6b7075' },
   DARK: Paint = { mat: 'metal', tint: '#35383a' },
   CONCRETE: Paint = { mat: 'concrete', tint: '#8d8a83' },
@@ -36,7 +36,7 @@ const FOOT = -1,
 export default landmark({
   title: 'Hüfferstraße 72',
   sources: [
-    'Mapillary, Hüfferstraße, July 2017 (descilla) and August 2023 (VIA_KR)',
+    'Mapillary, Hüfferstraße, July 2017 (descilla) and August 2023 (VIA_KK)',
     'aerial picture and surface model, Geobasis NRW (dl-de/zero-2-0)',
   ],
   at: A,

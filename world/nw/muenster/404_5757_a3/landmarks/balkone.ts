@@ -1,8 +1,12 @@
-// Balconies and loggias on the street side of five houses, and one set-back top floor. The kit puts balconies only on sides away
+// Balconies and loggias on the street side of three houses. The kit puts balconies only on sides away
 // from the street, and these long white bands are what one recognises Hüfferstraße by. The houses themselves stay the kit's.
+// With them stand the modelled fronts of Hüfferstraße (zeile.ts, hotel.ts) and its lamps and signs (hueffer.ts).
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
-import { Face } from '../../../../../kit/shapes.ts'
+import { Face, tube } from '../../../../../kit/shapes.ts'
+import { hotel } from './hotel.ts'
+import { hueffer } from './hueffer.ts'
+import { zeile } from './zeile.ts'
 
 const AT: [number, number] = [172, 88],
   Z = 60.2,
@@ -10,9 +14,9 @@ const AT: [number, number] = [172, 88],
   GREY: Paint = { mat: 'concrete', tint: '#8f8d86' },
   UNDER: Paint = { mat: 'concrete', tint: '#77746d' },
   POST: Paint = { mat: 'paint', tint: '#45484a' },
-  GLASS: Paint = { mat: 'metal', tint: '#8b9794' },
-  BRICK: Paint = { mat: 'brick-fine', tint: '#6b4338' },
-  ATTIC: Paint = { mat: 'metal', tint: '#7d8285' }
+  PANEL: Paint = { mat: 'metal', tint: '#9aa3a2' },
+  BOARD: Paint = { mat: 'metal', tint: '#a9aca9' },
+  BRICK: Paint = { mat: 'brick-fine', tint: '#553a31' }
 
 /** Wall as a sheet between two corners, outside on the right of travel. */
 const sheet = (a: V2, b: V2): Face => {
@@ -22,9 +26,9 @@ const sheet = (a: V2, b: V2): Face => {
 const span = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1])
 
 export default landmark({
-  title: 'Balconies in Hüfferstraße and Paul-Wulf-Weg',
+  title: 'Hüfferstraße: houses, balconies, lamps and signs',
   sources: [
-    'Mapillary, Hüfferstraße, January 2022 (descilla) and August 2023 (VIA_KR)',
+    'Mapillary, Hüfferstraße, January 2022 (descilla) and August 2023 (VIA_KK)',
     'Mapillary, Paul-Wulf-Weg, August 2016 (descilla) and November 2022 (miguel_andrade)',
   ],
   at: AT,
@@ -56,6 +60,48 @@ export default landmark({
         }
       }
     }
+    // its shops have glass from wall to wall: a greengrocer's under a green board, then bicycles under a white one
+    {
+      const f = sheet([142.82, 81.68], [162.21, 93.76]),
+        z0 = 60.6 - Z,
+        D = 0.3
+      for (const [u0, u1, n, board, text, fg] of [
+        [0.15, 9.85, 4, { mat: 'paint', tint: '#4c8a35' }, 'Obst und Gemüse', '#f0d56a'],
+        [13.05, 22.7, 4, WHITE, 'Fahrräder', '#3a3d40'],
+      ] as const) {
+        const w = (u1 - u0) / n
+        f.block(m, u0, z0 - 0.3, u1, z0 + 0.42, 0, D, GREY)
+        f.block(m, u0, z0 + 2.45, u1, z0 + 3.05, 0, D + 0.06, board)
+        f.block(P.hit, u0, z0 - 0.3, u1, z0 + 3.05, 0, D, 'plain')
+        for (let i = 0; i <= n; i++)
+          f.block(m, u0 + i * w - (i ? 0.07 : 0), z0 + 0.42, u0 + i * w + (i < n ? 0.07 : 0), z0 + 2.45, 0, D, WHITE)
+        for (let i = 0; i < n; i++)
+          P.panes.add(
+            f,
+            u0 + i * w + 0.07,
+            z0 + 0.42,
+            u0 + (i + 1) * w - 0.07,
+            z0 + 2.45,
+            D - 0.06,
+            {
+              w: w - 0.14,
+              h: 2.03,
+              sill: 0,
+              sashes: i === 2 ? 2 : 1,
+              transom: 0,
+              bars: [1, 1],
+              frame: '#c9c7be',
+              fw: 0.05,
+              deep: 0,
+              arch: 0,
+              room: 'shop',
+            },
+            (u0 + i * 0.37) % 1,
+          )
+        const c = f.at((u0 + u1) / 2, z0 + 2.75, D + 0.075)
+        P.signs.push({ text, at: c, bearing: 148, w: text.length * 0.27, h: 0.38, kind: 'letters', fg })
+      }
+    }
     // Paul-Wulf-Weg: three floors of loggias between brick piers over garages
     {
       const a: V2 = [93.9, 119.13],
@@ -64,7 +110,15 @@ export default landmark({
         L = span(a, b),
         z0 = 60.34 - Z,
         n = 6
-      for (const z of [2.6, 5.3, 8]) band(f, 0, L, z0 + z, 1.75, GREY, 0.9)
+      for (const z of [2.6, 5.3, 8]) {
+        band(f, 0, L, z0 + z, 1.75, PANEL, 0.72)
+        if (!fine) continue
+        // a rail above the panels that steps up and down between the piers
+        for (let i = 0; i < n; i++) {
+          const [u0, w] = [(L * i) / n + 0.14, L / n - 0.28]
+          tube(m, [[0, 0.98], [0.36, 0.98], [0.44, 0.82], [0.62, 0.82], [0.7, 0.98], [1, 0.98]].map(([k, h]) => f.at(u0 + k * w, z0 + z + h, 1.79)), 0.02, 5, POST) // prettier-ignore
+        }
+      }
       for (let i = 0; i <= n; i++) {
         const u = Math.min(L - 0.24, Math.max(0, (L * i) / n - 0.12))
         f.block(m, u, -0.5, u + 0.24, z0 + 10.6, 0, 1.75, BRICK)
@@ -76,49 +130,23 @@ export default landmark({
       const z0 = 60.65 - Z,
         s = sheet([122.14, 74.28], [132.16, 80.53]),
         w = sheet([114.08, 88.09], [119.58, 78.37])
-      for (const z of [3.5, 6.8]) {
-        band(s, 0, 4.2, z0 + z, 1.2, WHITE)
-        band(w, 5.5, 10.9, z0 + z, 1.2, WHITE)
+      for (const z of [3.5, 6.8]) band(w, 5.5, 10.9, z0 + z, 1.2, WHITE)
+      // on the gable they hang in the middle, with boards of pale metal (two photos of 2022)
+      for (const z of [3.42, 6.2]) {
+        band(s, 4.75, 9.35, z0 + z, 1.1, BOARD, 0.92)
+        if (fine) for (const k of [0.27, 0.57]) s.block(m, 4.75, z0 + z + k, 9.35, z0 + z + k + 0.015, 1.18, 1.184, POST)
       }
+      // a white canopy over the whole width, and the round hole under the ridge
+      s.block(m, 0, z0 + 2.62, 11.75, z0 + 3.02, 0, 0.95, WHITE)
+      m.face(
+        Array.from({ length: 14 }, (_, i) => s.at(5.9 + Math.cos(i * 0.4488) * 0.24, z0 + 11.9 + Math.sin(i * 0.4488) * 0.24, 0.02)),
+        POST,
+      )
     }
-    // the red house with its three pairs of small balconies and the grey floor on top
-    {
-      const f = sheet([169.57, 99.12], [193.78, 114.21]),
-        z0 = 60.21 - Z
-      for (const [u0, u1] of [
-        [1.1, 3.9],
-        [13.6, 16.2],
-        [24.2, 27],
-      ])
-        for (const z of [3.55, 6.6]) band(f, u0, u1, z0 + z, 1.15, GLASS)
-      f.block(m, 10.2, z0 + 9.9, 14.25, z0 + 12.75, -0.3, 0.06, ATTIC)
-      for (const u of [10.6, 12.4])
-        P.panes.add(
-          f,
-          u,
-          z0 + 10.5,
-          u + 1.5,
-          z0 + 12.2,
-          0.1,
-          { w: 1.5, h: 1.7, sill: 0, sashes: 2, transom: 0, bars: [1, 1], frame: '#d8d5cb', fw: 0.06, deep: 0, arch: 0, room: 'home' },
-          u % 1,
-        )
-    }
-    // corner of Hittorfstraße: three white balconies round the corner
-    {
-      const s = sheet([230.15, 140.78], [239.09, 146.14]),
-        e = sheet([239.09, 146.14], [229.45, 161.62]),
-        L = span([230.15, 140.78], [239.09, 146.14]),
-        z0 = 60.61 - Z
-      for (const z of [3.7, 6.6, 9.5]) {
-        s.block(m, 5, z0 + z - 0.18, L + 1.3, z0 + z, 0, 1.3, UNDER)
-        s.block(m, 5, z0 + z - 0.2, L + 1.38, z0 + z + 0.98, 1.3, 1.38, WHITE)
-        s.block(m, 5, z0 + z, 5.08, z0 + z + 0.98, 0, 1.3, WHITE)
-        e.block(m, 0, z0 + z - 0.18, 3.4, z0 + z, 0, 1.3, UNDER)
-        e.block(m, -1.3, z0 + z - 0.2, 3.4, z0 + z + 0.98, 1.3, 1.38, WHITE)
-        e.block(m, 3.32, z0 + z, 3.4, z0 + z + 0.98, 0, 1.3, WHITE)
-      }
-    }
-    return new Part().put(P, [-AT[0], -AT[1], 0])
+    return new Part()
+      .put(P, [-AT[0], -AT[1], 0])
+      .put(zeile(fine), [-AT[0], -AT[1], -Z])
+      .put(hueffer(fine), [-AT[0], -AT[1], -Z])
+      .put(hotel(fine), [-AT[0], -AT[1], -Z])
   },
 })
