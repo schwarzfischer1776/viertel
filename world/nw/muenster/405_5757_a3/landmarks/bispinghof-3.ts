@@ -5,7 +5,7 @@ import { add, normalOf } from '../../../../../kit/mesh.ts'
 import { box, compass, Face, lathe, mitres, prism, random, sweep, tube } from '../../../../../kit/shapes.ts'
 import { FAR_UP, pantiles, SHALLOW } from './bispinghof-9.ts'
 import { grid, ridge, ring, shed, windows, type Span } from './fassade.ts'
-import { bins } from './werkstatt.ts'
+import { bins, workshop } from './werkstatt.ts'
 
 const BRICK: Paint = { mat: 'brick', tint: '#784b3a' },
   /** Bricks standing on end over the windows. */ SOLDIER: Paint = { mat: 'brick', tint: '#7d4838', turn: true },
@@ -121,9 +121,9 @@ function wreath(m: Mesh, f: Face, u: number, v: number, a: number, b: number, pr
 }
 
 export default landmark({
-  title: 'Bispinghof 3, former state insurance office of 1910',
+  title: 'Bispinghof 3, former state insurance office of 1910, with the workshop in its yard',
   sources: [
-    'Geobasis NRW LoD2, DENW49AL00009OFs, and the official aerial picture',
+    'Geobasis NRW LoD2, DENW49AL00009OFs and DENW49AL00009OJ4, and the official aerial picture',
     'https://commons.wikimedia.org/wiki/File:Bispinghof_2-3_EhemLandesversicherungsanstalt_B_IMG_0792.jpg (RoxFuchs, CC BY-SA 4.0)',
     'https://commons.wikimedia.org/wiki/File:Bispinghof2-3_EhemLandesversicherungsanstalt_C_IMG_9744a.jpg (RoxFuchs, CC BY-SA 4.0)',
     'https://commons.wikimedia.org/wiki/File:Bispinghof2-3_EhemLandesversicherungsanstalt_A_IMG_9739a.jpg (RoxFuchs, CC BY-SA 4.0)',
@@ -1946,6 +1946,8 @@ export default landmark({
       fence(cf, 11, courtL - 2)
       fence(north, 2.2, northL - 2)
     }
+    // the workshop across the yard
+    out.put(workshop(fine), [206.815, 1.93, 0], ((180 - 149.8) * Math.PI) / 180)
     return out
   },
 })
