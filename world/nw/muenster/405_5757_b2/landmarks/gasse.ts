@@ -896,7 +896,10 @@ function floor(fine: boolean, Z: number, AT: V2): Part {
       (q[1] < 250
         ? 0.02 * (q[1] - 249)
         : Math.min(0.05, 0.02 + 0.035 * (q[1] - 250)) + ((q[0] > 103 && q[0] < 124 && q[1] > 258.5) || q[0] > 155 ? 0.012 : 0)),
-    lay = (area: V2[], tint: string, rows: number, more = 0) => {
+    lay = (shape: V2[], tint: string, rows: number, more = 0) => {
+      // against the clock, or the blocks look down
+      const turn = shape.reduce((s, q, i) => s + q[0] * shape[(i + 1) % shape.length][1] - shape[(i + 1) % shape.length][0] * q[1], 0),
+        area = turn > 0 ? shape : [...shape].reverse()
       const a = ((90 - rows) * Math.PI) / 180,
         [c, s] = [Math.cos(a), Math.sin(a)],
         [xs, ys] = [area.map(q => q[0]), area.map(q => q[1])],
