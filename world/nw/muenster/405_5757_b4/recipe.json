@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6", "GPT-6"],
+  "polished": [
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 174, "what": "The way from the Aa to the library: stairs, terrace, railing, gates and the steps to Spiegelturm" }
+  ],
   "about": "From the glass entrance of the Universitäts- und Landesbibliothek through the garden by the Aa to the sandstone tower of Liebfrauen and the narrow lane beside the Diözesanbibliothek.",
   "view": [1.75, 15.23, 335, 9.1, 57.5, 5.63],
   "compared": [
@@ -10,20 +13,26 @@
     { "view": [9.45, 12.78, 312.82, 0.05, 48.08, 4.94], "photo": "https://commons.wikimedia.org/wiki/File:ULB_Münster_Entrance.JPG", "by": "Florian Adler, CC BY-SA 3.0", "differs": "Looking past the entrance to the skybridge. The 2009 door had a different hood. Current mapped lamps, seats and bins differ, the closest pole is farther right and direct sunlight crosses the plaza." },
     { "view": [84.96, 191.27, 86.19, 0.02, 23.59, 1.73], "photo": "https://commons.wikimedia.org/wiki/File:Muenster_Ueberwasserkirche_main_portal.jpg", "by": "Ymblanter, CC BY-SA 4.0", "differs": "Matched the lower crop at the twin doors. They are shut here. The canopies and ironwork are simpler, figures omitted, and the west face is in deeper shade." },
     { "view": [100.08, 234.95, 174.79, -1.59, 22.28, 1.69], "photo": "https://commons.wikimedia.org/wiki/File:Münster,_Weg_zwischen_Liudgerhaus_und_Diözesanbibliothek_--_2016_--_3896.jpg", "by": "Dietmar Rabich, CC BY-SA 4.0", "differs": "Matched the central crop looking south along the diocesan library. The surveyed ground spreads the rise over a longer slope, Liudgerhaus beyond the block has simpler windows and the bikes and trees beyond the lane differ." },
-    { "view": [172.28, 159.27, 302.75, 0.68, 22.54, 1.84], "photo": "https://commons.wikimedia.org/wiki/File:Münster,_Überwasserkirche,_2011-11_CN-06.jpg", "by": "kaʁstn, CC BY-SA 3.0 DE", "differs": "Lower crop across the square. The sun catches more of the south wall, the stone is less mottled and the summer trees have leaves. The temporary vans are absent." }
+    { "view": [172.28, 159.27, 302.75, 0.68, 22.54, 1.84], "photo": "https://commons.wikimedia.org/wiki/File:Münster,_Überwasserkirche,_2011-11_CN-06.jpg", "by": "kaʁstn, CC BY-SA 3.0 DE", "differs": "Lower crop across the square. The sun catches more of the south wall, the stone is less mottled and the summer trees have leaves. The temporary vans are absent." },
+    { "view": [103.5, 44.85, 44.1, 0, 15, 1.7], "photo": "https://commons.wikimedia.org/wiki/File:Münster,_Aaseitenweg_--_2022_--_0413.jpg", "by": "Dietmar Rabich, CC BY-SA 4.0", "differs": "River path at the garden gate, framed slightly wider than the photo. The footbridge sits about 0.4 m lower and its railing is straighter. The ivy on the abutment and the bare winter branches are missing, the hedge is clipped and darker, and the path is smoother." }
   ],
   "problems": [
     [1.7, 28.34, "near", "The ULB glass reflects sky more than its surroundings. The mezzanine, shelves and desk are visible approximations. The revolving door is static."],
     [100.08, 234.95, "ground", "The Diözesanbibliothek passage rises on a continuous slope. The real landing is flatter near the second light."],
     [191.8, 130.7, "near", "The gallery has square shop windows and five upper lights instead of the seven visible from Spiegelturm."],
-    [125.5, 75.5, "near", "Canopy hides the footbridge. Its landings are surveyed, but the rise, rail profile and supports are inferred."]
+    [20, 1.5, "near", "No ground photo of the library stairs was found. Heights are measured; the brick of the terrace wall and the parapet height are inferred."],
+    [172, 118, "near", "Steps, rails and pram track to Spiegelturm follow OpenStreetMap and the terrain. Stone, track and planted slope are inferred."],
+    [125.5, 75.5, "near", "Against the 2022 photo the footbridge sits about 0.4 m low. Its rail profile and supports are inferred."],
+    [20, 1.5, "near", "No ground photo of the library stairs was found. Heights are measured; the brick of the terrace wall and the parapet height are inferred."],
+    [172, 118, "near", "Steps, rails and pram track to Spiegelturm follow OpenStreetMap and the terrain. Stone, track and planted slope are inferred."]
   ],
   "landmarks": [
     { "src": "ueberwasser", "replaces": ["UUID_5a0cd3c5-45c2-4df8-97d4-daeffd0dacaa", "UUID_51f96b08-f7d6-437e-b1c8-6b0faf4ca88a", "UUID_7d9bd71c-ebd6-421b-9b9b-33e1c8b8e68e", "UUID_826debb4-1969-4018-9180-46b64ac116c0", "UUID_1b125d71-f321-4cf9-8891-cd55c459503e", "UUID_e2089852-a01d-4c49-b59d-9404ddcfaf2f", "UUID_a9356c8f-6138-4a2d-a6dd-2257988f8b4e", "UUID_36ffd586-8d93-47c4-b656-f2bc52f6e49b", "UUID_7af9a751-f8cf-44a8-be01-b634fa054288", "UUID_c91a7c2c-31ba-44ad-ba4c-92a8fdc9e95d", "UUID_f3f53f13-0667-4c46-aa00-eeaf30a43350", "UUID_00e73eeb-c986-4cdf-b608-03926f43f0a4", "UUID_4e8c7514-7ba5-413a-a3c4-c7a0d5b711ea", "UUID_776dc737-149e-4910-bea1-a6a92fc9860b", "UUID_926d5f47-b3a0-484a-801f-d9c5d46f1aab", "UUID_ad25089b-ce65-4b16-bbaf-3b0e177351af", "UUID_418b1b96-1ecd-4258-8bd7-d512a12a9e24", "UUID_fcd0083c-a49b-4c92-b9b0-15b613e2a6ae", "UUID_02329e25-e3f4-4aa0-a6d0-7c46e044c4d7", "UUID_08835c98-1f08-45f1-ade2-9ef267276fae", "UUID_a24a8ee0-1bf3-40ce-bf18-843ac0bd6df3", "UUID_93c3eb3c-9e34-41e4-8209-3b5fcff5cd05", "UUID_86633dd4-70af-412f-969b-aea88dd3258b", "UUID_fa89a255-ad48-4985-95d0-dc30b76245ab", "UUID_d82cc8a8-265f-481a-9f06-9a81b6fd7a65", "UUID_05c7a231-952c-4caa-9ae9-4710e874922b", "UUID_f361d6be-c8dd-4df0-b329-777fe71af171", "UUID_830776ea-5f44-46e9-a647-9898c374fe0c", "UUID_fff2ced0-f21b-476a-a65b-5c0eb465bde3", "UUID_e0413c12-a0fc-427b-a785-bcc36be7c0ab", "UUID_1c6c5f81-f549-43c5-9b52-f27260e41aa6", "UUID_0bc17706-8e07-4d11-921e-36e74eee8426", "UUID_e8b72efb-7659-4e3e-92ad-65b7a8049680"] },
     { "src": "philosophikum", "replaces": ["UUID_d3b88447-536b-4d66-89a4-9fba05ee4c21", "UUID_3d65871b-22a3-4880-9b71-c7325ae3352c", "UUID_387a5616-884f-4234-a422-91fcf44f6f01", "UUID_3b554e99-b31f-4222-9ab1-5b925feef904", "UUID_614922bf-37da-438c-83cf-6a7b263ffb91"] },
     { "src": "dioezesanbibliothek", "replaces": ["UUID_e5e03838-e93e-415d-9ec1-bb6f373eca57", "UUID_0f5afd76-5ab5-4d26-9deb-218b49a26b67"] },
     { "src": "landesbibliothek", "replaces": ["DENW49AL00009OK4", "DENW49AL00009OKd", "UUID_ccb9b17f-4e58-431b-b076-38011876949c", "UUID_e6fe93eb-dc92-4a3b-956a-f26f3a4820ae", "UUID_211d1423-3898-4309-90ed-c7f6a77dae0c", "UUID_da017f59-d9d5-4d33-b828-c1899eba9dde", "UUID_1f298ecd-ec17-4a84-9d49-3e9d537f9a2f"], "wear": 0.66 },
-    { "src": "aasteg" }
+    { "src": "aasteg" },
+    { "src": "aaufer" }
   ],
   "buildings": {
     "DENW49AL00009MQd": { "style": "town-brick", "wall": { "mat": "brick-fine", "tint": "#81493a" }, "floors": 4, "roof": { "mat": "roof-tile", "tint": "#a7644d" }, "bay": 2.08, "win": { "w": 1.04, "h": 1.86, "sashes": 1, "transom": 0, "bars": [1, 1], "frame": "#e9e2d5", "deep": 0.19 }, "dormers": "shed", "edge": 1, "base": { "mat": "dressed", "tint": "#b4a48f" }, "baseH": 0.43, "trim": { "mat": "dressed", "tint": "#d2c6af" }, "winGround": { "h": 2.05 }, "course": "ground", "surround": "sill", "door": "panel", "doorPaint": { "mat": "paint", "tint": "#a1937c" }, "sides": { "4,152.8": { "doors": [{ "at": 11.09, "w": 1.54, "h": 2.83, "kind": "panel" }] } } },
@@ -213,7 +222,16 @@
     { "s": "paving", "r": "walk", "rows": 13.275, "tint": "#706d65", "p": [[170.85, 0.24], [171.2, 0.16], [173.07, 8.07], [172.71, 8.16]] },
     { "s": "paving", "r": "walk", "rows": 13.275, "tint": "#706d65", "p": [[175.31, 0.24], [175.66, 0.16], [177.3, 7.07], [176.94, 7.16]] },
     { "s": "paving", "r": "walk", "rows": 13.275, "tint": "#706d65", "p": [[179.78, 0.24], [180.13, 0.16], [181.53, 6.08], [181.17, 6.16]] },
-    { "s": "paving", "r": "walk", "rows": 13.275, "tint": "#706d65", "p": [[184.24, 0.24], [184.59, 0.16], [185.76, 5.08], [185.4, 5.16]] }
+    { "s": "paving", "r": "walk", "rows": 13.275, "tint": "#706d65", "p": [[184.24, 0.24], [184.59, 0.16], [185.76, 5.08], [185.4, 5.16]] },
+    { "s": "grass", "r": "green", "p": [[56, 0], [80, 0], [81.5, 12.5], [86.3, 15.9], [93.9, 13.9], [120.2, 55.3], [121, 60.5], [101, 59], [62, 14]], "under": true },
+    { "s": "forest", "r": "green", "p": [[54, 0], [61.1, 0], [66.1, 7.2], [77, 20.6], [97, 42.2], [117.5, 61.8], [138.2, 78.5], [149.4, 87.7], [157.3, 98.2], [169.6, 117.2], [178.9, 130], [184, 137.5], [178, 139], [152, 104], [121, 78], [74, 31]], "under": true },
+    { "s": "forest", "r": "green", "p": [[160.6, 95.4], [170.5, 110], [176, 117.9], [178, 121], [173.6, 118.2], [168.3, 109.2], [160.2, 96.5]], "under": true },
+    { "s": "forest", "r": "green", "p": [[9.9, 0], [17.4, 0], [17.9, 1.6], [18, 10], [14.9, 11.2], [13.7, 10.6]] },
+    { "s": "grass", "r": "green", "p": [[21.7, 0], [26, 0], [21.8, 1.25]] },
+    { "s": "grass", "r": "green", "p": [[26.1, 0], [27.8, 0], [31.3, 9.6], [34.3, 20.2], [32, 21.2], [28, 10.7], [29.2, 9.3]] },
+    { "s": "paving", "r": "walk", "p": [[27.8, 0], [32.2, 0], [33.4, 5], [35.2, 10], [37.3, 19.3], [34.3, 20.2], [31.3, 9.6]], "tint": "#8d8a84" },
+    { "s": "paving-red", "r": "walk", "p": [[32.2, 0], [36.4, 0], [38.3, 4], [40, 9], [40.3, 14], [43.5, 17.3], [39.6, 18.7], [37.3, 19.3], [35.2, 10], [33.4, 5]], "tint": "#9c8b7b", "rows": 107 },
+    { "s": "forest", "r": "green", "p": [[171.45, 115.55], [173.78, 119.1], [174.85, 120.7], [176.5, 119.9], [174.6, 116.6], [172.1, 113.4]] }
   ],
   "beds": [
     { "of": "cover", "h": 0.39, "p": [[106.3, 166.7], [124.9, 161.8], [124.5, 160.4], [106, 165.4]] },
@@ -246,7 +264,15 @@
     { "of": "shrubs", "h": 1.02, "p": [[50.8, 203.94], [52.58, 203.78], [52.79, 213.72], [51.32, 213.2]] },
     { "of": "cover", "h": 0.42, "p": [[50.86, 218.8], [54.97, 217.45], [56.72, 220.51], [51.54, 220.79]] },
     { "of": "cover", "h": 0.45, "p": [[161.22, 222.6], [161.19, 230.45], [162.37, 230.73], [165.78, 223.73]] },
-    { "of": "grasses", "h": 0.75, "p": [[183.83, 195.33], [186.92, 206.78], [188.78, 205.67], [186.58, 195.07]] }
+    { "of": "grasses", "h": 0.75, "p": [[183.83, 195.33], [186.92, 206.78], [188.78, 205.67], [186.58, 195.07]] },
+    { "of": "cover", "h": 0.35, "p": [[14, 1], [17.1, 1], [17.4, 9.6], [14.8, 9.9]] },
+    { "of": "shrubs", "h": 1.25, "p": [[29.6, 10.3], [30.7, 10], [33.2, 19], [32.2, 19.4]] },
+    { "of": "shrubs", "h": 1.1, "p": [[86.2, 30.9], [90.9, 36.1], [90.1, 36.9], [85.4, 31.8]] },
+    { "of": "cover", "h": 0.4, "p": [[92.2, 37.1], [107.1, 51.6], [106.4, 52.3], [91.4, 37.9]] },
+    { "of": "shrubs", "h": 1.5, "p": [[107.9, 52.3], [116.9, 61], [116.1, 61.9], [107, 53.2]] },
+    { "of": "shrubs", "h": 1.2, "p": [[139, 79], [146.3, 85], [145.5, 85.9], [138.3, 79.9]] },
+    { "of": "cover", "h": 0.45, "p": [[171.9, 115.3], [174, 118.5], [174.95, 120.2], [176, 119.7], [174.3, 116.7], [172.2, 114.1]] },
+    { "of": "shrubs", "h": 0.95, "p": [[163.5, 99.6], [170, 109.4], [169.1, 109.9], [162.6, 100.2]] }
   ],
   "lines": [
     { "k": "reeds", "w": 1.2, "h": 1.08, "p": [[59, 12.6], [72.8, 29], [90.4, 48.5], [100.1, 58.4]] },
@@ -279,11 +305,18 @@
     { "k": "wall", "h": 1.6, "w": 0.12, "p": [[112.48, 72.48], [120.96, 79.02]], "look": "stone" },
     { "k": "wall", "h": 1.6, "w": 0.12, "p": [[123.05, 80.63], [142.24, 95.41]], "look": "stone" },
     { "k": "wall", "h": 1.6, "w": 0.12, "p": [[160.98, 95.06], [153.68, 85.95], [142.85, 77.58], [132.29, 69.35]], "look": "stone" },
-    { "k": "wall", "h": 1.6, "w": 0.12, "p": [[130.14, 67.66], [121.05, 60.55]], "look": "stone" }
+    { "k": "wall", "h": 1.6, "w": 0.12, "p": [[130.14, 67.66], [121.05, 60.55]], "look": "stone" },
+    { "k": "hedge", "h": 2, "w": 0.85, "p": [[39.55, 18.8], [35.7, 20], [32.1, 21.3]] },
+    { "k": "hedge", "h": 1.9, "w": 0.85, "p": [[44.1, 17.5], [54.4, 27.9], [64.2, 38]] },
+    { "k": "hedge", "h": 2.2, "w": 1.1, "p": [[120.6, 58.8], [120.45, 56.2]] },
+    { "k": "hedge", "h": 0.85, "w": 0.8, "p": [[124.9, 62.5], [132.1, 68.1], [139.7, 74.1]] }
   ],
   "lineEdits": [
     { "at": [121.4, 79.36], "r": 1, "k": "wall", "h": 0 },
-    { "at": [131.96, 69.09], "r": 1, "k": "wall", "h": 0 }
+    { "at": [131.96, 69.09], "r": 1, "k": "wall", "h": 0 },
+    { "at": [120.55, 57.2], "r": 0.4, "k": "fence", "h": 0 },
+    { "at": [35, 20.3], "r": 0.6, "k": "hedge", "h": 0 },
+    { "at": [54.1, 27.6], "r": 0.6, "k": "hedge", "h": 0 }
   ],
   "props": [
     ["lamp-old", 71.5, 181, 108],
@@ -352,7 +385,13 @@
     ["bikes", 13.42, 152.95, 66.8, 16],
     ["bikes", 21.43, 156.16, 66.8, 10],
     ["bikes", 135.37, 14.18, 103.3, 4],
-    ["bikes", 143.63, 12.24, 103.3, 4]
+    ["bikes", 143.63, 12.24, 103.3, 4],
+    ["bikes", 34.9, 16.5, 106.7, 10],
+    ["bikes", 33.7, 12.6, 106.7, 10],
+    ["bikes", 32.3, 8.2, 106.7, 10],
+    ["bikes", 31.2, 4.4, 106.7, 10],
+    ["bikes", 30.1, 1, 106.7, 8],
+    ["lamp-park", 40.05, 7.85, 290]
   ],
   "removeProps": [
     [166.8, 192.57, 0.6],
@@ -392,13 +431,16 @@
       [144.5, 80.5, 0.6],
       [230.5, 70.5, 0.6],
       [45.5, 41.5, 0.6],
-      [48.5, 39.5, 0.6]
+      [48.5, 39.5, 0.6],
+      [23.5, 1.5, 0.6],
+      [172.5, 122.5, 0.6]
     ],
     "set": { "6916,19324": "Acer", "13339,22860": "Tilia", "8350,15450": "Carpinus" },
     "add": [
       [163.51, 225.57, 7.6, 2.44, "Carpinus"],
       [29.36, 200.16, 6.2, 2.07, "Acer"],
-      [52.09, 205.91, 6.9, 2.28, "Carpinus"]
+      [52.09, 205.91, 6.9, 2.28, "Carpinus"],
+      [176.6, 118.3, 16.7, 5, "Acer"]
     ]
   },
   "cars": [
