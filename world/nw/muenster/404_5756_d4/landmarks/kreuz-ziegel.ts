@@ -37,7 +37,8 @@ export const TAN = 0.915
  *  wherever that neighbour is lower or ends sooner. */
 export function closed(plan: SurveyBuilding, edit: BuildingEdit, fronts: readonly (readonly [V2, V2])[], fine: boolean): Part {
   const out = house(plan, edit, fronts, fine)
-  seal(out, plan, edit.roof ?? ROOF, edit.eave ?? 0)
+  // 3 cm more than the eaves, so that the strip overlaps the board at the corner
+  seal(out, plan, edit.roof ?? ROOF, (edit.eave ?? 0) + 0.03)
   return out
 }
 
@@ -231,6 +232,7 @@ export function hung(
     v: readonly [number, number]
     shut?: number
     bars?: [number, number]
+    /** The side on which it ends in the wall of a tower, which brings its own face and lid. */ tower?: 'left' | 'right'
   },
   fine: boolean,
 ) {
@@ -258,14 +260,40 @@ export function hung(
         o.shut ?? 0,
       ),
     )
-  dormerBox(out, f, { u0: o.u0, u1: o.u1, v0, v1: o.top, eave, tan: TAN, skin: HUNG, lid: LID, list, over: 0.05 }, fine)
+  if (o.tower) {
+    skin(out, f, rect(o.u0, v0, o.u1, o.top), HUNG, list, fine, 0, 0)
+    const u = o.tower === 'left' ? o.u1 : o.u0,
+      side = [f.at(u, v0, 0), f.at(u, o.top, -(o.top - eave) / TAN), f.at(u, o.top, 0)]
+    out.m.face(o.tower === 'left' ? side : side.reverse(), HUNG)
+  } else dormerBox(out, f, { u0: o.u0, u1: o.u1, v0, v1: o.top, eave, tan: TAN, skin: HUNG, lid: LID, list, over: 0.05 }, fine)
   if (fine) f.block(out.m, o.u0, o.top - 0.27, o.u1, o.top, -back, 0.012 - back, UPRIGHT)
 }
-/** Lower edge of the roof between two dormers: a strip of tiles that stands over, boards below, a dark gutter. */
-export function lip(out: Part, f: Face, u0: number, u1: number, eave: number, fine: boolean) {
-  const r = 0.3
+/** Lower edge of the roof between two dormers: a strip of tiles that stands over, boards below, a dark gutter. It is given 5 cm short of
+ *  what it ends at and runs on up to it: no sky between them. */
+export function lip(out: Part, f: Face, from: number, to: number, eave: number, fine: boolean) {
+  const r = 0.3,
+    [u0, u1] = [from - 0.05, to + 0.05]
   plate(out.m, f, [[u0, r, eave - r * TAN], [u1, r, eave - r * TAN], [u1, -0.06, eave + 0.06 * TAN], [u0, -0.06, eave + 0.06 * TAN]], ROOF, SHADE, fine, 0.05) // prettier-ignore
   overhang(out, [spot(f, u0, 0), spot(f, u1, 0)], f.o[2] + eave, r, TAN, SHADE, fine, SHADE, LEAD)
+}
+/** Lead along the left end of a roof where a higher house begins. Without it the sun gets in between the tiles and that wall. `line`: depth
+ *  and height from the eaves over the ridge to the back. */
+export function flashing(out: Part, f: Face, line: readonly V2[], fine: boolean) {
+  const m = out.m
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [[d, v], [e, w]] = [line[i], line[i + 1]],
+      strip = (u0: number, h0: number, u1: number, h1: number) =>
+        m.face([f.at(u0, v + h0, d), f.at(u1, v + h1, d), f.at(u1, w + h1, e), f.at(u0, w + h0, e)], LEAD)
+    // on the wall, up to a hand's breadth above the tiles, and out over them
+    strip(-0.06, 0.3, 0.07, 0.29)
+    strip(0.07, 0.29, 0.075, 0.17)
+    strip(0.075, 0.17, 0.19, 0.16)
+    if (fine) strip(0.19, 0.16, 0.191, 0.11)
+  }
+  const end = ([d, v]: V2) =>
+    [[-0.06, 0.05], [0.19, 0.05], [0.19, 0.16], [0.075, 0.17], [0.07, 0.29], [-0.06, 0.3]].map(([u, h]) => f.at(u, v + h, d)) // prettier-ignore
+  m.face(end(line[0]), LEAD)
+  m.face(end(line[line.length - 1]).reverse(), LEAD)
 }
 /** The low railing that holds the snow back. */
 export function snow(out: Part, f: Face, u0: number, u1: number, eave: number, fine: boolean) {

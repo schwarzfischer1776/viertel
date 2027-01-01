@@ -119,7 +119,7 @@ function west(out: Part, fine: boolean) {
   hung(out, f, E, { u0: 4.55, u1: 7.4, top: TOP, wins: [[4.9, 5.72], [6.12, 6.94]], v: [9.55, 11.3], bars: [2, 3] }, fine) // prettier-ignore
   hung(out, f, E, { u0: 8.05, u1: 9.5, top: 11.45, back: 0.3, wins: [[8.38, 9.15]], v: [10.25, 11.1] }, fine)
   hung(out, f, E, { u0: 12.2, u1: 13.5, top: 11.5, back: 0.3, wins: [[12.48, 13.2]], v: [10.25, 11.1], shut: 1 }, fine)
-  hung(out, f, E, { u0: 0, u1: 1.9, top: TOP, wins: [[0.25, 1.45]], v: [10.1, 11.25] }, fine)
+  hung(out, f, E, { u0: 0, u1: 1.9, top: TOP, wins: [[0.25, 1.45]], v: [10.1, 11.25], tower: 'left' }, fine)
   lip(out, f, 1.95, 4.5, E, fine)
   lip(out, f, 7.45, L - 0.05, E, fine)
   snow(out, f, 2.0, 4.4, E, fine)
@@ -316,7 +316,7 @@ function east(out: Part, fine: boolean) {
   oriel(out, f, 3.55, 6.18, 3.67, fine, 2)
   hung(out, f, E, { u0: 3.72, u1: 6.55, top: TOP, wins: [[4.08, 4.88], [5.28, 6.08]], v: [9.55, 11.3], bars: [2, 3] }, fine) // prettier-ignore
   hung(out, f, E, { u0: 1.4, u1: 2.8, top: 11.45, back: 0.3, wins: [[1.72, 2.48]], v: [10.25, 11.1] }, fine)
-  hung(out, f, E, { u0: 7.9, u1: L, top: TOP, wins: [[8.3, 9.5]], v: [10.1, 11.25], shut: 1 }, fine)
+  hung(out, f, E, { u0: 7.9, u1: L, top: TOP, wins: [[8.3, 9.5]], v: [10.1, 11.25], shut: 1, tower: 'right' }, fine)
   lip(out, f, 0.05, 3.67, E, fine)
   lip(out, f, 6.6, 7.85, E, fine)
   if (!fine) return
@@ -414,9 +414,12 @@ export function ecke(fine: boolean) {
     ],
   ] as [Face, V2[], string][])
     // prettier-ignore
-    ivy(out, g, o, fine, { seed, thick: 'af'.includes(seed) ? 0.32 : 0.14, dense: 'af'.includes(seed) ? 66 : 84 })
+    if (!fine || 'af'.includes(seed)) ivy(out, g, o, fine, { seed, thick: 0.32, dense: 66 })
   if (!fine) return out
   for (const [g, o, w, dense] of [
+    // the two thick arms up the corner: leaves only, the bricks show between them as in the photo
+    [f, [[1.3, 3.6], [1.45, 5.2], [1.6, 6.4], [1.5, 7.6], [1.2, 8.75]], 0.6, 105], // prettier-ignore
+    [t, [[1.95, 3.9], [1.98, 7.0], [2.02, 9.4], [2.1, 11.5]], 0.34, 125], // prettier-ignore
     [
       f,
       [

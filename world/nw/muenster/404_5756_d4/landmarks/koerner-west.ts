@@ -144,12 +144,11 @@ export function no4(fine: boolean) {
   // ---- the north side with its tall light of the stair
   const tall = gridAt({ w: 1.0, h: 5.2, cols: [[0.32, [0.85, 1.25, 0.9, 0.95, 0].map(h => [h, 'glass'] as [number, 'glass'])], [0, [0.85, 1.25, 0.9, 0.95, 0].map(h => [h, 'glass'] as [number, 'glass'])]], frame, side: white, deep: 0.2, e: 0.1, sill: white }, fine), // prettier-ignore
     slit = windows(sash(1.95, 0.72, light, { ...opts, deep: 0.25, sashes: [0.33, 0.34, 0.33] }), fine),
-    north = side(out, B, [138.5, 140.6], 11.1, wall, [], fine, [tall(3.1, 4.5), slit(5.95, 5.75), slit(5.95, 8.75)]),
+    door = gridAt({ w: 1.1, h: 2.1, cols: [[0, [[0, 'leaf']]]], frame: dark, side: light, deep: 0.18, e: 0.08, room: 'hall' }, fine),
+    north = side(out, B, [138.5, 140.6], 11.1, wall, [], fine, [tall(3.1, 4.5), slit(5.95, 5.75), slit(5.95, 8.75), door(3.2, 0.75)]),
     g = north.f
   border(out.m, g, 3.1, 4.5, 4.1, 9.7, 0.13, white, 0.03)
   g.block(out.m, 2.6, 3.62, 5.5, 3.8, 0, 1.1, { mat: 'concrete', tint: '#8f8a84' })
-  const door = gridAt({ w: 1.1, h: 2.1, cols: [[0, [[0, 'leaf']]]], frame: dark, side: light, deep: 0.02 }, fine)(3.2, 0.75)
-  out.on(g, door.part, door.u, door.v, 0.03)
   const yard = side(out, [138.5, 140.6], at(f, 0, BACK), 11, wall, [{ o: sash(1.3, 1.4, light, { seed: 33 }), at: [1.3], v: V }], fine) // prettier-ignore
   side(out, at(f, 0, BACK), A, 10.9, wall, [], fine)
   // ---- the roof: grey tiles, hipped to the north, leaning on no. 6. Behind, the storey in the roof is cut out of the slope
