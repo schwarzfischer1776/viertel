@@ -238,7 +238,7 @@ export function no24(fine: boolean) {
   plate(m, s.f, [[-0.34, 0.36, H], [s.L, 0.36, H], [s.L, -0.3, H + 0.62], [0.1, -0.3, H + 0.62]], tile, DIM, fine, 0.06) // prettier-ignore
   plate(m, f, [[0, 0.36, E + 0.02], [L + 0.34, 0.36, E - 0.24], [L - 0.1, -0.3, E + 0.5], [0, -0.3, E + 0.5]], tile, DIM, fine, 0.06) // prettier-ignore
   overhang(out, [a, spot(f, 6.72, 0)], Z + E + 0.05, 0.34, 0.1, DIM, fine, DIM, DIM)
-  eaveEnds(out, f, 0, 6.72, E + 0.05, 0.34, 0.1, DIM)
+  eaveEnds(out, f, 0, 6.72, E + 0.05, 0.34, 0.1, 0.07, DIM)
   if (fine) gutter(m, s.f, [[-0.36, 0.38, H + 0.02], [s.L, 0.38, H + 0.02]], DIM) // prettier-ignore
   // dormers: four windows to the west, three to the south
   const pane = windows({ w: 0.98, h: 0.92, frame: WHITE, e: 0.07, deep: 0.05, side: dark, sill: null }, fine),
@@ -406,9 +406,10 @@ export function no21(fine: boolean) {
   slanted(out, f, 0, -0.6, L, E, wall, [...[1.85, 4.85, 7.75].flatMap(v => [2.23, 8.85, 11.85].map(u => w(u, v))), strip(4.65, 2.45), door(4.65, 0.2)], fine, 0.2) // prettier-ignore
   bump(out, f, 0, -0.6, L, E)
   const tile: Paint = { mat: 'roof-tile', tint: '#5d463d' }
-  plate(m, f, [[0, 0.34, E - 0.26], [L, 0.34, E - 0.26], [L, -0.15, E + 0.12], [0, -0.15, E + 0.12]], tile, DIM, fine, 0.06) // prettier-ignore
-  overhang(out, [a, b], Z + E, 0.34, 0.75, DIM, fine, DIM, DIM)
-  eaveEnds(out, f, 0, L, E, 0.34, 0.75, DIM)
+  // as high as the tiles of the kit, so that its pale board at the eaves is covered
+  plate(m, f, [[0, 0.34, E - 0.12], [L + 0.05, 0.34, E - 0.12], [L + 0.05, -0.15, E + 0.385], [0, -0.15, E + 0.385]], tile, DIM, fine, 0.06) // prettier-ignore
+  overhang(out, [a, b], Z + E + 0.05, 0.34, 0.75, DIM, fine, DIM, DIM)
+  eaveEnds(out, f, 0, L, E + 0.05, 0.34, 0.75, 0.085, DIM)
   for (const [u0, u1] of [
     [1.2, 3.2],
     [9.2, 11.1],

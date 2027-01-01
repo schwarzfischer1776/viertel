@@ -295,22 +295,25 @@ export function hung(
  *  what it ends at and runs on up to it: no sky between them. */
 export function lip(out: Part, f: Face, from: number, to: number, eave: number, fine: boolean) {
   const r = 0.3,
-    [u0, u1] = [from - 0.05, to + 0.05]
-  plate(out.m, f, [[u0, r, eave - r * TAN], [u1, r, eave - r * TAN], [u1, -0.06, eave + 0.06 * TAN], [u0, -0.06, eave + 0.06 * TAN]], ROOF, SHADE, fine, 0.05) // prettier-ignore
+    up = 0.1, // the kit lays its tiles this far above the eaves; any lower and its pale board shows as a line across the roof
+    [u0, u1] = [from - 0.05, to + 0.05],
+    v = (d: number) => eave + up - d * TAN
+  plate(out.m, f, [[u0, r, v(r)], [u1, r, v(r)], [u1, -0.06, v(-0.06)], [u0, -0.06, v(-0.06)]], ROOF, SHADE, fine, 0.05) // prettier-ignore
   overhang(out, [spot(f, u0, 0), spot(f, u1, 0)], f.o[2] + eave, r, TAN, SHADE, fine, SHADE, LEAD)
-  if (fine) eaveEnds(out, f, u0, u1, eave, r, TAN, SHADE)
+  if (fine) eaveEnds(out, f, u0, u1, eave, r, TAN, up, SHADE)
 }
 /** Boards that close both ends of an `overhang` and of its gutter. It leaves them open, and where the next house has another height one
- *  sees the sky through the box. Takes the same `eave`, `reach` and `tan`. */
-export function eaveEnds(out: Part, f: Face, u0: number, u1: number, eave: number, reach: number, tan: number, p: Paint) {
+ *  sees the sky through the box. Takes the same `eave`, `reach` and `tan`; `up` is how far the tiles lie above
+ *  that line. */
+export function eaveEnds(out: Part, f: Face, u0: number, u1: number, eave: number, reach: number, tan: number, up: number, p: Paint) {
   const low = eave - tan * reach,
     r = reach + 0.015
   for (const ring of [
     [
       [0, low - 0.07],
       [r, low - 0.07],
-      [r, low + 0.07],
-      [0, eave + 0.07],
+      [r, low + up],
+      [0, eave + up],
     ],
     [
       [r, low - 0.045],
@@ -320,7 +323,6 @@ export function eaveEnds(out: Part, f: Face, u0: number, u1: number, eave: numbe
       [r, low + 0.085],
     ],
   ]) {
-    // prettier-ignore
     out.m.face(ring.map(([d, v]) => f.at(u0, v, d)), p)
     out.m.face(ring.map(([d, v]) => f.at(u1, v, d)).reverse(), p)
   }
