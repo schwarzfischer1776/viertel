@@ -13,6 +13,28 @@ export const STEEL: Paint = { mat: 'paint', tint: '#2c3235' },
   CONCRETE: Paint = { mat: 'concrete', tint: '#a19d95' },
   SAND: Paint = { mat: 'stone', tint: '#d8cdb2' }
 
+/** Shares of light in a colour, 0 to 1. */
+export const linear = (c: string) => [1, 3, 5].map(i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2)
+/** Paint that looks like this light however dark the place is: the engine brings no daylight into houses, and mirrors under a canopy see none.
+ *  By day it draws pale lamps at three tenths of their colour and saturated ones at 1.6 times (engine/surface.ts); this turns that round. */
+export function lamp(l: readonly number[]): Paint {
+  const most = Math.max(...l, 0.001),
+    t = Math.max(0, Math.min(1, (1 - Math.min(...l) / most - 0.3) / 0.3)),
+    gain = Math.max(0.3 + 1.3 * t * t * (3 - 2 * t), most)
+  return {
+    mat: 'glow',
+    tint:
+      '#' +
+      l
+        .map(x =>
+          Math.round(255 * (x / gain) ** (1 / 2.2))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join(''),
+  }
+}
+
 /** A wall from a to b seen from outside with a on the left, its zero `z` above sea level. */
 export const face = (a: V2, b: V2, z: number) => {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -47,9 +69,12 @@ export type Row = {
   v1: number
   room?: WindowLook['room']
   mirror?: string
+  /** The mirror is as bright as its colour says, even in the shade of a canopy. */ sky?: boolean
   /** With both: the share of bays that mirror. */ mix?: number
   panel?: Paint
+  /** With `mirror`, which then is for afar: close by one looks through to what the model has built behind. */ open?: boolean
 }
+const glass = (q: Row, k: number): Paint => (q.sky ? lamp(linear(q.mirror!).map(x => x * k ** 2.2)) : { mat: 'lacquer', tint: q.mirror, k })
 /** Glass between slim posts. `posts` are the places of the posts from left to right, `rails` the heights of the bars across, each with its
  *  height. The glass stands `deep` behind the front of the bars. */
 export function curtain(
@@ -76,7 +101,15 @@ export function curtain(
         const w = posts[i + 1] - posts[i],
           bay = random(`${o.seed} bay ${Math.floor(i / 4)}`)()
         if (bay < (q.mix ?? 0.5)) {
-          f.panel(m, posts[i], q.v0, posts[i + 1], q.v1, -deep - 0.03, { mat: 'lacquer', tint: q.mirror, k: fine ? r.range(0.88, 1.1) : 1 })
+          f.panel(
+            m,
+            posts[i],
+            q.v0,
+            posts[i + 1],
+            q.v1,
+            -deep - 0.03,
+            glass(q, fine ? r.range(q.sky ? 0.72 : 0.88, q.sky ? 1.18 : 1.1) : 1),
+          )
           if (fine)
             out.clear.face(
               [f.at(posts[i], q.v0, -deep), f.at(posts[i + 1], q.v0, -deep), f.at(posts[i + 1], q.v1, -deep), f.at(posts[i], q.v1, -deep)],
@@ -86,10 +119,14 @@ export function curtain(
       }
       continue
     }
+    if (q.open && fine) {
+      out.clear.face([f.at(u0, q.v0, -deep), f.at(u1, q.v0, -deep), f.at(u1, q.v1, -deep), f.at(u0, q.v1, -deep)], 'plain')
+      continue
+    }
     if (q.mirror) {
       // a pane each has its own slight shade, as they never lie in one plane
       for (let i = 0; i + 1 < posts.length; i++)
-        f.panel(m, posts[i], q.v0, posts[i + 1], q.v1, -deep - 0.03, { mat: 'lacquer', tint: q.mirror, k: fine ? r.range(0.9, 1.08) : 1 })
+        f.panel(m, posts[i], q.v0, posts[i + 1], q.v1, -deep - 0.03, glass(q, fine ? r.range(q.sky ? 0.82 : 0.9, q.sky ? 1.12 : 1.08) : 1))
       if (fine) out.clear.face([f.at(u0, q.v0, -deep), f.at(u1, q.v0, -deep), f.at(u1, q.v1, -deep), f.at(u0, q.v1, -deep)], 'plain')
       continue
     }
@@ -252,6 +289,64 @@ const GLYPHS: Record<string, [number, V2[][]]> = {
     ],
   ],
   o: [0.58, [bowl(0.29)]],
+  A: [
+    0.76,
+    [
+      [
+        [0.03, 0],
+        [0.38, 1],
+        [0.73, 0],
+      ],
+      [
+        [0.16, 0.34],
+        [0.6, 0.34],
+      ],
+    ],
+  ],
+  G: [0.84, [[...arc(0.43, 0.5, 0.35, 0.47, 50, 330, 11), [0.76, 0.46], [0.46, 0.46]]]],
+  Z: [
+    0.7,
+    [
+      [
+        [0.07, 0.94],
+        [0.62, 0.94],
+        [0.07, 0.06],
+        [0.64, 0.06],
+      ],
+    ],
+  ],
+  d: [
+    0.58,
+    [
+      [
+        [0.51, 0],
+        [0.51, 1],
+      ],
+      bowl(0.28),
+    ],
+  ],
+  i: [
+    0.2,
+    [
+      [
+        [0.1, 0],
+        [0.1, 0.72],
+      ],
+      [
+        [0.1, 0.88],
+        [0.1, 1],
+      ],
+    ],
+  ],
+  l: [
+    0.2,
+    [
+      [
+        [0.1, 0],
+        [0.1, 1],
+      ],
+    ],
+  ],
   '(': [0.34, [arc(0.42, 0.38, 0.32, 0.66, 125, 235, 7)]],
   ')': [0.34, [arc(-0.08, 0.38, 0.32, 0.66, 55, -55, 7)]],
   ' ': [0.3, []],

@@ -5,12 +5,14 @@
 // street photos solved together with the survey's corners (28 windows above 18, 1.284 and 1.921 m apart, all levels; residuals 1 to 2 px,
 // about 0.05 m), the hall from the same camera and from the head-on Commons photo (nine bays of 2.84 m, columns 8.52 m apart and 4 m in front
 // of the glass, clock, letters; about 0.15 m).
-// ASSUMED: the side towards the tracks, the yard in the south, what stands on the roof in its exact shape, the rooms behind the glass.
+// ASSUMED: the side towards the tracks, the yard in the south, what stands on the roof in its exact shape, the offices behind the glass in
+// the north. What one sees inside the hall is in halle.ts.
 // LEFT OUT: the logo beside the name and the names of shops, which are brands.
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, Face, prism, random, tube } from '../../../../../kit/shapes.ts'
 import { bond, bump, clinker, foot, gap, gridAt, rect, skin, windows } from './fronts.ts'
+import { hallway } from './halle.ts'
 import { ALU, BLACK, CONCRETE, curtain, even, face, hoop, PALE, post, SAND, standing, STEEL, WHITE } from './teile.ts'
 
 const Z = 59.35,
@@ -19,8 +21,6 @@ const Z = 59.35,
   FASCIA: Paint = { mat: 'metal', tint: '#b4b8ba' },
   ROOF: Paint = { mat: 'roof-flat', tint: '#85837e' },
   SEDUM: Paint = { mat: 'gravel', tint: '#6b5a4b' },
-  TEAL = '#6fa3a8',
-  TEAL_UP = '#8fc0c4',
   BAND: Paint = { mat: 'lacquer', tint: '#56625f' },
   BAND_UP: Paint = { mat: 'lacquer', tint: '#98a5a3' }
 
@@ -224,16 +224,17 @@ function glasshall(out: Part, fine: boolean) {
     f,
     posts,
     [
-      { v0: 0, v1: 2.66, room: 'shop' },
-      { v0: 2.68, v1: 4.85, mirror: '#587f85' },
+      { v0: 0, v1: 2.66, mirror: '#2c2c26', open: true, sky: true },
+      { v0: 2.66, v1: 4.85, mirror: '#2b3535', open: true, sky: true },
       { v0: 4.85, v1: 5.4, mirror: '#4d6668' },
-      { v0: 5.4, v1: 9.02, mirror: TEAL },
+      { v0: 5.4, v1: 9.02, mirror: '#344446', open: true, sky: true },
       { v0: 9.02, v1: 9.6, mirror: '#6d9295' },
-      { v0: 9.6, v1: GLASS, mirror: TEAL_UP },
+      { v0: 9.6, v1: GLASS, mirror: '#4c686e', open: true, sky: true },
     ],
     fine,
     { rails: RAILS, seed: 'hall' },
   )
+  if (fine) hallway(out, f, L)
   doors(out, f, posts.slice(1, 9), L / 9, fine)
   bump(out, f, 0, 0, L, GLASS)
   // above the glass it is dark up to the canopy
@@ -244,13 +245,13 @@ function glasshall(out: Part, fine: boolean) {
 /** The bend and the long northern part: three panes and a narrow dark flap in turn, closed bands at the two floors. */
 function north(out: Part, fine: boolean) {
   const rows = [
-      { v0: 0, v1: 3.95, room: 'shop' as const, mirror: '#3b5156', mix: 0.55 },
-      { v0: 3.95, v1: 4.85, mirror: '#48646a' },
+      { v0: 0, v1: 3.95, room: 'shop' as const, mirror: '#20292a', mix: 0.55, sky: true },
+      { v0: 3.95, v1: 4.85, mirror: '#232e2f', sky: true },
       { v0: 4.85, v1: 5.4, panel: BAND },
-      { v0: 5.4, v1: 8.1, room: 'office' as const, mirror: '#5a868d', mix: 0.8 },
-      { v0: 8.1, v1: 9.02, room: 'office' as const, mirror: '#659299', mix: 0.8 },
+      { v0: 5.4, v1: 8.1, room: 'office' as const, mirror: '#2b393b', mix: 0.8, sky: true },
+      { v0: 8.1, v1: 9.02, room: 'office' as const, mirror: '#38494c', mix: 0.8, sky: true },
       { v0: 9.02, v1: 9.6, panel: BAND_UP },
-      { v0: 9.6, v1: GLASS, mirror: TEAL_UP },
+      { v0: 9.6, v1: GLASS, mirror: '#4a676e', sky: true },
     ],
     m = out.m,
     bend = (a: number, b: number, n: number) => {
