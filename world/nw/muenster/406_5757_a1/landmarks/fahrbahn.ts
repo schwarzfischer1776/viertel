@@ -120,6 +120,8 @@ const at = (l: Steps, t: number) => {
     })
   }
 
+export { run }
+
 // ---- edges, read every few metres
 /** Kerb of the western pavement, and where the planted strip begins. */
 export const WL: Steps = [
