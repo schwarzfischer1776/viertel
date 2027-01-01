@@ -43,6 +43,8 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 - Carriageway of Blumenstraße: 5.6 to 5.8 m, read as profiles across the street from the brightened orthophoto, because the street lies in the shade of its houses. Pavements of 1.0 to 1.4 m, front gardens behind them, a hedge before the corner house (also in a photo of 2017).
 - Lamps on Scharnhorststraße west of the bend: three, triangulated from two to four pictures each: 42.6, 24.9; 66.4, 41.9; 94.4, 60.2.
 - Scharnhorststraße east of the crossing: 7.5 m between the kerbs, a row of cars at each, with the white ticks of their bays (orthophoto, pictures of 2017 and 2023).
+- North row 28 to 38: twelve chimneys, place and length from the orthophoto, tops from the surface model. The ridge of no. 28 ends 3.6 m before its eastern wall, with a hip over the drive. The drive is paved from wall to hedge.
+- Nos. 22 to 26: western gable with one window on each floor, laid flat from the ride of 2023.
 - Ramp to the garages behind the north row: a curved wall with a pale top and a thin railing, whose shadow shows on the orthophoto. 1.4 to 2.1 m high (surface model).
 - Hatching before the red track at Körnerstraße, kerbs and gutters there: from five pictures and the orthophoto.
 - Colours, sRGB. In sun (20 August 2023, a white wall in the same picture 226 223 219): brick of no. 36 161 86 61, so red to green to blue is 1 to 0.53 to 0.38. Under thin cloud (21 May 2026): track 76 59 63, asphalt 94 94 92 and 76 76 78, brick of the south row 42 33 35, plaster of no. 32 69 41 42, no. 4 Körnerstraße 119 110 101. The game gives in its own light, in the same places: track 150 115 108 (red to green 1.30, photo 1.29), no. 4 103 97 81.
@@ -67,7 +69,7 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 
 ## What the kit could not do
 
-- Markings of the survey cannot be taken away in a recipe. Ten pictures of May 2026 show no dashes down the middle of Scharnhorststraße west of the crossing. So the road has got what it has in reality, a crown: 7 cm of asphalt in the middle, 3.6 m wide, one walks and drives on it (`street-crown.ts`). It buries the 22 dashes. From about 25 m away the kit still draws them through it, a few pixels wide, and there dark stains (`blacked()` in `street-things.ts`) take the white off them.
+- Markings of the survey cannot be taken away in a recipe. Ten pictures of May 2026 show no dashes down the middle of Scharnhorststraße west of the crossing. So the road has got what it has in reality, a crown: 11 cm of asphalt in the middle, 3.6 m wide, one walks and drives on it (`street-crown.ts`). It buries the 22 dashes. From about 45 m away the kit's depth bias draws them through it, a few pixels wide, and there stains (`blacked()` in `street-things.ts`) turn them as grey as the road. What is left: one or two dashes at 35 to 50 m look like a mended joint. A word in the recipe that takes markings away would make all this needless.
 - The road is drawn with large triangles and lies up to 5 cm off the terrain, so what lies on it (`street-paint.ts`) has its height from the running game. **Whoever moves the edge of a road or a plane tree has to read `street-data.ts`, `street-paint.ts` and the heights in `street-crown.ts` anew**, or the pale kerbs, trunks and markings of the kit come out.
 - Steps of the kit are a picture on a slope. The stairs to the lake are a landmark.
 - Name boards of streets stand where the kit puts them.

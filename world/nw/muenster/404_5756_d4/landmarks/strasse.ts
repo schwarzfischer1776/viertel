@@ -69,7 +69,7 @@ export default inPlace(
     set(carport(14.6, 5.4, 2.45), [136, 32.3, 180])
     // where bicycles lean
     for (const [x, y, b] of [[168.4, 217.4, 54], [170, 218.8, 54], [171.6, 220.2, 54], [173.2, 221.6, 54], [176.4, 229.3, 54], [178, 230.7, 54], [150.9, 203.2, 54], [152.5, 204.5, 54]] as const) set(hoop(), [x, y, b]) // prettier-ignore
-    for (const [x, y, b] of [[172.2, 127.1, 150], [151.3, 162.9, 150], [100.7, 53.2, 155], [62.6, 33.7, 145]] as const) set(grate(), [x, y, b], 0.12) // prettier-ignore
+    for (const [x, y, b] of [[172.2, 127.1, 150], [151.3, 162.9, 150], [101.1, 52.55, 151], [70.53, 34.03, 147]] as const) set(grate(), [x, y, b], 0.12) // prettier-ignore
     // the names of the streets are black on white here, and the kit has hung up blue boards
     for (const [text, x, y, z, b, w] of NAMES) nameOf(out, text, [x, y, z], b, w + 0.04)
     return out
