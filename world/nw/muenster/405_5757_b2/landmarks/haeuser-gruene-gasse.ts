@@ -68,7 +68,7 @@ export const g22 = haus({
   wall: P('#7f5248', 'brick'),
   roof: P('#a4553a', 'roof-tile'),
   rows: [
-    { z: 1.35, h: 1.75, w: 0.75, at: [1.75, 2.9, 8.7, 9.85], sill: P('#5e4038', 'stone'), lintel: P('#734a40', 'brick') },
+    { z: 1.35, h: 1.75, w: 0.75, at: [1.75, 2.9, 8.7, 9.85], sill: P('#5e4038', 'stone'), lintel: true },
     { z: 4.7, h: 1.6, w: 0.95, at: [2.35, 9.4], sill: P('#5e4038', 'stone') },
     { z: 2.95, h: 4, w: 1.15, arch: 0.35, bars: [1, 4], at: [5.95], around: CREAM, frame: '#ded6b8', room: 'dark' },
   ],
