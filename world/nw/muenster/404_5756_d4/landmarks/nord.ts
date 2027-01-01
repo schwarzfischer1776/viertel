@@ -153,7 +153,7 @@ export function no38(fine: boolean) {
         kasten(out, f, Z, { u0: 0.4, u1: 10.3, near: 7, far: 11.15, low: 9.4, top: 12.3, at: [1.4, 3.9, 6.2, 8.5] }, fine)
         const m = out.m
         f.block(m, 4.3, 2.28, 6.2, 2.4, 0, 0.72, { mat: 'concrete', tint: '#5c5a58' })
-        band(out, f, s, { u0: 0.7, u1: 8.0, top: 11.5, front: plaster('#d9d9d6'), tile: TAR, rise: 0.3, list: [[3.6, 0.8], [4.7, 0.8]], over: 0.4 }, fine) // prettier-ignore
+        band(out, f, s, { u0: 0.7, u1: 8.0, top: 11.5, front: plaster('#d9d9d6'), tile: PALE, rise: 0.3, list: [[3.6, 0.8], [4.7, 0.8]], over: 0.4 }, fine) // prettier-ignore
         // a terrace at the right end
         f.block(m, 7.3, 9.72, 10.4, 9.84, -1.2, 0.25, { mat: 'concrete', tint: '#8d8b86' })
         rails(m, f, 7.3, 10.4, -1.2, 0.25, 9.84, 0.95, { mat: 'metal', tint: '#8d9194' }, fine)
@@ -233,7 +233,7 @@ export function no36(fine: boolean) {
           fine,
         )
         border(out.m, f, 3.95, 0.12, 5.45, 2.35, 0.07, plaster('#d4d3cd'), 0.015, 0)
-        band(out, f, s, { u0: 3.1, u1: 9.9, top: 11.45, front: { mat: 'roof-slate', tint: '#54585c' }, tile: TAR, rise: 0.4, list: [[3.9, 0.75], [4.9, 0.75], [7.0, 0.75], [8.1, 0.75], [9.2, 0.75]], h: 0.5 }, fine) // prettier-ignore
+        band(out, f, s, { u0: 3.1, u1: 9.9, top: 11.45, front: { mat: 'roof-slate', tint: '#54585c' }, tile: TILE, rise: 0.4, list: [[3.9, 0.75], [4.9, 0.75], [7.0, 0.75], [8.1, 0.75], [9.2, 0.75]], h: 0.5 }, fine) // prettier-ignore
         if (fine) number(out, f, 5.75, 2.1, '36')
       },
     },
@@ -276,7 +276,7 @@ export function no34(fine: boolean) {
         stack(out, f, Z, 3, 8.2, 11.4, 1.5, [3.5, 6.3], fine)
         borders(out.m, f, rows, 0.075, STONE, 0.02)
         border(out.m, f, 6.0, 0.12, 7.38, 2.35, 0.13, STONE, 0.03, 0)
-        band(out, f, s, { u0: 2.9, u1: 11.3, top: 11.4, front: { mat: 'paint', tint: '#c3c5c4' }, tile: TAR, rise: 0.4, list: [[3.8, 0.9], [5.2, 0.9], [6.6, 0.9], [8.0, 0.9], [9.4, 0.9], [10.6, 0.8]], h: 0.55 }, fine) // prettier-ignore
+        band(out, f, s, { u0: 2.9, u1: 11.3, top: 11.4, front: { mat: 'paint', tint: '#c3c5c4' }, tile: TILE, rise: 0.4, list: [[3.8, 0.9], [5.2, 0.9], [6.6, 0.9], [8.0, 0.9], [9.4, 0.9], [10.6, 0.8]], h: 0.55 }, fine) // prettier-ignore
         if (fine) {
           for (const u of [1.7, 4.7, 9.8]) vent(out.m, f, u, 0.2, 0.75, 0.36, GUTTER)
           cage(out.m, f, 4.2, 11.75, -1.3)
@@ -324,7 +324,7 @@ export function no32(fine: boolean) {
         stack(out, f, Z, 3, 9.2, 11.4, 1.6, [3.4, 6.1], fine)
         borders(out.m, f, rows, 0.085, STONE, 0.02)
         border(out.m, f, 5.75, 0.12, 6.85, 2.28, 0.13, STONE, 0.03, 0)
-        band(out, f, s, { u0: 3.0, u1: 11.5, top: 11.3, front: { mat: 'wood', tint: '#8a5c41' }, cheek: RED, tile: TAR, rise: 0.45, list: [[3.9, 1.2], [6.9, 1.6], [9.9, 1.6]], h: 0.58 }, fine) // prettier-ignore
+        band(out, f, s, { u0: 3.0, u1: 11.5, top: 11.3, front: { mat: 'wood', tint: '#8a5c41' }, cheek: RED, tile: PALE, rise: 0.45, list: [[3.9, 1.2], [6.9, 1.6], [9.9, 1.6]], h: 0.58 }, fine) // prettier-ignore
         if (fine) number(out, f, 7.15, 2.2, '32')
       },
     },

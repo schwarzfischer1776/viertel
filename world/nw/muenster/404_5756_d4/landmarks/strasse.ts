@@ -7,6 +7,7 @@ import { NAMES } from './street-data.ts'
 import { GONE, HATCH } from './street-paint.ts'
 import { blacked, boards, bollard, carport, covers, cycleStreet, giveWay, grate, hoop, kerbs, lakeStairs, lantern, nameOf, noStopping, post, ribbons, stone, stop, sunshade, tall, wheelie, zoneEnd } from './street-things.ts' // prettier-ignore
 import { crown } from './street-crown.ts'
+import { seams } from './street-seams.ts'
 import { planes } from './street-trees.ts'
 import { rampWall } from './street-yard.ts'
 
@@ -34,6 +35,7 @@ export default inPlace(
     for (const s of SCHARNHORST) set(near, s)
     for (const s of KOERNER) set(cup, s)
     crown(out)
+    seams(out)
     if (!fine) return out
     kerbs(out)
     lakeStairs(out)

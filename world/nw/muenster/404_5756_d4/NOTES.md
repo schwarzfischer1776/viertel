@@ -41,9 +41,13 @@ Position, bearing, pitch, lean, opening and distortion were worked out from know
 - New house between no. 23 and Körnerstraße: outline and all heights from the surface model, because the survey does not know it. The same goes for 3 m of no. 31 over its drive and the western end of no. 45, which stands 30 cm back.
 - Stairs to the lake: 2.95 m wide, twelve steps with a landing after the seventh, 1.46 m up (orthophoto and terrain). Stone and side kerbs are a guess.
 - Carriageway of Blumenstraße: 5.6 to 5.8 m, read as profiles across the street from the brightened orthophoto, because the street lies in the shade of its houses. Pavements of 1.0 to 1.4 m, front gardens behind them, a hedge before the corner house (also in a photo of 2017).
-- Lamps on Scharnhorststraße west of the bend: three, triangulated from two to four pictures each: 42.6, 24.9; 66.4, 41.9; 94.4, 60.2.
+- Lamps on Scharnhorststraße: triangulated from two to four pictures each: 42.6, 24.9; 66.4, 41.9; 94.4, 60.2; 153.7, 81.1.
 - Scharnhorststraße east of the crossing: 7.5 m between the kerbs, a row of cars at each, with the white ticks of their bays (orthophoto, pictures of 2017 and 2023).
 - North row 28 to 38: twelve chimneys, place and length from the orthophoto, tops from the surface model. The ridge of no. 28 ends 3.6 m before its eastern wall, with a hip over the drive. The drive is paved from wall to hedge.
+- No. 38a, western gable: windows, right blind arch, dormer with its half round hoop, chimneys and aerial from two pictures of 20 August 2023, good to 10 to 20 cm, garden wall and ivy portal to about 30 cm. The left arch, the lowest pair of windows on the left and the door are a guess.
+- Körnerstraße 21, 23, 25 and Blumenstraße 25: fronts from the ride of 2017, 15 to 30 cm.
+- Garden sides of Körnerstraße 10 to 16: balconies, dormers, terraces and the low extension of no. 16 from orthophoto and surface model. Windows, doors, brick and railings there are a guess.
+- Car park on the western edge, drives and yards: one surface of asphalt each (orthophoto). What the survey has as slabs across the car park is not there.
 - Nos. 22 to 26: western gable with one window on each floor, laid flat from the ride of 2023.
 - Ramp to the garages behind the north row: a curved wall with a pale top and a thin railing, whose shadow shows on the orthophoto. 1.4 to 2.1 m high (surface model).
 - Hatching before the red track at Körnerstraße, kerbs and gutters there: from five pictures and the orthophoto.

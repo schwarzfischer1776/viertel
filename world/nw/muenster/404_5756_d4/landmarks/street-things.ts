@@ -185,8 +185,10 @@ export function blacked(out: Part, list: Ribbons) {
           [x, y] = [q[0] + dx * (i - k), q[1] + dy * (i - k)],
           l = Math.hypot(dx, dy) || 1,
           over = (crownTop(q[0], q[1]) ?? q[2]) - q[2],
-          w = (side * 0.075 * WIDE) / l
-        return [x - dy * w, y + dx * w, (crownTop(x, y) ?? q[2] + over) - over - 0.002]
+          // at the very end of the street there is no crown yet: there the stain lies on the dash itself and is no wider than it
+          bare = over < 0.03,
+          w = (side * 0.075 * (bare ? 1.04 : WIDE)) / l
+        return [x - dy * w, y + dx * w, (crownTop(x, y) ?? q[2] + over) - over + (bare ? 0.005 : -0.002)]
       }
     for (let i = -2 - PAST; i < n - 1 + PAST; i++)
       out.stains.push({ kind: 'seam', p: [at(i, 1), at(i, -1), at(i + LONG, -1), at(i + LONG, 1)], w: 0.24, h: 0.56, strength: COVER })
