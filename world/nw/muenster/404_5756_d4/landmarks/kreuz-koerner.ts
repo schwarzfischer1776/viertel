@@ -74,6 +74,7 @@ function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, 
       },
       [[c[0], c[1]], [c[2], c[3]]], // prettier-ignore
       fine,
+      [[c[0], c[1]]],
     )
   bump(out, f, 0, -0.6, L, eave)
   // the house on the left is higher, here as at no. 14
@@ -340,6 +341,7 @@ export function no16(fine: boolean): Part {
       { ...BARE, style: 'house-plaster', wall: BRICK, roof: RED, eave: 0.01, verge: 0.05, floors: 3, storey: 2.7, win: { frame: FRAME, w: 1.25, h: 1.35, sashes: 2, transom: 0, bars: [1, 1] } }, // prettier-ignore
       [[[193.67, 8.68], [192.77, 31.5]], ...edges16(f, L)], // prettier-ignore
       fine,
+      [[[193.67, 8.68], [192.77, 31.5]]], // prettier-ignore
     ),
     m = out.m,
     V = [1.6, 4.45, 7.15] as const,

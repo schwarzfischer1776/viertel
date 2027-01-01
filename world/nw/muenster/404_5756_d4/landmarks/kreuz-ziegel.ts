@@ -8,7 +8,7 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
 import { Face, random } from '../../../../../kit/shapes.ts'
 import type { BuildingEdit, SurveyBuilding } from '../../../../../kit/types.ts'
-import { clinker, dormerBox, flank, gap, gridAt, house, overhang, plate, recess, rect, skin, windows, type Win } from './fronts.ts'
+import { clinker, dormerBox, flank, gap, gridAt, house, line, overhang, plate, recess, rect, skin, windows, type Win } from './fronts.ts'
 import { spot } from './plain.ts'
 import { seal } from './sued-mitte.ts'
 
@@ -34,11 +34,32 @@ export const BRICK = clinker('#735a52'),
 export const TAN = 0.915
 
 /** `house`, with the edges of its roof closed where a neighbour touches: the kit draws no board there, and the sky shows under the tiles
- *  wherever that neighbour is lower or ends sooner. */
-export function closed(plan: SurveyBuilding, edit: BuildingEdit, fronts: readonly (readonly [V2, V2])[], fine: boolean): Part {
-  const out = house(plan, edit, fronts, fine)
+ *  wherever that neighbour is lower or ends sooner. Along `street` the lower tiles are laid by hand over the eaves of the kit; its pale
+ *  board there gets the colour of the tiles, or it would show as a line across the roof. */
+export function closed(
+  plan: SurveyBuilding,
+  edit: BuildingEdit,
+  fronts: readonly (readonly [V2, V2])[],
+  fine: boolean,
+  street: readonly (readonly [V2, V2])[] = fronts,
+): Part {
+  const out = house(plan, edit, fronts, fine),
+    tile = edit.roof ?? ROOF,
+    m = out.m,
+    tint = typeof tile === 'object' && typeof tile.tint === 'string' ? tile.tint : '#54403a',
+    dark = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16))
+  for (let i = 0; i < m.verts; i++) {
+    if (m.col[i * 4] !== 0xd8 || m.col[i * 4 + 1] !== 0xd3 || m.col[i * 4 + 2] !== 0xc6) continue
+    const near = street.some(([a, b]) => {
+      const { f, L } = line(a, b, 0),
+        [x, y] = [m.pos[i * 3] - a[0], m.pos[i * 3 + 1] - a[1]],
+        [u, d] = [x * f.t[0] + y * f.t[1], x * f.n[0] + y * f.n[1]]
+      return d > -1.2 && d < 0.3 && u > -0.3 && u < L + 0.3
+    })
+    if (near) m.col.set(dark, i * 4)
+  }
   // 3 cm more than the eaves, so that the strip overlaps the board at the corner
-  seal(out, plan, edit.roof ?? ROOF, (edit.eave ?? 0) + 0.03)
+  seal(out, plan, tile, (edit.eave ?? 0) + 0.03)
   return out
 }
 
@@ -181,8 +202,12 @@ export function oriel(out: Part, f: Face, u0: number, u1: number, v: number, fin
   skin(out, g, rect(0, 0, W, top), PAINT, rows.flatMap(r => [big(post + w / 2, r), big(W - post - w / 2, r)]), fine, 0, 0.35) // prettier-ignore
   for (const side of ['left', 'right'] as const) {
     const s = flank(f, side === 'left' ? u0 : u1, 0, D, side),
-      q = new Face(s.f.at(0, v), s.f.n, s.f.t)
-    skin(out, q, rect(0, 0, D, top), PAINT, rows.map(r => thin(side === 'left' ? 0.29 : D - 0.29, r)), fine, 0, 0.2) // prettier-ignore
+      q = new Face(s.f.at(0, v), s.f.n, s.f.t),
+      // the post at the front corner is plain: the dark sheet that `skin` sets behind its wall would come out through the front panes
+      c = fine ? 0.14 : 0,
+      [a, b] = side === 'left' ? [0, D - c] : [c, D]
+    skin(out, q, rect(a, 0, b, top), PAINT, rows.map(r => thin(side === 'left' ? 0.29 : D - 0.29, r)), fine, 0, 0.2) // prettier-ignore
+    if (fine) q.panel(m, side === 'left' ? b : 0, 0, side === 'left' ? D : c, top, 0, PAINT)
   }
   // underside and lid, then the three bands that run round it
   m.face([f.at(u0, v, 0), f.at(u1, v, 0), f.at(u1, v, D), f.at(u0, v, D)], PALE)

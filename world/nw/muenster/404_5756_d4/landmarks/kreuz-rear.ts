@@ -302,6 +302,9 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
     0.3,
   )
   bump(out, c.f, 0, -0.6, c.L, E)
+  // behind the thin wall in the corner a dark sheet, else the sun draws a bright line where the two walls meet
+  const w = line(spot(f, 6.45, -6.28), spot(f, 0.3, -6.28), Z)
+  if (fine) w.f.panel(out.m, 0, -0.6, w.L, 12, 0, { mat: 'plain', tint: '#1d1b19' })
   const q = line(spot(f, 6.5, -6.7), spot(f, 6.5, -16.7), Z).f
   stack(out, q, Z, 0.05, 1.75, 0, 2.3, [F[3]], fine)
   stack(out, q, Z, 1.8, 3.6, 0, 2.4, [F[2]], fine)
