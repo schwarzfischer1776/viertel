@@ -9,7 +9,7 @@
   "about": "Glass hall of the station, conical stones of the forecourt and the bicycle station on Berliner Platz. Opposite, Windthorststraße runs between its trees and hundreds of bicycles into the old town; behind it Achtermannstraße keeps its oriels of 1900.",
   "view": [143, 92, 62, 10, 66, 2.2],
   "compared": [
-    { "view": [132.714, 117.947, 103.9, 8.7, 45.4, 2.1], "photo": "https://commons.wikimedia.org/wiki/File:Bahnhof_M%C3%BCnster_(Westf)_Hbf_1910030911.jpg", "by": "Clic, CC BY-SA 4.0", "differs": "The photo of 2019 has the logos of the railway and of restaurants, a cyclist and a grey sky, and only one conical stone; the row comes from newer pictures. Here the glass reflects a plain sky instead of houses, and trees and lamps stand a few centimetres elsewhere." },
+    { "view": [132.714, 117.947, 103.9, 8.7, 45.4, 2.1], "photo": "https://commons.wikimedia.org/wiki/File:Bahnhof_M%C3%BCnster_(Westf)_Hbf_1910030911.jpg", "by": "Clic, CC BY-SA 4.0", "differs": "The photo of 2019 has the logos of the railway and of restaurants, a cyclist and a grey sky, and only one conical stone; the row comes from newer pictures. Here the glass reflects a plain sky instead of houses, the shops in the hall have invented names, and trees and lamps stand a few centimetres elsewhere." },
     { "view": [138.497, 108.335, 123.8, -1.7, 44.4, 1.8], "photo": "https://www.mapillary.com/app/?pKey=617663220067070", "by": "changchun1, CC BY-SA 4.0", "differs": "In the photo a crowd waits at the lights and the glass of the bicycle station carries a large advertisement, here one yellow panel without the brand. The row of conical stones is newer than the photo. The glass mirrors less, the brick is a little more even and the sun stands further round, so that the station lies in shade." },
     { "view": [37.47, 159.93, 114.74, -6.71, 33.3, 1.2], "photo": "https://www.mapillary.com/app/?pKey=543223058289747", "by": "Morina, CC BY-SA 4.0", "differs": "Photo on a grey September day with passers-by and two delivery vans, here sun and shade. Crowns hang lower and their leaves are larger, shops have other names, and the blocks of the paving are a little larger than the real ones." }
   ],
@@ -20,7 +20,7 @@
     [56, 104, "near", "Yards between Achtermannstraße and Berliner Platz are assumed from the aerial picture, no free photo shows them."],
     [85, 205, "near", "Two gables with murals are plain plaster: their painters are alive, so the paintings stay out."],
     [103.7, 95.4, "near", "Two works of art with neon letters are left out because the artist died only recently."],
-    [177, 106, "near", "Behind the glass of the hall stands a plain wall: shops, galleries and ceiling are missing, as the surveyed ground rises 3.5 m in there."],
+    [177, 106, "near", "One can look into the hall but not enter: the surveyed ground climbs 3.5 m in there, so shops and galleries are a shallow set behind the glass."],
     [150, 162, "green", "Lime and plane leaves are larger than real ones: the kit draws them, no block can change that."],
     [205, 60, "outline", "Roofs of the platforms end at the edge of the block, the next block east is still a draft."]
   ],
