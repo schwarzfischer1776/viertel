@@ -1,13 +1,14 @@
-// Körnerstraße north of Scharnhorststraße, and the long beige house on that street: ten houses, each modelled from street photos.
+// Körnerstraße on both sides of Scharnhorststraße, and the long beige house on that street: twelve houses, modelled from street photos.
 import { Part } from '../../../../../kit/landmark.ts'
 import { DRIVE, inPlace } from './fronts.ts'
+import { no21, no25 } from './koerner-blumen.ts'
 import { no18, no3, no7 } from './koerner-ost.ts'
 import { no8, reihe } from './koerner-reihe.ts'
 import { no2 } from './koerner-villa.ts'
 import { no4, no6 } from './koerner-west.ts'
 
 export default inPlace(
-  'Körnerstraße und Scharnhorststraße 18 bis 22a',
+  'Körnerstraße, Scharnhorststraße 18 bis 22a und Blumenstraße 25',
   [160, 130],
   [
     DRIVE,
@@ -16,7 +17,7 @@ export default inPlace(
   ],
   fine => {
     const out = new Part()
-    for (const h of [reihe, no8, no6, no4, no2, no3, no7, no18]) out.put(h(fine), [0, 0, 0])
+    for (const h of [reihe, no8, no6, no4, no2, no3, no7, no18, no21, no25]) out.put(h(fine), [0, 0, 0])
     return out
   },
 )

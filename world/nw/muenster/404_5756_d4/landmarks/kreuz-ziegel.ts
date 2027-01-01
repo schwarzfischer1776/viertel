@@ -323,7 +323,10 @@ export function eaveEnds(out: Part, f: Face, u0: number, u1: number, eave: numbe
       [r, low + 0.085],
     ],
   ]) {
-    out.m.face(ring.map(([d, v]) => f.at(u0, v, d)), p)
+    out.m.face(
+      ring.map(([d, v]) => f.at(u0, v, d)),
+      p,
+    )
     out.m.face(ring.map(([d, v]) => f.at(u1, v, d)).reverse(), p)
   }
 }

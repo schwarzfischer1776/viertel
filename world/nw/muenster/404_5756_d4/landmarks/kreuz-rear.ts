@@ -183,7 +183,15 @@ export function rear14(out: Part, f: Face, c: readonly [V2, V2], r: Dach, fine: 
 
 /** A dormer with a gable of its own on the slope of the wing of no. 16. It looks along the front of the house: `u` is its face, `back` where
  *  its ridge ends, `s` 1 if it looks to higher u. Middle, and both eaves, as depth and height; `slope` is the roof it stands on. */
-function giebel(out: Part, f: Face, o: { u: number; back: number; s: 1 | -1; ridge: V2; near: V2; far: V2 }, slope: (u: number) => number, list: readonly number[], fine: boolean) { // prettier-ignore
+function giebel(
+  out: Part,
+  f: Face,
+  o: { u: number; back: number; s: 1 | -1; ridge: V2; near: V2; far: V2 },
+  slope: (u: number) => number,
+  list: readonly number[],
+  fine: boolean,
+) {
+  // prettier-ignore
   const m = out.m,
     { u, back, s, ridge, near, far } = o,
     // seen from before it: at s = 1 the far eaves are on the right
