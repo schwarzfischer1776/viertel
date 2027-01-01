@@ -6,6 +6,7 @@
 // end, which the photos cut off, and the back.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
+import { Face } from '../../../../../kit/shapes.ts'
 import { BARE, body, box2, bump, clinker, coping, flank, flush, foot, gap, gridAt, line, number, overhang, pipe, railing, rect, recess, skin, windows, type P3 } from './fronts.ts' // prettier-ignore
 import { GUTTER, sash, WHITE } from './haus.ts'
 import { closed } from './kreuz-ziegel.ts'
@@ -110,7 +111,12 @@ export function no19(fine: boolean) {
   m.face([f.at(BAY, TOP, -BACK), f.at(BAY, LID, -s), f.at(BAY, LID, -BACK)], tile)
   f.block(m, -0.05, LID, BAY + 0.15, LID + 0.16, -s - 0.15, -BACK + 0.3, dark)
 
-  bump(out, f, 0, -0.6, L, E)
+  // solid round the passage, and inside it up to the gate
+  bump(out, f, 0, -0.6, g0, E)
+  bump(out, f, g1, -0.6, L, E)
+  bump(out, f, g0, gt, g1, E)
+  bump(out, new Face(f.at(0, 0, -1.42), f.n, f.t), g0, -0.6, g1, gt)
+  for (const w of [flank(f, g0, -1.5, 0, 'right'), flank(f, g1, -1.5, 0, 'left')]) bump(out, w.f, 0, -0.6, w.L, gt)
   overhang(
     out,
     [f.at(BAY, 0, 0), f.at(L, 0, 0)].map(([x, y]): V2 => [x, y]),
