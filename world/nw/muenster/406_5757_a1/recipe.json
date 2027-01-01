@@ -4,7 +4,8 @@
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
   "polished": [
-    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 186, "what": "Hedges on the median with single leaves, stems, daylight at the foot and bare earth" }
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 186, "what": "Hedges on the median with single leaves, stems, daylight at the foot and bare earth" },
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 190, "what": "Station hall one can look into: shops, way to the platforms, galleries, ceiling and skylight" }
   ],
   "about": "Glass hall of the station, conical stones of the forecourt and the bicycle station on Berliner Platz. Opposite, Windthorststraße runs between its trees and hundreds of bicycles into the old town; behind it Achtermannstraße keeps its oriels of 1900.",
   "view": [143, 92, 62, 10, 66, 2.2],
