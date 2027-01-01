@@ -82,10 +82,11 @@ const round = (u0: number, u1: number, v: number, h: number, n: number): V2[] =>
   ])
 
 // ---- Blumenstraße 25
-const LILAC = plaster('#b3aeae'),
-  STUCCO = plaster('#cbc7bf'),
-  BLUE = plaster('#6f767b'),
-  PALE = plaster('#c9c5bb'),
+// smooth fresh paint: the kit's plaster would add streaks, and turns pink in the shade of this street
+const PLASTER: Paint = { mat: 'paint', tint: '#dbe0da' },
+  STUCCO: Paint = { mat: 'paint', tint: '#f2f3eb' },
+  BLUE: Paint = { mat: 'paint', tint: '#8b9497' },
+  PALE = plaster('#dad6cb'),
   LEDGE: Paint = { mat: 'paint', tint: '#85827d' },
   BAND = 5.17,
   /** Corners of the house: south end of the east wall, then round by the north to the south end of the west front. */
@@ -99,7 +100,7 @@ const LILAC = plaster('#b3aeae'),
   TOP = 16.25
 
 /** One window under a ledge or with a thin sill, three storeys alike except for their height. */
-const tall = { sashes: [0.5, 0.5], light: 0.8, lights: [2, 1] as [number, number], deep: 0.2, e: 0.07, sill: null },
+const tall = { sashes: [0.5, 0.5], light: 0.8, deep: 0.2, e: 0.07, sill: null },
   low = { sashes: [0.5, 0.5], deep: 0.2, e: 0.07, sill: null }
 
 /** The ledge below a window of the second floor: a board on a moulding, darkened by the rain. */
@@ -120,7 +121,7 @@ function guard(m: Mesh, f: Face, u: number, v: number, w: number) {
   tube(m, [f.at(a - 0.03, v + 0.94, 0.05), f.at(b + 0.03, v + 0.94, 0.05)], 0.02, 6, IRON, true)
   for (const x of [a, b]) bar(m, f, [x, v + 0.02], [x, v + 0.94], 0.022, 0.01, 0.04, IRON)
 }
-/** A wall of this house: dark below the band, lilac above, every opening in the sheet it belongs to. */
+/** A wall of this house: dark below the band, pale above, every opening in the sheet it belongs to. */
 function wall(out: Part, a: V2, b: V2, fine: boolean, below: readonly Opening[], above: readonly Opening[], cut: readonly V2[] = []) {
   const { f, L } = line(a, b, Z),
     // a French window reaches through the band, so the two sheets meet in a step there
@@ -131,7 +132,7 @@ function wall(out: Part, a: V2, b: V2, fine: boolean, below: readonly Opening[],
       [u1, BAND],
     ])
   skin(out, f, [[0, -0.8], [L, -0.8], [L, BAND], ...[...dip].reverse(), [0, BAND]], BLUE, below, fine, 0, 0.25) // prettier-ignore
-  skin(out, f, [[0, BAND], ...dip, [L, BAND], [L, LOW + 0.42], [0, LOW + 0.42]], LILAC, above, fine, 0, 0.12) // prettier-ignore
+  skin(out, f, [[0, BAND], ...dip, [L, BAND], [L, LOW + 0.42], [0, LOW + 0.42]], PLASTER, above, fine, 0, 0.12) // prettier-ignore
   bump(out, f, 0, -0.8, L, 6)
   if (fine) foot(out, f, L, 0.4)
   let u = -0.02
@@ -146,7 +147,7 @@ function wall(out: Part, a: V2, b: V2, fine: boolean, below: readonly Opening[],
 function stucco(out: Part, f: Face, fine: boolean) {
   const m = out.m,
     n = fine ? 16 : 6,
-    [V0, V1, D] = [8.05, 11.68, 0.035],
+    [V0, V1, D] = [8.05, 11.68, 0.05],
     panel = (a: number, b: number, c: number, d: number, v: number, h: number) =>
       slab(m, f, [[a, V0], [b, V0], ...bell(b, c, v, h, n), [c, V0], [d, V0], [d, V1], [a, V1]], D, STUCCO, fine) // prettier-ignore
   panel(0.42, 0.87, 2.37, 2.8, 10.98, 0.44)
@@ -170,9 +171,9 @@ function corner(out: Part, f: Face, fine: boolean) {
     steel: Paint = { mat: 'paint', tint: '#4a4f52' },
     deck: Paint = { mat: 'paint', tint: '#777a79' },
     cover: Paint[] = [
-      { mat: 'paint', tint: '#85786a' },
-      { mat: 'paint', tint: '#b9b3a4' },
-      { mat: 'paint', tint: '#a99878' },
+      { mat: 'paint', tint: '#978979' },
+      { mat: 'paint', tint: '#e6e2d5' },
+      { mat: 'paint', tint: '#c6b289' },
     ]
   ;[4.5, 8.05, 11.08].forEach((v, k) => {
     if (!fine) {
@@ -198,9 +199,9 @@ function corner(out: Part, f: Face, fine: boolean) {
       for (const u of [a + 0.02, b - 0.02]) bar(m, g, [u, v - 0.1], [u, v + 1.0], 0.035, -0.045, -0.01, steel)
       if (k === 0) {
         // weathered boards side by side, each a little different
-        const s = steps(a + 0.03, b - 0.03, 0.105)
+        const s = steps(a + 0.03, b - 0.03, 0.1)
         for (let i = 0; i + 1 < s.length; i++)
-          bar(m, g, [(s[i] + s[i + 1]) / 2, v + 0.05], [(s[i] + s[i + 1]) / 2, v + 0.95], 0.097, -0.01, 0.012, { mat: 'paint', tint: '#85786a', k: 0.86 + ((i * 7) % 5) * 0.055 }) // prettier-ignore
+          bar(m, g, [(s[i] + s[i + 1]) / 2, v + 0.05], [(s[i] + s[i + 1]) / 2, v + 0.95], 0.0995, -0.01, 0.012, { mat: 'paint', tint: '#978979', k: 0.93 + ((i * 7) % 5) * 0.03 }) // prettier-ignore
       } else {
         // cloth or a reed mat tied behind the bars
         for (const s of [1, -1]) {
@@ -349,8 +350,8 @@ export function no25(fine: boolean) {
   stucco(out, w.f, fine)
   for (const u of [1.63, 4.77]) ledge(m, w.f, u, V[1], 1.62)
   // the door stands deep in the dark: a worn wooden leaf with a light over it, a plain letter box at the side
-  const back = recess(out, w.f, ...DOOR, 0.85, BLUE, { mat: 'stone', tint: '#6f6e6a' }),
-    leaf = gridAt({ w: 1.03, h: 3.16, cols: [[0, [[2.25, 'leaf'], [0, 'glass']]]], frame: { mat: 'paint', tint: '#5b5a57' }, side: BLUE, door: { mat: 'paint', tint: '#4a4541' }, leaf: 'panels', deep: 0.02, e: 0.07, room: 'hall' }, fine)(0, 0) // prettier-ignore
+  const back = recess(out, w.f, ...DOOR, 0.85, { mat: 'paint', tint: '#70777a' }, { mat: 'stone', tint: '#6f6e6a' }),
+    leaf = gridAt({ w: 1.03, h: 3.16, cols: [[0, [[2.25, 'wood'], [0, 'glass']]]], frame: { mat: 'paint', tint: '#5b5a57' }, side: BLUE, door: { mat: 'paint', tint: '#4a4541' }, leaf: 'panels', deep: 0.02, e: 0.07, room: 'hall' }, fine)(0, 0) // prettier-ignore
   out.on(back, leaf.part, 0, 0, 0.03)
   if (fine) {
     border(m, w.f, 5.06, 1.73, 6.78, 3.25, 0.045, PALE, 0.02, 0.02)
@@ -399,8 +400,8 @@ export function no25(fine: boolean) {
 export function no21(fine: boolean) {
   const out = new Part(),
     m = out.m,
-    DARK = clinker('#3b3633'),
-    CONCRETE = plaster('#a59d8e'),
+    DARK = clinker('#5c5855'),
+    CONCRETE = plaster('#c2baa8'),
     REAR = plaster('#a8a49b'),
     TILE: Paint = { mat: 'roof-tile', tint: '#4b4643' },
     WHITER: Paint = { mat: 'paint', tint: WHITE },
@@ -441,7 +442,7 @@ export function no21(fine: boolean) {
   for (const v of ROWS) f.block(m, 5.0, v, 5.22, v + 1.34, 0, 0.015, CONCRETE)
   // ---- the entrance: a white frame with a side light and a closed light above, set back between painted cheeks
   const hall = recess(out, f, ...DOOR, 0.3, plaster('#c3c4c1'), { mat: 'stone', tint: '#77746e' }),
-    entry = gridAt({ w: 2.06, h: 2.93, cols: [[1.42, [[2.3, 'leaf'], [0, 'glass']]], [0, [[2.3, 'glass'], [0, 'glass']]]], frame: WHITER, side: WHITER, door: WHITER, leaf: 'flat', deep: 0.01, e: 0.1, room: 'hall', hand: -1 }, fine)(0, 0) // prettier-ignore
+    entry = gridAt({ w: 2.06, h: 2.93, cols: [[1.42, [[2.3, 'wood'], [0, 'glass']]], [0, [[2.3, 'glass'], [0, 'glass']]]], frame: WHITER, side: WHITER, door: WHITER, leaf: 'flat', deep: 0.01, e: 0.1, room: 'hall', hand: -1 }, fine)(0, 0) // prettier-ignore
   out.on(hall, entry.part, 0, 0, 0.02)
   for (const [a, b] of GATES) {
     const g = recess(out, f, a, 0.12, b, 1.95, 0.12, WHITER, { mat: 'concrete', tint: '#77746e' }),
