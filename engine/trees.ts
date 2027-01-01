@@ -9,9 +9,46 @@ import type { World } from './world.ts'
 const VARIANTS = 2,
   TILE = 256,
   /** How bright leaves are against the colour written down for their species, which is that of a leaf held flat into the light. */ LEAF = 0.5,
-  /** Leaf colours are dark, so they are stored this much brighter: eight bits are few. */ TINT = 3
-type Kind = { species: Species; h: number; r: number; near: THREE.InstancedMesh[]; mid: THREE.InstancedMesh[] }
-type Tree = { x: number; y: number; z: number; h: number; r: number; k: number; turn: number; tone: number }
+  /** Leaf colours are dark, so they are stored this much brighter: eight bits are few. */ TINT = 3,
+  /** Cards there is room for at first. In Münster up to 26,000 trees are loaded at once. */ ROOM = 8192
+type Kind = {
+  species: Species
+  h: number
+  r: number
+  /** Colour of its leaves. */ leaf: THREE.Color
+  near: THREE.InstancedMesh[]
+  mid: THREE.InstancedMesh[]
+}
+export type Tree = { x: number; y: number; z: number; h: number; r: number; k: number; turn: number; tone: number }
+
+/** Which trees are full models and which are light ones, as places in the list, one row for each of `kinds`. Every other tree shows its card.
+ *  `radius` and `cap` say how far either reaches and how many of one kind it can draw. If more stand there, the nearest ones come first and
+ *  the others take the next simpler form. */
+export function share(list: Tree[], eye: { x: number; z: number }, kinds: number, radius: [number, number], cap: [number, number]) {
+  const rows = () => Array.from({ length: kinds }, (): number[] => []),
+    near = rows(),
+    mid = rows(),
+    far = (t: Tree) => (t.x - eye.x) ** 2 + (t.z - eye.z) ** 2,
+    a2 = radius[0] ** 2,
+    b2 = radius[1] ** 2
+  for (let i = 0; i < list.length; i++) {
+    const d = far(list[i])
+    if (d < b2) (d < a2 ? near : mid)[list[i].k].push(i)
+  }
+  const cut = (l: number[], most: number) => (l.length > most ? l.sort((a, b) => far(list[a]) - far(list[b])).splice(most) : [])
+  for (let k = 0; k < kinds; k++) {
+    mid[k].push(...cut(near[k], cap[0]))
+    cut(mid[k], cap[1])
+  }
+  return { near, mid }
+}
+
+/** Has the entries from `from` up to `to` sent to the graphics card before the next picture. */
+function send(a: THREE.InstancedBufferAttribute, from: number, to: number) {
+  if (to <= from) return
+  a.addUpdateRange(from * a.itemSize, (to - from) * a.itemSize)
+  a.needsUpdate = true
+}
 
 /** The drawn twigs are green already. This takes them back to about one, so that the colour comes from the species. */
 const TWIG =
@@ -145,13 +182,17 @@ function cardMaterial(albedo: THREE.Texture, normals: THREE.Texture, sun: THREE.
 export class Trees {
   group = new THREE.Group()
   private kinds: Kind[] = []
-  private cards!: THREE.InstancedMesh
+  /** One for every tree in `list`, at the same place in it. Trees that stand there as a model have a card without size. */
+  private cards?: THREE.InstancedMesh
+  private cardLook?: { face: THREE.Material; depth: THREE.Material }
   private list: Tree[] = []
+  /** The trees that are models at the moment. */ private models: number[] = []
   private dirty = true
   private at = new THREE.Vector3(1e9)
   nearR = 48
   midR = 150
-  private cap = { near: 220, mid: 900, far: 9000 }
+  /** How many trees of one kind the models have room for. Cards have no limit: as soon as there was one, whole districts lost their trees. */
+  private cap = { near: 220, mid: 900 }
   count = 0
   private world: World
   private spotAttr!: THREE.InstancedBufferAttribute
@@ -174,6 +215,12 @@ export class Trees {
       bark = surfaceMaterial(layers)
     this.nearR *= 0.6 + 0.4 * density
     this.midR *= 0.6 + 0.4 * density
+    this.grow(leaf, leafDepth, bark)
+    const { albedo, normals } = this.takePictures(renderer, layers, atlas)
+    this.paintCards(cardMaterial(albedo, normals, sun), cardMaterial(albedo, normals, sun, true))
+  }
+  /** Makes the models of all kinds, with room for as many as `cap` says. */
+  grow(leaf: THREE.Material, leafDepth: THREE.Material, bark: THREE.Material) {
     const make = (geo: THREE.BufferGeometry, mat: THREE.Material, cap: number, leaves: boolean) => {
       const m = new THREE.InstancedMesh(geo, mat, cap)
       m.count = 0
@@ -199,27 +246,48 @@ export class Trees {
             g.setIndex(new THREE.BufferAttribute(t.leaves.idx, 1))
             return [make(g, leaf, cap, true), make(surfaceGeometry(t.wood.pack()), bark, cap, false)]
           }
-        this.kinds.push({ species: s, h: a.h, r: a.r, near: parts(a, this.cap.near), mid: parts(b, this.cap.mid) })
+        this.kinds.push({
+          species: s,
+          h: a.h,
+          r: a.r,
+          leaf: new THREE.Color(HABITS[s].tint).multiplyScalar(LEAF),
+          near: parts(a, this.cap.near),
+          mid: parts(b, this.cap.mid),
+        })
       }
-    const { albedo, normals } = this.takePictures(renderer, layers, atlas)
+  }
+  /** What the cards look like, and what throws their shadows. */
+  paintCards(face: THREE.Material, depth: THREE.Material) {
+    this.cardLook = { face, depth }
+    this.makeRoom(ROOM)
+  }
+  /** Cards for `n` trees and some more. A buffer on the graphics card cannot grow, so this makes new ones and throws the old ones away. */
+  private makeRoom(n: number) {
+    let room = this.cards?.instanceMatrix.count ?? ROOM
+    while (room < n) room *= 2
+    if (this.cards) {
+      this.group.remove(this.cards)
+      this.cards.geometry.dispose()
+      this.cards.dispose()
+    }
     const quad = new THREE.BufferGeometry()
     quad.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3))
     quad.setIndex([0, 1, 2, 0, 2, 3])
-    this.spotAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.cap.far * 4), 4)
-    this.dimAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.cap.far * 4), 4)
-    this.tintAttr = new THREE.InstancedBufferAttribute(new Uint8Array(this.cap.far * 4), 4, true)
+    this.spotAttr = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4)
+    this.dimAttr = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4)
+    this.tintAttr = new THREE.InstancedBufferAttribute(new Uint8Array(room * 4), 4, true)
     quad.setAttribute('spot', this.spotAttr)
     quad.setAttribute('dims', this.dimAttr)
     quad.setAttribute('leafTint', this.tintAttr)
-    this.cards = new THREE.InstancedMesh(quad, cardMaterial(albedo, normals, sun), this.cap.far)
-    this.cards.count = 0
-    this.cards.frustumCulled = false
-    this.cards.castShadow = true
-    this.cards.receiveShadow = false
-    this.cards.customDepthMaterial = cardMaterial(albedo, normals, sun, true)
-    const id = new THREE.Matrix4()
-    for (let i = 0; i < this.cap.far; i++) this.cards.setMatrixAt(i, id)
-    this.group.add(this.cards)
+    const cards = (this.cards = new THREE.InstancedMesh(quad, this.cardLook!.face, room))
+    cards.count = 0
+    cards.frustumCulled = false
+    cards.castShadow = true
+    cards.receiveShadow = false
+    cards.customDepthMaterial = this.cardLook!.depth
+    const one = new THREE.Matrix4()
+    for (let i = 0; i < room; i++) cards.setMatrixAt(i, one)
+    this.group.add(cards)
   }
   private takePictures(renderer: THREE.WebGLRenderer, layers: Layers, atlas: THREE.Texture) {
     const target = () => {
@@ -310,6 +378,42 @@ export class Trees {
       }
     }
     this.count = this.list.length
+    this.dealCards()
+  }
+  /** Gives every tree in the list its card. Only needed when blocks come or go: a card turns to the eye by itself. */
+  private dealCards() {
+    const n = this.list.length
+    if (n > this.cards!.instanceMatrix.count) this.makeRoom(n)
+    const spot = this.spotAttr.array as Float32Array,
+      tint = this.tintAttr.array as Uint8Array
+    for (let i = 0; i < n; i++) {
+      const t = this.list[i]
+      spot[i * 4] = t.x
+      spot[i * 4 + 1] = t.y
+      spot[i * 4 + 2] = t.z
+      this.sizeCard(i, 1)
+      this.paint(tint, i, t)
+    }
+    this.cards!.count = n
+    this.models = []
+    for (const a of [this.spotAttr, this.dimAttr, this.tintAttr]) send(a, 0, n)
+  }
+  /** Shows the card of a tree with 1 and hides it with 0. */
+  private sizeCard(i: number, shown: number) {
+    const t = this.list[i],
+      dim = this.dimAttr.array as Float32Array
+    dim[i * 4] = t.r * 1.28 * shown
+    dim[i * 4 + 1] = t.h * 1.06 * shown
+    dim[i * 4 + 2] = t.k
+  }
+  private paint(to: Uint8Array, i: number, t: Tree) {
+    const c = this.kinds[t.k].leaf,
+      v = (0.82 + t.tone * 0.34) * TINT,
+      w = 0.92 + ((t.tone * 7) % 1) * 0.2
+    to[i * 4] = Math.min(255, c.r * 255 * v * w)
+    to[i * 4 + 1] = Math.min(255, c.g * 255 * v)
+    to[i * 4 + 2] = Math.min(255, c.b * 255 * v)
+    to[i * 4 + 3] = 255
   }
   update(eye: THREE.Vector3) {
     if (!this.cards || (!this.dirty && this.at.distanceToSquared(eye) < 16)) return
@@ -318,70 +422,46 @@ export class Trees {
       this.dirty = false
     }
     this.at.copy(eye)
-    const n = this.kinds.map(() => 0),
-      md = this.kinds.map(() => 0),
+    const { near, mid } = share(this.list, eye, this.kinds.length, [this.nearR, this.midR], [this.cap.near, this.cap.mid]),
       M = new THREE.Matrix4(),
       Q = new THREE.Quaternion(),
       Y = new THREE.Vector3(0, 1, 0),
       P = new THREE.Vector3(),
-      S = new THREE.Vector3(),
-      a2 = this.nearR ** 2,
-      b2 = this.midR ** 2
-    let f = 0
-    const col = this.kinds.map(k => new THREE.Color(HABITS[k.species].tint).multiplyScalar(LEAF)),
-      spot = this.spotAttr.array as Float32Array,
-      dim = this.dimAttr.array as Float32Array,
-      tint = this.tintAttr.array as Uint8Array
-    const paint = (arr: Uint8Array, i: number, t: Tree) => {
-      const c = col[t.k],
-        v = (0.82 + t.tone * 0.34) * TINT,
-        w = 0.92 + ((t.tone * 7) % 1) * 0.2
-      arr[i * 4] = Math.min(255, c.r * 255 * v * w)
-      arr[i * 4 + 1] = Math.min(255, c.g * 255 * v)
-      arr[i * 4 + 2] = Math.min(255, c.b * 255 * v)
-      arr[i * 4 + 3] = 255
-    }
-    for (const t of this.list) {
-      const d = (t.x - eye.x) ** 2 + (t.z - eye.z) ** 2,
-        k = this.kinds[t.k],
-        sx = t.r / k.r,
-        sy = t.h / k.h,
-        near = d < a2 && n[t.k] < this.cap.near,
-        mid = !near && d < b2 && md[t.k] < this.cap.mid
-      if (near || mid) {
-        const set = near ? k.near : k.mid,
-          i = near ? n[t.k]++ : md[t.k]++
-        M.compose(P.set(t.x, t.y, t.z), Q.setFromAxisAngle(Y, t.turn), S.set(sx, sy, sx))
-        set[0].setMatrixAt(i, M)
-        set[1].setMatrixAt(i, M)
-        paint(set[0].geometry.getAttribute('leafTint').array as Uint8Array, i, t)
-      } else if (f < this.cap.far) {
-        spot.set([t.x, t.y, t.z, 0], f * 4)
-        dim.set([t.r * 1.28, t.h * 1.06, t.k, 0], f * 4)
-        paint(tint, f, t)
-        f++
-      }
-    }
+      S = new THREE.Vector3()
     this.kinds.forEach((k, i) => {
-      for (const [set, c] of [
-        [k.near, n[i]],
-        [k.mid, md[i]],
-      ] as [THREE.InstancedMesh[], number][]) {
-        set.forEach(m => {
-          m.count = c
-          m.visible = c > 0
-          m.instanceMatrix.clearUpdateRanges()
-          m.instanceMatrix.addUpdateRange(0, c * 16)
-          m.instanceMatrix.needsUpdate = true
+      for (const [set, trees] of [
+        [k.near, near[i]],
+        [k.mid, mid[i]],
+      ] as const) {
+        const tint = set[0].geometry.getAttribute('leafTint') as THREE.InstancedBufferAttribute
+        trees.forEach((at, j) => {
+          const t = this.list[at]
+          M.compose(P.set(t.x, t.y, t.z), Q.setFromAxisAngle(Y, t.turn), S.set(t.r / k.r, t.h / k.h, t.r / k.r))
+          for (const m of set) m.setMatrixAt(j, M)
+          this.paint(tint.array as Uint8Array, j, t)
         })
-        set[0].geometry.getAttribute('leafTint').needsUpdate = true
+        for (const m of set) {
+          m.count = trees.length
+          m.visible = trees.length > 0
+          send(m.instanceMatrix, 0, trees.length)
+        }
+        send(tint, 0, trees.length)
       }
     })
-    this.cards.count = f
-    for (const a of [this.spotAttr, this.dimAttr, this.tintAttr]) {
-      a.clearUpdateRanges()
-      a.addUpdateRange(0, f * 4)
-      a.needsUpdate = true
-    }
+    // what was a model gets its card back, and what is one now gives it away
+    const was = this.models
+    this.models = [...near, ...mid].flat()
+    let from = Infinity,
+      to = 0
+    for (const [l, shown] of [
+      [was, 1],
+      [this.models, 0],
+    ] as const)
+      for (const i of l) {
+        this.sizeCard(i, shown)
+        from = Math.min(from, i)
+        to = Math.max(to, i + 1)
+      }
+    if (to) send(this.dimAttr, from, to)
   }
 }
