@@ -20,7 +20,7 @@ Rejected is rare; "please change this" is normal.
 
 ## Recent builds
 
-The [map](https://schwarzfischer1776.github.io/viertel/#board) updates **Recent builds** automatically after a merge to `main` and the next site deployment. Changes to `recipe.json` or `landmarks/*.ts` count for blocks at Medium or above. Each block appears once, and a new build or polishing pass moves it back to the top.
+The [map](https://schwarzfischer1776.github.io/viertel/#board) updates **Recent builds** automatically after a merge to `main` and the next site deployment. Changes to `recipe.json` or `landmarks/*.ts` count for blocks at Medium or above. Each block appears once, and a new build or polishing pass moves it back to the top. A survey is one entry for all the blocks it adds, if its pull request title starts with the task, for example `survey:404_5756: …`. Submitting with the desk does that for you.
 
 `node tools/desk.ts submit` includes the block ID in the title for you. If you submit by hand, include the main block’s ID in the pull request title, especially when you also edit a neighbouring block.
 

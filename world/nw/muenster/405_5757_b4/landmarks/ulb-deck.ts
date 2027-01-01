@@ -161,6 +161,7 @@ function fixtures(p: Part) {
     [14.49, -6.8],
   ])
     p.put(lamp, [x, y, 0], x < 0 ? Math.PI : -Math.PI / 2)
+  p.put(lamp, on(22.35, 1.98, 57.74), 0.35)
 
   const bench = new Part(),
     slat: Paint = { mat: 'wood', tint: '#94765d' }
@@ -191,6 +192,13 @@ function fixtures(p: Part) {
     [-4.21, 2.46, 1],
   ])
     p.put(bench, [x, y, 0], (turn * Math.PI) / 2)
+  // People sit along the parapet of the lower terrace.
+  for (const [x, y, turn] of [
+    [22.6, 10.88, -1.312],
+    [25.5, 9.87, -1.312],
+    [28.05, 7.6, 0.269],
+  ])
+    p.put(bench, on(x, y, 57.74), turn)
 
   const bin = new Part()
   lathe(
@@ -233,6 +241,7 @@ function fixtures(p: Part) {
     [-4.07, -1.74],
   ])
     p.put(bin, [x, y, 0])
+  p.put(bin, on(23.35, 1.5, 57.74))
 
   const grate = new Part()
   box(grate.m, [0, 0, 0.001], 0.44, 0.32, 0.003, 0, joint)
@@ -297,40 +306,80 @@ export function deck(p: Part, fine: boolean) {
   flight(p, [2.45, 55.125, -1.71], [-1.42, 55.125, 0], 1.92, 11, fine, true)
   rail(p, [-7.01, 56.08, 0], [-1.43, 56.08, 0], fine)
   rail(p, [-1.49, 54.03, 0], [-0.06, 54.03, 0], fine)
-  rail(p, [-7, 49.05, 0], [-7, 51.76, 0], fine)
+  // No rail on the edge at x -7, y 49 to 51.8: the passage from Krummer Timpen (405_5757_a4) comes up there.
 
-  // Two flights turn across a long landing between the Juridicum and the stacks.
-  flight(p, [-8.41, -33.43, -2.91], [-4.47, -31.55, -1.31], 2.85, 10, fine)
-  const landing: V2[] = [
-    [-5.084, -30.264],
-    [-3.856, -32.836],
-    [5.4, -28.42],
-    [5.47, -24.11],
-    [2.35, -24.87],
-    [2.61, -26.57],
-  ]
-  prism(p.m, landing, -1.58, -1.31, concrete, paving)
-  prism(p.hit, landing, -1.58, -1.31)
-  p.m.face(level(landing, -1.58).reverse(), concrete)
-  for (const [i, j] of [
-    [1, 2],
-    [2, 3],
-    [4, 5],
-    [5, 0],
-  ]) {
-    const a = landing[i],
-      b = landing[j]
-    rail(p, [...a, -1.31], [...b, -1.31], fine)
+  terrace(p, fine)
+}
+
+/** Metres in the block to the axes of the glass hall. The terrace was measured on the map, not along the hall. */
+const C = Math.cos(0.975803),
+  S = Math.sin(0.975803)
+function on(x: number, y: number, z = 0): V3 {
+  const a = x + 3.95,
+    b = y - 22.04
+  return [a * C + b * S, b * C - a * S, z - 58.98]
+}
+const flat = ([x, y]: V3): V2 => [x, y]
+
+/** Stone under a flight, down to the ground, so that nobody looks through below the treads. */
+function core(p: Part, lo: V3, hi: V3, w: number, base: number) {
+  const l = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]),
+    nx = (-(hi[1] - lo[1]) / l) * (w / 2 - 0.03),
+    ny = ((hi[0] - lo[0]) / l) * (w / 2 - 0.03)
+  for (const s of [-1, 1]) {
+    const q = (v: V3, z: number): V3 => [v[0] + nx * s, v[1] + ny * s, z],
+      side = [q(lo, base), q(hi, base), q(hi, hi[2] - 0.12), q(lo, lo[2] - 0.12)]
+    p.m.face(s < 0 ? side : side.reverse(), concrete)
+    p.hit.face(side)
   }
-  for (const [x, y] of [
-    [-3.85, -31.23],
-    [0.5, -29.32],
-    [4.08, -26.84],
-  ]) {
-    box(p.m, [x, y, -3.9], 0.39, 2.23, 2.32, 0.447, concrete)
-    box(p.hit, [x, y, -3.9], 0.39, 2.23, 2.32, 0.447)
+}
+
+/** The way up from the Aa: ten steps with a landing half-way, a walled terrace, eight more steps to the deck.
+ * DOM1 gives 56.97 m for the landing and 57.74 m for the terrace. All 18 risers come out at 15.5 cm. */
+function terrace(p: Part, fine: boolean) {
+  const ground = 55.5,
+    half = 56.97,
+    top = 57.74,
+    foot = on(19.36, -3.92, 56.2),
+    low = on(19.51, -2.1, half),
+    up = on(19.67, -0.25, half),
+    head = on(19.81, 1.4, top)
+  flight(p, foot, low, 3.9, 5, fine)
+  flight(p, up, head, 3.9, 5, fine)
+  core(p, foot, low, 3.9, ground - 58.98)
+  core(p, up, head, 3.9, ground - 58.98)
+  const rest = [on(17.56, -1.94), on(21.46, -2.26), on(21.62, -0.41), on(17.72, -0.09)].map(flat)
+  prism(p.m, rest, ground - 58.98, half - 58.98, concrete, paving)
+  prism(p.hit, rest, ground - 58.98, half - 58.98)
+  rail(p, on(17.64, -1.95, half), on(17.79, -0.1, half), fine)
+  rail(p, on(21.38, -2.25, half), on(21.54, -0.4, half), fine)
+  // A few slabs at the foot: the paths next door end on a narrower strip.
+  const apron = [on(17.38, -4.75), on(19.7, -4.95), on(21.38, -4.35), on(21.42, -3.9), on(17.42, -3.6)].map(flat)
+  prism(p.m, apron, ground - 58.98, 56.215 - 58.98, concrete, { mat: 'concrete', tint: '#bdb5a6' })
+  prism(p.hit, apron, ground - 58.98, 56.215 - 58.98)
+
+  const ring = [on(17.87, 1.57), on(21.75, 1.23), on(26, 0.05), on(29.1, 9.2), on(19.45, 12.57), on(19.08, 13.05), on(17.96, 10.05)].map(
+    flat,
+  )
+  prism(p.m, ring, ground - 58.98, top - 58.98, brick, paving)
+  prism(p.hit, ring, ground - 58.98, top - 58.98)
+  // The parapet stands on the edge, a thin sheet of metal covers it.
+  const line = [on(21.86, 1.32), on(25.92, 0.19), on(28.94, 9.12), on(19.5, 12.42)]
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]],
+      turn = Math.atan2(b[1] - a[1], b[0] - a[0]),
+      run = Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.24,
+      mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, top - 58.98]
+    box(p.m, mid, run, 0.24, 0.9, turn, brick)
+    box(p.hit, mid, run, 0.24, 0.95, turn)
+    box(p.m, [mid[0], mid[1], mid[2] + 0.9], run + 0.06, 0.31, 0.045, turn, steel, true)
   }
-  flight(p, [3.91, -24.49, -1.31], [3.15, -21.37, 0], 3.21, 8, fine)
+  rail(p, on(17.97, 1.66, top), on(18.06, 9.98, top), fine)
+
+  const from = on(18.52, 11.55, top),
+    to: V3 = [3.15, -21.37, 0]
+  flight(p, from, to, 3.21, 8, fine)
+  core(p, from, to, 3.21, ground - 58.98)
   rail(p, [0.8, -21.87, 0], [1.61, -21.68, 0], fine)
   rail(p, [4.7, -20.92, 0], [5.35, -20.76, 0], fine)
 }
