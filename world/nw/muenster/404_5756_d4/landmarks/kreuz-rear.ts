@@ -9,7 +9,7 @@ import type { Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import type { Face } from '../../../../../kit/shapes.ts'
 import { bump, foot, line, pipe, plate, rect, roofWindow, skin, windows, type P3 } from './fronts.ts'
 import { rails } from './haus.ts'
-import { BRICK, closed, FRAME, HUNG, LEAD, PAINT, PIPE, passage, ROOF, SHADE, win } from './kreuz-ziegel.ts'
+import { BRICK, FRAME, HUNG, LEAD, PAINT, PIPE, passage, SHADE, win } from './kreuz-ziegel.ts'
 import { kasten, stack, type Kasten } from './nord-rear.ts'
 import { spot } from './plain.ts'
 
@@ -111,15 +111,14 @@ export const CUT12: Cut = { u0: 1.4, u1: 4.6, d0: -3.6, d1: -7.7 },
 export function rear12(out: Part, f: Face, c: readonly [V2, V2], r: Dach, fine: boolean) {
   const Z = f.o[2],
     { f: g, L } = line(c[0], c[1], Z),
-    F = [0.75, 3.5, 6.2],
-    W = f.o[0] // only to keep the seeds of the two houses apart
+    F = [0.75, 3.5, 6.2]
   skin(
     out,
     g,
     rect(0, -0.6, L, r.eave),
     BRICK,
     F.flatMap((v, k) => [
-      k ? door(out, g, fine, 1.1, 2.9, v, k + W) : door(out, g, fine, 1.1, 2.05, v, 1),
+      k ? door(out, g, fine, 1.1, 2.9, v, k + 12) : door(out, g, fine, 1.1, 2.05, v, 1),
       fenster(out, g, fine, k ? 3.3 : 2.6, 4.0, v, k + 3),
       door(out, g, fine, 4.9, 7.1, v, k + 6),
       fenster(out, g, fine, 8.0, 9.25, v, k + 9, k === 1 ? 0.45 : 0),
@@ -216,7 +215,9 @@ function giebel(out: Part, f: Face, o: { u: number; back: number; s: 1 | -1; rid
       turn = left === s > 0
     m.face(turn ? cheek : [...cheek].reverse(), BRICK)
     m.face(turn ? [...cheek].reverse() : cheek, BRICK)
-    plate(m, f, left === s > 0 ? tiles : [...tiles].reverse(), { mat: 'roof-tile', tint: '#6b3b31' }, SHADE, fine, 0.1)
+    // `plate` wants its corners counter-clockwise from above, with u to the right and the street below
+    const area = tiles.reduce((t, [x, d], i) => t + x * tiles[(i + 1) % 4][1] - tiles[(i + 1) % 4][0] * d, 0)
+    plate(m, f, area < 0 ? tiles : [...tiles].reverse(), { mat: 'roof-tile', tint: '#6b3b31' }, SHADE, fine, 0.1)
   }
 }
 
@@ -234,7 +235,8 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
   skin(
     out,
     a.f,
-    rect(0, -0.6, a.L, E),
+    // it leaves room for the box on top
+    [[0, -0.6], [a.L, -0.6], [a.L, E], [a.L - 0.12, E], [a.L - 0.12, 9], [0.38, 9], [0.38, E], [0, E]], // prettier-ignore
     BRICK,
     F.slice(0, 3).flatMap((v, k) => [fenster(out, a.f, fine, 0.9, 2.2, v, k + 50), door(out, a.f, fine, 3.55, 5.3, v, k + 53)]),
     fine,
@@ -243,7 +245,7 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
   )
   bump(out, a.f, 0, -0.6, a.L, E)
   // the top floor is a box with a flat roof that stands flush on the wall
-  kasten(out, f, Z, { u0: 17.15, u1: L - 0.35, near: 9.7, far: 11.88, low: 8.95, top: 12.25, sill: 0.08, h: 2.15, w: 1.15, at: [1.3, 3.9], wall: HUNG }, fine) // prettier-ignore
+  kasten(out, f, Z, { u0: 17.15, u1: L - 0.35, near: 9.7, far: 11.93, low: 8.95, top: 12.25, sill: 0.08, h: 2.15, w: 1.15, at: [1.3, 3.9], wall: HUNG }, fine) // prettier-ignore
   // balconies in the corner: each one reaches less far into the garden than the one below
   for (const [v, deep] of [
     [3.5, 4.5],
@@ -277,7 +279,8 @@ export function rear16(out: Part, f: Face, L: number, fine: boolean) {
   skin(
     out,
     c.f,
-    [[0, -0.6], [c.L, -0.6], [c.L, 15.35], [4.85, E], [0, E]], // prettier-ignore
+    // a little into the wall it meets: the sun finds every crack in a corner
+    [[0, -0.6], [c.L + 0.05, -0.6], [c.L + 0.05, 15.4], [4.85, E], [0, E]], // prettier-ignore
     BRICK,
     [
       ...F.slice(0, 3).flatMap((v, k) => [fenster(out, c.f, fine, 1.1, 2.4, v, k + 80), fenster(out, c.f, fine, 3.9, 5.2, v, k + 83)]),

@@ -109,6 +109,21 @@ export function no15(fine: boolean) {
     const list = [0.5, 1.5].map(x => windows({ w: 0.78, h: 0.85, frame: WHITE, e: 0.055, deep: 0.05, side: SLATE, sill: null }, fine)(u + x, 10.75)) // prettier-ignore
     dormerBox(out, f, { u0: u, u1: u + 2, v0: 10.35, v1: 11.72, eave: E, tan: 1.35, skin: SLATE, lid: DIM, list, over: 0.24 }, fine)
   }
+  // The gable has no window, as the photo shows. A plinth under a thin dark ledge runs round the corner, a downpipe stands beside it.
+  const side = line([215, 78.6], a, Z),
+    PLINTH: Paint = { mat: 'plaster', tint: '#b4b3b6', uv: 0.5 }
+  for (const [g, u0, u1] of [
+    [side.f, 0, side.L],
+    [f, 0, 8.85],
+    [f, 10.35, L],
+  ] as const) {
+    g.panel(m, u0, -0.6, u1, 0.85, 0.008, PLINTH)
+    g.block(m, u0, 0.83, u1, 0.87, 0, 0.03, { mat: 'paint', tint: '#6d6a6c' })
+  }
+  if (fine) {
+    pipe(out, side.f, side.L - 0.32, E - 0.3, 0.2, R + 0.06, GUTTER)
+    foot(out, side.f, side.L, 0.6)
+  }
   // the entrance: a white frame, a thin roof, a small arched light above it
   if (fine) {
     const back = recess(out, f, 9.0, 0.35, 10.2, 2.6, 0.5, white, { mat: 'stone', tint: '#8d8a83' }),

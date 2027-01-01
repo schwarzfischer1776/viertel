@@ -52,14 +52,15 @@ import {
   UPRIGHT,
   win,
 } from './kreuz-ziegel.ts'
+import { CUT12, CUT14, edges16, rear12, rear14, rear16, without, type Cut } from './kreuz-rear.ts'
 import { spot } from './plain.ts'
 
 /** Body and roof of a house in this row; the roof ends at the wall, its lower edge is laid between the dormers afterwards. */
-function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, ridge: number, at: number, fine: boolean) {
+function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, ridge: number, at: number, cut: Cut, fine: boolean) {
   const { f, L } = line(c[0], c[1], z),
     r = ridged(f, c, { eave, ridge, at }),
     out = closed(
-      body(id, f, r.outline, r.roofs),
+      body(id, f, r.outline, without(r.roofs, cut)),
       {
         ...BARE,
         style: 'house-plaster',
@@ -71,7 +72,7 @@ function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, 
         storey: 2.7,
         win: { frame: FRAME, w: 1.25, h: 1.35, sashes: 2, transom: 0, bars: [1, 2] },
       },
-      [[c[0], c[1]]],
+      [[c[0], c[1]], [c[2], c[3]]], // prettier-ignore
       fine,
     )
   bump(out, f, 0, -0.6, L, eave)
@@ -79,12 +80,12 @@ function row(id: string, c: readonly [V2, V2, V2, V2], z: number, eave: number, 
   const deep = -r.outline[3][1],
     fall = (ridge - eave) / (deep * at)
   flashing(out, f, [[0.28, eave - 0.28 * fall], [-deep * at, ridge], [-deep, eave]], fine) // prettier-ignore
-  return { out, f, L }
+  return { out, f, L, back: [c[2], c[3]] as const, roof: { eave, ridge, deep, at } }
 }
 
 export function no12(fine: boolean): Part {
   const E = 9.25,
-    { out, f, L } = row('batou', [[192.08, 46.86], [191.62, 57.06], [179.67, 56.48], [180.13, 46.24]], 58, E, 14.7, 0.49, fine), // prettier-ignore
+    { out, f, L, back, roof } = row('batou', [[192.08, 46.86], [191.62, 57.06], [179.67, 56.48], [180.13, 46.24]], 58, E, 14.7, 0.49, CUT12, fine), // prettier-ignore
     cut = [1.08, 1.74, 2.42, 3.2] as const,
     small = { bars: [1, 2] as [number, number] },
     shop = gridAt({ w: 1.75, h: 2.4, cols: [[0.85, [[2.05, 'glass'], [0, 'glass']]], [0, [[2.05, 'leaf'], [0, 'glass']]]], frame: PAINT, side: INNER, deep: 0.16, e: 0.07, room: 'office' }, fine) // prettier-ignore
@@ -126,6 +127,7 @@ export function no12(fine: boolean): Part {
   lip(out, f, 0.05, 3.7, E, fine)
   lip(out, f, 6.6, L - 0.05, E, fine)
   snow(out, f, 6.7, 8.1, E, fine)
+  rear12(out, f, back, roof, fine)
   if (!fine) return out
   f.block(out.m, 7.13, 3.15, 8.92, 3.45, 0, 0.008, UPRIGHT)
   for (const u of [0.1, 3.62, 6.5]) pipe(out, f, u, E - 0.35, 0.7, 0.36, PIPE)
@@ -136,7 +138,7 @@ export function no12(fine: boolean): Part {
 
 export function no14(fine: boolean): Part {
   const E = 9.5,
-    { out, f, L } = row('bf9f4', [[192.77, 31.5], [192.08, 46.86], [180.13, 46.29], [180.82, 30.91]], 58.5, E, 14.8, 0.48, fine), // prettier-ignore
+    { out, f, L, back, roof } = row('bf9f4', [[192.77, 31.5], [192.08, 46.86], [180.13, 46.29], [180.82, 30.91]], 58.5, E, 14.8, 0.48, CUT14, fine), // prettier-ignore
     two = { bars: [2, 2] as [number, number] }
   skin(
     out,
@@ -181,6 +183,7 @@ export function no14(fine: boolean): Part {
   lip(out, f, 0.05, 5.4, E, fine)
   lip(out, f, 8.3, L - 0.05, E, fine)
   snow(out, f, 8.4, 12.3, E, fine)
+  rear14(out, f, back, roof, fine)
   if (!fine) return out
   for (const u of [0.1, 5.12, 8.15, L - 0.12]) pipe(out, f, u, E - 0.35, 0.75, 0.36, PIPE)
   number(out, f, 5.95, 2.62, '14')
@@ -335,7 +338,7 @@ export function no16(fine: boolean): Part {
         ],
       ),
       { ...BARE, style: 'house-plaster', wall: BRICK, roof: RED, eave: 0.01, verge: 0.05, floors: 3, storey: 2.7, win: { frame: FRAME, w: 1.25, h: 1.35, sashes: 2, transom: 0, bars: [1, 1] } }, // prettier-ignore
-      [[[193.67, 8.68], [192.77, 31.5]]], // prettier-ignore
+      [[[193.67, 8.68], [192.77, 31.5]], ...edges16(f, L)], // prettier-ignore
       fine,
     ),
     m = out.m,
@@ -351,6 +354,7 @@ export function no16(fine: boolean): Part {
         }
         return win(out, f, fine, u0, V[k], u1, V[k] + H[k], { sashes: u1 - u0 > 1 ? [0.5, 0.5] : undefined, sill: PAINT, ledge: [0.03, 0.05, 0.06], deep: 0.12, seed: u0 * 7 + k }, shut[i] ?? 0) // prettier-ignore
       })
+  rear16(out, f, L, fine)
   bump(out, f, 0, 0, L, E)
   // the wall in pieces: round the entrance and the balconies
   skin(out, f, rect(0, 0, 0.5, 3.2), BRICK, [], fine, 0, 0.1)

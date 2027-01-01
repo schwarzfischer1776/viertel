@@ -3,6 +3,7 @@ import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2, V3 } from '../../../../../kit/mesh.ts'
 import { box, lathe, mitres, random, tube } from '../../../../../kit/shapes.ts'
 import { ground, road } from './plans.ts'
+import { crownAt } from './street-crown.ts'
 import { BEFORE, KERBS } from './street-data.ts'
 
 const paint = (tint: string): Paint => ({ mat: 'paint', tint }),
@@ -111,11 +112,13 @@ export function grate(): Part {
 }
 
 // ---- on the road
+/** The road with its crown. */
+const onRoad = (x: number, y: number) => road(x, y) + crownAt(x, y)
 const circle = (m: Mesh, x: number, y: number, r0: number, r1: number, up: number, p: Paint, n = 24, gaps?: (i: number) => boolean) => {
   m.paint(p)
   const c = (r: number, w: number): V3 => {
     const [a, b] = [x + Math.cos(w) * r, y + Math.sin(w) * r]
-    return [a, b, road(a, b) + up]
+    return [a, b, onRoad(a, b) + up]
   }
   for (let i = 0; i < n; i++) {
     if (gaps?.(i)) continue
@@ -132,7 +135,7 @@ export function covers(out: Part, places: readonly V2[]) {
       const a = (i * Math.PI) / 6,
         f = (u: number, v: number): V3 => {
           const [b, c] = [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v]
-          return [b, c, road(b, c) + 0.016]
+          return [b, c, onRoad(b, c) + 0.016]
         }
       out.m.face([f(0.15, -0.022), f(0.285, -0.032), f(0.285, 0.032), f(0.15, 0.022)], IRON)
     }
@@ -150,11 +153,12 @@ export function ribbons(out: Part, list: Ribbons) {
         { mat: 'plain', tint: ['#cbc9c1', '#c4c2ba', '#b9b7af'][Math.floor(r() * 3)] },
       )
 }
-/** Dashes of the survey that are not there any more. The kit draws them in front of everything that lies on the road, only stains lie over
- *  them: so they disappear under tar, as where a road crew has blacked out a line. Each piece is strongest in its middle and overlaps the next. */
+/** Dashes of the survey that are not there any more. The kit draws them in front of everything that lies on the road, only stains lie over them.
+ *  Near the eye the crown of the road (street-crown.ts) hides them. Far away they would come through it, a few pixels wide, and there these stains
+ *  darken them. They lie a little deeper than the dashes, so that they come through at the same distance and not before. */
 export function blacked(out: Part, list: Ribbons) {
   for (const p of list) {
-    const at = (i: number, side: 0 | 1) => corner(p, i * 2 + side, 0.004)
+    const at = (i: number, side: 0 | 1) => corner(p, i * 2 + side, -0.018)
     // every stain is darkest in its middle; five of them always overlap, so the sum stays even along the dash
     const n = p.length / 6 - 1
     for (let i = -4; i < n; i++) {
