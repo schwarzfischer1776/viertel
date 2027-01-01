@@ -42,8 +42,8 @@ export function seams(out: Part) {
         z = (mm: number) => 57 + mm / 1000,
         // which way the corners run
         turn = (y1 - y0) * into[0] - (x1 - x0) * into[1] > 0,
-        /** From the lower sheet of one side up to the upper one of the other, seen from the lower side. */
-        strip = (low0: number, high0: number, low1: number, high1: number, inward: boolean) => {
+        /** From the lower sheet of one side up to the upper one of the other, with a front and a back. */
+        strip = (low0: number, high0: number, low1: number, high1: number) => {
           const gap = Math.max(high0 - low0, high1 - low1)
           if (gap < -4) return
           const q: V3[] = [
@@ -52,11 +52,18 @@ export function seams(out: Part) {
             [x1, y1, z(Math.max(high1, low1) + 4)],
             [x0, y0, z(Math.max(high0, low0) + 4)],
           ]
-          out.m.paint(gap > 60 ? { mat: 'concrete', tint: '#55524c' } : { mat: 'asphalt', tint: '#4b4944' })
-          out.m.face(turn === inward ? q : q.reverse())
+          out.m.paint(gap > 60 ? { mat: 'concrete', tint: '#a19a8d' } : { mat: 'asphalt', tint: '#4b4944' })
+          out.m.face(q)
+          out.m.face([...q].reverse())
         }
-      strip(a0, B0, a1, B1, true)
-      strip(b0, A0, b1, A1, false)
+      // and a hand's breadth of ground under the joint: on the slope to the lake one sees down into it from above
+      const [h0, h1] = [Math.min(a0, b0) - 7, Math.min(a1, b1) - 7],
+        side = (x: number, y: number, d: number, h: number): V3 => [x + into[0] * d, y + into[1] * d, z(h)],
+        bed = [side(x0, y0, 0.03, h0), side(x1, y1, 0.03, h1), side(x1, y1, -0.03, h1), side(x0, y0, -0.03, h0)]
+      out.m.paint({ mat: 'asphalt', tint: '#4b4944' })
+      out.m.face(turn ? bed : bed.reverse())
+      strip(a0, B0, a1, B1)
+      strip(b0, A0, b1, A1)
     }
   }
 }
