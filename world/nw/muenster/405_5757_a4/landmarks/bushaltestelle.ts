@@ -16,7 +16,7 @@ const Z = 58.45,
   HIGH = 4.14,
   END = 249.9
 const BRICK = clinker('#8a5143'),
-  ODD = ['#5d3c43', '#54363d', '#6b434a', '#a4603f', '#97563f', '#4b3237'],
+  ODD = ['#6d4540', '#75473f', '#7a4c44', '#9c5b43', '#955341', '#643f3c'],
   GALV: Paint = { mat: 'metal', tint: '#9aa09f' },
   PALE: Paint = { mat: 'paint', tint: '#8f9698' }
 
@@ -35,7 +35,7 @@ function wall(out: Part, ring: readonly V2[], top: number, seen: number, fine: b
     const { f, L } = line(a, ring[(i + 1) % ring.length], Z)
     skin(out, f, rect(0, -0.7, L, top), BRICK, [], fine, 0, i < seen && L > 1 ? 0.55 : 0)
     if (!fine || i >= seen) return
-    if (L > 0.5) odd(out, f, [0.02, 0.02, L - 0.02, top - 0.03], [], 0.27, ODD)
+    if (L > 0.5) odd(out, f, [0.02, 0.02, L - 0.02, top - 0.03], [], 0.2, ODD)
     if (L > 1) foot(out, f, L, 0.5)
   })
   prism(out.m, grow(ring, 0.035), Z + top, Z + top + 0.055, { mat: 'metal', tint: '#85898b' })
@@ -128,10 +128,10 @@ function shelter(out: Part, fine: boolean) {
       [56.28, 232.85],
       [56.28, 242],
     ]
-  prism(m, ring, Z + 3.3, Z + 3.5, PALE, { mat: 'concrete', tint: '#77797a' })
+  prism(m, ring, Z + 3.34, Z + 3.5, { mat: 'metal', tint: '#6a7073' }, { mat: 'concrete', tint: '#77797a' })
   m.face(
-    [...ring].reverse().map(([x, y]): V3 => [x, y, Z + 3.3]),
-    { mat: 'paint', tint: '#5f6263' },
+    [...ring].reverse().map(([x, y]): V3 => [x, y, Z + 3.34]),
+    { mat: 'plain', tint: '#2b2d2e' },
   )
   for (const [x, y] of [
     [53.05, 235.15],
@@ -181,8 +181,8 @@ function shelter(out: Part, fine: boolean) {
   const g = new Face([56, 242, Z], [-1, 0, 0])
   scrawl(m, g, [2.9, 1.5], 0.7, 0.34, 0.06, 0.03, 0.008, '#4c8f96')
   scrawl(m, g, [5.6, 1.15], 1.1, 0.3, -0.04, 0.035, 0.008, '#26262a')
-  // the bin hangs on the middle post
-  const [bx, by] = [52.78, 237.88],
+  // the bin hangs on the northern post
+  const [bx, by] = [52.58, 240.54],
     bz = floor(bx, by) + 0.72
   lathe(
     m,

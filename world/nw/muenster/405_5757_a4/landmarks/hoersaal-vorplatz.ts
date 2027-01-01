@@ -22,7 +22,7 @@ const TOP = 3.35,
   FOOT = -4.85,
   TREAD = 0.385
 
-const white = (k: number, tint = '#ced3d6'): Paint => ({ mat: 'plaster', tint, k }),
+const white = (k: number, tint = '#ced3d6'): Paint => ({ mat: 'paint', tint, k }),
   rail: Paint = { mat: 'metal', tint: '#858b8a' },
   worn = { mat: 'concrete', tint: '#716b60' } as const,
   shade: Paint = { mat: 'concrete', tint: '#3b3732' },
@@ -89,7 +89,7 @@ function whiteWall(out: Part, fine: boolean) {
         for (let j = 0; j < rows.length; j++) {
           const at = (u: number, v: number | undefined) => f.at(u, v ?? top(u))
           m.face([at(a, rows[j]), at(b, rows[j]), at(b, rows[j + 1]), at(a, rows[j + 1])], undefined, [], q =>
-            q[2] < 1 ? 0.74 : q[2] < 1.2 ? 0.86 : q[2] < 1.5 ? 0.97 : 1,
+            q[2] < 1 ? 0.84 : q[2] < 1.2 ? 0.93 : q[2] < 1.5 ? 0.98 : 1,
           )
         }
       }
@@ -139,8 +139,8 @@ function whiteWall(out: Part, fine: boolean) {
     f.panel(m, u - w / 2, v0, u + w / 2, TOP - 0.01, 0.004, { mat: 'plain', tint })
   const q = random('white wall')
   for (let u = 1.2; u < BEND - 1; u += q.range(1.6, 3.4))
-    out.stain('ledge', f, u, TOP - q.range(0.5, 1.15), u + q.range(0.7, 1.9), TOP, q.range(0.08, 0.24))
-  for (let u = 0.4; u < END - 2; u += 2.4) out.stain('damp', f, u, 0.95, u + 2.3, q.range(1.25, 1.45), q.range(0.12, 0.28))
+    out.stain('ledge', f, u, TOP - q.range(0.5, 1.15), u + q.range(0.7, 1.9), TOP, q.range(0.05, 0.15))
+  for (let u = 0.4; u < END - 2; u += 2.4) out.stain('damp', f, u, 0.95, u + 2.3, q.range(1.15, 1.3), q.range(0.05, 0.13))
   scratches(
     m,
     f,
@@ -237,7 +237,7 @@ function landing(out: Part, fine: boolean) {
   posts([A[0] + 0.06, A[1] + 0.05], [C[0] - 0.07, C[1] + 0.07], 2)
   posts([C[0] - 0.07, C[1] + 0.07], [E[0] - 0.07, E[1] - 0.05], 4)
   // a handrail runs down with the ground outside
-  const [p, r] = [local(40.2, 25.2), local(43.9, 23.3)]
+  const [p, r] = [[A[0] + 0.06, A[1] + 0.05], local(43.9, 23.3)]
   tube(
     m,
     [

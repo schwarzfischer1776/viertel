@@ -1,8 +1,9 @@
 // The lecture halls of the university: a low block without windows on the square and behind it a tall one, glazed above a gallery that
-// runs round it. Its parapet of exposed aggregate has one slit for every window. The low block, its stairs and the south side come from the
-// aerial picture and from Schlossplatz; the north and east side from thirteen photos taken in the Bäckergasse, their heights from the laser
-// model of the surface: yard 56.7, floor of the gallery 60.6, its parapet 61.6, roof 66.6 m above the sea. The west and south side of the
-// tall hall cannot be seen in any free photo.
+// runs round it. Its parapet of exposed aggregate has one slit for every window. The low block and its front on Schlossplatz come from street
+// photos 181 to 186 of December 2021 (KartaView 4007709) and the aerial picture; the north and east side from thirteen photos taken in the
+// Bäckergasse, their heights from the laser model of the surface: yard 56.7, floor of the gallery 60.6, its parapet 61.6, roof 66.6 m above
+// the sea. Of the court to the south and of the west and south side of the tall hall the photos show only what looks out above wall and yew;
+// the rest is assumed.
 import { holeOf, stoneWindow, wall, type Opening } from '../../../../../kit/classical.ts'
 import { landmark, Part } from '../../../../../kit/landmark.ts'
 import type { Paint, V2 } from '../../../../../kit/mesh.ts'
@@ -133,7 +134,7 @@ export default landmark({
         { w, h, sashes, transom, frame: '#414947', fw: 0.081, deep: 0.23, bars: [1, 1], surround: 0, sill: 0, trim: aluminium },
         fine,
       )
-    function elevation(a: V2, b: V2, z: number, n: number, sill: number, doors: number[], blank = 0, end = n) {
+    function elevation(a: V2, b: V2, z: number, n: number, sill: number, blank = 0, end = n) {
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]),
         step = len / n,
         w = step - 0.22,
@@ -154,17 +155,11 @@ export default landmark({
         f.block(m, u - 0.014, 3.6, u + 0.014, z - 0.13, -0.02, 0.01, aluminium)
         if (i >= blank && i <= end) f.block(m, u - 0.075, sill, u + 0.075, 3.34, -0.03, 0.09, dark)
       }
-      for (const i of doors) {
-        const u = (i + 0.5) * step
-        f.block(m, u - w / 2, sill - 0.28, u + w / 2, sill, -0.24, 0.15, white)
-        f.block(m, u - w / 2, sill, u + w / 2, sill + 0.16, -0.23, -0.145, aluminium)
-        for (const x of [u - 0.106, u + 0.106]) f.block(m, x - 0.029, sill + 0.73, x + 0.029, sill + 1.38, -0.24, -0.078, edge)
-      }
     }
     wall(out, [0, 0], [W, 0], -1, 4.99, aggregate, [], fine)
 
-    elevation([W, 0], [W, S], 9.44, 9, 2.03, [], 1)
-    elevation([W, S], [E, S], 9.44, 7, 1.25, [])
+    elevation([W, 0], [W, S], 9.44, 9, 2.03, 1)
+    elevation([W, S], [E, S], 9.44, 7, 1.25)
     roof(W, S, E - W, D - S, 9.47)
 
     // ---- the tall hall towards the Bäckergasse and its own yard

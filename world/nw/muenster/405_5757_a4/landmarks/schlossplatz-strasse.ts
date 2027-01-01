@@ -10,6 +10,7 @@ import { broken, crack, cut, lay, ribbon as near, rows } from './fahrbahn.ts'
 import { scrawl } from './fronts.ts'
 import { FACE } from './hoersaal-vorplatz.ts'
 import { beside, kerb, KERBS, road, walk } from './kerbs.ts'
+import { trunk } from './platane.ts'
 import { led, leaves, looks, manhole, metal, noStop, post, stickers, tar } from './strasse.ts'
 
 // ---- lines that run along the street: x for every y, all from south to north
@@ -279,20 +280,20 @@ function patch(m: Mesh, ring: readonly V2[], tint: string, rim = true) {
       const p = cut(cut(ring, 1, y, y + 1), 0, x, x + 1)
       if (p.length > 2 && Math.abs(size(p)) > 2e-3)
         m.face(
-          p.map(([a, b]): V3 => [a, b, lay(a, b) + 0.006]),
+          p.map(([a, b]): V3 => [a, b, lay(a, b) + 0.014]),
           undefined,
           [],
           undefined,
           [0, 0, 1],
         )
     }
-  if (rim) tar(m, [...ring, ring[0]], (x, y) => lay(x, y) - 0.002)
+  if (rim) tar(m, [...ring, ring[0]], (x, y) => lay(x, y) + 0.006)
   m.wear = 1
 }
 const hall = (lx: number, ly: number): V2 => [43.79 + lx * 0.98576 + ly * 0.16815, 36.81 - lx * 0.16815 + ly * 0.98576]
 
 function wounds(m: Mesh) {
-  patch(m, [hall(-12.25, -9.5), hall(-9.95, -9.35), hall(-9.95, -6.05), hall(-12.25, -6.35)], '#45474b')
+  patch(m, [hall(-12.25, -9.5), hall(-9.95, -9.35), hall(-9.95, -6.05), hall(-12.25, -6.35)], '#3f4145', false)
   patch(
     m,
     [
@@ -301,7 +302,19 @@ function wounds(m: Mesh) {
       [28.9, 5.95],
       [26.35, 6.1],
     ],
-    '#46484c',
+    '#3f4145',
+    false,
+  )
+  patch(
+    m,
+    [
+      [26.5, 7.25],
+      [29, 7.2],
+      [29.25, 10.1],
+      [27.1, 10.15],
+    ],
+    '#3f4145',
+    false,
   )
   patch(
     m,
@@ -326,10 +339,10 @@ function wounds(m: Mesh) {
   patch(
     m,
     [
-      [36.6, 76],
-      [38.9, 76.2],
-      [39.3, 77.6],
-      [36.9, 77.6],
+      [36.0, 75.2],
+      [37.9, 75.3],
+      [38.3, 77.5],
+      [36.35, 77.6],
     ],
     '#636567',
     false,
@@ -362,8 +375,24 @@ function wounds(m: Mesh) {
       return [[l[2], w + q.range(0.7, 1.5)], ...(q.chance(0.8) ? [[l[4], w + q.range(-0.5, 0.5)] as [V2, number]] : [])]
     })
   for (const l of [
-    [hall(-11.7, 9.5), hall(-11.45, 11), hall(-11.6, 13), hall(-11.35, 15.5), hall(-11.5, 18), hall(-11.3, 20)],
-    [hall(-14.6, -4), hall(-14.3, -1), hall(-14.55, 2.5), hall(-14.35, 6)],
+    [hall(-11.7, 12.5), hall(-11.55, 13.1), hall(-11.62, 13.6)],
+    // the long one in the right lane before the inn, and two short ones beside the double line
+    [
+      [38.6, 69.4],
+      [38.66, 70.16],
+      [38.8, 70.98],
+      [38.92, 72.06],
+      [38.98, 72.79],
+      [39.2, 74.1],
+      [39.33, 75.16],
+      [39.7, 77.2],
+    ],
+    [
+      [35.71, 74.77],
+      [36.19, 75.56],
+      [36.3, 76.3],
+      [36.69, 76.96],
+    ],
     [hall(-9, -3), hall(-9.3, 0), hall(-9.05, 3.5)],
     [
       [37.9, 81],
@@ -375,26 +404,9 @@ function wounds(m: Mesh) {
       [39.1, 84.2],
     ],
     [
-      [43.1, 150],
-      [43.35, 156],
-      [43.15, 163],
-      [43.4, 169.5],
-    ],
-    [
-      [45.9, 176],
-      [45.5, 181],
-      [45.75, 188],
-      [45.4, 193],
-    ],
-    [
       [40.3, 198],
       [42.1, 198.4],
       [43.9, 198.1],
-    ],
-    [
-      [37.2, 171],
-      [37.5, 178],
-      [37.1, 186],
     ],
     [
       [45.8, 229.5],
@@ -402,7 +414,7 @@ function wounds(m: Mesh) {
       [47.9, 232],
     ],
   ] as V2[][])
-    crack(m, l, 0.011)
+    crack(m, l, 0.0075)
   m.wear = 1
   for (const [x, y, r] of [
     [...hall(-11.2, 6.1), 0],
@@ -447,7 +459,8 @@ function marks(m: Mesh, fine: boolean) {
     )
   }
   // towards the north: 9 m apart before the junction, 6 m after it
-  for (const y of [6.9, 15.9, 24.9, 33.7, 42.3, 51.2, 60, 68.8, 77.8, 86.5, 95.5, 104.5]) dash(LANE_E, y, 3)
+  dash(LANE_E, 7.1, 0.95)
+  for (const y of [15.9, 24.9, 33.7, 42.3, 51.2, 60, 68.8, 77.8, 86.5, 95.5, 104.5]) dash(LANE_E, y, 3)
   for (let y = 124; y < 250; y += 6.03) dash(LANE_E, y, 2.95)
   // towards the south, and the four lanes at the end
   for (let y = 145.7; y < 250; y += 6.03) dash(LANE_W, y, 2.95)
@@ -472,16 +485,32 @@ function marks(m: Mesh, fine: boolean) {
   double(60.1, 110.2, parting, -1)
   double(60.1, 110.2, parting, 1)
   for (const s of [-1, 1] as const) double(137.5, 249.9, y => 0.16 + 0.32 * clamp((y - 233) / 17), s)
+  // three pairs of dashes lead through the junction
+  for (const [x, y, x1, y1] of [
+    [40.1, 121.95, 40.48, 124.93],
+    [40.77, 127.9, 41.04, 130.7],
+    [41.26, 133.9, 41.45, 136.3],
+  ])
+    for (const s of [-0.145, 0.145])
+      ribbon(
+        m,
+        [
+          [x + s, y],
+          [x1 + s, y1],
+        ],
+        0.13,
+      )
   // what is left of an older line between them
-  for (let y = fine ? 61 : 99; y < 84; y += 0.9)
-    ribbon(
-      m,
-      [
-        [along(CENTRE, y) + parting(y) - 0.24, y],
-        [along(CENTRE, y + 0.45) + parting(y + 0.45) - 0.24, y + 0.45],
-      ],
-      0.1,
-    )
+  if (fine)
+    for (let y = 60.6; y < 73; y += 1.15)
+      ribbon(
+        m,
+        [
+          [along(CENTRE, y) + parting(y) - 0.22, y],
+          [along(CENTRE, y + 0.35) + parting(y + 0.35) - 0.22, y + 0.35],
+        ],
+        0.07,
+      )
   for (const [x, y, x1, y1] of [
     [39.35, 228.4, 39.25, 231.5],
     [39.05, 234, 38.95, 236.8],
@@ -539,7 +568,7 @@ function marks(m: Mesh, fine: boolean) {
   m.wear = 1
   if (!fine) return
   arrow(m, [43.7, 99.4], [44.25, 104.8])
-  arrow(m, [40.6, 100], [41.2, 105.3], -1)
+  arrow(m, [40.6, 100], [41.2, 105.3])
   for (const [x, y] of [
     [37.6, 147.9],
     [40.3, 147.7],
@@ -569,11 +598,14 @@ function arrow(m: Mesh, [x, y]: V2, tip: V2, bend = 0) {
       )
   if (!bend) {
     near(m, [at(0, 0), at(L - 1.5, 0)], 0.15, { mat: 'plain', tint: PAINT })
-    put([at(L - 1.5, -0.24), at(L - 1.5, 0.24), at(L, 0)])
+    put([at(L - 1.45, -0.33), at(L - 1.45, 0.33), at(L, 0)])
     return
   }
-  near(m, [at(0, 0), at(L - 1.9, 0), at(L - 1.3, 0.1 * bend), at(L - 0.85, 0.42 * bend)], 0.15, { mat: 'plain', tint: PAINT })
-  put([at(L - 1.35, 0.5 * bend), at(L - 0.45, 0.3 * bend), at(L - 0.35, 1.1 * bend)])
+  near(m, [at(0, 0), at(L - 1.9, 0), at(L - 1.45, 0.03 * bend), at(L - 1.05, 0.14 * bend), at(L - 0.72, 0.36 * bend)], 0.16, {
+    mat: 'plain',
+    tint: PAINT,
+  })
+  put([at(L - 1.3, 0.52 * bend), at(L, 0.12 * bend), at(L - 0.55, 1.12 * bend)])
 }
 const size = (l: readonly V2[]) => l.reduce((s, q, i) => s + q[0] * l[(i + 1) % l.length][1] - q[1] * l[(i + 1) % l.length][0], 0)
 
@@ -590,10 +622,11 @@ export function floor(x: number, y: number) {
     [lx, ly] = [a * 0.98576 - b * 0.16815, a * 0.16815 + b * 0.98576],
     fade = clamp((y - 24) / 5) * clamp((84 - y) / 3)
   if (lx < -6.6) return z
+  // the kit's ground still bulges there, every few metres by another hand. So the stones climb evenly to the highest of these bulges
   const [x0, y0] = hall(-6.6, ly),
-    low = Math.min(z, walk(x0, y0) + SLAB + 0.07 * (lx + 6.6))
-  // what is left of the bank shows as a narrow heap of earth and moss at the foot of the wall
-  return Math.max(z + (low - z) * fade, road(x, y) + (lx > -4.9 ? 0.034 : 0.018))
+    climb = 0.14 + 0.25 * clamp((ly + 4) / 8),
+    low = walk(x0, y0) + SLAB + Math.max(climb * clamp((lx + 6.6) / 2.6) ** 1.9, 0.085 * Math.min(1.5, lx + 6.6))
+  return Math.max(z + (low - z) * fade, road(x, y) + 0.018)
 }
 /** Where it ends: the slope to the court, landing and stairs, the white wall, the mouth of the lane, no. 38, and north of Frauenstraße no. 42,
  *  the Vom-Stein-Haus and the brick wall. A little inside of each. */
@@ -776,8 +809,8 @@ function kerbs(m: Mesh, fine: boolean) {
   const high = (x: number, y: number) => walk(x, y) + 0.013,
     q = random('kerbs of Schlossplatz'),
     nose: V2[] = [...MEDIAN_W, ...NOSE, ...[...MEDIAN_E].reverse()] as V2[]
-  kerb(m, EAST_S, q, '#625f5b', high)
-  kerb(m, EAST_N.slice(0, 15), q, '#625f5b', high)
+  kerb(m, EAST_S, q, '#514f4c', high)
+  kerb(m, EAST_N.slice(0, 15), q, '#514f4c', high)
   // the high kerb of the bus stop is pale concrete
   kerb(m, EAST_N.slice(14), q, '#a9a69c', high)
   const west = [...WEST].reverse()
@@ -795,7 +828,7 @@ function kerbs(m: Mesh, fine: boolean) {
     '#66635e',
     high,
   )
-  kerb(m, nose, q, '#5e5c58', high)
+  kerb(m, nose, q, '#4a4845', high)
   if (!fine) return
   for (const [l, at] of [
     [EAST, [34, 52, 67, 81, 96, 109, 138, 174, 209, 236]],
@@ -824,16 +857,16 @@ function median(m: Mesh, fine: boolean) {
       const [a, b] = [along(MEDIAN_W, y) + 0.15, along(MEDIAN_E, y) - 0.15]
       return [0, 0.22, 0.5, 0.78, 1].map(t => a + (b - a) * t)
     },
-    MOSS: Paint = { mat: 'sett-small', tint: '#54533f' },
-    GRASS: Paint = { mat: 'grass', tint: '#4b5032' },
+    MOSS: Paint = { mat: 'sett-small', tint: '#4f4f3a', uv: 2.6 },
+    GRASS: Paint = { mat: 'grass', tint: '#544f35' },
     q = random('median')
   m.wear = 1
   for (let y = 0; y < 58.5; y += 1.5) {
     const t = Math.min(58.5, y + 1.5),
       [a, b] = [ring(y), ring(t)]
     for (let i = 0; i < 4; i++) {
-      // setts under moss in the south; from the bend on, where the plane stands, grass
-      m.paint(y > 41 || (y > 36 && i > 1) ? GRASS : MOSS)
+      // setts under moss as far as the plane, which stands in earth, grass and its own leaves
+      m.paint(y > 48.4 || (y > 46.9 && i < 2) ? GRASS : MOSS)
       const k = q.range(0.88, 1.1)
       m.face(
         [
@@ -857,8 +890,8 @@ function median(m: Mesh, fine: boolean) {
     [0, 0, 1],
   )
   if (!fine) return
-  tufts(m, 420, 0, 41, [0.015, 0.05], 'moss')
-  tufts(m, 800, 39, 59, [0.03, 0.1], 'grass')
+  tufts(m, 420, 0, 47, [0.012, 0.035], 'moss')
+  tufts(m, 800, 47.5, 59, [0.03, 0.12], 'grass')
   litter(
     m,
     1100,
@@ -871,10 +904,11 @@ function median(m: Mesh, fine: boolean) {
   )
   // dark earth round the foot of the plane
   const [px, py] = [30.62, 52.96]
+  trunk(m, [px, py, walk(px, py)])
   m.face(
     Array.from({ length: 12 }, (_, i): V3 => {
-      const r = q.range(0.66, 0.9),
-        [x, y] = [px + Math.cos((i / 12) * 6.2832) * r, py + Math.sin((i / 12) * 6.2832) * r * 2.3]
+      const r = q.range(0.85, 1.1),
+        [x, y] = [px + Math.cos((i / 12) * 6.2832) * r, py + Math.sin((i / 12) * 6.2832) * r * 2.6]
       return [Math.max(along(MEDIAN_W, y) + 0.17, Math.min(along(MEDIAN_E, y) - 0.17, x)), y, middle(x, y) + 0.02]
     }),
     { mat: 'soil', tint: '#4c3f31' },
@@ -906,7 +940,8 @@ function tufts(m: Mesh, n: number, y0: number, y1: number, h: readonly [number, 
       const k = q.range(0.75, 1.1),
         lit = (c: V3) => (c[2] > z + 0.001 ? k * 1.15 : k * 0.75)
       m.face(p, { mat: 'foliage', tint }, [], lit, [0, 0, 1])
-      m.face([...p].reverse(), undefined, [], lit, [0, 0, 1])
+      // the lower side faces outwards. It is lit nearly like the upper one, or the grass would be spotted black
+      m.face([...p].reverse(), undefined, [], lit, [u * 0.447, v * 0.447, 0.894])
     }
   }
 }
@@ -1098,6 +1133,17 @@ function west(out: Part, fine: boolean) {
     }
   }
   rail(69, 92.4, 0.75)
+  // white posts with a red band keep cars off the grass
+  if (fine)
+    for (const y of [59.8, 61.2, 62.6, 64, 65.4, 66.8, 68.3]) {
+      const x = along(WEST, y) - 0.55
+      for (const [a, b, tint] of [
+        [-0.05, 0.74, '#d3d2cb'],
+        [0.74, 0.86, '#a93a32'],
+        [0.86, 0.95, '#d3d2cb'],
+      ] as const)
+        lathe(m, [x, y, z(x, y)], [[0.036, a], [0.036, b], ...(b > 0.9 ? [[0, b + 0.01] as V2] : [])], 8, { mat: 'paint', tint })
+    }
   for (const [x, y, tint] of [
     [27, 79.6, '#2b5a3a'],
     [27.3, 82, '#c9cbc8'],
