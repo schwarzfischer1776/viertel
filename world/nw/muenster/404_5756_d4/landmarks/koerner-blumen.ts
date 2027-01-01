@@ -5,7 +5,8 @@
 // (1 m) and the aerial picture. Both fronts on Körnerstraße were laid flat from three frames of the ride of 8 February 2017: 10 cm along
 // the street, 15 cm in height. The balcony slabs and their post were found by following the same frames to their corners (20 cm).
 // GUESSED, because no free photo shows them: the whole front on Blumenstraße, which carries on the rows and ledges of the west front
-// without its stucco, the doors behind the balconies, both yard sides and the faces of the dormers.
+// without its stucco, the doors behind the balconies, both yard sides with the railings and doors of the balconies on the east side of
+// no. 25 (the surface model shows only that they are there), and the faces of the dormers.
 import { Part } from '../../../../../kit/landmark.ts'
 import type { Mesh, Paint, V2 } from '../../../../../kit/mesh.ts'
 import { Face, tube } from '../../../../../kit/shapes.ts'
@@ -39,7 +40,7 @@ import { balconies, bay, GUTTER, steps } from './koerner-reihe.ts'
 import { lift, scroll } from './stuck.ts'
 
 /** Zero of both houses, above sea level. The pavement lies 0.05 to 0.3 higher. */
-const Z = 59.2,
+export const Z = 59.2,
   /** The land seen from above: u runs east, d south, so that (x, −y, height) is a point of the block. */
   LAND = new Face([0, 0, Z], [0, -1, 0]),
   mix = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
@@ -60,7 +61,7 @@ function wider(path: readonly V2[], r: number): V2[] {
   })
 }
 /** A flat piece of stucco of any outline, `d` thick. */
-function slab(m: Mesh, f: Face, ring: readonly V2[], d: number, p: Paint, fine: boolean, from = 0) {
+export function slab(m: Mesh, f: Face, ring: readonly V2[], d: number, p: Paint, fine: boolean, from = 0) {
   m.face(
     ring.map(q => f.at(q[0], q[1], from + d)),
     p,
