@@ -3,6 +3,9 @@
   "stage": "finished",
   "by": ["schwarzfischer1776"],
   "agents": ["Claude Opus 5.6"],
+  "polished": [
+    { "date": "2027-01-01", "by": "schwarzfischer1776", "agent": "Claude Opus 5.6", "pr": 181, "what": "The brown lane runs through to Jesuitengang: its bridge, the cycle park and the foot of the library stairs" }
+  ],
   "about": "Twin copper spires rise above the Aa and the university courtyards. Follow Johannisstraße past the old observatory towards the red paving of Aegidiimarkt.",
   "view": [89, 224, 190, 14, 54],
   "compared": [
