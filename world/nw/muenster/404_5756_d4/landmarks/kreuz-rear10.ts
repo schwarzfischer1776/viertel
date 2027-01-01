@@ -134,7 +134,15 @@ const round = (q: readonly V2[]): [V2, V2][] => q.map((p, i) => [p, q[(i + 1) % 
 export const TRIM: [V2, V2][] = [...round(behind(0, TILES)).slice(0, 3), ...round(PIT), ...round(NEST)]
 
 /** A hole in the roof: floor, walls up to the tiles, a strip of sheet metal along the edge. `mid`: where the ridge crosses a side. */
-function pit(out: Part, ring: readonly V2[], floor: number, roof: (p: V2) => number, mid: (i: number) => number | null, open: number, fine: boolean) {
+function pit(
+  out: Part,
+  ring: readonly V2[],
+  floor: number,
+  roof: (p: V2) => number,
+  mid: (i: number) => number | null,
+  open: number,
+  fine: boolean,
+) {
   const m = out.m
   m.face(ring.map(([x, y]): V3 => [x, y, Z + floor]), DECK) // prettier-ignore
   round(ring).forEach(([a, b], i) => {
